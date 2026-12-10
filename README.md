@@ -56,3 +56,22 @@ npm test             # 13 tests, including 300 randomised sensor traces
 - **Fallbacks:** if the model can't load, drag a box around the pothole and it is measured from the grid. Size is about ±15% and depth about ±50%.
 - **What a submission does:** it goes into the risk map with a low weight, so potholes are a minor hazard layer. Potholes cause about 1.3% of road deaths, so this is not the main pitch.
 - **Sample scenes:** the three Tamil Nadu scenes are **computer-generated**, not photographs, and labelled as such. Replace them with real photos (stand at the road edge, phone at chest height, tilted down about 45°), and tape-measure a few potholes to report real accuracy.
+
+## Pitch video and deck
+
+- **Video:** `pitch/RakshaRide-pitch.mp4` (about 3 minutes, captions burned in; the captions are also in `pitch/RakshaRide-pitch.srt`). It covers the rider crash alert, the hospital desk, the bystander report and the pothole scan. The ESP32 crash unit is not shown in the video; the phone's own sensors are used instead.
+- **Deck:** open `pitch/deck.html` in a browser. Use the arrow keys to move between slides, or add `?s=N` to the address to show slide N on its own.
+- **To rebuild the video:** you need Node 18 or newer, Playwright with Chromium, ffmpeg, and Piper TTS with a voice model (we used `en_GB-alba-medium`). Start the server, then run:
+
+```bash
+PORT=8099 GHC_STORE=/tmp/pitch-store.json node server/server.js &
+PORT=8099 WORK=/tmp/pitch-work PIPER_VOICE=/path/to/en_GB-alba-medium.onnx node tools/make-pitch-video.js
+```
+
+## Data: what is real and what is assumed
+
+- **Real:** 17 Odisha hospitals and 13 of the 16 listed Odisha blackspots, with coordinates from OpenStreetMap Nominatim (`data/odisha-real.json`, `tools/geocode.py`).
+- **Trauma levels:** sourced only for SCB Cuttack and MKCG Berhampur. For the other hospitals the level is assumed from the hospital type.
+- **Cashless empanelment:** not verified for any hospital, so `cashless` is set to false for all of them.
+- **Missing coordinates:** one hospital (GMCH Puri) and three blackspots.
+- **Pothole scenes:** the sample images on the scan page are computer-generated, not real photos.

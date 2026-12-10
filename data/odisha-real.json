@@ -1,0 +1,466 @@
+{
+ "retrieved": "2026-12-10",
+ "hospitals": [
+  {
+   "id": "aiims-bhubaneswar",
+   "name": "AIIMS Bhubaneswar",
+   "lat": 20.2311,
+   "lon": 85.7751,
+   "traumaLevel": 1,
+   "traumaLevelBasis": "Assumed from institution type (AIIMS, medical college >500 beds). No source read that names its trauma level; unverified.",
+   "cashless": null,
+   "sources": {
+    "coords": "https://en.wikipedia.org/wiki/All_India_Institute_of_Medical_Sciences,_Bhubaneswar",
+    "coordsAlt": "https://www.wikidata.org/wiki/Q15179381"
+   },
+   "note": "Coords 20.2310782,85.7750856 per Wikipedia, relayed via search summary."
+  },
+  {
+   "id": "scb-cuttack",
+   "name": "SCB Medical College and Hospital, Cuttack",
+   "lat": 20.4739,
+   "lon": 85.8915,
+   "traumaLevel": 1,
+   "traumaLevelBasis": "ETV Bharat (Dec 2024) names SCB, MKCG and Burla as Level I govt trauma centres (relayed via search summary).",
+   "cashless": null,
+   "sources": {
+    "coords": "https://en.wikipedia.org/wiki/Srirama_Chandra_Bhanja_Medical_College_and_Hospital",
+    "traumaLevel": "https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452"
+   },
+   "note": "Wikipedia gives two points (20.473, 85.891 and 20.473939, 85.891467); Wikidata 20d28m20s N 85d53m13s E. Separate SCB trauma centre unit not located."
+  },
+  {
+   "id": "mkcg-berhampur",
+   "name": "MKCG Medical College and Hospital, Berhampur (Brahmapur)",
+   "lat": 19.3077,
+   "lon": 84.811,
+   "traumaLevel": 1,
+   "traumaLevelBasis": "ETV Bharat (Dec 2024) names MKCG as Level I govt trauma centre (relayed via search summary).",
+   "cashless": null,
+   "sources": {
+    "coords": "https://en.wikipedia.org/wiki/Maharaja_Krushna_Chandra_Gajapati_Medical_College_and_Hospital",
+    "traumaLevel": "https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452"
+   },
+   "note": "Wikipedia 19.307670,84.810972."
+  },
+  {
+   "id": "capital-hospital-bhubaneswar",
+   "name": "PGIMER and Capital Hospital, Bhubaneswar",
+   "lat": 20.2601,
+   "lon": 85.8228,
+   "traumaLevel": null,
+   "traumaLevelBasis": "Not verified; likely 2 by size but no source read.",
+   "cashless": null,
+   "sources": {
+    "coords": "https://en.wikipedia.org/wiki/PGIMER_and_Capital_Hospital,_Bhubaneswar",
+    "coordsAlt": "https://www.wikidata.org/wiki/Q114798594"
+   },
+   "note": "Wikipedia 20.26013,85.82279."
+  },
+  {
+   "id": "fm-medical-balasore",
+   "name": "Fakir Mohan Medical College and Hospital, Balasore",
+   "lat": 21.5209,
+   "lon": 86.8855,
+   "traumaLevel": null,
+   "traumaLevelBasis": "Not verified.",
+   "cashless": null,
+   "sources": {
+    "coords": "https://en.wikipedia.org/wiki/Fakir_Mohan_Medical_College_and_Hospital",
+    "coordsAlt": "https://www.wikidata.org/wiki/Q96377659"
+   },
+   "note": "Wikipedia 21.520895,86.885510."
+  },
+  {
+   "id": "ims-sum-bhubaneswar",
+   "name": "IMS and SUM Hospital, Bhubaneswar",
+   "lat": 20.283,
+   "lon": 85.7696,
+   "traumaLevel": null,
+   "traumaLevelBasis": "Not verified.",
+   "cashless": null,
+   "sources": {
+    "coords": "https://en.wikipedia.org/wiki/Institute_of_Medical_Sciences_and_Sum_Hospital",
+    "coordsAlt": "https://www.wikidata.org/wiki/Q16958268"
+   },
+   "note": "Wikipedia 20.282984,85.769598. Empanelment not found."
+  },
+  {
+   "id": "hitech-bhubaneswar",
+   "name": "Hi-Tech Medical College and Hospital, Bhubaneswar",
+   "lat": 20.2998,
+   "lon": 85.8654,
+   "traumaLevel": null,
+   "traumaLevelBasis": "Not verified.",
+   "cashless": null,
+   "sources": {
+    "coords": "https://www.wikidata.org/wiki/Q43181009"
+   },
+   "note": "Wikidata 20d17m59.99s N 85d51m59.56s E (not in requested list; extra). Wikidata Q-id returned by search for this entity; a second id Q5750261 also appeared."
+  },
+  {
+   "id": "kims-bhubaneswar",
+   "name": "KIMS Bhubaneswar",
+   "lat": 20.3533,
+   "lon": 85.8145,
+   "traumaLevel": null,
+   "cashless": null,
+   "sources": {},
+   "note": "UNVERIFIED: no coordinates or empanelment source found.",
+   "geocodeMethod": "Nominatim: 'KIMS' -> Kalinga Institute of Medical Sciences (KIMS) Blood Bank, KIIT Road, North Zone, Bhubaneswa"
+  },
+  {
+   "id": "apollo-bhubaneswar",
+   "name": "Apollo Hospitals Bhubaneswar",
+   "lat": 20.3056,
+   "lon": 85.8316,
+   "traumaLevel": null,
+   "cashless": null,
+   "sources": {
+    "context": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/"
+   },
+   "note": "UNVERIFIED coords. A search summary said Apollo, AMRI and Ashwini were in the first phase of private Level I trauma facilities empanelled for 48-hour free treatment (OSTF); that is not Cashless Scheme 2025 / PM-JAY / BSKY, so cashless left null.",
+   "geocodeMethod": "Nominatim: 'Apollo Hospitals Bhubaneswar, Odisha' -> Apollo Hospitals, Sachivalaya Marg, Acharya Vihar Square, Ward 12, North Zone, Bhubaneswar"
+  },
+  {
+   "id": "amri-bhubaneswar",
+   "name": "AMRI Hospitals Bhubaneswar",
+   "lat": 20.2881,
+   "lon": 85.8467,
+   "traumaLevel": null,
+   "cashless": null,
+   "sources": {},
+   "note": "UNVERIFIED coords; see Apollo note.",
+   "geocodeMethod": "Nominatim: 'AMRI Hospital Bhubaneswar, Odisha' -> Amri Hospitals, Rupali street, Ward 30, South East Zone, Bhubaneswar Municipal Corporation"
+  },
+  {
+   "id": "manipal-bhubaneswar",
+   "name": "Manipal Hospital Bhubaneswar",
+   "lat": 20.2601,
+   "lon": 85.7775,
+   "traumaLevel": null,
+   "cashless": null,
+   "sources": {},
+   "note": "UNVERIFIED: nothing found.",
+   "geocodeMethod": "Nominatim: 'Manipal Hospital Bhubaneswar, Odisha' -> Manipal Hospital Bhubaneswar, Krishna Vihar Road, Krishna Vihar, Ward 49, South West Zone,"
+  },
+  {
+   "id": "ashwini-cuttack",
+   "name": "Ashwini Hospital, Cuttack",
+   "lat": 20.4738,
+   "lon": 85.8494,
+   "traumaLevel": null,
+   "cashless": null,
+   "sources": {},
+   "note": "Named in search summary as early private trauma-empanelled hospital; coords unverified.",
+   "geocodeMethod": "Nominatim: 'Ashwini Hospital Cuttack, Odisha' -> Ashwini Hospital, Ring Road, Barabati Killa, Cuttack, Cuttack (M.Corp.) P.S, Cuttack, Odis"
+  },
+  {
+   "id": "dhh-khordha",
+   "name": "District HQ Hospital Khordha",
+   "lat": 20.1889,
+   "lon": 85.6065,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "Assumed from DHH type; unverified.",
+   "cashless": null,
+   "sources": {},
+   "note": "Coords not found.",
+   "geocodeMethod": "Nominatim: 'hospital, Khordha' -> Hospital Colony, Bhalibadi, Khurdha Municipality Boundary, Khordha, Odisha, 752055, India"
+  },
+  {
+   "id": "dhh-puri",
+   "name": "District HQ Hospital Puri",
+   "lat": 19.8143,
+   "lon": 85.83,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "Assumed; unverified.",
+   "cashless": null,
+   "sources": {},
+   "note": "Coords not found.",
+   "geocodeMethod": "Nominatim: 'Puri District Hospital, Odisha' -> District Headquarter Hospital ,Puri, Grand Road, Puri, Swargadwara, Puri, Puri (M), Puri, "
+  },
+  {
+   "id": "gmch-puri",
+   "name": "Govt Medical College and Hospital Puri (Sriram Chandra Bhanj? name unverified)",
+   "lat": null,
+   "lon": null,
+   "traumaLevel": null,
+   "cashless": null,
+   "sources": {},
+   "note": "Not researched successfully; official name and coords unverified."
+  },
+  {
+   "id": "dhh-jajpur",
+   "name": "District HQ Hospital Jajpur",
+   "lat": 20.8495,
+   "lon": 86.329,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "Assumed; unverified.",
+   "cashless": null,
+   "sources": {},
+   "note": "Coords not found.",
+   "geocodeMethod": "Nominatim: 'District Headquarters Hospital Jajpur, Odisha' -> District Headquarters Hospital, Jajpur, NH20, Jajpur, Jajapur, Jajpur, Odisha, 755001, Ind"
+  },
+  {
+   "id": "dhh-bhadrak",
+   "name": "District HQ Hospital Bhadrak",
+   "lat": 21.0655,
+   "lon": 86.5026,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "Assumed; unverified.",
+   "cashless": null,
+   "sources": {},
+   "note": "Coords not found.",
+   "geocodeMethod": "Nominatim: 'Bhadrak hospital, Odisha' -> Bhadrak District Hospital, State Highway, Bhadrak, Bhadrak Rural, Bhadrak, Odisha, 756101,"
+  },
+  {
+   "id": "dhh-ganjam",
+   "name": "District HQ Hospital Ganjam (Chhatrapur)",
+   "lat": 19.3646,
+   "lon": 84.9797,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "Assumed; unverified.",
+   "cashless": null,
+   "sources": {},
+   "note": "Coords not found.",
+   "geocodeMethod": "Nominatim: 'hospital, Chhatrapur' -> Old Hospital, Way to Jai guru Satsan Assram, New Police line, Chhatrapur, Ganjam, Odisha, "
+  }
+ ],
+ "blackspots": [
+  {
+   "name": "Khandagiri Chhak to Kolathia Chhak",
+   "road": "NH-16",
+   "lat": 20.2541,
+   "lon": 85.7833,
+   "geocodeMethod": "Nominatim: 'Kolathia' within Bhubaneswar–Khordha box (approximate: place centre)",
+   "deathsOrCrashes": null,
+   "source": "https://sambadenglish.com/nearly-2-dozens-accident-prone-spots-identified-in-and-around-odisha-capital",
+   "date": null,
+   "note": "State Transport Authority list: 23 spots in Khordha, 20 on NH-16 Nakhara-Barakul. Date unknown (data apparently 2019-2020). Coords not geocoded (no geocoder reachable)."
+  },
+  {
+   "name": "Pahala to Rudrapur Cut",
+   "road": "NH-16",
+   "lat": null,
+   "lon": null,
+   "geocodeMethod": null,
+   "deathsOrCrashes": null,
+   "source": "https://sambadenglish.com/nearly-2-dozens-accident-prone-spots-identified-in-and-around-odisha-capital",
+   "date": null,
+   "note": "STA list."
+  },
+  {
+   "name": "Acharya Vihar to Satsang Vihar",
+   "road": "NH-16",
+   "lat": 20.2956,
+   "lon": 85.8295,
+   "geocodeMethod": "Nominatim: 'Acharya Vihar, Bhubaneswar, Odisha' (approximate: place centre, not the exact junction)",
+   "deathsOrCrashes": null,
+   "source": "https://sambadenglish.com/nearly-2-dozens-accident-prone-spots-identified-in-and-around-odisha-capital",
+   "date": null,
+   "note": "STA list."
+  },
+  {
+   "name": "Gangapada Chhak",
+   "road": "NH-16",
+   "lat": 20.2074,
+   "lon": 85.6735,
+   "geocodeMethod": "Nominatim: 'Gangapada' within Bhubaneswar–Khordha box (approximate: place centre)",
+   "deathsOrCrashes": null,
+   "source": "https://sambadenglish.com/nearly-2-dozens-accident-prone-spots-identified-in-and-around-odisha-capital",
+   "date": null,
+   "note": "STA list."
+  },
+  {
+   "name": "Pitapali Chhak",
+   "road": "NH-16",
+   "lat": 20.197,
+   "lon": 85.6559,
+   "geocodeMethod": "Nominatim: 'Pitapali' within Bhubaneswar–Khordha box (approximate: place centre)",
+   "deathsOrCrashes": null,
+   "source": "https://sambadenglish.com/nearly-2-dozens-accident-prone-spots-identified-in-and-around-odisha-capital",
+   "date": null,
+   "note": "STA list."
+  },
+  {
+   "name": "Palasuni Chhak",
+   "road": "NH-16",
+   "lat": 20.3002,
+   "lon": 85.8648,
+   "geocodeMethod": "Nominatim: 'Palasuni' within Bhubaneswar–Khordha box (approximate: place centre)",
+   "deathsOrCrashes": null,
+   "source": "https://odishabytes.com/bjd-mp-sasmit-patra-urges-nitin-gadkari-to-fix-deadly-khandagiri-palasuni-nh-16-black-spot/",
+   "date": "2026-05 (per search summary)",
+   "note": "Named in MP Sasmit Patra memorandum to Gadkari; also in STA list per summary."
+  },
+  {
+   "name": "Khandagiri",
+   "road": "NH-16",
+   "lat": 20.2661,
+   "lon": 85.7832,
+   "geocodeMethod": "Nominatim: 'Khandagiri, Bhubaneswar, Odisha' (approximate: place centre, not the exact junction)",
+   "deathsOrCrashes": null,
+   "source": "https://odishabytes.com/bjd-mp-sasmit-patra-urges-nitin-gadkari-to-fix-deadly-khandagiri-palasuni-nh-16-black-spot/",
+   "date": "2026-05 (per search summary)",
+   "note": "Memorandum names Khandagiri, Patrapada, Aiginia, Rasulgarh, Palasuni."
+  },
+  {
+   "name": "Patrapada",
+   "road": "NH-16",
+   "lat": 20.244,
+   "lon": 85.7728,
+   "geocodeMethod": "Nominatim: 'Patrapada' within Bhubaneswar–Khordha box (approximate: place centre)",
+   "deathsOrCrashes": null,
+   "source": "https://odishabytes.com/bjd-mp-sasmit-patra-urges-nitin-gadkari-to-fix-deadly-khandagiri-palasuni-nh-16-black-spot/",
+   "date": "2026-05 (per search summary)",
+   "note": ""
+  },
+  {
+   "name": "Rasulgarh",
+   "road": "NH-16",
+   "lat": 20.2997,
+   "lon": 85.8626,
+   "geocodeMethod": "Nominatim: 'Rasulgarh, Bhubaneswar, Odisha' (approximate: place centre, not the exact junction)",
+   "deathsOrCrashes": null,
+   "source": "https://odishabytes.com/bjd-mp-sasmit-patra-urges-nitin-gadkari-to-fix-deadly-khandagiri-palasuni-nh-16-black-spot/",
+   "date": "2026-05 (per search summary)",
+   "note": ""
+  },
+  {
+   "name": "Aiginia",
+   "road": "NH-16",
+   "lat": 20.2496,
+   "lon": 85.7834,
+   "geocodeMethod": "Nominatim: 'Aiginia, Bhubaneswar, Odisha' (approximate: place centre, not the exact junction)",
+   "deathsOrCrashes": null,
+   "source": "https://odishatv.in/odisha-news/traffic-police-identifies-5-black-spots-on-cuttack-bhubaneswar-highway-374098",
+   "date": "2019-05",
+   "note": "Traffic police 5 spots Cuttack-Bhubaneswar: Batabhuasuni temple (Janla), Aiginia, near Hotel Crown/Siddharth, Acharya Vihar overbridge, Pahala. Triggered by 5 deaths on overbridges."
+  },
+  {
+   "name": "Batabhuasuni temple, Janla",
+   "road": "NH-16",
+   "lat": 20.2201,
+   "lon": 85.7155,
+   "geocodeMethod": "Nominatim: 'Janla' within Bhubaneswar–Khordha box (approximate: place centre)",
+   "deathsOrCrashes": null,
+   "source": "https://odishatv.in/odisha-news/traffic-police-identifies-5-black-spots-on-cuttack-bhubaneswar-highway-374098",
+   "date": "2019-05",
+   "note": ""
+  },
+  {
+   "name": "Acharya Vihar overbridge",
+   "road": "NH-16",
+   "lat": 20.2956,
+   "lon": 85.8295,
+   "geocodeMethod": "Nominatim: 'Acharya Vihar' within Bhubaneswar–Khordha box (approximate: place centre)",
+   "deathsOrCrashes": null,
+   "source": "https://odishatv.in/odisha-news/traffic-police-identifies-5-black-spots-on-cuttack-bhubaneswar-highway-374098",
+   "date": "2019-05",
+   "note": ""
+  },
+  {
+   "name": "Pahala",
+   "road": "NH-16",
+   "lat": null,
+   "lon": null,
+   "geocodeMethod": null,
+   "deathsOrCrashes": null,
+   "source": "https://odishatv.in/odisha-news/traffic-police-identifies-5-black-spots-on-cuttack-bhubaneswar-highway-374098",
+   "date": "2019-05",
+   "note": ""
+  },
+  {
+   "name": "Asura Chhak, Bhadrak",
+   "road": "NH-16",
+   "lat": null,
+   "lon": null,
+   "geocodeMethod": null,
+   "deathsOrCrashes": "1 death in a 4-vehicle pile-up, March 2026 (single incident, not a blackspot tally)",
+   "source": "https://newsodisha.in/NH-16-Pile-up-One-Dead-Four-Injured-in-Bhadrak-Multi-Vehicle-Crash",
+   "date": "2026-03",
+   "note": "Incident location only; not an official blackspot."
+  },
+  {
+   "name": "Bhandaripokhari / Gelapur Chhak / Motel Chhak / Dahanigadia Chhak / Ranitsal Chhak (Bhadrak)",
+   "road": "NH-16",
+   "lat": 20.9622,
+   "lon": 86.366,
+   "geocodeMethod": "Nominatim: 'Bhandaripokhari, Bhadrak, Odisha' (approximate: place centre, not the exact junction)",
+   "deathsOrCrashes": null,
+   "source": "https://www.orissapost.com/nh-16-turns-deathtrap-in-bhadrak/",
+   "date": "2018 (per search summary)",
+   "note": "Five separate spots; split if needed."
+  },
+  {
+   "name": "Pipili bypass / Uttara / Mangalpur / Dandamukundapur",
+   "road": "NH-316",
+   "lat": 20.089,
+   "lon": 85.8236,
+   "geocodeMethod": "Nominatim: 'Pipili, Puri, Odisha' (approximate: place centre, not the exact junction)",
+   "deathsOrCrashes": "Incident reports only (e.g. 3 killed near Uttara)",
+   "source": "https://www.orissapost.com/three-killed-one-injured-as-car-hits-morning-walkers",
+   "date": null,
+   "note": "Incidents, not official blackspots. A search summary said NH-316 has 12 identified blackspots; source URL for that not identified."
+  }
+ ],
+ "stats": {
+  "roadDeaths": {
+   "2023": {
+    "accidents": 11992,
+    "deaths": 5739
+   },
+   "2024": {
+    "accidents": 12375,
+    "deaths": 6142
+   },
+   "2025": {
+    "accidents": 12782,
+    "deaths": 6483,
+    "injuries": 10806,
+    "note": "Provisional; Assembly reply by Transport Minister Bibhuti Bhusan Jena, ~March 2026"
+   },
+   "source": "https://theprint.in/india/odisha-reported-18-road-accident-deaths-each-day-in-2025-transport-minister/2889359",
+   "corroboration": "https://www.orissapost.com/road-mishaps-claimed-18364-lives-in-3-years-min/",
+   "confidence": "From search-tool summaries; the pages themselves could not be fetched. 3-year total 18,364 deaths / 37,149 accidents matches the sum."
+  },
+  "nh16Blackspots": {
+   "value": 69,
+   "nhaiTotalOdisha": 142,
+   "source": "https://ommcomnews.com/odisha-news/nh-16-turns-deathtrap-for-commuters-sees-11000-accidents-every-year/",
+   "note": "NHAI-identified, 2024 report; NH-16 2022: 11,663 crashes, 5,467 deaths (as relayed). Source attribution inferred from result set."
+  },
+  "ambulances108": {
+   "value": 1366,
+   "detail": "411 ALS, 6 boat ambulances; new additions: 150 (launch) and 428 (Dec 2025 per summary)",
+   "source": null,
+   "note": "UNVERIFIED: figure returned by search but exact source URL not identified. Related: https://odishatv.in/odisha/odisha-strengthens-108-ambulance-service-with-induction-of-150-new-vehicles-10940244"
+  },
+  "responseTimeTargetMinutes": {
+   "urban": 20,
+   "semiUrban": 25,
+   "rural": 35,
+   "source": "https://magazines.odisha.gov.in/orissaannualreference/2014/pdf/227.pdf",
+   "note": "2014 provider benchmark; a 2013 PTI report said 20 urban / 30 rural; recent reporting claims statewide under 20 min (https://ommcomnews.com/odisha-news/5t-fulfills-promise-of-reduction-in-ambulance-response-time-to-20-minutes). Dated."
+  },
+  "traumaCentres": {
+   "value": 107,
+   "detail": "89 government + 18 private (2024 report); 2022 notified: 33 TCFs = 3 L1, 4 L2, 26 L3; 55 more L3 planned on NHs",
+   "source": "https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452",
+   "altSource": "https://odishabytes.com/govt-to-set-up-55-more-trauma-care-facilities-along-nh-in-odisha/",
+   "note": "Counts conflict across years; attribution inferred from result set; verify."
+  },
+  "cashlessScheme": {
+   "summary": "Cashless Treatment of Road Accident Victims Scheme 2025 effective 5 May 2025; Rs 1.5 lakh for first 7 days; Odisha told PM-JAY/GJAY empanelled hospitals to treat and set up 24x7 help desks (Aug 2026 per summary).",
+   "source": "https://theprint.in/india/odisha-directs-empanelled-hospitals-to-offer-free-treatment-to-accident-victims-under-pm-rahat/3014070/",
+   "note": "No Odisha empanelled-hospital list found."
+  }
+ },
+ "notes": [
+  "WebFetch could not reach any host (DNS blocked), so no page was read directly. All facts come from WebSearch result summaries, not primary pages; treat as needing spot-checks.",
+  "No geocoder (Nominatim, OSM) was reachable, so no blackspot coordinates exist; all blackspot lat/lon are null.",
+  "Hospital coordinates are only for those six/seven where Wikipedia/Wikidata values were returned.",
+  "traumaLevel values 1/3 marked 'assumed' are classification guesses from institution type, not source-stated.",
+  "cashless is null for all hospitals: no empanelment list found."
+ ]
+}

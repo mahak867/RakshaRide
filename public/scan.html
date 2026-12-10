@@ -214,7 +214,7 @@ $("send").onclick = async () => {
   if (!current) return;
   const r = $("result"), k = Math.min(1, 900 / r.width), c = document.createElement("canvas");
   c.width = r.width * k; c.height = r.height * k; c.getContext("2d").drawImage(r, 0, 0, c.width, c.height);
-  const p = pos || { lat: 20.3005, lon: 85.8440 };
+  const p = pos || { lat: 20.2997, lon: 85.8626 };
   try {
     const res = await fetch("/api/hazards", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "pothole", lat: p.lat, lon: p.lon, widthCm: current.widthCm, lengthCm: current.lengthCm, depthCm: current.maxDepthCm, severity: current.severity, mode: current.mode, photo: c.toDataURL("image/jpeg", 0.6) }) });

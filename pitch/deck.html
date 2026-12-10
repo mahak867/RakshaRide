@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RakshaRide — pitch</title>
+<style>
+@font-face{font-family:Inter;src:url(../public/fonts/Inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Mono;src:url(../public/fonts/JetBrainsMono.woff2) format("woff2");font-weight:100 800}
+:root{--paper:#f3efe6;--paper-2:#ebe5d8;--ink:#121212;--ink-2:#4a4740;--ink-3:#8a8479;--signal:#ff4f00;--signal-ink:#b23500;--yellow:#f5c400;--green:#0b7a4b;--red:#d7261e;--mono:Mono,monospace;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:#222}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);padding:110px 130px 90px;margin:0 auto 40px;
+  background-image:radial-gradient(rgba(18,18,18,.035) 1.5px,transparent 1.5px);background-size:6px 6px}
+.slide.dark{background:var(--ink);color:var(--paper);background-image:none}
+.slide.orange{background:var(--signal);color:#fff;background-image:none}
+.bar{position:absolute;left:0;right:0;top:0;height:64px;background:var(--ink);color:var(--paper);display:flex;align-items:center;padding:0 130px;border-bottom:6px solid var(--signal);font:800 20px var(--sans);letter-spacing:.14em;text-transform:uppercase;gap:14px}
+.bar em{font-style:normal;color:var(--signal)}.bar .n{margin-left:auto;font:600 18px var(--mono);color:rgba(243,239,230,.55)}
+.mark{width:30px;height:30px;background:var(--signal);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);position:relative}.mark::after{content:"";position:absolute;inset:9px;background:var(--ink);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.hazard{height:22px;background:repeating-linear-gradient(-45deg,var(--ink) 0 22px,var(--yellow) 22px 44px)}
+.eyebrow{font:700 22px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--signal-ink)}
+.dark .eyebrow,.orange .eyebrow{color:var(--yellow)}
+h1{font:800 120px/.95 var(--sans);letter-spacing:-.045em;margin:24px 0}
+h2{font:800 76px/1 var(--sans);letter-spacing:-.035em;margin:20px 0 30px}
+p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:0}
+.dark p.lead{color:rgba(243,239,230,.75)}
+.num{font:700 190px/.9 var(--mono);letter-spacing:-.06em}
+.k{font:700 20px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.src{position:absolute;left:130px;right:130px;bottom:36px;font:500 16px var(--mono);color:var(--ink-3)}
+.dark .src{color:rgba(243,239,230,.45)}
+.cols{display:grid;gap:44px}
+.box{border:3px solid var(--ink);background:#fbf9f4;padding:34px;box-shadow:10px 10px 0 rgba(18,18,18,.12)}
+.box .t{font:800 40px/1.1 var(--sans);letter-spacing:-.02em;margin:10px 0 12px}.box p{font:500 25px/1.4 var(--sans);color:var(--ink-2);margin:0}
+.step{font:800 26px var(--mono);color:var(--signal-ink)}
+.chain{display:flex;align-items:stretch;gap:0;margin-top:60px}
+.chain .box{flex:1;box-shadow:none;border-right-width:0}.chain .box:last-child{border-right-width:3px}
+.chain .box:nth-child(odd){background:var(--paper-2)}
+.check li{font:500 32px/1.5 var(--sans);margin-bottom:16px;list-style:none;padding-left:56px;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:12px;width:30px;height:30px;background:var(--green);clip-path:polygon(14% 44%,0 59%,40% 100%,100% 18%,86% 4%,40% 70%)}
+.bars{display:flex;align-items:flex-end;gap:40px;height:420px;margin-top:30px}
+.bars div{width:170px;background:var(--ink);position:relative}.bars div:last-child{background:var(--signal)}
+.bars span{position:absolute;top:-58px;left:0;right:0;text-align:center;font:700 40px var(--mono)}
+.bars b{position:absolute;bottom:-46px;left:0;right:0;text-align:center;font:700 24px var(--mono);color:var(--ink-3)}
+</style></head>
+<body>
+
+<!-- 1 title -->
+<section class="slide dark" data-s="1">
+  <div style="display:flex;align-items:center;gap:20px;font:800 30px var(--sans);letter-spacing:.16em;text-transform:uppercase"><span class="mark" style="width:46px;height:46px"></span>Raksha<span style="color:var(--signal);margin-left:-14px">Ride</span></div>
+  <h1 style="font-size:150px;margin-top:150px">Ride.<br>If you fall,<br><span style="color:var(--signal)">help finds you.</span></h1>
+  <p class="lead">Road Safety Hackathon 2027 · Challenge 3: emergency care that saves crash victims — with Challenges 1 and 2 built in.</p>
+  <div class="hazard" style="position:absolute;left:0;right:0;bottom:0"></div>
+</section>
+
+<!-- 2 problem -->
+<section class="slide" data-s="2">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">01 / The problem</span></div>
+  <div class="cols" style="grid-template-columns:1.1fr 1fr;margin-top:60px;align-items:end">
+    <div>
+      <div class="eyebrow">India · 2024</div>
+      <div class="num">1,77,175</div><div class="k" style="margin-top:14px">people killed on roads</div>
+      <p class="lead" style="margin-top:44px"><b style="color:var(--ink)">46%</b> were on two-wheelers. <b style="color:var(--ink)">71%</b> of deaths were in rural areas.</p>
+    </div>
+    <div>
+      <div class="eyebrow">Odisha road deaths</div>
+      <div class="bars"><div style="height:310px"><span>5,739</span><b>2023</b></div><div style="height:332px"><span>6,142</span><b>2024</b></div><div style="height:350px"><span>6,483</span><b>2025</b></div></div>
+      <p class="lead" style="margin-top:80px">≈ <b style="color:var(--ink)">18 a day</b> — and rising.</p>
+    </div>
+  </div>
+  <div class="src">Sources: MoRTH Road Accidents in India 2024 (via PolicyEdge); NCRB 2024; Odisha Transport Minister, Assembly replies (ThePrint, Orissa Post).</div>
+</section>
+
+<!-- 3 the gap -->
+<section class="slide orange" data-s="3">
+  <div class="eyebrow">The missing minutes</div>
+  <h2 style="font-size:96px;max-width:1500px">Victims don't only die on impact.<br>They die waiting.</h2>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:70px">
+    <div><div class="num" style="font-size:150px">37<span style="font-size:60px"> min</span></div><p class="lead" style="color:#fff">for a 112 control room to locate a highway caller in a drill</p></div>
+    <div><div class="num" style="font-size:150px">3/4</div><p class="lead" style="color:#fff">bystanders hesitate to help — fear of police and hospitals</p></div>
+    <div><div class="num" style="font-size:150px">84%</div><p class="lead" style="color:#fff">don't know the Good Samaritan law protects them</p></div>
+  </div>
+  <div class="src" style="color:rgba(255,255,255,.75)">Sources: ThePrint "India's missing minutes of emergency care"; SaveLIFE Foundation survey; Deccan Herald.</div>
+</section>
+
+<!-- 4 solution -->
+<section class="slide" data-s="4">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">02 / The solution</span></div>
+  <div class="eyebrow" style="margin-top:50px">One chain, four links</div>
+  <h2>Close the golden hour.</h2>
+  <div class="chain">
+    <div class="box"><div class="step">01</div><div class="t">Detect</div><p>Two-stage crash detection on the rider's phone. Pothole, dropped phone and hard braking are rejected.</p></div>
+    <div class="box"><div class="step">02</div><div class="t">Alert</div><p>20-second "I'm OK" check, then 112 + hospital + family. SMS fallback with no data.</p></div>
+    <div class="box"><div class="step">03</div><div class="t">Route</div><p>Nearest trauma-capable, cashless hospital — pre-alerted with blood group and ETA.</p></div>
+    <div class="box"><div class="step">04</div><div class="t">Prevent</div><p>Crashes, near-misses and potholes feed a blackspot map and speed warnings.</p></div>
+  </div>
+  <p class="lead" style="margin-top:50px">Plus a <b style="color:var(--ink)">one-tap bystander page</b> — for the victims who never installed anything.</p>
+</section>
+
+<!-- 5 demo divider -->
+<section class="slide dark" data-s="5">
+  <div class="eyebrow">Live demo</div>
+  <h1 style="margin-top:300px">It works today.</h1>
+  <p class="lead">Rider crash → hospital pre-alert → bystander report → live tracking → road scan → risk map.</p>
+  <div class="hazard" style="position:absolute;left:0;right:0;bottom:0"></div>
+</section>
+
+<!-- 6 built on what exists -->
+<section class="slide" data-s="6">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">03 / Ready to deploy</span></div>
+  <div class="eyebrow" style="margin-top:50px">We connect the system — we don't replace it</div>
+  <h2>Built on what India already has.</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:40px">
+    <ul class="check" style="padding:0;margin:0">
+      <li><b>112 / 108</b> — SC (May 2026) orders 108 merged into ERSS 112 with real-time GPS</li>
+      <li><b>Cashless Treatment Scheme 2025</b> — ₹1.5 lakh, 7 days</li>
+      <li><b>MV Act s.134A + Rahveer ₹25,000</b> shown to every bystander</li>
+    </ul>
+    <ul class="check" style="padding:0;margin:0">
+      <li><b>iRAD / e-DAR export</b> — crash and near-miss data for the state dashboard</li>
+      <li><b>Works offline</b> — SMS fallback, cached app, queued alerts</li>
+      <li><b>₹0 per user</b> — runs on the phone riders already own</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 7 evidence -->
+<section class="slide" data-s="7">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">04 / Evidence, honestly</span></div>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:90px">
+    <div class="box"><div class="k">Automated tests</div><div class="num" style="font-size:130px">18</div><p>incl. 300 randomised sensor traces: crash vs pothole vs dropped phone vs hard brake, zero mix-ups</p></div>
+    <div class="box"><div class="k">Crash → hospital alert</div><div class="num" style="font-size:130px">&lt;30<span style="font-size:50px">s</span></div><p>20 s cancel window + delivery; target vs. today's 37-minute locate time</p></div>
+    <div class="box"><div class="k">Pothole scan</div><div class="num" style="font-size:130px">±15<span style="font-size:50px">%</span></div><p>size from a calibrated ground grid; depth ±50% from an on-device AI model</p></div>
+  </div>
+  <p class="lead" style="margin-top:56px">Not yet proven: real falls and real roads. Demo road scenes are computer-generated; most hospital trauma levels are assumed and cashless status is unverified. <b style="color:var(--ink)">That is what the pilot measures.</b></p>
+</section>
+
+<!-- 8 pilot ask -->
+<section class="slide dark" data-s="8">
+  <div class="eyebrow">Our ask</div>
+  <h2 style="font-size:92px;color:var(--paper);margin-top:60px">A 90-day pilot on NH-16,<br>Cuttack ↔ Khordha.</h2>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:70px">
+    <div><div class="k" style="color:var(--yellow)">With</div><p class="lead">1 trauma centre · local 108 / 112 desk · CoERS data team</p></div>
+    <div><div class="k" style="color:var(--yellow)">Measure</div><p class="lead">crash-to-alert time · crash-to-hospital time · false-alarm rate</p></div>
+    <div><div class="k" style="color:var(--yellow)">Deliver</div><p class="lead">feed into Odisha's IIT Madras road-safety dashboard</p></div>
+  </div>
+  <div style="position:absolute;left:130px;bottom:230px;display:flex;align-items:center;gap:20px;font:800 44px var(--sans);letter-spacing:.12em;text-transform:uppercase"><span class="mark" style="width:54px;height:54px"></span>Raksha<span style="color:var(--signal);margin-left:-14px">Ride</span></div>
+  <div style="position:absolute;right:130px;bottom:234px;font:600 26px var(--mono);color:rgba(243,239,230,.6)">github.com/mahak867/RakshaRide</div>
+  <div class="hazard" style="position:absolute;left:0;right:0;bottom:0"></div>
+</section>
+
+<script>
+// ?s=N shows one slide alone (used to render the video and PDF)
+const s = new URLSearchParams(location.search).get("s");
+if (s) { document.body.style.background = "none"; document.querySelectorAll(".slide").forEach(x => { if (x.dataset.s !== s) x.remove(); else x.style.margin = 0; }); }
+</script>
+</body></html>

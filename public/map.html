@@ -14,7 +14,7 @@
 <script>
 const COL = { high: "#ff4d4f", medium: "#ffb020", low: "#2ecc71" }, ADV = { high: 40, medium: 50 };
 fetch("/api/blackspots").then(r => r.json()).then(d => {
-  document.getElementById("note").textContent = d.note + " Score = 10 × fatal + 4 × grievous/crash + 1 × minor + 0.25 × hard brake.";
+  document.getElementById("note").textContent = d.note + " Officially listed blackspots (state/NHAI lists in the press) score 20 each; live app crashes 4, near-misses 0.25, scanned potholes 0.5.";
   document.getElementById("rows").innerHTML = d.cells.slice(0, 12).map(c => `<tr><td>${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</td><td><span class="pill ${c.band}">${c.band}</span></td><td>${c.score.toFixed(1)}</td><td>${Object.entries(c.counts).map(([k, v]) => k + " " + v).join(", ")}</td><td>${ADV[c.band] ? ADV[c.band] + " km/h" : "–"}</td></tr>`).join("");
   if (!window.L) return;
   const map = L.map("map").setView([20.25, 85.8], 10);

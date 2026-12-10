@@ -176,7 +176,7 @@ async function api(req, res, url) {
   }
   if (m("GET", "/api/blackspots")) {
     const cells = Object.values(riskCells).map(c => ({ ...c, band: T.band(c.score) })).sort((a, b) => b.score - a.score);
-    return send(res, 200, { cells, note: "Historical events are synthetic in this demo; live crashes and near-misses are added as they arrive." });
+    return send(res, 200, { cells, note: "Base layer: officially listed Odisha blackspots (locations approximate). Live crashes, near-misses and pothole scans are added as they arrive." });
   }
   if (m("POST", "/api/profile")) {
     const b = await readBody(req).catch(() => ({}));

@@ -1,11 +1,209 @@
 {
-  "_note": "Demo list. Names are real hospitals around Bhubaneswar, Cuttack, Khordha and Puri, but coordinates are approximate and traumaLevel / cashless / icuBeds are ILLUSTRATIVE. Verify every value against the Odisha health directory and the empanelled list of the Cashless Treatment Scheme 2025 before any pilot.",
-  "hospitals": [
-    { "id": "aiims-bbsr", "name": "AIIMS Bhubaneswar", "lat": 20.2316, "lon": 85.7766, "traumaLevel": 1, "cashless": true, "phone": "+91-00000-00001", "icuBeds": 6 },
-    { "id": "scb-ctc", "name": "SCB Medical College & Hospital, Cuttack", "lat": 20.4745, "lon": 85.8916, "traumaLevel": 1, "cashless": true, "phone": "+91-00000-00002", "icuBeds": 4 },
-    { "id": "capital-bbsr", "name": "Capital Hospital, Bhubaneswar", "lat": 20.2645, "lon": 85.8195, "traumaLevel": 2, "cashless": true, "phone": "+91-00000-00003", "icuBeds": 3 },
-    { "id": "kims-bbsr", "name": "KIMS Hospital, Bhubaneswar", "lat": 20.3530, "lon": 85.8124, "traumaLevel": 2, "cashless": false, "phone": "+91-00000-00004", "icuBeds": 5 },
-    { "id": "dhh-khordha", "name": "District HQ Hospital, Khordha", "lat": 20.1830, "lon": 85.6190, "traumaLevel": 3, "cashless": true, "phone": "+91-00000-00005", "icuBeds": 1 },
-    { "id": "dhh-puri", "name": "District HQ Hospital, Puri", "lat": 19.8090, "lon": 85.8270, "traumaLevel": 3, "cashless": true, "phone": "+91-00000-00006", "icuBeds": 1 }
-  ]
+ "_note": "Real hospitals in Odisha (names and locations from Wikipedia/Wikidata and OpenStreetMap Nominatim; see data/odisha-real.json for sources). traumaLevel is sourced only for SCB Cuttack and MKCG Berhampur; others are assumed from hospital type. Cashless-scheme empanelment is NOT verified for any hospital: check the Odisha list before a pilot. Phone numbers deliberately left empty.",
+ "hospitals": [
+  {
+   "id": "aiims-bhubaneswar",
+   "name": "AIIMS Bhubaneswar",
+   "lat": 20.2311,
+   "lon": 85.7751,
+   "traumaLevel": 1,
+   "traumaLevelBasis": "assumed from hospital type",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+  },
+  {
+   "id": "scb-cuttack",
+   "name": "SCB Medical College and Hospital, Cuttack",
+   "lat": 20.4739,
+   "lon": 85.8915,
+   "traumaLevel": 1,
+   "traumaLevelBasis": "sourced",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+  },
+  {
+   "id": "mkcg-berhampur",
+   "name": "MKCG Medical College and Hospital, Berhampur",
+   "lat": 19.3077,
+   "lon": 84.811,
+   "traumaLevel": 1,
+   "traumaLevelBasis": "sourced",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+  },
+  {
+   "id": "capital-hospital-bhubaneswar",
+   "name": "PGIMER and Capital Hospital, Bhubaneswar",
+   "lat": 20.2601,
+   "lon": 85.8228,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+  },
+  {
+   "id": "fm-medical-balasore",
+   "name": "Fakir Mohan Medical College and Hospital, Balasore",
+   "lat": 21.5209,
+   "lon": 86.8855,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+  },
+  {
+   "id": "ims-sum-bhubaneswar",
+   "name": "IMS and SUM Hospital, Bhubaneswar",
+   "lat": 20.283,
+   "lon": 85.7696,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+  },
+  {
+   "id": "hitech-bhubaneswar",
+   "name": "Hi-Tech Medical College and Hospital, Bhubaneswar",
+   "lat": 20.2998,
+   "lon": 85.8654,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+  },
+  {
+   "id": "kims-bhubaneswar",
+   "name": "KIMS Bhubaneswar",
+   "lat": 20.3533,
+   "lon": 85.8145,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'KIMS' -> Kalinga Institute of Medical Sciences (KIMS) Blood Bank, KIIT Road, North Zone, Bhubaneswa"
+  },
+  {
+   "id": "apollo-bhubaneswar",
+   "name": "Apollo Hospitals Bhubaneswar",
+   "lat": 20.3056,
+   "lon": 85.8316,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'Apollo Hospitals Bhubaneswar, Odisha' -> Apollo Hospitals, Sachivalaya Marg, Acharya Vihar Square, Ward 12, North Zone, Bhubaneswar"
+  },
+  {
+   "id": "amri-bhubaneswar",
+   "name": "AMRI Hospitals Bhubaneswar",
+   "lat": 20.2881,
+   "lon": 85.8467,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'AMRI Hospital Bhubaneswar, Odisha' -> Amri Hospitals, Rupali street, Ward 30, South East Zone, Bhubaneswar Municipal Corporation"
+  },
+  {
+   "id": "manipal-bhubaneswar",
+   "name": "Manipal Hospital Bhubaneswar",
+   "lat": 20.2601,
+   "lon": 85.7775,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'Manipal Hospital Bhubaneswar, Odisha' -> Manipal Hospital Bhubaneswar, Krishna Vihar Road, Krishna Vihar, Ward 49, South West Zone,"
+  },
+  {
+   "id": "ashwini-cuttack",
+   "name": "Ashwini Hospital, Cuttack",
+   "lat": 20.4738,
+   "lon": 85.8494,
+   "traumaLevel": 2,
+   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'Ashwini Hospital Cuttack, Odisha' -> Ashwini Hospital, Ring Road, Barabati Killa, Cuttack, Cuttack (M.Corp.) P.S, Cuttack, Odis"
+  },
+  {
+   "id": "dhh-khordha",
+   "name": "District HQ Hospital Khordha",
+   "lat": 20.1889,
+   "lon": 85.6065,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "assumed from hospital type",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'hospital, Khordha' -> Hospital Colony, Bhalibadi, Khurdha Municipality Boundary, Khordha, Odisha, 752055, India"
+  },
+  {
+   "id": "dhh-puri",
+   "name": "District HQ Hospital Puri",
+   "lat": 19.8143,
+   "lon": 85.83,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "assumed from hospital type",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'Puri District Hospital, Odisha' -> District Headquarter Hospital ,Puri, Grand Road, Puri, Swargadwara, Puri, Puri (M), Puri, "
+  },
+  {
+   "id": "dhh-jajpur",
+   "name": "District HQ Hospital Jajpur",
+   "lat": 20.8495,
+   "lon": 86.329,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "assumed from hospital type",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'District Headquarters Hospital Jajpur, Odisha' -> District Headquarters Hospital, Jajpur, NH20, Jajpur, Jajapur, Jajpur, Odisha, 755001, Ind"
+  },
+  {
+   "id": "dhh-bhadrak",
+   "name": "District HQ Hospital Bhadrak",
+   "lat": 21.0655,
+   "lon": 86.5026,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "assumed from hospital type",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'Bhadrak hospital, Odisha' -> Bhadrak District Hospital, State Highway, Bhadrak, Bhadrak Rural, Bhadrak, Odisha, 756101,"
+  },
+  {
+   "id": "dhh-ganjam",
+   "name": "District HQ Hospital Ganjam",
+   "lat": 19.3646,
+   "lon": 84.9797,
+   "traumaLevel": 3,
+   "traumaLevelBasis": "assumed from hospital type",
+   "cashless": false,
+   "cashlessVerified": false,
+   "phone": null,
+   "coordsSource": "Nominatim: 'hospital, Chhatrapur' -> Old Hospital, Way to Jai guru Satsan Assram, New Police line, Chhatrapur, Ganjam, Odisha, "
+  }
+ ]
 }

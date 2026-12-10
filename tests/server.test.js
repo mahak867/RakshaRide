@@ -23,7 +23,7 @@ test("API: profile → SOS → hospital accept → SMS fallback → risk", async
     assert.equal(sms.status, 201); assert.equal(sms.body.incident.via, "sms");
     assert.equal((await j("/api/incidents", { lat: "x" })).status, 400);
 
-    const risk = await j("/api/risk?lat=20.3005&lon=85.844&speed=70");
+    const risk = await j("/api/risk?lat=20.2997&lon=85.8626&speed=70");
     assert.ok(["high", "medium"].includes(risk.body.level)); assert.equal(risk.body.warn, true);
     assert.ok((await j("/api/blackspots")).body.cells.length > 3);
 

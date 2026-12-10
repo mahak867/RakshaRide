@@ -1,0 +1,207 @@
+1
+00:00:00,100 --> 00:00:04,135
+This is RakshaRide. Ride, and if you fall, help
+
+2
+00:00:04,135 --> 00:00:04,994
+finds you.
+
+3
+00:00:05,594 --> 00:00:10,050
+In 2024, India lost one lakh seventy-seven thousand people
+
+4
+00:00:10,050 --> 00:00:13,969
+on its roads. Almost half were on two-wheelers, and
+
+5
+00:00:13,969 --> 00:00:17,888
+most died in rural areas. In Odisha, about eighteen
+
+6
+00:00:17,888 --> 00:00:21,268
+people die on the road every single day, and
+
+7
+00:00:21,268 --> 00:00:22,882
+the number is rising.
+
+8
+00:00:23,482 --> 00:00:27,185
+Many victims don't die on impact. They die waiting.
+
+9
+00:00:27,185 --> 00:00:30,452
+In one highway drill, a 112 control room took
+
+10
+00:00:30,452 --> 00:00:34,518
+thirty-seven minutes just to locate the caller. Three in
+
+11
+00:00:34,518 --> 00:00:38,511
+four bystanders hesitate to help, because they fear the
+
+12
+00:00:38,511 --> 00:00:40,254
+police and the hospital.
+
+13
+00:00:40,854 --> 00:00:44,748
+RakshaRide closes the golden hour with one chain of
+
+14
+00:00:44,748 --> 00:00:48,642
+four links. Detect the crash. Alert, even without a
+
+15
+00:00:48,642 --> 00:00:52,384
+data signal. Route the victim to the right trauma
+
+16
+00:00:52,384 --> 00:00:56,202
+bed. And turn every crash into prevention. Plus, a
+
+17
+00:00:56,202 --> 00:01:01,165
+one-tap page for bystanders, because most victims never installed
+
+18
+00:01:01,165 --> 00:01:01,852
+anything.
+
+19
+00:01:02,452 --> 00:01:04,751
+Here it is, working today.
+
+20
+00:01:05,351 --> 00:01:09,044
+The rider's phone runs a two-stage crash detector. A
+
+21
+00:01:09,044 --> 00:01:13,022
+pothole hit is rejected, because the bike stays upright.
+
+22
+00:01:13,022 --> 00:01:16,431
+A real fall at speed starts a twenty-second, I'm
+
+23
+00:01:16,431 --> 00:01:20,196
+OK, countdown. If nobody cancels, the alert goes out,
+
+24
+00:01:20,196 --> 00:01:23,179
+with an SMS fallback when there's no data.
+
+25
+00:01:23,779 --> 00:01:28,192
+The nearest trauma-capable hospital, not just the nearest hospital,
+
+26
+00:01:28,192 --> 00:01:32,144
+is pre-alerted with the patient's blood group, the ambulance
+
+27
+00:01:32,144 --> 00:01:35,437
+E.T.A., and a golden-hour clock. The family gets a
+
+28
+00:01:35,437 --> 00:01:37,874
+live tracking link. No app, no login.
+
+29
+00:01:38,474 --> 00:01:41,782
+Most victims won't have our app. So anyone at
+
+30
+00:01:41,782 --> 00:01:44,870
+the scene can open a one-tap page. No app,
+
+31
+00:01:44,870 --> 00:01:48,472
+no login, no name. Location, injuries and a photo
+
+32
+00:01:48,472 --> 00:01:51,854
+go straight to the hospital, with a short code
+
+33
+00:01:51,854 --> 00:01:54,721
+to read out to 112, and a reminder that
+
+34
+00:01:54,721 --> 00:01:58,617
+the law protects them, and the Rahveer scheme rewards
+
+35
+00:01:58,617 --> 00:01:58,984
+them.
+
+36
+00:01:59,584 --> 00:02:03,060
+Every crash, near-miss and road hazard feeds a risk
+
+37
+00:02:03,060 --> 00:02:06,263
+map. The road scanner puts a true-scale grid on
+
+38
+00:02:06,263 --> 00:02:09,670
+the camera view, and measures a pothole's size and
+
+39
+00:02:09,670 --> 00:02:12,873
+depth on the phone. Riders hear a speed warning
+
+40
+00:02:12,873 --> 00:02:17,302
+before blackspots, and road authorities get an iRAD-ready export.
+
+41
+00:02:17,902 --> 00:02:21,511
+We don't replace the system. We connect it: 112
+
+42
+00:02:21,511 --> 00:02:25,965
+and 108, the cashless treatment scheme, the Good Samaritan
+
+43
+00:02:25,965 --> 00:02:29,497
+law, and the iRAD data that IIT Madras already
+
+44
+00:02:29,497 --> 00:02:33,797
+designed. It works offline, and costs nothing per rider.
+
+45
+00:02:34,397 --> 00:02:39,815
+Eighteen automated tests, including three hundred randomised sensor traces,
+
+46
+00:02:39,815 --> 00:02:44,366
+with zero mix-ups between crashes, potholes, dropped phones and
+
+47
+00:02:44,366 --> 00:02:48,050
+hard braking. What's not proven yet: real falls and
+
+48
+00:02:48,050 --> 00:02:51,662
+real roads. That is exactly what a pilot measures.
+
+49
+00:02:52,262 --> 00:02:55,951
+Our ask: a ninety-day pilot on NH-16 between Cuttack
+
+50
+00:02:55,951 --> 00:02:59,925
+and Khordha, with one trauma centre, measuring time from
+
+51
+00:02:59,925 --> 00:03:04,182
+crash to hospital alert. RakshaRide. Because the golden hour
+
+52
+00:03:04,182 --> 00:03:06,310
+should not be spent searching.
