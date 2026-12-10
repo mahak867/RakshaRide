@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live crash tracking</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Live tracking</span><span style="margin-left:auto"></span></header>
+<main class="narrow">
+  <div class="card" id="err" hidden><h2 data-n="01">This link has expired or is unknown.</h2><p>Call 112 if you are worried.</p></div>
+  <div id="body" hidden>
+    <div class="card"><div class="grid">
+      <div><div class="mute">Time since crash</div><div class="big" id="since">–</div></div>
+      <div><div class="mute">Status</div><div class="big" style="font-size:26px" id="status">–</div></div>
+      <div><div class="mute">Going to</div><div style="font-size:18px" id="hosp">–</div></div>
+    </div>
+    <div class="row" style="margin-top:12px"><a class="btn" id="maps" target="_blank">Open location in Maps</a><a class="btn red" href="tel:112">Call 112</a></div></div>
+    <div class="card"><h2 data-n="02">Timeline</h2><ol id="tl" class="mute"></ol></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), t = new URLSearchParams(location.search).get("t");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const LABEL = { alerted: "Hospital alerted", accepted: "Hospital accepted", arrived: "At hospital", closed: "Closed" };
+async function tick() {
+  const r = await fetch(`/api/track/${encodeURIComponent(t)}`).catch(() => null);
+  if (!r || !r.ok) { $("err").hidden = false; $("body").hidden = true; return; }
+  const i = await r.json(); $("body").hidden = false;
+  $("since").textContent = Math.floor((Date.now() - i.t) / 60000) + " min";
+  $("status").textContent = LABEL[i.status] || i.status;
+  $("hosp").textContent = `${i.hospitalName} (about ${i.etaMin} min)`;
+  $("maps").href = `https://maps.google.com/?q=${i.lat},${i.lon}`;
+  $("tl").innerHTML = i.timeline.map(e => `<li>${new Date(e.at).toLocaleTimeString()} — ${esc(e.what)}</li>`).join("");
+}
+tick(); setInterval(tick, 5000);
+</script>
+</body></html>

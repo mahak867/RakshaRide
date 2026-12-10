@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help this rider</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Bystander help</span><span style="margin-left:auto"></span><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option><option value="or">ଓଡ଼ିଆ</option></select></header>
+<main class="narrow">
+  <div class="card"><a class="btn red" href="tel:112" style="font-size:22px;width:100%;padding:22px" id="call">Call 108</a></div>
+  <div class="card" id="helpCard"><button class="green" id="helping" style="width:100%;font-size:18px">✋ I'm helping — tell the hospital (no name needed)</button><p class="mute" id="helpMsg"></p></div>
+  <div class="card" id="patient" hidden><h2 data-n="01" id="t_patient"></h2><div id="pbody"></div></div>
+  <div class="card"><h2 data-n="02" id="t_steps"></h2><ol id="steps"></ol></div>
+  <div class="card" style="border-color:var(--green)"><h2 data-n="03" id="t_law"></h2><ul id="law"></ul>
+  <p><b>Rahveer award:</b> MoRTH gives ₹25,000 to a Good Samaritan who takes a victim to hospital within the golden hour (Rahveer scheme guidelines, 2025).</p>
+  <p class="mute">Motor Vehicles Act 1988, s.134A (added 2019); MoRTH Good Samaritan guidelines (2015), upheld by the Supreme Court in 2016.</p></div>
+  <p class="mute" id="odNote"></p>
+</main>
+<script>
+const T = {
+  en: { call: "Call 112", patient: "Rider's medical details", steps: "What to do now", law: "You are protected by law",
+    s: ["Make the place safe: switch on hazard lights, stop traffic, keep people back.", "Do NOT remove the helmet unless the rider is not breathing.", "Do not move the rider unless there is fire or other danger. Support the head and neck if you must.", "Check breathing. If not breathing and you are trained, start chest compressions.", "Press firmly on any heavy bleeding with a clean cloth.", "Keep the rider warm and talk to them until the ambulance arrives."],
+    l: ["You will not face any civil or criminal case for helping.", "You do not have to give your name or phone number to police or the hospital.", "The hospital cannot ask you for money or make you wait.", "You can leave after taking the victim to hospital. Being a witness is your choice."],
+    blood: "Blood group", cond: "Conditions" },
+  hi: { call: "112 पर कॉल करें", patient: "सवार की चिकित्सा जानकारी", steps: "अभी क्या करें", law: "क़ानून आपकी रक्षा करता है",
+    s: ["जगह सुरक्षित करें: हैज़र्ड लाइट जलाएँ, ट्रैफ़िक रोकें, भीड़ हटाएँ।", "हेलमेट न उतारें, जब तक सवार साँस न ले रहा हो।", "आग या ख़तरा न हो तो सवार को न हिलाएँ। हिलाना पड़े तो सिर और गर्दन को सहारा दें।", "साँस जाँचें। साँस न चल रही हो और आप प्रशिक्षित हों तो छाती दबाना शुरू करें।", "तेज़ ख़ून बहने पर साफ़ कपड़े से ज़ोर से दबाएँ।", "एम्बुलेंस आने तक सवार को गर्म रखें और बात करते रहें।"],
+    l: ["मदद करने पर आप पर कोई दीवानी या आपराधिक मामला नहीं चलेगा।", "पुलिस या अस्पताल को अपना नाम या फ़ोन नंबर देना ज़रूरी नहीं है।", "अस्पताल आपसे पैसे नहीं माँग सकता, न ही आपको रोक सकता है।", "घायल को अस्पताल पहुँचाकर आप जा सकते हैं। गवाह बनना आपकी मर्ज़ी है।"],
+    blood: "ब्लड ग्रुप", cond: "बीमारियाँ" },
+  or: { call: "112 କୁ ଫୋନ କରନ୍ତୁ", patient: "ଆରୋହୀଙ୍କ ଚିକିତ୍ସା ବିବରଣୀ", steps: "ଏବେ କ'ଣ କରିବେ", law: "ଆଇନ ଆପଣଙ୍କୁ ସୁରକ୍ଷା ଦିଏ",
+    s: ["ସ୍ଥାନକୁ ସୁରକ୍ଷିତ କରନ୍ତୁ: ହାଜାର୍ଡ ଲାଇଟ ଜଳାନ୍ତୁ, ଗାଡ଼ି ରୋକନ୍ତୁ, ଭିଡ଼ ହଟାନ୍ତୁ।", "ଆରୋହୀ ନିଶ୍ୱାସ ନେଉଥିଲେ ହେଲମେଟ ଖୋଲନ୍ତୁ ନାହିଁ।", "ନିଆଁ କିମ୍ବା ବିପଦ ନଥିଲେ ଆରୋହୀଙ୍କୁ ଘୁଞ୍ଚାନ୍ତୁ ନାହିଁ।", "ନିଶ୍ୱାସ ଯାଞ୍ଚ କରନ୍ତୁ।", "ଅଧିକ ରକ୍ତସ୍ରାବ ହେଉଥିଲେ ସଫା କପଡ଼ାରେ ଜୋରରେ ଚାପି ଧରନ୍ତୁ।", "ଆମ୍ବୁଲାନ୍ସ ଆସିବା ପର୍ଯ୍ୟନ୍ତ ଆରୋହୀଙ୍କ ସହ କଥା ହେଉଥାନ୍ତୁ।"],
+    l: ["ସାହାଯ୍ୟ କରିବା ପାଇଁ ଆପଣଙ୍କ ବିରୁଦ୍ଧରେ କୌଣସି ମାମଲା ହେବ ନାହିଁ।", "ପୋଲିସ କିମ୍ବା ହସ୍ପିଟାଲକୁ ନାମ ବା ଫୋନ ନମ୍ବର ଦେବା ବାଧ୍ୟତାମୂଳକ ନୁହେଁ।", "ହସ୍ପିଟାଲ ଆପଣଙ୍କଠାରୁ ଟଙ୍କା ମାଗିପାରିବ ନାହିଁ।", "ଆହତଙ୍କୁ ହସ୍ପିଟାଲରେ ପହଞ୍ଚାଇ ଆପଣ ଚାଲିଯାଇପାରିବେ।"],
+    blood: "ରକ୍ତ ଗ୍ରୁପ", cond: "ରୋଗ", note: "Odia text is a draft and needs review by a native speaker and a clinician before use." },
+};
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+let prof = null;
+function render(l) {
+  const t = T[l]; $("call").textContent = t.call; $("t_patient").textContent = t.patient; $("t_steps").textContent = t.steps; $("t_law").textContent = t.law;
+  $("steps").innerHTML = t.s.map(x => `<li style="margin-bottom:8px">${x}</li>`).join(""); $("law").innerHTML = t.l.map(x => `<li style="margin-bottom:6px">${x}</li>`).join("");
+  $("odNote").textContent = t.note || "";
+  if (prof) $("pbody").innerHTML = `<div class="big" style="font-size:30px">${esc(prof.name || "")}${prof.age ? ", " + esc(prof.age) : ""}</div><p>${t.blood}: <b>${esc(prof.blood || "?")}</b><br>${t.cond}: ${esc(prof.conditions || "—")}</p>`;
+}
+$("lang").onchange = e => render(e.target.value);
+const id = new URLSearchParams(location.search).get("id");
+if (id) fetch("/api/profile/" + encodeURIComponent(id)).then(r => r.ok ? r.json() : null).then(p => { if (p) { prof = p; $("patient").hidden = false; if (p.lang && T[p.lang]) $("lang").value = p.lang; } render($("lang").value); });
+render("en");
+$("helping").onclick = async () => {
+  $("helping").disabled = true;
+  try { const r = await (await fetch(`/api/profile/${encodeURIComponent(id)}/helping`, { method: "POST" })).json();
+    $("helpMsg").textContent = r.linked ? `Thank you. ${r.hospitalName} knows help is on scene (ambulance ETA about ${r.etaMin} min).` : "Thank you. Please call 112 — no alert from this rider is active yet."; }
+  catch { $("helpMsg").textContent = "No connection — please call 112."; }
+};
+</script>
+</body></html>

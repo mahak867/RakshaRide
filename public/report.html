@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report a road crash</title><link rel="stylesheet" href="app.css">
+<style>
+.choice{display:flex;gap:8px;flex-wrap:wrap}.choice button{flex:1;min-width:80px;background:#fff;color:var(--ink);box-shadow:none;font-size:17px;padding:16px;text-transform:none;letter-spacing:0}
+.choice button.on{background:var(--ink);color:var(--yellow);box-shadow:3px 3px 0 var(--signal)}
+#send{width:100%;font-size:19px;padding:20px}
+.code{font:700 clamp(44px,14vw,72px)/1 var(--mono);letter-spacing:.12em;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);padding:14px 8px;margin:10px 0}
+#gps{font:600 15px var(--mono)}
+</style></head>
+<body>
+<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Anyone at the scene</span><nav><a href="/">Ride</a><a href="report.html" class="on">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option></select></header>
+<main class="narrow"><div class="eyebrow">No app · no login · no name</div><h1 style="font-size:40px">Someone is hurt<br>on the road.</h1><div class="hazard" style="margin:14px 0 18px"></div>
+  <div id="form">
+    <div class="banner warn on" style="font-weight:600"><span data-t="safe"></span></div>
+    <div class="card"><h2 data-n="01" data-t="where"></h2><div id="gps" class="mute"></div></div>
+    <div class="card"><h2 data-n="02" data-t="howmany"></h2><div class="choice" data-q="injured"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3+</button></div></div>
+    <div class="card"><h2 data-n="03" data-t="conscious"></h2><div class="choice" data-q="conscious"><button data-v="true" data-t="yes"></button><button data-v="false" data-t="no"></button><button data-v="" data-t="dk"></button></div></div>
+    <div class="card"><h2 data-n="04" data-t="bleeding"></h2><div class="choice" data-q="bleeding"><button data-v="true" data-t="yes"></button><button data-v="false" data-t="no"></button></div></div>
+    <div class="card"><h2 data-n="05" data-t="photo"></h2><input type="file" accept="image/*" capture="environment" id="photo"><img id="prev" style="max-width:100%;margin-top:8px;border-radius:8px" hidden></div>
+    <button class="red" id="send" disabled data-t="send"></button>
+    <p class="mute" id="err"></p>
+  </div>
+
+  <div id="done" hidden>
+    <div class="card" style="text-align:center"><div class="mute" data-t="yourcode"></div><div class="code" id="code"></div>
+      <a class="btn red" href="tel:112" style="font-size:22px;width:100%;margin-top:12px" data-t="call"></a>
+      <p id="script" style="font-size:18px"></p></div>
+    <div class="card"><h2 data-n="06" id="hospline"></h2><a class="btn" id="track" target="_blank" data-t="track"></a> <a class="btn ghost" href="help.html" target="_blank" data-t="firstaid"></a></div>
+  </div>
+
+  <div class="card"><h2 data-n="07" data-t="lawh"></h2><p data-t="law"></p></div>
+</main>
+<script>
+const T = {
+  en: { safe: "Stay safe first: stand away from traffic. You will NOT be asked your name.", where: "Your location", locating: "Finding your location…", nogps: "Location blocked. Allow location, or tell 112 the nearest landmark.",
+    howmany: "How many people are hurt?", conscious: "Is the injured person awake and talking?", bleeding: "Is there heavy bleeding?", yes: "Yes", no: "No", dk: "Don't know",
+    photo: "Photo of the scene (optional, helps the hospital)", send: "Send alert to hospital", sending: "Sending…", yourcode: "Read this code to 112",
+    call: "Call 112", track: "Live status", firstaid: "First aid steps",
+    lawh: "You are protected by law", law: "Helping cannot get you into any case (MV Act s.134A). Police and hospitals cannot force you to give your name, and the hospital cannot ask you to pay. If you take the victim to hospital in the golden hour, you can receive ₹25,000 under the Rahveer scheme.",
+    script: (c, lat, lon) => `"Road crash. RakshaRide code ${c}. Location ${lat}, ${lon}."`, hosp: (h, m) => `${h} has been alerted (about ${m} min away).` },
+  hi: { safe: "पहले ख़ुद सुरक्षित रहें: ट्रैफ़िक से दूर खड़े हों। आपसे नाम नहीं पूछा जाएगा।", where: "आपकी लोकेशन", locating: "लोकेशन ढूँढ रहे हैं…", nogps: "लोकेशन बंद है। लोकेशन चालू करें या 112 को पास की जगह बताएँ।",
+    howmany: "कितने लोग घायल हैं?", conscious: "क्या घायल होश में है और बात कर रहा है?", bleeding: "क्या बहुत ख़ून बह रहा है?", yes: "हाँ", no: "नहीं", dk: "पता नहीं",
+    photo: "घटना की फ़ोटो (ज़रूरी नहीं, अस्पताल की मदद करती है)", send: "अस्पताल को अलर्ट भेजें", sending: "भेज रहे हैं…", yourcode: "यह कोड 112 को बताएँ",
+    call: "112 पर कॉल करें", track: "लाइव स्थिति", firstaid: "प्राथमिक उपचार",
+    lawh: "क़ानून आपकी रक्षा करता है", law: "मदद करने पर आप पर कोई केस नहीं होगा (MV Act धारा 134A)। पुलिस या अस्पताल आपका नाम देने के लिए मजबूर नहीं कर सकते, और अस्पताल पैसे नहीं माँग सकता। गोल्डन ऑवर में घायल को अस्पताल पहुँचाने पर राहवीर योजना में ₹25,000 मिल सकते हैं।",
+    script: (c, lat, lon) => `"सड़क दुर्घटना। रक्षाराइड कोड ${c}। लोकेशन ${lat}, ${lon}।"`, hosp: (h, m) => `${h} को सूचना दे दी गई है (लगभग ${m} मिनट दूर)।` },
+};
+const $ = id => document.getElementById(id);
+let L = T.en, pos = null, photo = null, ans = { injured: "1", conscious: "", bleeding: "false" }, result = null;
+function paint() {
+  document.querySelectorAll("[data-t]").forEach(e => { if (typeof L[e.dataset.t] === "string") e.textContent = L[e.dataset.t]; });
+  $("gps").textContent = pos ? `${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} (±${Math.round(pos.acc)} m)` : (gpsErr ? L.nogps : L.locating);
+  document.querySelectorAll(".choice").forEach(c => c.querySelectorAll("button").forEach(b => b.classList.toggle("on", ans[c.dataset.q] === b.dataset.v)));
+  if (result) { $("code").textContent = result.code; $("script").textContent = L.script(result.code, pos.lat.toFixed(5), pos.lon.toFixed(5)); $("hospline").textContent = L.hosp(result.hospitalName, result.etaMin); }
+}
+let gpsErr = false;
+$("lang").onchange = e => { L = T[e.target.value]; paint(); };
+document.querySelectorAll(".choice button").forEach(b => b.onclick = () => { ans[b.parentNode.dataset.q] = b.dataset.v; paint(); });
+navigator.geolocation?.watchPosition(g => { pos = { lat: g.coords.latitude, lon: g.coords.longitude, acc: g.coords.accuracy }; $("send").disabled = false; paint(); },
+  () => { gpsErr = true; paint(); }, { enableHighAccuracy: true, maximumAge: 5000 });
+
+// Shrink the photo on the phone so it uploads on a weak rural connection (~60–150 KB).
+$("photo").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    photo = c.toDataURL("image/jpeg", 0.6); $("prev").src = photo; $("prev").hidden = false; URL.revokeObjectURL(img.src);
+  }; img.src = URL.createObjectURL(f);
+};
+
+$("send").onclick = async () => {
+  $("send").disabled = true; $("send").textContent = L.sending; $("err").textContent = "";
+  const body = { lat: pos.lat, lon: pos.lon, injured: ans.injured === "3" ? 3 : +ans.injured, conscious: ans.conscious === "" ? null : ans.conscious === "true", bleeding: ans.bleeding === "true", photo };
+  try {
+    const r = await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    result = await r.json();
+    $("form").hidden = true; $("done").hidden = false; $("track").href = `track.html?t=${result.token}`; paint();
+  } catch (e) {
+    $("err").textContent = "Could not send (" + e.message + "). Please call 112 now and read out the location above.";
+    $("send").disabled = false; $("send").textContent = L.send;
+  }
+};
+paint();
+</script>
+</body></html>

@@ -1,0 +1,8 @@
+{
+  "name": "raksharide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Crash detection, offline SOS, trauma-hospital routing, bystander help and a blackspot speed-warning loop for two-wheeler riders.",
+  "scripts": { "start": "node server/server.js", "test": "node --test tests/detector.test.js tests/triage.test.js tests/server.test.js tests/scan.test.js" },
+  "engines": { "node": ">=18" }
+}

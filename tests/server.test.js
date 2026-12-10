@@ -1,0 +1,64 @@
+const test = require("node:test"), assert = require("node:assert"), os = require("os"), path = require("path");
+process.env.GHC_STORE = path.join(os.tmpdir(), `ghc-test-${process.pid}.json`);
+const { createServer } = require("../server/server.js");
+const T = require("../lib/triage.js");
+
+test("API: profile → SOS → hospital accept → SMS fallback → risk", async () => {
+  const srv = createServer().listen(0); const base = `http://127.0.0.1:${srv.address().port}`;
+  const j = (p, body) => fetch(base + p, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(async r => ({ status: r.status, body: await r.json() }));
+  try {
+    const prof = await j("/api/profile", { name: "Test Rider", blood: "O+", contact: "9999999999" });
+    const pub = await j(`/api/profile/${prof.body.id}`);
+    assert.equal(pub.body.blood, "O+"); assert.equal(pub.body.contact, undefined, "QR page must not leak the phone number");
+
+    const sos = await j("/api/incidents", { lat: 20.3005, lon: 85.844, severity: "critical", riderId: prof.body.id, t: Date.now() });
+    assert.equal(sos.status, 201); assert.ok(sos.body.incident.hospitalName); assert.equal(sos.body.incident.patient.name, "Test Rider");
+    const dup = await j("/api/incidents", { lat: 20.3005, lon: 85.844, severity: "critical", riderId: prof.body.id, t: Date.now() });
+    assert.equal(dup.body.duplicate, true);
+
+    const ack = await j(`/api/incidents/${sos.body.incident.id}/ack`, { by: "AIIMS" });
+    assert.equal(ack.body.status, "accepted");
+
+    const sms = await j("/api/sms-inbound", { from: "+91", body: T.encodeSms({ lat: 20.05, lon: 85.83, t: Date.now(), severity: "serious" }) });
+    assert.equal(sms.status, 201); assert.equal(sms.body.incident.via, "sms");
+    assert.equal((await j("/api/incidents", { lat: "x" })).status, 400);
+
+    const risk = await j("/api/risk?lat=20.3005&lon=85.844&speed=70");
+    assert.ok(["high", "medium"].includes(risk.body.level)); assert.equal(risk.body.warn, true);
+    assert.ok((await j("/api/blackspots")).body.cells.length > 3);
+
+    // live tracking link, bystander, arrival, timeline, export
+    const tok = sos.body.incident.token;
+    const tr = await j(`/api/track/${tok}`);
+    assert.equal(tr.status, 200); assert.equal(tr.body.status, "accepted"); assert.equal(tr.body.riderId, undefined);
+    assert.equal((await j("/api/track/notarealtoken1")).status, 404);
+    assert.equal((await j(`/api/track/${tok}`, { lat: 20.31, lon: 85.85 })).status, 200);
+    const hb = await j(`/api/profile/${prof.body.id}/helping`, {});
+    assert.equal(hb.body.linked, true);
+    await j(`/api/incidents/${sos.body.incident.id}/arrived`, {});
+    const full = (await j(`/api/incidents/${sos.body.incident.id}`)).body;
+    assert.equal(full.status, "arrived"); assert.equal(full.bystanders, 1);
+    assert.deepEqual(full.timeline.map(e => e.what.split(" ")[0]), ["crash", "alert", "accepted", "a", "patient"]);
+    // bystander report: no app, no name; photo stored separately and served as JPEG
+    const jpeg = "data:image/jpeg;base64," + Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64");
+    const rep = await j("/api/reports", { lat: 20.18, lon: 85.64, injured: 2, conscious: false, bleeding: false, photo: jpeg });
+    assert.equal(rep.status, 201); assert.equal(rep.body.severity, "critical"); assert.match(rep.body.code, /^[0-9A-F]{6}$/);
+    const list = (await j("/api/incidents")).body.incidents;
+    const ri = list.find(i => i.token === rep.body.token);
+    assert.equal(ri.via, "bystander"); assert.equal(ri.hasPhoto, true); assert.equal(ri.notes, "unconscious"); assert.equal(ri.photo, undefined);
+    const img = await fetch(`${base}/api/incidents/${ri.id}/photo`);
+    assert.equal(img.headers.get("content-type"), "image/jpeg");
+    assert.equal((await j("/api/reports", { lat: 999, lon: 0 })).status, 400);
+    assert.equal((await j("/api/reports", { lat: 20, lon: 85, photo: "data:image/png;base64,AAAA" })).body.severity, "serious");
+    const crit = await j("/api/reports", { lat: 20.1, lon: 85.6, injured: 5 });
+    assert.equal(crit.body.severity, "critical");
+
+    const hz = await j("/api/hazards", { lat: 20.3, lon: 85.84, widthCm: 50, lengthCm: 60, depthCm: 6, severity: "medium", mode: "depth-model" });
+    assert.equal(hz.status, 201); assert.equal(hz.body.depthCm, 6);
+    assert.equal((await j("/api/hazards")).body.hazards[0].id, hz.body.id);
+    assert.equal((await j("/api/hazards", { lat: "no" })).status, 400);
+
+    const csv = await (await fetch(base + "/api/export/irad.csv")).text();
+    assert.match(csv.split("\n")[0], /^source_id,datetime_ist,latitude/); assert.ok(csv.includes(sos.body.incident.id));
+  } finally { srv.close(); }
+});

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan a pothole</title><link rel="stylesheet" href="app.css">
+<style>
+#stage{position:relative;width:100%;background:var(--ink);border:1.5px solid var(--ink);overflow:hidden;min-height:180px}
+#stage:empty::after{content:"camera"}
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.scenes button{flex-direction:column;align-items:flex-start;text-transform:none;letter-spacing:0;background:#fff;color:var(--ink);box-shadow:none;padding:10px;gap:6px;font-weight:600}
+.scenes button img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--ink)}
+.scenes button.on{box-shadow:3px 3px 0 var(--signal);background:var(--yellow)}
+#stage video,#stage canvas{width:100%;display:block}#gridOverlay{position:absolute;inset:0;pointer-events:none}
+#result{touch-action:none;cursor:crosshair}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.kv div{border-left:3px solid var(--ink);padding:2px 0 2px 12px}.kv span{font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase}.kv b{display:block;font:700 30px/1.1 var(--mono);letter-spacing:-.03em}
+input[type=range]{padding:0}
+</style></head>
+<body>
+<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road hazard scan</span><nav><a href="/">Ride</a><a href="report.html">Report crash</a><a href="scan.html" class="on">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
+<main>
+  <div class="card">
+    <p class="mute" style="margin-top:0">Stand at the edge of the road, out of traffic. Hold the phone at chest height and tilt it down until the pothole sits on the green grid. Each grid square is <b>25 cm × 25 cm</b> on the road.</p>
+    <div id="stage"><video id="video" playsinline muted hidden></video><canvas id="gridOverlay"></canvas><canvas id="result" hidden></canvas></div>
+    <div class="row" style="margin-top:10px">
+      <button id="camBtn">📷 Open camera</button>
+      <button id="snapBtn" class="red" hidden>Scan</button>
+      <label class="btn ghost" style="margin:0">Upload photo<input type="file" accept="image/*" id="file" hidden></label>
+      <button id="demoBtn" class="ghost" hidden>Demo</button>
+    </div>
+    <label style="margin-top:16px">Or try a sample scene (computer-generated, Tamil Nadu roads)</label>
+    <div class="scenes" id="scenes"></div>
+    <p class="mute" id="status"></p>
+  </div>
+
+  <div class="card">
+    <h2 data-n="01">Camera setup</h2>
+    <div class="grid">
+      <div><label>Phone height above road: <b id="hV"></b> m</label><input type="range" id="h" min="0.8" max="1.8" step="0.05" value="1.3"></div>
+      <div><label>Tilt below horizon: <b id="pV"></b>° <span id="pSrc" class="mute"></span></label><input type="range" id="pitch" min="15" max="85" step="1" value="50"></div>
+      <div><label>Camera vertical field of view: <b id="fV"></b>°</label><input type="range" id="fov" min="40" max="80" step="1" value="60"></div>
+    </div>
+  </div>
+
+  <div class="card" id="out" hidden>
+    <h2 data-n="02">Result <span id="sev" class="pill"></span></h2>
+    <div class="kv">
+      <div><span class="mute">Width</span><b id="oW">–</b></div><div><span class="mute">Length</span><b id="oL">–</b></div>
+      <div><span class="mute">Depth (approx.)</span><b id="oD">–</b></div><div><span class="mute">Distance from you</span><b id="oZ">–</b></div>
+    </div>
+    <p class="mute" id="note"></p>
+    <div class="row"><button id="send" class="green">Submit with report</button><button id="redo" class="ghost">Scan again</button></div>
+    <p id="sent" class="mute"></p>
+  </div>
+</main>
+
+<script src="/lib/scan.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const AW = 160;                    // analysis width (px); the depth map is resampled to this
+let stream = null, sensorPitch = null, lastImg = null, lastDisp = null, analysis = null, manualBox = null, pos = null, dragging = null;
+
+// ---------- settings ----------
+const cam = (W, H) => GHScan.camera({ W, H, heightM: +$("h").value, pitchDeg: +$("pitch").value, vfovDeg: +$("fov").value });
+function syncLabels() { $("hV").textContent = (+$("h").value).toFixed(2); $("pV").textContent = $("pitch").value; $("fV").textContent = $("fov").value; }
+["h", "pitch", "fov"].forEach(id => $(id).oninput = () => { syncLabels(); if (id === "pitch") $("pSrc").textContent = "(manual)"; if (lastImg) rerun(); });
+syncLabels();
+// Phone tilt sensor: beta = 90° upright, 0° flat. Pitch below horizon = 90 − beta.
+window.addEventListener("deviceorientation", e => {
+  if (e.beta == null) return; sensorPitch = Math.max(15, Math.min(85, 90 - e.beta));
+  if ($("pSrc").textContent !== "(manual)") { $("pitch").value = Math.round(sensorPitch); $("pSrc").textContent = "(from tilt sensor)"; syncLabels(); }
+});
+navigator.geolocation?.watchPosition(g => { pos = { lat: g.coords.latitude, lon: g.coords.longitude }; }, () => {}, { enableHighAccuracy: true });
+
+// ---------- live camera with the grid overlay ----------
+$("camBtn").onclick = async () => {
+  if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) { try { await DeviceOrientationEvent.requestPermission(); } catch {} }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+    const v = $("video"); v.srcObject = stream; v.hidden = false; $("result").hidden = true; await v.play();
+    $("snapBtn").hidden = false; $("out").hidden = true; liveGrid();
+  } catch (e) { status("Camera not available: " + e.message + ". Use Upload photo instead."); }
+};
+function liveGrid() {
+  const v = $("video"), o = $("gridOverlay");
+  if (!stream) { o.getContext("2d").clearRect(0, 0, o.width, o.height); return; }
+  o.width = v.videoWidth || 640; o.height = v.videoHeight || 480;
+  const x = o.getContext("2d"); x.clearRect(0, 0, o.width, o.height); drawGrid(x, cam(o.width, o.height), 0.55);
+  requestAnimationFrame(liveGrid);
+}
+$("snapBtn").onclick = () => {
+  const v = $("video"), c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0); stopCam(); scanImage(c);
+};
+function stopCam() { stream?.getTracks().forEach(t => t.stop()); stream = null; $("video").hidden = true; $("snapBtn").hidden = true; }
+$("file").onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { stopCam(); scanImage(im); URL.revokeObjectURL(im.src); }; im.src = URL.createObjectURL(f); };
+$("redo").onclick = () => { $("out").hidden = true; $("result").hidden = true; lastImg = null; $("camBtn").click(); };
+
+// ---------- depth model (runs in the browser; downloaded once, ~27 MB, then cached) ----------
+let estimator = null, modelFailed = false;
+async function loadModel() {
+  if (estimator || modelFailed) return estimator;
+  try {
+    status("Loading the depth model (first time only)…");
+    const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
+    estimator = await pipeline("depth-estimation", "onnx-community/depth-anything-v2-small", {
+      progress_callback: p => { if (p.status === "progress" && p.progress) status(`Loading the depth model… ${Math.round(p.progress)}%`); },
+    });
+    return estimator;
+  } catch (e) { modelFailed = true; console.warn(e); return null; }
+}
+
+async function scanImage(img, presetDisp = null) {
+  const W = img.width || img.videoWidth, H = img.height || img.videoHeight;
+  const base = document.createElement("canvas"); base.width = W; base.height = H; base.getContext("2d").drawImage(img, 0, 0, W, H);
+  lastImg = base; manualBox = null; analysis = null; window.__sample = !!presetDisp;
+  const ah = Math.round(AW * H / W);
+  if (presetDisp) lastDisp = presetDisp;
+  else {
+    lastDisp = null;
+    const est = await loadModel();
+    if (est) {
+      status("Estimating depth…");
+      const out = await est(base.toDataURL("image/jpeg", 0.9));
+      const dimg = out.depth;   // RawImage, 1 channel, relative disparity (bigger = closer)
+      const small = document.createElement("canvas"); small.width = AW; small.height = ah;
+      const tmp = document.createElement("canvas"); tmp.width = dimg.width; tmp.height = dimg.height;
+      const id = new ImageData(dimg.width, dimg.height);
+      for (let i = 0; i < dimg.width * dimg.height; i++) { const v = dimg.data[i * dimg.channels]; id.data.set([v, v, v, 255], i * 4); }
+      tmp.getContext("2d").putImageData(id, 0, 0);
+      small.getContext("2d").drawImage(tmp, 0, 0, AW, ah);
+      const px = small.getContext("2d").getImageData(0, 0, AW, ah).data;
+      lastDisp = new Float32Array(AW * ah); for (let i = 0; i < AW * ah; i++) lastDisp[i] = px[i * 4] / 255;
+    }
+  }
+  rerun();
+}
+
+function rerun(tap = null) {
+  const W = lastImg.width, H = lastImg.height, ah = Math.round(AW * H / W), k = W / AW;
+  if (lastDisp) {
+    analysis = GHScan.analyze(lastDisp, cam(AW, ah), { tap: tap ? { x: tap.x / k, y: tap.y / k } : null });
+    if (analysis.error) status(analysis.error);
+    else status(analysis.best ? "Pothole found. Tap a different dark patch to measure that one instead." : "No pothole found on the grid. Drag a box around it to measure it by hand.");
+  } else status("Depth model unavailable (offline?). Drag a box around the pothole to measure its size; depth will not be estimated.");
+  draw();
+}
+
+// ---------- drawing ----------
+function drawGrid(x, c, alpha = 0.7) {
+  x.save(); x.strokeStyle = `rgba(46,204,113,${alpha})`; x.lineWidth = Math.max(1, c.W / 500);
+  for (const l of GHScan.gridLines(c)) { x.beginPath(); l.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke(); }
+  x.restore();
+}
+function cellPoly(c, X, Z, s = 0.25) { return [[X, Z], [X + s, Z], [X + s, Z + s], [X, Z + s]].map(([a, b]) => GHScan.groundToPixel(c, a, b)); }
+
+function draw() {
+  const r = $("result"), W = lastImg.width, H = lastImg.height, x = r.getContext("2d");
+  r.width = W; r.height = H; r.hidden = false; $("gridOverlay").getContext("2d").clearRect(0, 0, 9999, 9999);
+  x.drawImage(lastImg, 0, 0);
+  const c = cam(W, H); drawGrid(x, c);
+  let m = null;
+  if (analysis?.best) {
+    // Light up every 25 cm grid cell the pothole touches, brighter where deeper.
+    const ah = Math.round(AW * H / W), ac = cam(AW, ah), b = analysis.best, cells = new Map();
+    for (let i = 0; i < analysis.labels.length; i++) if (analysis.labels[i] === b.id) {
+      const g = GHScan.pixelToGround(ac, (i % AW) + 0.5, Math.floor(i / AW) + 0.5); if (!g) continue;
+      const key = `${Math.floor(g.X / 0.25)}:${Math.floor(g.Z / 0.25)}`; cells.set(key, Math.max(cells.get(key) || 0, analysis.depth[i]));
+    }
+    for (const [key, d] of cells) {
+      const [cx, cz] = key.split(":").map(Number), poly = cellPoly(c, cx * 0.25, cz * 0.25);
+      if (poly.some(p => !p)) continue;
+      x.beginPath(); poly.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.closePath();
+      x.fillStyle = `rgba(46,204,113,${Math.min(0.75, 0.2 + d / 12)})`; x.fill();
+      x.strokeStyle = "#2ecc71"; x.lineWidth = Math.max(2, W / 300); x.stroke();
+    }
+    const k = W / AW, [x0, y0, x1, y1] = b.bbox;
+    label(x, `≈ ${b.widthCm} × ${b.lengthCm} cm · depth ≈ ${b.maxDepthCm} cm`, x0 * k, y0 * k - 10, W);
+    m = { ...b, mode: window.__sample ? "sample" : "depth-model" };
+  } else if (manualBox) {
+    const [x0, y0, x1, y1] = manualBox;
+    x.strokeStyle = "#2ecc71"; x.lineWidth = Math.max(2, W / 300); x.fillStyle = "rgba(46,204,113,.3)";
+    x.fillRect(x0, y0, x1 - x0, y1 - y0); x.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    const mm = GHScan.measureBox(c, manualBox);
+    if (mm) { m = { ...mm, maxDepthCm: null, mode: "manual" }; label(x, `≈ ${mm.widthCm} × ${mm.lengthCm} cm`, x0, y0 - 10, W); }
+  }
+  show(m);
+}
+function label(x, t, px, py, W) {
+  x.font = `bold ${Math.round(W / 32)}px system-ui`; const tw = x.measureText(t).width, hgt = W / 26;
+  px = Math.max(4, Math.min(px, W - tw - 16)); py = Math.max(hgt + 4, py);
+  x.fillStyle = "rgba(0,0,0,.75)"; x.fillRect(px - 6, py - hgt, tw + 12, hgt + 8); x.fillStyle = "#2ecc71"; x.fillText(t, px, py);
+}
+let current = null;
+function show(m) {
+  current = m; $("out").hidden = !m; if (!m) return;
+  $("oW").textContent = m.widthCm + " cm"; $("oL").textContent = m.lengthCm + " cm";
+  $("oD").textContent = m.maxDepthCm != null ? `≈ ${m.maxDepthCm} cm` : "not estimated"; $("oZ").textContent = m.distanceM + " m";
+  const sev = m.maxDepthCm != null ? GHScan.band(m) : (m.widthCm >= 40 ? "medium" : "low");
+  current.severity = sev; $("sev").className = "pill " + sev; $("sev").textContent = sev;
+  $("note").textContent = m.mode === "sample"
+    ? "Sample scene: depth comes from the scene's built-in depth data. With a real photo, the on-device AI model (Depth Anything V2) supplies it, calibrated with the phone's height and tilt (±50 %)."
+    : m.mode === "depth-model"
+    ? "Depth is estimated by an on-device AI model, calibrated to the road using the phone's height and tilt. Treat it as ±50 %. Size is more reliable (±15 %)."
+    : "Measured from the ground grid. Size is ±15 % if the height and tilt are right.";
+  $("sent").textContent = "";
+}
+
+// Tap = choose another pothole. Drag = draw a box by hand.
+const toImg = e => { const r = $("result").getBoundingClientRect(), k = lastImg.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
+$("result").onpointerdown = e => { dragging = { a: toImg(e), moved: false }; };
+$("result").onpointermove = e => { if (!dragging) return; const b = toImg(e); if (Math.hypot(b.x - dragging.a.x, b.y - dragging.a.y) > 12) { dragging.moved = true; analysis = analysis && { ...analysis, best: null }; manualBox = [Math.min(dragging.a.x, b.x), Math.min(dragging.a.y, b.y), Math.max(dragging.a.x, b.x), Math.max(dragging.a.y, b.y)]; draw(); } };
+$("result").onpointerup = e => { if (dragging && !dragging.moved && lastDisp) { manualBox = null; rerun(dragging.a); } dragging = null; };
+
+// ---------- submit ----------
+$("send").onclick = async () => {
+  if (!current) return;
+  const r = $("result"), k = Math.min(1, 900 / r.width), c = document.createElement("canvas");
+  c.width = r.width * k; c.height = r.height * k; c.getContext("2d").drawImage(r, 0, 0, c.width, c.height);
+  const p = pos || { lat: 20.3005, lon: 85.8440 };
+  try {
+    const res = await fetch("/api/hazards", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "pothole", lat: p.lat, lon: p.lon, widthCm: current.widthCm, lengthCm: current.lengthCm, depthCm: current.maxDepthCm, severity: current.severity, mode: current.mode, photo: c.toDataURL("image/jpeg", 0.6) }) });
+    const j = await res.json(); if (!res.ok) throw new Error(j.error);
+    $("sent").textContent = `Submitted (ref ${j.id}${pos ? "" : ", demo location"}). It is on the risk map and in the export for the road authority.`;
+    $("send").disabled = true; setTimeout(() => $("send").disabled = false, 3000);
+  } catch (e) { $("sent").textContent = "Could not submit: " + e.message; }
+};
+
+// ---------- computer-generated Tamil Nadu road scenes (stand-ins until real photos are added) ----------
+// Each scene is rendered from a ground model, and its disparity map comes from the SAME pothole shape,
+// so the scan pipeline can be shown end to end. These are not photographs.
+const hash = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const fbm = (x, y, o = 4) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * vnoise(x * f, y * f); a *= 0.5; f *= 2.03; } return s; };
+
+const SCENES = {
+  chennai: { name: "Chennai · OMR service road", pitch: 38, holes: [{ cx: 0.15, cz: 2.4, rx: 0.32, rz: 0.4, d: 6, wet: true, seed: 3 }],
+    road: { half: 2.6, tone: 78, centre: "dash", edge: "kerb", shoulder: "pavement" }, sky: "city" },
+  nh16: { name: "NH-16 · Chennai outskirts", pitch: 34, holes: [{ cx: -0.2, cz: 2.9, rx: 0.45, rz: 0.55, d: 9, wet: false, seed: 7 }],
+    road: { half: 1.9, tone: 66, centre: "none", edge: "yellow", shoulder: "laterite" }, sky: "palms" },
+  village: { name: "Village road · Madurai district", pitch: 42, holes: [{ cx: 0.35, cz: 2.0, rx: 0.22, rz: 0.26, d: 4, wet: false, seed: 11 }, { cx: -0.55, cz: 3.3, rx: 0.18, rz: 0.22, d: 3.5, wet: true, seed: 5 }],
+    road: { half: 1.5, tone: 92, centre: "none", edge: "none", shoulder: "laterite", patchy: true }, sky: "palms" },
+};
+// Irregular pothole: radius wobbles with angle; bowl-shaped depth.
+function holeDepth(h, X, Z) {
+  const dx = (X - h.cx) / h.rx, dz = (Z - h.cz) / h.rz, ang = Math.atan2(dz, dx);
+  const wob = 1 + 0.22 * (vnoise(Math.cos(ang) * 2 + h.seed, Math.sin(ang) * 2) - 0.5) * 2 + 0.08 * Math.sin(ang * 5 + h.seed);
+  const e = (dx * dx + dz * dz) / (wob * wob);
+  return { e, dep: e < 1 ? h.d * (1 - e * e * 0.7) : 0 };
+}
+function renderScene(key, W, H) {
+  const sc = SCENES[key], c = GHScan.camera({ W, H, heightM: 1.3, pitchDeg: sc.pitch, vfovDeg: 60 });
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), img = x.createImageData(W, H), R = sc.road;
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+    const g = GHScan.pixelToGround(c, xx, y), i = (y * W + xx) * 4;
+    if (!g || g.Z > 60) { const t = y / H; img.data.set([196 - t * 60, 214 - t * 50, 228 - t * 30, 255], i); continue; }
+    const X = g.X, Z = g.Z, fade = Math.min(1, Z / 45);
+    let r, gg, b;
+    const ax = Math.abs(X);
+    if (ax > R.half) {                                       // shoulder
+      if (R.shoulder === "pavement") { const tile = (Math.floor(X / 0.3) + Math.floor(Z / 0.3)) & 1; const n = fbm(X * 6, Z * 6) * 30; r = 150 + n - tile * 12; gg = 142 + n - tile * 12; b = 132 + n - tile * 12; }
+      else { const n = fbm(X * 3, Z * 3) * 50, peb = hash(Math.floor(X * 60), Math.floor(Z * 60)) > 0.93 ? 40 : 0; r = 160 + n + peb; gg = 92 + n * 0.6 + peb; b = 60 + n * 0.4 + peb; }
+      if (R.edge === "kerb" && ax < R.half + 0.18) { const band = Math.floor(Z / 0.5) & 1; r = gg = b = band ? 235 : 25; if (band) b = 40, gg = 200; }
+    } else {                                                 // asphalt
+      const n = (fbm(X * 4, Z * 4) - 0.5) * 26 + (fbm(X * 40, Z * 40, 2) - 0.5) * 34;
+      const agg = hash(Math.floor(X * 220), Math.floor(Z * 220)); const speck = agg > 0.96 ? 38 : agg < 0.03 ? -22 : 0;
+      const track = Math.exp(-(((ax - 0.75) / 0.18) ** 2)) * -10;                    // darker tyre tracks
+      let v = R.tone + n + speck + track;
+      if (R.patchy) { const pt = fbm(X * 1.2 + 9, Z * 1.2); if (pt > 0.58) v += 18 + (fbm(X * 30, Z * 30) - 0.5) * 40; }   // old patch repairs / thin seal
+      r = v; gg = v * 0.99; b = v * 0.97;
+      if (R.edge === "yellow" && ax > R.half - 0.17 && ax < R.half - 0.05 && fbm(X * 20, Z * 3) > 0.3) { r = 220; gg = 175; b = 40; }
+      if (R.centre === "dash" && Math.abs(X + 1.0) < 0.06 && (Z % 3) < 1.5 && fbm(X * 25, Z * 25) > 0.28) { r = gg = b = 215; }
+      // cracks: thin dark ridges of noise
+      const cr = Math.abs(fbm(X * 2.2 + 4, Z * 2.2) - 0.5); if (cr < 0.005) { r *= 0.62; gg *= 0.62; b *= 0.62; }
+    }
+    for (const h of sc.holes) {
+      const { e, dep } = holeDepth(h, X, Z);
+      if (e < 1) {
+        const grit = hash(Math.floor(X * 160), Math.floor(Z * 160)), sh = (Z - h.cz) / h.rz;   // near wall in shadow
+        let v = 42 + (1 - e) * 10 + grit * 30 + (sh < -0.4 ? -12 : 0);
+        r = v * 1.05; gg = v * 0.95; b = v * 0.88;
+        if (h.wet && e < 0.55) { const t = 1 - e / 0.55; r = r * (1 - t) + 120 * t; gg = gg * (1 - t) + 128 * t; b = b * (1 - t) + 135 * t; }
+      } else if (e < 1.25) {                                   // broken, lighter crumbling rim
+        const k = hash(Math.floor(X * 90), Math.floor(Z * 90)); if (k > 0.45) { r += 22; gg += 20; b += 16; }
+      }
+    }
+    // atmospheric fade toward the horizon
+    r = r * (1 - fade * 0.5) + 190 * fade * 0.5; gg = gg * (1 - fade * 0.5) + 200 * fade * 0.5; b = b * (1 - fade * 0.5) + 205 * fade * 0.5;
+    img.data.set([r, gg, b, 255], i);
+  }
+  x.putImageData(img, 0, 0);
+  // horizon silhouettes
+  const hz = GHScan.groundToPixel(c, 0, 400); const hy = hz ? hz.y : -1;
+  if (hy > 0) {
+    x.fillStyle = "rgba(55,70,55,.85)";
+    if (sc.sky === "palms") for (let k = 0; k < 14; k++) {
+      const px = hash(k, 3) * W, ph = H * (0.05 + hash(k, 9) * 0.07), top = hy - ph;
+      x.fillRect(px, top, Math.max(2, W / 400), ph);
+      for (let f = 0; f < 7; f++) { const a = f / 7 * Math.PI * 2; x.beginPath(); x.moveTo(px, top); x.quadraticCurveTo(px + Math.cos(a) * ph * 0.35, top - ph * 0.12, px + Math.cos(a) * ph * 0.42, top + Math.abs(Math.sin(a)) * ph * 0.18); x.lineWidth = W / 300; x.strokeStyle = "rgba(55,70,55,.85)"; x.stroke(); }
+    } else for (let k = 0; k < 18; k++) { const bw = W * (0.04 + hash(k, 1) * 0.06), bh = H * (0.03 + hash(k, 2) * 0.12), px = hash(k, 7) * W; x.fillStyle = `rgba(${90 + k * 3},${92 + k * 2},${100},.9)`; x.fillRect(px, hy - bh, bw, bh); }
+  }
+  x.fillStyle = "rgba(18,18,18,.55)"; x.fillRect(0, H - 26, W, 26);
+  x.fillStyle = "#fff"; x.font = `600 ${Math.round(H / 48)}px Mono, monospace`; x.fillText("COMPUTER-GENERATED SAMPLE · " + sc.name.toUpperCase(), 10, H - 9);
+  return { cv, cam: c, sc };
+}
+function sceneDisparity(key, w, h) {
+  const sc = SCENES[key], c = GHScan.camera({ W: w, H: h, heightM: 1.3, pitchDeg: sc.pitch, vfovDeg: 60 }), d = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = GHScan.pixelToGround(c, x + 0.5, y + 0.5);
+    if (!p || p.Z > 60) { d[y * w + x] = 0.16; continue; }
+    let dep = 0; for (const hl of sc.holes) dep = Math.max(dep, holeDepth(hl, p.X, p.Z).dep);
+    d[y * w + x] = 2.2 / (p.z * (1 + dep / 100 / 1.3)) + 0.15 + (Math.random() - 0.5) * 0.004;
+  }
+  return d;
+}
+function runScene(key) {
+  stopCam(); $("pSrc").textContent = "(manual)"; $("pitch").value = SCENES[key].pitch; $("h").value = 1.3; $("fov").value = 60; syncLabels();
+  document.querySelectorAll(".scenes button").forEach(b => b.classList.toggle("on", b.dataset.scene === key));
+  const { cv } = renderScene(key, 960, 720);
+  status(`Computer-generated sample scene: ${SCENES[key].name}. Scanning…`);
+  scanImage(cv, sceneDisparity(key, AW, Math.round(AW * 720 / 960)));
+}
+$("demoBtn").onclick = () => runScene("chennai");
+(function thumbs() {
+  const box = $("scenes"); if (!box) return;
+  for (const k of Object.keys(SCENES)) {
+    const b = document.createElement("button"); b.dataset.scene = k; b.onclick = () => runScene(k);
+    const im = new Image(); im.src = renderScene(k, 240, 180).cv.toDataURL("image/jpeg", 0.8);
+    b.append(im, Object.assign(document.createElement("span"), { textContent: SCENES[k].name })); box.append(b);
+  }
+})();
+window.runScene = runScene;
+function status(t) { $("status").textContent = t; }
+</script>
+</body></html>

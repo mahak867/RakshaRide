@@ -1,0 +1,11 @@
+{
+  "_note": "Demo list. Names are real hospitals around Bhubaneswar, Cuttack, Khordha and Puri, but coordinates are approximate and traumaLevel / cashless / icuBeds are ILLUSTRATIVE. Verify every value against the Odisha health directory and the empanelled list of the Cashless Treatment Scheme 2025 before any pilot.",
+  "hospitals": [
+    { "id": "aiims-bbsr", "name": "AIIMS Bhubaneswar", "lat": 20.2316, "lon": 85.7766, "traumaLevel": 1, "cashless": true, "phone": "+91-00000-00001", "icuBeds": 6 },
+    { "id": "scb-ctc", "name": "SCB Medical College & Hospital, Cuttack", "lat": 20.4745, "lon": 85.8916, "traumaLevel": 1, "cashless": true, "phone": "+91-00000-00002", "icuBeds": 4 },
+    { "id": "capital-bbsr", "name": "Capital Hospital, Bhubaneswar", "lat": 20.2645, "lon": 85.8195, "traumaLevel": 2, "cashless": true, "phone": "+91-00000-00003", "icuBeds": 3 },
+    { "id": "kims-bbsr", "name": "KIMS Hospital, Bhubaneswar", "lat": 20.3530, "lon": 85.8124, "traumaLevel": 2, "cashless": false, "phone": "+91-00000-00004", "icuBeds": 5 },
+    { "id": "dhh-khordha", "name": "District HQ Hospital, Khordha", "lat": 20.1830, "lon": 85.6190, "traumaLevel": 3, "cashless": true, "phone": "+91-00000-00005", "icuBeds": 1 },
+    { "id": "dhh-puri", "name": "District HQ Hospital, Puri", "lat": 19.8090, "lon": 85.8270, "traumaLevel": 3, "cashless": true, "phone": "+91-00000-00006", "icuBeds": 1 }
+  ]
+}
