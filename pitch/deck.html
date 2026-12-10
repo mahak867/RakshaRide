@@ -36,107 +36,160 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
 .bars div{width:170px;background:var(--ink);position:relative}.bars div:last-child{background:var(--signal)}
 .bars span{position:absolute;top:-58px;left:0;right:0;text-align:center;font:700 40px var(--mono)}
 .bars b{position:absolute;bottom:-46px;left:0;right:0;text-align:center;font:700 24px var(--mono);color:var(--ink-3)}
+.tbl{width:100%;border-collapse:collapse;margin-top:34px;font:500 27px/1.3 var(--sans)}
+.tbl th{font:700 19px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-align:left;color:var(--ink-3);padding:0 20px 14px;border-bottom:3px solid var(--ink)}
+.tbl td{padding:20px;border-bottom:2px solid rgba(18,18,18,.14);vertical-align:top}
+.tbl td:first-child{font-weight:800;width:18%}.tbl td:nth-child(2){color:var(--ink-3);width:34%}.tbl td:last-child{font-weight:600}
+.tbl td:last-child b{color:var(--signal-ink)}
+.chip{display:inline-block;font:700 20px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;border:3px solid currentColor}
+.mini li{font:500 27px/1.45 var(--sans);margin-bottom:8px}
+.stat3 .num{font-size:120px}
+@media print{@page{size:1920px 1080px;margin:0}html,body{background:none}.slide{margin:0;break-after:page}}
 </style></head>
 <body>
 
 <!-- 1 title -->
 <section class="slide dark" data-s="1">
   <div style="display:flex;align-items:center;gap:20px;font:800 30px var(--sans);letter-spacing:.16em;text-transform:uppercase"><span class="mark" style="width:46px;height:46px"></span>Raksha<span style="color:var(--signal);margin-left:-14px">Ride</span></div>
-  <h1 style="font-size:150px;margin-top:150px">Ride.<br>If you fall,<br><span style="color:var(--signal)">help finds you.</span></h1>
-  <p class="lead">Road Safety Hackathon 2027 · Challenge 3: emergency care that saves crash victims — with Challenges 1 and 2 built in.</p>
+  <h1 style="font-size:150px;margin-top:130px">Ride.<br>If you fall,<br><span style="color:var(--signal)">help finds you.</span></h1>
+  <p class="lead">Crash detection that alerts a hospital able to treat you, even with no mobile data, and lets any bystander raise the alarm.</p>
+  <div style="margin-top:46px;display:flex;gap:18px"><span class="chip" style="color:var(--yellow)">Theme 03 · Emergency care</span><span class="chip" style="color:var(--paper)">Two-wheeler riders</span><span class="chip" style="color:var(--signal)">Working proof of concept</span></div>
   <div class="hazard" style="position:absolute;left:0;right:0;bottom:0"></div>
 </section>
 
-<!-- 2 problem -->
+<!-- 2 novelty -->
 <section class="slide" data-s="2">
-  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">01 / The problem</span></div>
-  <div class="cols" style="grid-template-columns:1.1fr 1fr;margin-top:60px;align-items:end">
-    <div>
-      <div class="eyebrow">India · 2024</div>
-      <div class="num">1,77,175</div><div class="k" style="margin-top:14px">people killed on roads</div>
-      <p class="lead" style="margin-top:44px"><b style="color:var(--ink)">46%</b> were on two-wheelers. <b style="color:var(--ink)">71%</b> of deaths were in rural areas.</p>
-    </div>
-    <div>
-      <div class="eyebrow">Odisha road deaths</div>
-      <div class="bars"><div style="height:310px"><span>5,739</span><b>2023</b></div><div style="height:332px"><span>6,142</span><b>2024</b></div><div style="height:350px"><span>6,483</span><b>2025</b></div></div>
-      <p class="lead" style="margin-top:80px">≈ <b style="color:var(--ink)">18 a day</b> — and rising.</p>
-    </div>
-  </div>
-  <div class="src">Sources: MoRTH Road Accidents in India 2024 (via PolicyEdge); NCRB 2024; Odisha Transport Minister, Assembly replies (ThePrint, Orissa Post).</div>
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">01 / What is new</span></div>
+  <h2 style="margin-top:60px">Crash detection exists.<br>Getting the victim to the right bed doesn't.</h2>
+  <table class="tbl">
+    <tr><th></th><th>Today</th><th>RakshaRide</th></tr>
+    <tr><td>Who is told</td><td>Phone crash detection (Google, Apple) texts a family contact</td><td>The <b>hospital able to treat you</b>: trauma level 1–2 for a critical case, cashless scheme preferred</td></tr>
+    <tr><td>No data</td><td>Alert fails or waits</td><td>A <b>160-character SMS code</b> that the server decodes into a full alert</td></tr>
+    <tr><td>Victim has no app</td><td>Nothing happens until someone calls and explains</td><td><b>3-tap bystander report</b>, no app or name, with GPS and a code to read to 112</td></tr>
+    <tr><td>Phone smashed</td><td>Alert lost</td><td><b>₹625 ESP32 unit</b> on the frame: siren, then it sends the SOS itself</td></tr>
+    <tr><td>The data</td><td>Stays in a WhatsApp group</td><td><b>iRAD-format export</b> into Odisha's IIT Madras dashboard</td></tr>
+  </table>
 </section>
 
-<!-- 3 the gap -->
+<!-- 3 problem -->
 <section class="slide orange" data-s="3">
-  <div class="eyebrow">The missing minutes</div>
-  <h2 style="font-size:96px;max-width:1500px">Victims don't only die on impact.<br>They die waiting.</h2>
-  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:70px">
-    <div><div class="num" style="font-size:150px">37<span style="font-size:60px"> min</span></div><p class="lead" style="color:#fff">for a 112 control room to locate a highway caller in a drill</p></div>
-    <div><div class="num" style="font-size:150px">3/4</div><p class="lead" style="color:#fff">bystanders hesitate to help — fear of police and hospitals</p></div>
-    <div><div class="num" style="font-size:150px">84%</div><p class="lead" style="color:#fff">don't know the Good Samaritan law protects them</p></div>
+  <div class="eyebrow">The problem · evidence</div>
+  <h2 style="font-size:92px;max-width:1600px">Riders don't only die on impact.<br>They die waiting.</h2>
+  <div class="cols stat3" style="grid-template-columns:repeat(4,1fr);margin-top:60px">
+    <div><div class="num">46%</div><p class="lead" style="color:#fff">of India's road deaths are two-wheeler riders; 71% are on rural roads (2024)</p></div>
+    <div><div class="num">36.3</div><p class="lead" style="color:#fff">deaths per 100 crashes, up from 21.6 in 2005</p></div>
+    <div><div class="num">37<span style="font-size:50px">min</span></div><p class="lead" style="color:#fff">for a 112 control room to locate a highway caller in a drill</p></div>
+    <div><div class="num">74%</div><p class="lead" style="color:#fff">of bystanders would not help; 84% don't know the law protects them</p></div>
   </div>
-  <div class="src" style="color:rgba(255,255,255,.75)">Sources: ThePrint "India's missing minutes of emergency care"; SaveLIFE Foundation survey; Deccan Herald.</div>
+  <p class="lead" style="color:#fff;margin-top:50px">Odisha: <b>6,483</b> road deaths in 2025, about 18 a day. Rural 108 target: 35 min, and 45–60 min in KBK districts.</p>
+  <div class="src" style="color:rgba(255,255,255,.75)">Sources: MoRTH Road Accidents in India 2024; organiser brief; ThePrint "India's missing minutes"; SaveLIFE Foundation; Odisha Assembly replies.</div>
 </section>
 
 <!-- 4 solution -->
 <section class="slide" data-s="4">
   <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">02 / The solution</span></div>
-  <div class="eyebrow" style="margin-top:50px">One chain, four links</div>
-  <h2>Close the golden hour.</h2>
+  <div class="eyebrow" style="margin-top:50px">One chain · four users</div>
+  <h2>Detect. Alert. Route. Hand over.</h2>
   <div class="chain">
-    <div class="box"><div class="step">01</div><div class="t">Detect</div><p>Two-stage crash detection on the rider's phone. Pothole, dropped phone and hard braking are rejected.</p></div>
-    <div class="box"><div class="step">02</div><div class="t">Alert</div><p>20-second "I'm OK" check, then 112 + hospital + family. SMS fallback with no data.</p></div>
-    <div class="box"><div class="step">03</div><div class="t">Route</div><p>Nearest trauma-capable, cashless hospital — pre-alerted with blood group and ETA.</p></div>
-    <div class="box"><div class="step">04</div><div class="t">Prevent</div><p>Crashes, near-misses and potholes feed a blackspot map and speed warnings.</p></div>
+    <div class="box"><div class="step">Rider</div><div class="t">Detect</div><p>Two-stage check on the phone: impact while moving, then lying still. Potholes, drops and hard braking are rejected. 20 s "I'm OK" countdown.</p></div>
+    <div class="box"><div class="step">Network</div><div class="t">Alert</div><p>Data, or a 160-character SMS code with no data. Live tracking link. 112 first, 108 as backup, with a spoken summary for the operator.</p></div>
+    <div class="box"><div class="step">Hospital</div><div class="t">Route</div><p>The nearest trauma-capable hospital, pre-alerted with blood group and ETA. Golden-hour clock; Accept → Arrived → Close.</p></div>
+    <div class="box"><div class="step">Bystander</div><div class="t">Report</div><p>Helmet or signboard QR code: 3 taps, no app. Shows their s.134A protection and the ₹25,000 Rahveer award.</p></div>
   </div>
-  <p class="lead" style="margin-top:50px">Plus a <b style="color:var(--ink)">one-tap bystander page</b> — for the victims who never installed anything.</p>
+  <p class="lead" style="margin-top:44px">Every crash, near-miss and pothole also feeds a <b style="color:var(--ink)">blackspot risk map and speed warnings</b>.</p>
 </section>
 
-<!-- 5 demo divider -->
-<section class="slide dark" data-s="5">
-  <div class="eyebrow">Live demo</div>
-  <h1 style="margin-top:300px">It works today.</h1>
-  <p class="lead">Rider crash → hospital pre-alert → bystander report → live tracking → road scan → risk map.</p>
-  <div class="hazard" style="position:absolute;left:0;right:0;bottom:0"></div>
+<!-- 5 hardware -->
+<section class="slide" data-s="5">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">03 / The ₹625 crash unit</span></div>
+  <div class="cols" style="grid-template-columns:1fr 1.05fr;margin-top:60px;align-items:start">
+    <div>
+      <div class="eyebrow">For when the phone dies too</div>
+      <h2 style="font-size:66px">A frame-mounted unit reads the <span style="color:var(--signal)">bike</span>, not the pocket.</h2>
+      <ul class="mini" style="padding-left:30px">
+        <li>ESP32 + MPU6050, talking to the app over Bluetooth</li>
+        <li>No phone answer in 15 s: siren for bystanders, then the SOS by SMS (SIM800L) or Wi-Fi</li>
+        <li>Same two-stage logic as the app; the C++ and the in-app simulator give <b>identical output</b> in our tests</li>
+        <li>Compiles for ESP32 cores 3.3 and 4.0 · open hardware</li>
+      </ul>
+    </div>
+    <div class="box" style="padding:18px"><img src="../hardware/wiring.svg" style="width:100%;display:block" alt="wiring diagram"></div>
+  </div>
 </section>
 
-<!-- 6 built on what exists -->
+<!-- 6 current stage -->
 <section class="slide" data-s="6">
-  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">03 / Ready to deploy</span></div>
-  <div class="eyebrow" style="margin-top:50px">We connect the system — we don't replace it</div>
-  <h2>Built on what India already has.</h2>
-  <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:40px">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">04 / Current stage</span></div>
+  <div class="eyebrow" style="margin-top:50px">Working proof of concept · runs from the repository</div>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:40px">
+    <div class="box"><div class="k">Synthetic crashes caught</div><div class="num" style="font-size:120px">200<span style="font-size:50px">/200</span></div><p>0 false alarms in 600 pothole, dropped-phone and hard-brake traces</p></div>
+    <div class="box"><div class="k">Crash → hospital alert</div><div class="num" style="font-size:120px">≈23<span style="font-size:50px">s</span></div><p>3 s to confirm + the 20 s cancel window. Today: up to 37 min just to locate the crash</p></div>
+    <div class="box"><div class="k">Automated tests</div><div class="num" style="font-size:120px">25</div><p>detector, routing, server, pothole scan, and firmware C++ ↔ JS match</p></div>
+  </div>
+  <p class="lead" style="margin-top:46px"><b style="color:var(--ink)">Not yet proven:</b> real falls and real rides, a live SMS gateway, the unit on a real board. Most hospital trauma levels are assumed and cashless status is unverified. <b style="color:var(--ink)">The pilot measures exactly this.</b></p>
+</section>
+
+<!-- 7 impact -->
+<section class="slide dark" data-s="7">
+  <div class="eyebrow">Road safety impact</div>
+  <h2 style="color:var(--paper);font-size:84px;margin-top:40px">From "found when someone stops"<br>to <span style="color:var(--signal)">a hospital alert in under a minute.</span></h2>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:60px">
+    <div><div class="k" style="color:var(--yellow)">Target</div><p class="lead">Crash-to-alert under 1 min. More critical riders taken straight to a trauma level 1–2 hospital.</p></div>
+    <div><div class="k" style="color:var(--yellow)">Measure</div><p class="lead">Crash → alert and crash → hospital time against 108 records; trauma-routing share; false alarms per 1,000 rides.</p></div>
+    <div><div class="k" style="color:var(--yellow)">Also counts</div><p class="lead">Bystander reports for victims with no app, and near-miss hotspots sent to the state.</p></div>
+  </div>
+</section>
+
+<!-- 8 feasibility -->
+<section class="slide" data-s="8">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">05 / Feasibility and adoption</span></div>
+  <h2 style="margin-top:60px">Built on what India already runs.</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:30px">
     <ul class="check" style="padding:0;margin:0">
-      <li><b>112 / 108</b> — SC (May 2026) orders 108 merged into ERSS 112 with real-time GPS</li>
-      <li><b>Cashless Treatment Scheme 2025</b> — ₹1.5 lakh, 7 days</li>
-      <li><b>MV Act s.134A + Rahveer ₹25,000</b> shown to every bystander</li>
+      <li><b>ERSS 112 / 108:</b> the Supreme Court (May 2026) orders the merger, with real-time GPS</li>
+      <li><b>Cashless Treatment Scheme 2025:</b> ₹1.5 lakh for 7 days</li>
+      <li><b>iRAD / e-DAR:</b> our export loads into the CoERS dashboard Odisha adopted in Jan 2026</li>
     </ul>
     <ul class="check" style="padding:0;margin:0">
-      <li><b>iRAD / e-DAR export</b> — crash and near-miss data for the state dashboard</li>
-      <li><b>Works offline</b> — SMS fallback, cached app, queued alerts</li>
-      <li><b>₹0 per user</b> — runs on the phone riders already own</li>
+      <li><b>Deployed by:</b> 108/112 control room, 1 trauma centre, CoERS data team</li>
+      <li><b>Cost:</b> ₹0 per rider (web app, no install); server about ₹500/month; SMS about ₹0.15 per SOS; optional unit ₹625</li>
+      <li><b>Riders reached through:</b> delivery fleets, two-wheeler dealers, helmet QR stickers</li>
     </ul>
   </div>
 </section>
 
-<!-- 7 evidence -->
-<section class="slide" data-s="7">
-  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">04 / Evidence, honestly</span></div>
-  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:90px">
-    <div class="box"><div class="k">Automated tests</div><div class="num" style="font-size:130px">18</div><p>incl. 300 randomised sensor traces: crash vs pothole vs dropped phone vs hard brake, zero mix-ups</p></div>
-    <div class="box"><div class="k">Crash → hospital alert</div><div class="num" style="font-size:130px">&lt;30<span style="font-size:50px">s</span></div><p>20 s cancel window + delivery; target vs. today's 37-minute locate time</p></div>
-    <div class="box"><div class="k">Pothole scan</div><div class="num" style="font-size:130px">±15<span style="font-size:50px">%</span></div><p>size from a calibrated ground grid; depth ±50% from an on-device AI model</p></div>
+<!-- 9 scalability -->
+<section class="slide" data-s="9">
+  <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">06 / Scalability</span></div>
+  <h2 style="margin-top:60px">One road → one state → India.</h2>
+  <div class="chain" style="margin-top:40px">
+    <div class="box"><div class="step">90 days</div><div class="t">NH‑16 Cuttack ↔ Khordha</div><p>500 riders, 1 trauma centre, 108 desk. Measure the numbers on the impact slide.</p></div>
+    <div class="box"><div class="step">Year 1</div><div class="t">All Odisha</div><p>Load the state hospital directory and cashless list; blackspots from iRAD; SMS gateway on 112.</p></div>
+    <div class="box"><div class="step">Year 2</div><div class="t">Other CoERS states</div><p>Chhattisgarh next (CoERS MoU, Jul 2026). Per state: just a hospital file and a language pack.</p></div>
   </div>
-  <p class="lead" style="margin-top:56px">Not yet proven: real falls and real roads. Demo road scenes are computer-generated; most hospital trauma levels are assumed and cashless status is unverified. <b style="color:var(--ink)">That is what the pilot measures.</b></p>
+  <p class="lead" style="margin-top:44px">No app store and no special phone. Works on any Android browser and over plain SMS, which suits the rural, low-data roads where 71% of deaths happen.</p>
 </section>
 
-<!-- 8 pilot ask -->
-<section class="slide dark" data-s="8">
-  <div class="eyebrow">Our ask</div>
-  <h2 style="font-size:92px;color:var(--paper);margin-top:60px">A 90-day pilot on NH-16,<br>Cuttack ↔ Khordha.</h2>
-  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:70px">
-    <div><div class="k" style="color:var(--yellow)">With</div><p class="lead">1 trauma centre · local 108 / 112 desk · CoERS data team</p></div>
-    <div><div class="k" style="color:var(--yellow)">Measure</div><p class="lead">crash-to-alert time · crash-to-hospital time · false-alarm rate</p></div>
-    <div><div class="k" style="color:var(--yellow)">Deliver</div><p class="lead">feed into Odisha's IIT Madras road-safety dashboard</p></div>
+<!-- 10 team, roadmap, ask -->
+<section class="slide dark" data-s="10">
+  <div class="cols" style="grid-template-columns:1fr 1.2fr;gap:80px">
+    <div>
+      <div class="eyebrow">Team</div>
+      <p class="lead" style="margin-top:20px;color:var(--paper)"><b>mahak867</b>: app, server, detector, firmware</p>
+      <p class="lead" style="margin-top:10px">Teammates and roles: to be added</p>
+      <div class="eyebrow" style="margin-top:60px">Roadmap · support needed</div>
+      <ul class="mini" style="padding-left:30px;color:rgba(243,239,230,.85)">
+        <li>Record real rides and bench falls; tune thresholds</li>
+        <li>Build 10 crash units; add GPS (NEO-6M)</li>
+        <li>Verified hospital and cashless data from Odisha Health</li>
+        <li>SMS gateway on the 112 desk</li>
+      </ul>
+    </div>
+    <div>
+      <div class="eyebrow">Our ask</div>
+      <h2 style="font-size:84px;color:var(--paper);margin-top:30px">A 90-day pilot on NH‑16, Cuttack ↔ Khordha.</h2>
+      <p class="lead">With 1 trauma centre, the local 108/112 desk and the CoERS data team. Results feed Odisha's IIT Madras road-safety dashboard.</p>
+    </div>
   </div>
   <div style="position:absolute;left:130px;bottom:230px;display:flex;align-items:center;gap:20px;font:800 44px var(--sans);letter-spacing:.12em;text-transform:uppercase"><span class="mark" style="width:54px;height:54px"></span>Raksha<span style="color:var(--signal);margin-left:-14px">Ride</span></div>
   <div style="position:absolute;right:130px;bottom:234px;font:600 26px var(--mono);color:rgba(243,239,230,.6)">github.com/mahak867/RakshaRide</div>

@@ -23,7 +23,6 @@
     <div class="row" style="margin-top:14px">
       <button id="startBtn">Start ride</button>
       <button id="stopBtn" class="ghost" disabled>Stop</button>
-      <button id="unitBtn" class="ghost">🔗 Connect crash unit</button><span id="unitState" class="mute"></span>
     </div>
     <p class="mute">Keep the phone in a pocket or a mount. Crash detection arms only above 15 km/h, so parking, walking and dropped phones never trigger it. It also warns you before high-risk stretches.</p>
   </div>
@@ -47,13 +46,30 @@
     <div id="log" class="log" style="margin-top:10px"></div>
   </div>
 
+  <div class="card" id="unitCard">
+    <h2 data-n="03">Crash unit</h2>
+    <p class="mute">Optional ₹500 ESP32 unit on the bike frame (<a href="https://github.com/mahak867/RakshaRide/tree/main/hardware">build guide</a>). It reads the bike's tilt, not the phone's, and if the phone is broken in the crash it sounds a siren and sends the SOS itself. No unit yet? The simulated unit runs the same firmware logic and speaks the same Bluetooth messages.</p>
+    <div class="row">
+      <button id="unitBtn" class="ghost">Connect unit (Bluetooth)</button>
+      <button id="simBtn" class="ghost">Use simulated unit</button>
+      <span class="unit-led" id="unitLed" title="unit buzzer"></span><span id="unitState" class="mute">no unit</span>
+    </div>
+    <div class="row" id="simControls" hidden style="margin-top:10px">
+      <button class="red" data-unit="crash">Unit: crash</button>
+      <button class="ghost" data-unit="pothole">Unit: pothole</button>
+      <button class="ghost" data-unit="drop">Unit: knock while parked</button>
+      <button class="ghost" id="unitPress">Press unit button</button>
+      <label class="row" style="margin:0"><input type="checkbox" id="phoneBroken" style="width:auto"> phone broken in the crash</label>
+    </div>
+  </div>
+
   <div class="card" id="result" hidden>
-    <h2 data-n="03">Help is on the way</h2>
+    <h2 data-n="04">Help is on the way</h2>
     <div id="resultBody"></div>
   </div>
 
   <div class="card">
-    <h2 data-n="04">My medical profile</h2>
+    <h2 data-n="05">My medical profile</h2>
     <p class="mute">Shown to hospitals and to anyone who scans your helmet QR. Your contact number is never shown on the QR page.</p>
     <div class="grid">
       <div><label>Name</label><input id="p_name"></div>
@@ -71,7 +87,7 @@
 <div>Then SOS goes to 112, the nearest trauma hospital and your emergency contact.</div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
-<script src="/lib/detector.js"></script><script src="/lib/triage.js"></script>
+<script src="/lib/detector.js"></script><script src="/lib/triage.js"></script><script src="/lib/unit-sim.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -206,15 +222,21 @@ document.querySelectorAll("[data-trace]").forEach(b => b.onclick = () => {
   step();
 });
 
-// ---------- ESP32 crash unit over Web Bluetooth (hardware/crash-unit) ----------
+// ---------- ESP32 crash unit (hardware/crash-unit): real over Web Bluetooth, or simulated ----------
 const SVC = "6e1a0001-7c3a-4b8e-9a51-6f2d0c0ffee1", TXC = "6e1a0002-7c3a-4b8e-9a51-6f2d0c0ffee1", RXC = "6e1a0003-7c3a-4b8e-9a51-6f2d0c0ffee1";
-let unitRx = null, unitFeed = null, lastBeat = 0;
-async function unitWrite(msg) { try { if (unitRx) await unitRx.writeValueWithoutResponse(new TextEncoder().encode(msg)); } catch {} }
+let unitRx = null, unitFeed = null, lastBeat = 0, sim = null, simKmh = 45, simTimers = [];
+const phoneBroken = () => sim && $("phoneBroken").checked;   // demo: the phone stops answering the unit
+async function unitWrite(msg) {
+  if (sim) { if (!phoneBroken()) sim.write(msg); return; }
+  try { if (unitRx) await unitRx.writeValueWithoutResponse(new TextEncoder().encode(msg)); } catch {}
+}
+const unitState = t => { $("unitState").textContent = t; };
 function onUnitMessage(msg) {
   const [k, ...f] = msg.split(",");
-  if (k === "H") { lastBeat = Date.now(); $("unitState").textContent = " unit connected ✓"; return; }
+  if (k === "H") { lastBeat = Date.now(); unitState(sim ? "simulated unit connected ✓" : "unit connected ✓"); return; }
   if (k === "K") log(`crash unit: impact ${f[0] / 10} g — checking…`);
   if (k === "X") log(`crash unit: ${f[0].replace(/_/g, " ")}`);
+  if (k === "F") log(`crash unit: no phone answered — siren on, unit sends the SOS itself from ${f[0]}, ${f[1]}`);
   if (k === "C") {
     const peakG = f[0] / 10, tiltDeg = +f[1], speedBeforeKmh = +f[2];
     log(`CRASH confirmed by crash unit: ${peakG} g, tilt ${tiltDeg}°, ${speedBeforeKmh} km/h`);
@@ -222,20 +244,55 @@ function onUnitMessage(msg) {
     if (!pending) startCountdown({ type: "crash", source: "device", peakG, tiltDeg, speedBeforeKmh, score: 0.9, severity: peakG >= 8 || speedBeforeKmh >= 60 ? "critical" : "serious" });
   }
 }
+function startUnitFeed() {   // speed + location to the unit now, then once a second
+  clearInterval(unitFeed);
+  const feed = () => {
+    if (!pos) return;
+    const kmh = sim && !watchId ? simKmh : lastSpeedKmh;   // simulated unit with no real ride: the phone reports a simulated speed
+    unitWrite(`S,${Math.round(kmh)},${pos.lat.toFixed(5)},${pos.lon.toFixed(5)},${Math.floor(Date.now() / 1000)}`);
+  };
+  feed(); unitFeed = setInterval(feed, 1000);
+}
 $("unitBtn").onclick = async () => {
-  if (!navigator.bluetooth) { log("Web Bluetooth needs Chrome on Android or desktop"); return; }
+  if (!navigator.bluetooth) { log("Web Bluetooth needs Chrome on Android or desktop — or use the simulated unit"); return; }
+  if (sim) $("simBtn").click();
   try {
     const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }] });
     const gatt = await dev.gatt.connect(), svc = await gatt.getPrimaryService(SVC);
     const tx = await svc.getCharacteristic(TXC); unitRx = await svc.getCharacteristic(RXC);
     await tx.startNotifications();
     tx.addEventListener("characteristicvaluechanged", ev => onUnitMessage(new TextDecoder().decode(ev.target.value)));
-    dev.addEventListener("gattserverdisconnected", () => { unitRx = null; $("unitState").textContent = " unit disconnected"; log("crash unit disconnected — it will sound its own siren if it detects a crash"); });
-    $("unitState").textContent = " unit connected ✓"; log("crash unit connected");
-    clearInterval(unitFeed);
-    unitFeed = setInterval(() => { if (pos) unitWrite(`S,${Math.round(lastSpeedKmh)},${pos.lat.toFixed(5)},${pos.lon.toFixed(5)},${Math.floor(Date.now() / 1000)}`); }, 1000);
+    dev.addEventListener("gattserverdisconnected", () => { unitRx = null; unitState("unit disconnected"); log("crash unit disconnected — it will sound its own siren if it detects a crash"); });
+    unitState("unit connected ✓"); log("crash unit connected"); startUnitFeed();
   } catch (e) { log("crash unit: " + e.message); }
 };
+$("simBtn").onclick = () => {
+  if (sim) { sim.close(); sim = null; clearInterval(unitFeed); $("simControls").hidden = true; $("simBtn").textContent = "Use simulated unit"; $("unitLed").classList.remove("on"); unitState("no unit"); return; }
+  if (!pos) { const [lat, lon] = $("demoLoc").value.split(",").map(Number); pos = { lat, lon }; }
+  sim = new RRUnit.VirtualUnit(msg => { if (phoneBroken() && msg[0] !== "H") log(`(phone broken, nobody hears this) unit → ${msg}`); else if (!phoneBroken()) onUnitMessage(msg); });
+  sim.onBuzz = on => $("unitLed").classList.toggle("on", on);
+  sim.onSos = async u => {   // what the SIM800L / Wi-Fi fallback in the firmware does
+    const body = { lat: u.lat, lon: u.lon, t: (u.crashEpoch(sim.now()) * 1000) || Date.now(), severity: u.severity(), via: "device", riderId: profile.id || null,
+      notes: "crash unit: phone did not answer (simulated unit, SIM800L/Wi-Fi path)", detector: { peakG: +u.peakG.toFixed(1), tiltDeg: Math.trunc(u.tilt), speedBeforeKmh: Math.trunc(u.candKmh), source: "device" } };
+    try { const r = await (await fetch("/api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+      log(`unit SOS delivered: ${r.incident.hospitalName} pre-alerted, ETA ${r.incident.etaMin} min`); }
+    catch { log("unit SOS: server unreachable (a real unit would still send the SMS)"); }
+  };
+  $("simControls").hidden = false; $("simBtn").textContent = "Disconnect simulated unit"; unitState("simulated unit connected ✓");
+  log("simulated crash unit connected (same logic as the ESP32 firmware)"); startUnitFeed();
+};
+document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => {
+  const [lat, lon] = $("demoLoc").value.split(",").map(Number); pos = { lat, lon };
+  if (!sim) return;
+  const kind = b.dataset.unit, later = (ms, kmh) => simTimers.push(setTimeout(() => { simKmh = kmh; }, ms));
+  simTimers.forEach(clearTimeout); simTimers = []; simKmh = 45;
+  if (kind === "drop") { simKmh = 0; later(10000, 45); }   // parked
+  unitWrite(`S,${simKmh},${pos.lat.toFixed(5)},${pos.lon.toFixed(5)},${Math.floor(Date.now() / 1000)}`);   // current speed before the motion
+  if (kind === "crash") { later(800, 0); later(70000, 45); }   // GPS speed drops to 0 after the fall
+  sim.inject(kind, 45); log(`simulated unit: "${kind}" motion`);
+});
+$("unitPress").onclick = () => { sim && sim.pressButton(); };
+$("phoneBroken").onchange = e => log(e.target.checked ? "phone now ignores the unit (as if broken in the crash)" : "phone answering the unit again");
 
 fetch("/api/hospitals").then(r => r.json()).then(d => { window.HOSPITALS = d.hospitals; localStorage.ghcHospitals = JSON.stringify(d.hospitals); })
   .catch(() => { window.HOSPITALS = JSON.parse(localStorage.ghcHospitals || "[]"); });

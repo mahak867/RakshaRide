@@ -1,0 +1,113 @@
+{
+  "generated": "2026-12-10T15:55:29.432Z",
+  "note": "synthetic data only",
+  "phone": {
+    "crash": {
+      "runs": 200,
+      "crashes": 200,
+      "rate": 1,
+      "latencyMs": 3160
+    },
+    "pothole": {
+      "runs": 200,
+      "crashes": 0,
+      "rate": 0,
+      "latencyMs": null
+    },
+    "drop": {
+      "runs": 200,
+      "crashes": 0,
+      "rate": 0,
+      "latencyMs": null
+    },
+    "brake": {
+      "runs": 200,
+      "crashes": 0,
+      "rate": 0,
+      "latencyMs": null
+    }
+  },
+  "unit": {
+    "crash": {
+      "runs": 200,
+      "crashes": 200,
+      "rate": 1,
+      "unitSos": 200,
+      "latencyMs": 3500
+    },
+    "pothole": {
+      "runs": 200,
+      "crashes": 0,
+      "rate": 0,
+      "unitSos": 0,
+      "latencyMs": null
+    },
+    "knock while parked": {
+      "runs": 200,
+      "crashes": 0,
+      "rate": 0,
+      "unitSos": 0,
+      "latencyMs": null
+    },
+    "hard brake": {
+      "runs": 200,
+      "crashes": 0,
+      "rate": 0,
+      "unitSos": 0,
+      "latencyMs": null
+    },
+    "crash, phone broken": {
+      "runs": 200,
+      "crashes": 200,
+      "rate": 1,
+      "unitSos": 200,
+      "latencyMs": 4500
+    }
+  },
+  "scan": {
+    "ideal (model noise 0, height known)": {
+      "cases": 36,
+      "missed": 0,
+      "maeCm": 0.44,
+      "maxErrCm": 0.8
+    },
+    "model noise 0.002": {
+      "cases": 36,
+      "missed": 0,
+      "maeCm": 0.46,
+      "maxErrCm": 0.8
+    },
+    "model noise 0.005": {
+      "cases": 36,
+      "missed": 0,
+      "maeCm": 0.49,
+      "maxErrCm": 0.8
+    },
+    "phone held 10 cm lower than assumed": {
+      "cases": 36,
+      "missed": 0,
+      "maeCm": 0.14,
+      "maxErrCm": 0.3
+    },
+    "phone held 20 cm higher than assumed": {
+      "cases": 36,
+      "missed": 0,
+      "maeCm": 1.34,
+      "maxErrCm": 2.3
+    },
+    "steep tilt (60°)": {
+      "cases": 36,
+      "missed": 0,
+      "maeCm": 0.45,
+      "maxErrCm": 0.8
+    },
+    "shallow tilt (35°)": {
+      "cases": 36,
+      "missed": 0,
+      "maeCm": 0.44,
+      "maxErrCm": 0.7
+    },
+    "flatRoadFalsePotholes": "0/30"
+  },
+  "smsChars": 113
+}

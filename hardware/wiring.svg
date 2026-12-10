@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" font-family="Inter, Arial, sans-serif" font-size="14">
+  <title>RakshaRide crash unit wiring: ESP32 DevKit, MPU6050, buzzer, optional SIM800L</title>
+  <rect width="900" height="580" fill="#f3efe6"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#121212">RakshaRide crash unit: wiring</text>
+  <text x="24" y="58" fill="#4a4740">ESP32 DevKit v1 + MPU6050 (GY-521) + 3.3 V active buzzer. SIM800L is optional (SMS fallback).</text>
+
+  <!-- ESP32 -->
+  <rect x="330" y="100" width="220" height="330" rx="8" fill="#121212"/>
+  <text x="440" y="128" text-anchor="middle" fill="#f3efe6" font-weight="700">ESP32 DevKit v1</text>
+  <g fill="#f3efe6" font-family="JetBrains Mono, monospace" font-size="13">
+    <text x="345" y="170">3V3</text><text x="345" y="205">GND</text><text x="345" y="240">GPIO21 SDA</text><text x="345" y="275">GPIO22 SCL</text>
+    <text x="535" y="170" text-anchor="end">GPIO25</text><text x="535" y="205" text-anchor="end">GND</text>
+    <text x="535" y="275" text-anchor="end">GPIO16 RX2</text><text x="535" y="310" text-anchor="end">GPIO17 TX2</text>
+    <text x="535" y="345" text-anchor="end">GND</text>
+    <text x="345" y="345">GPIO0 BOOT</text><text x="345" y="380">5V / VIN</text>
+  </g>
+
+  <!-- MPU6050 -->
+  <rect x="40" y="140" width="170" height="160" rx="8" fill="#fbf9f4" stroke="#121212" stroke-width="2"/>
+  <text x="125" y="165" text-anchor="middle" font-weight="700">MPU6050</text>
+  <g font-family="JetBrains Mono, monospace" font-size="13"><text x="195" y="170" text-anchor="end">VCC</text><text x="195" y="205" text-anchor="end">GND</text><text x="195" y="240" text-anchor="end">SDA</text><text x="195" y="275" text-anchor="end">SCL</text></g>
+  <g stroke-width="3" fill="none">
+    <path d="M210 165 H330" stroke="#d7261e"/><path d="M210 200 H330" stroke="#121212"/>
+    <path d="M210 235 H330" stroke="#1d4ed8"/><path d="M210 270 H330" stroke="#f5c400"/>
+  </g>
+
+  <!-- buzzer -->
+  <rect x="680" y="140" width="180" height="80" rx="8" fill="#fbf9f4" stroke="#121212" stroke-width="2"/>
+  <text x="770" y="165" text-anchor="middle" font-weight="700">Active buzzer 3.3 V</text>
+  <g font-family="JetBrains Mono, monospace" font-size="13"><text x="695" y="190">+</text><text x="695" y="210">−</text></g>
+  <path d="M550 165 H620 V185 H690" stroke="#ff4f00" stroke-width="3" fill="none"/>
+  <path d="M550 200 H640 V205 H690" stroke="#121212" stroke-width="3" fill="none"/>
+
+  <!-- SIM800L -->
+  <rect x="680" y="250" width="180" height="120" rx="8" fill="#fbf9f4" stroke="#121212" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="770" y="275" text-anchor="middle" font-weight="700">SIM800L (optional)</text>
+  <g font-family="JetBrains Mono, monospace" font-size="13"><text x="695" y="300">TX</text><text x="695" y="330">RX</text><text x="695" y="355">GND</text></g>
+  <text x="770" y="390" text-anchor="middle" fill="#4a4740" font-size="12">own 4 V / 2 A buck converter</text>
+  <path d="M550 270 H620 V295 H690" stroke="#0b7a4b" stroke-width="3" fill="none"/>
+  <path d="M550 305 H640 V325 H690" stroke="#0b7a4b" stroke-width="3" fill="none" stroke-dasharray="2 0"/>
+  <path d="M550 340 H660 V350 H690" stroke="#121212" stroke-width="3" fill="none"/>
+
+  <!-- button + power -->
+  <text x="24" y="470" fill="#121212">Cancel button: the on-board BOOT button (GPIO0), or a push button GPIO0 → GND</text>
+  <text x="24" y="494" fill="#121212">Power: bike 12 V → 5 V buck converter → 5V/VIN, or a USB power bank</text>
+  <text x="24" y="532" fill="#4a4740" font-size="13">Mount the board flat and rigid under the seat or on the frame (not the handlebar). Note which way is "up":</text>
+  <text x="24" y="552" fill="#4a4740" font-size="13">the unit learns the riding attitude by itself, so any fixed orientation works.</text>
+</svg>

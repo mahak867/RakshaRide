@@ -102,3 +102,7 @@ header nav a{white-space:nowrap}
 header select{font-size:13px;padding:7px 9px;max-width:220px}
 @media (max-width:1240px){header .ctx{display:none}}
 @media (max-width:760px){header select{margin:8px 12px;max-width:none}}
+
+/* crash unit buzzer indicator */
+.unit-led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#d8d2c4;border:2px solid var(--ink,#121212);vertical-align:middle}
+.unit-led.on{background:var(--signal,#ff4f00);box-shadow:0 0 0 4px rgba(255,79,0,.25)}

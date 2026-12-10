@@ -1,0 +1,131 @@
+1
+00:00:00,100 --> 00:00:03,570
+11:40 at night, on NH-16 at Rasulgarh, a
+
+2
+00:00:03,570 --> 00:00:07,301
+listed blackspot. A rider falls, and no one
+
+3
+00:00:07,301 --> 00:00:10,685
+sees it. In one highway drill, 112 took
+
+4
+00:00:10,685 --> 00:00:14,329
+37 minutes just to find the caller. Riders
+
+5
+00:00:14,329 --> 00:00:18,060
+don't only die on impact. They die waiting.
+
+6
+00:00:18,560 --> 00:00:22,083
+RakshaRide runs on the rider's phone. A pothole
+
+7
+00:00:22,083 --> 00:00:24,782
+hit is ignored. A real fall at speed
+
+8
+00:00:24,782 --> 00:00:28,531
+starts a 20-second countdown. If the rider doesn't
+
+9
+00:00:28,531 --> 00:00:31,305
+cancel, the alert goes out, as an SMS
+
+10
+00:00:31,305 --> 00:00:33,254
+code when there's no data.
+
+11
+00:00:34,560 --> 00:00:37,500
+The nearest hospital that can actually treat the
+
+12
+00:00:37,500 --> 00:00:40,624
+patient is alerted, with blood group, arrival time,
+
+13
+00:00:40,624 --> 00:00:43,197
+and a golden-hour clock. The family gets a
+
+14
+00:00:43,197 --> 00:00:44,361
+live tracking link.
+
+15
+00:00:44,861 --> 00:00:47,495
+If the phone is smashed in the fall,
+
+16
+00:00:47,495 --> 00:00:50,057
+a ₹500 unit on the bike takes over.
+
+17
+00:00:50,057 --> 00:00:52,618
+It runs the same logic as our ESP32
+
+18
+00:00:52,618 --> 00:00:56,057
+firmware. It confirms the fall, gives the rider
+
+19
+00:00:56,057 --> 00:00:59,058
+15 seconds to cancel, then sounds a siren
+
+20
+00:00:59,058 --> 00:01:02,058
+and sends the SOS itself, straight to the
+
+21
+00:01:02,058 --> 00:01:03,082
+hospital desk.
+
+22
+00:01:15,861 --> 00:01:18,223
+And if the victim has no app at
+
+23
+00:01:18,223 --> 00:01:21,119
+all, anyone at the scene can report in
+
+24
+00:01:21,119 --> 00:01:23,939
+three taps. No app, no name. They get
+
+25
+00:01:23,939 --> 00:01:25,920
+a code to read out to 112.
+
+26
+00:01:26,420 --> 00:01:30,068
+Every alert and near-miss also feeds the blackspot
+
+27
+00:01:30,068 --> 00:01:33,788
+map, and exports to Odisha's road safety dashboard.
+
+28
+00:01:33,788 --> 00:01:36,633
+On simulated data, it caught 200 out of
+
+29
+00:01:36,633 --> 00:01:39,113
+200 crashes, with no false alarms.
+
+30
+00:01:39,613 --> 00:01:42,448
+Next, a 90-day pilot on NH-16, with one
+
+31
+00:01:42,448 --> 00:01:45,720
+trauma centre and the 108 desk, measuring the
+
+32
+00:01:45,720 --> 00:01:49,501
+time from crash to hospital. RakshaRide. Because the
+
+33
+00:01:49,501 --> 00:01:52,482
+golden hour shouldn't be spent searching.
