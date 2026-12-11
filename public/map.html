@@ -3,7 +3,7 @@
 <title>RakshaRide · Risk map</title><link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
 <body>
-<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Blackspots · NH-16</span><nav><a href="/">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html" class="on">Risk map</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Blackspots · NH-16</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html" class="on">Risk map</a></nav></header>
 <main>
   <div class="card"><div id="map"></div>
   <p class="mute" id="note"></p></div>
@@ -13,14 +13,14 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const COL = { high: "#ff4d4f", medium: "#ffb020", low: "#2ecc71" }, ADV = { high: 40, medium: 50 };
-fetch("/api/blackspots").then(r => r.json()).then(d => {
+fetch("api/blackspots").then(r => r.json()).then(d => {
   document.getElementById("note").textContent = d.note + " Officially listed blackspots (state/NHAI lists in the press) score 20 each; live app crashes 4, near-misses 0.25, scanned potholes 0.5.";
   document.getElementById("rows").innerHTML = d.cells.slice(0, 12).map(c => `<tr><td>${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</td><td><span class="pill ${c.band}">${c.band}</span></td><td>${c.score.toFixed(1)}</td><td>${Object.entries(c.counts).map(([k, v]) => k + " " + v).join(", ")}</td><td>${ADV[c.band] ? ADV[c.band] + " km/h" : "–"}</td></tr>`).join("");
   if (!window.L) return;
   const map = L.map("map").setView([20.25, 85.8], 10);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
   d.cells.forEach(c => L.circle([c.lat, c.lon], { radius: 250 + c.score * 15, color: COL[c.band], fillOpacity: 0.35 }).addTo(map).bindPopup(`Score ${c.score.toFixed(1)}<br>${Object.entries(c.counts).map(([k, v]) => k + ": " + v).join("<br>")}`));
-  fetch("/api/hospitals").then(r => r.json()).then(h => h.hospitals.forEach(x => L.marker([x.lat, x.lon]).addTo(map).bindPopup(`${x.name}<br>Trauma level ${x.traumaLevel}${x.cashless ? " · cashless" : ""}`)));
+  fetch("api/hospitals").then(r => r.json()).then(h => h.hospitals.forEach(x => L.marker([x.lat, x.lon]).addTo(map).bindPopup(`${x.name}<br>Trauma level ${x.traumaLevel}${x.cashless ? " · cashless" : ""}`)));
 });
 </script>
 </body></html>

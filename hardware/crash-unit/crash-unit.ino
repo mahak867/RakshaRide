@@ -1,5 +1,5 @@
 /*
- * RakshaRide: bike crash unit (ESP32 + MPU6050, about Rs 500)
+ * RakshaRide: bike crash unit (ESP32 + MPU6050, about Rs 625)
  *
  * Mounted on the bike frame, it detects a crash more reliably than a phone in a pocket,
  * and still raises the alarm if the phone is thrown or broken in the crash.
@@ -11,6 +11,9 @@
  *   write    6e1a0003-...  phone -> device   (S, A, X)
  * The same messages also work over USB serial at 115200 baud, so you can bench-test with
  * the Arduino Serial Monitor and no phone: type  S,40,20.2997,85.8626,0  then knock and tip the board.
+ * Data logging (USB only): type  D,1  to stream raw samples as a RakshaRide ride log (50 per second,
+ * same CSV as the phone recorder, so  node tools/replay-rides.js  can replay it), D,0 to stop.
+ * While logging, unit messages are printed as "# ..." comment lines so the CSV stays clean.
  *
  * If no phone takes over within 15 s of a confirmed crash, the unit:
  *   - sounds a continuous siren to draw bystanders (always)
@@ -61,7 +64,14 @@ volatile bool connected = false;
 bool mpuOk = false;
 
 void bleSend(const char* msg);
-void emit(const char* msg, void*) { bleSend(msg); Serial.println(msg); }
+bool logging = false; uint32_t logT0 = 0, logN = 0; char logEvent[24] = ""; double logLat = 0, logLon = 0;
+void emit(const char* msg, void*) {
+  bleSend(msg);
+  if (!logging) { Serial.println(msg); return; }
+  Serial.print("# "); Serial.println(msg);    // keep the CSV parseable
+  if (msg[0] == 'C') strcpy(logEvent, "det:crash"); else if (msg[0] == 'K') strcpy(logEvent, "det:candidate");
+  else if (msg[0] == 'X' && msg[2] != 'w') strcpy(logEvent, "det:rejected");
+}
 rr::CrashLogic logic(emit, nullptr);
 
 // BLE writes arrive on the Bluetooth task: queue them and hand them to the logic from loop().
@@ -172,6 +182,15 @@ void postIncident(uint32_t now) {
 #endif
 }
 
+// One ride-log row: acceleration in m/s^2 like the phone recorder, speed from the phone's last GPS report.
+void logRow(uint32_t now, const float a[3]) {
+  char row[120], fix[48] = ",";
+  if (logic.lat != logLat || logic.lon != logLon) { logLat = logic.lat; logLon = logic.lon; snprintf(fix, sizeof fix, "%.6f,%.6f", logLat, logLon); }
+  snprintf(row, sizeof row, "%lu,%.3f,%.3f,%.3f,%.2f,%s,%s", (unsigned long)(now - logT0), a[0] * 9.80665f, a[1] * 9.80665f, a[2] * 9.80665f,
+           logic.phoneKmh / 3.6f, fix, logEvent);
+  Serial.println(row); logEvent[0] = 0;
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_BUZZER, OUTPUT); pinMode(PIN_LED, OUTPUT); pinMode(PIN_BUTTON, INPUT_PULLUP);
@@ -195,7 +214,15 @@ void loop() {
 
   while (Serial.available()) {                 // bench mode: the same phone messages over USB
     char ch = Serial.read();
-    if (ch == '\n' || ch == '\r') { if (lineLen) { line[lineLen] = 0; enqueue(line); lineLen = 0; } }
+    if (ch == '\n' || ch == '\r') {
+      if (lineLen) {
+        line[lineLen] = 0; lineLen = 0;
+        if (line[0] == 'D' && line[1] == ',') {   // D,1 start / D,0 stop raw data logging
+          logging = line[2] == '1'; logT0 = millis(); logN = 0; logLat = logLon = 0; logEvent[0] = 0;
+          if (logging) { Serial.print("# RakshaRide ride log v1 | mount=frame | device=crash-unit "); Serial.print(UNIT_ID); Serial.println(" | rate=50"); Serial.println("t_ms,ax,ay,az,speed_ms,lat,lon,event"); }
+        } else enqueue(line);
+      }
+    }
     else if (lineLen < 39) line[lineLen++] = ch;
   }
   char msg[40];
@@ -206,5 +233,6 @@ void loop() {
   uint32_t now = millis();
   float a[3]; if (!readAccel(a)) return;
   buzz(logic.step(now, a[0], a[1], a[2], digitalRead(PIN_BUTTON) == LOW));
+  if (logging && (logN++ % 2 == 0 || logEvent[0])) logRow(now, a);
   if (logic.takeSos()) { sendSms(now); postIncident(now); next = millis(); }
 }

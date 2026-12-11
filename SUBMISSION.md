@@ -17,7 +17,7 @@ When a two-wheeler rider crashes on a highway or rural road, the minutes that de
 RakshaRide turns a rider's phone into a crash detector that alerts the right hospital, even without mobile data:
 - **Crash detection:** a two-stage motion check confirms a crash (impact, then the bike lying still). It ignores potholes, dropped phones and hard braking.
 - **Alerting:** after a 20-second "I'm OK" countdown, it sends the location, blood group and a live-tracking link to the nearest hospital that can treat the patient, which means trauma level 1 or 2 for a critical case. With no data, it sends a 160-character SMS code instead.
-- **Bike unit (optional):** a ₹500 ESP32 unit on the frame sounds a siren and sends the SOS itself if the phone is broken.
+- **Bike unit (optional):** a ₹625 ESP32 unit on the frame sounds a siren and sends the SOS itself if the phone is broken.
 - **Bystander report:** anyone at the scene can report a crash in three taps from a web link or a QR code, with no app and no name. They get a code to read out to 112, plus their Good Samaritan protection.
 - **Hospital desk:** shows a golden-hour clock and the Accept, Arrived and Close steps.
 - **Data for the state:** every alert, near-miss and pothole is exported in iRAD format for Odisha's IIT Madras road-safety dashboard.
@@ -26,7 +26,7 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **The right hospital:** phone crash detection today (Google, Apple) only texts a contact. RakshaRide routes the patient by trauma capability and the cashless-treatment scheme.
 - **No-data alerts:** the alert works with no data, through a compact SMS code the server decodes.
 - **Victims without the app:** bystander reporting needs no app, so victims who never installed it are covered.
-- **Hardware fallback:** a ₹500 open-hardware unit covers the case where the phone is destroyed. Its firmware logic is tested and matches the app's simulator exactly.
+- **Hardware fallback:** a ₹625 open-hardware unit covers the case where the phone is destroyed. Its firmware logic is tested and matches the app's simulator exactly.
 - **State data:** the output plugs into the iRAD and state dashboards, not just a family WhatsApp group.
 
 **Road safety impact**
@@ -62,4 +62,5 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
   - SMS costs about ₹0.15 per SOS;
   - the optional bike unit is about ₹625 (₹1,100 with the SMS module).
 - **Pilot:** 90 days on NH-16 Cuttack–Khordha, with 500 riders recruited through delivery fleets and two-wheeler dealers.
-- **Current stage:** a working proof of concept (web app, server, firmware that compiles, 25 automated tests). It has not yet been tested on real crashes or with a live SMS gateway.
+- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 32 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md). It has not yet been tested on real crashes or with a live SMS gateway.
+- **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md).

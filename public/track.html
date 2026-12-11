@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live crash tracking</title><link rel="stylesheet" href="app.css"></head>
 <body>
-<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Live tracking</span><span style="margin-left:auto"></span></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Live tracking</span><span style="margin-left:auto"></span></header>
 <main class="narrow">
   <div class="card" id="err" hidden><h2 data-n="01">This link has expired or is unknown.</h2><p>Call 112 if you are worried.</p></div>
   <div id="body" hidden>
@@ -20,7 +20,7 @@ const $ = id => document.getElementById(id), t = new URLSearchParams(location.se
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const LABEL = { alerted: "Hospital alerted", accepted: "Hospital accepted", arrived: "At hospital", closed: "Closed" };
 async function tick() {
-  const r = await fetch(`/api/track/${encodeURIComponent(t)}`).catch(() => null);
+  const r = await fetch(`api/track/${encodeURIComponent(t)}`).catch(() => null);
   if (!r || !r.ok) { $("err").hidden = false; $("body").hidden = true; return; }
   const i = await r.json(); $("body").hidden = false;
   $("since").textContent = Math.floor((Date.now() - i.t) / 60000) + " min";

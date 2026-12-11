@@ -14,7 +14,7 @@
 input[type=range]{padding:0}
 </style></head>
 <body>
-<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road hazard scan</span><nav><a href="/">Ride</a><a href="report.html">Report crash</a><a href="scan.html" class="on">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road hazard scan</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html" class="on">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
 <main>
   <div class="card">
     <p class="mute" style="margin-top:0">Stand at the edge of the road, out of traffic. Hold the phone at chest height and tilt it down until the pothole sits on the green grid. Each grid square is <b>25 cm × 25 cm</b> on the road.</p>
@@ -51,7 +51,7 @@ input[type=range]{padding:0}
   </div>
 </main>
 
-<script src="/lib/scan.js"></script>
+<script src="lib/scan.js"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const AW = 160;                    // analysis width (px); the depth map is resampled to this
@@ -216,7 +216,7 @@ $("send").onclick = async () => {
   c.width = r.width * k; c.height = r.height * k; c.getContext("2d").drawImage(r, 0, 0, c.width, c.height);
   const p = pos || { lat: 20.2997, lon: 85.8626 };
   try {
-    const res = await fetch("/api/hazards", { method: "POST", headers: { "Content-Type": "application/json" },
+    const res = await fetch("api/hazards", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "pothole", lat: p.lat, lon: p.lon, widthCm: current.widthCm, lengthCm: current.lengthCm, depthCm: current.maxDepthCm, severity: current.severity, mode: current.mode, photo: c.toDataURL("image/jpeg", 0.6) }) });
     const j = await res.json(); if (!res.ok) throw new Error(j.error);
     $("sent").textContent = `Submitted (ref ${j.id}${pos ? "" : ", demo location"}). It is on the risk map and in the export for the road authority.`;

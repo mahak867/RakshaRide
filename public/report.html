@@ -9,7 +9,7 @@
 #gps{font:600 15px var(--mono)}
 </style></head>
 <body>
-<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Anyone at the scene</span><nav><a href="/">Ride</a><a href="report.html" class="on">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option></select></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Anyone at the scene</span><nav><a href="./">Ride</a><a href="report.html" class="on">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option></select></header>
 <main class="narrow"><div class="eyebrow">No app · no login · no name</div><h1 style="font-size:40px">Someone is hurt<br>on the road.</h1><div class="hazard" style="margin:14px 0 18px"></div>
   <div id="form">
     <div class="banner warn on" style="font-weight:600"><span data-t="safe"></span></div>
@@ -74,7 +74,7 @@ $("send").onclick = async () => {
   $("send").disabled = true; $("send").textContent = L.sending; $("err").textContent = "";
   const body = { lat: pos.lat, lon: pos.lon, injured: ans.injured === "3" ? 3 : +ans.injured, conscious: ans.conscious === "" ? null : ans.conscious === "true", bleeding: ans.bleeding === "true", photo };
   try {
-    const r = await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch("api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error((await r.json()).error);
     result = await r.json();
     $("form").hidden = true; $("done").hidden = false; $("track").href = `track.html?t=${result.token}`; paint();

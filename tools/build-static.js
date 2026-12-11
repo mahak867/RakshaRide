@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// Builds the GitHub Pages live demo into _site/: the same pages as the Node server, with the API answered
+// inside the browser by lib/core.js (see public/static-backend.js). Usage: node tools/build-static.js [outDir]
+const fs = require("fs"), path = require("path");
+const ROOT = path.resolve(__dirname, ".."), OUT = path.resolve(process.argv[2] || path.join(ROOT, "_site"));
+const copy = (from, to) => fs.cpSync(from, to, { recursive: true });
+
+fs.rmSync(OUT, { recursive: true, force: true });
+copy(path.join(ROOT, "public"), OUT);
+copy(path.join(ROOT, "lib"), path.join(OUT, "lib"));
+copy(path.join(ROOT, "pitch"), path.join(OUT, "pitch"));
+for (const f of fs.readdirSync(path.join(OUT, "pitch"))) if (/\.(mp4|srt)$/.test(f)) fs.rmSync(path.join(OUT, "pitch", f));   // video is linked from the README, not hosted twice
+
+// The deck reads its fonts from ../public/fonts; on Pages the public folder is the site root.
+for (const f of fs.readdirSync(path.join(OUT, "pitch")).filter(f => f.endsWith(".html"))) { const p = path.join(OUT, "pitch", f); fs.writeFileSync(p, fs.readFileSync(p, "utf8").replaceAll("../public/", "../")); }
+const data = {
+  hospitals: JSON.parse(fs.readFileSync(path.join(ROOT, "data", "hospitals.json"), "utf8")).hospitals,
+  seedEvents: require(path.join(ROOT, "data", "seed.js"))(),
+};
+fs.mkdirSync(path.join(OUT, "hardware"), { recursive: true }); fs.copyFileSync(path.join(ROOT, "hardware", "wiring.svg"), path.join(OUT, "hardware", "wiring.svg"));
+fs.writeFileSync(path.join(OUT, "demo-data.js"), "window.RR_DEMO_DATA = " + JSON.stringify(data) + ";\n");
+
+const inject = '<script src="demo-data.js"></script><script src="lib/triage.js"></script><script src="lib/core.js"></script><script src="static-backend.js"></script>\n';
+let pages = 0;
+for (const f of fs.readdirSync(OUT).filter(f => f.endsWith(".html"))) {
+  const p = path.join(OUT, f), html = fs.readFileSync(p, "utf8");
+  if (!html.includes("</head>")) throw new Error(f + " has no </head>");
+  fs.writeFileSync(p, html.replace("</head>", inject + "</head>")); pages++;
+}
+// The service worker must also cache the demo backend, or the app would not work offline on Pages.
+const sw = path.join(OUT, "sw.js");
+fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace('"lib/ride-log.js"]', '"lib/ride-log.js", "lib/core.js", "demo-data.js", "static-backend.js"]').replace(/const V = "([^"]+)"/, 'const V = "$1-pages"'));
+fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
+console.log(`built ${OUT}: ${pages} pages, ${data.hospitals.length} hospitals, ${data.seedEvents.length} blackspots`);

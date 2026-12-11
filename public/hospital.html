@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RakshaRide · Hospital desk</title><link rel="stylesheet" href="app.css"></head>
 <body>
-<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Trauma pre-alert</span><nav><a href="/">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html" class="on">Hospital desk</a><a href="map.html">Risk map</a></nav><select id="hosp" ><option value="">All hospitals</option></select></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Trauma pre-alert</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html" class="on">Hospital desk</a><a href="map.html">Risk map</a></nav><select id="hosp" ><option value="">All hospitals</option></select></header>
 <main>
   <div class="card"><div class="row"><span id="live" class="pill live">connecting…</span>
   <span class="mute">New crashes appear here before the patient arrives: location, severity, blood group, ETA, and a golden-hour clock.</span>
-  <a class="btn ghost" style="margin-left:auto" href="/api/export/irad.csv">Export for iRAD / state dashboard (CSV)</a></div></div>
+  <a class="btn ghost" style="margin-left:auto" href="api/export/irad.csv">Export for iRAD / state dashboard (CSV)</a></div></div>
   <div class="card"><h2 data-n="01">Incoming</h2>
   <table><thead><tr><th>When</th><th>Severity</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   <p class="mute" id="empty">No incidents yet. Use "Simulate crash" in the rider app.</p></div>
@@ -25,7 +25,7 @@ function render(flashId) {
   $("empty").hidden = rows.length > 0;
   $("rows").innerHTML = rows.map(i => `<tr id="r${i.id}" class="${i.id === flashId ? "flash" : ""}">
     <td>${fmt(i.t)}</td><td><span class="pill ${i.severity}">${i.severity}</span></td>
-    <td>${i.hasPhoto ? `<a href="/api/incidents/${i.id}/photo" target="_blank"><img src="/api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span></td>
+    <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span></td>
     <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span></td>
     <td>${clock(i)}<br><span class="mute">via ${i.via}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span></td><td>${i.status}</td>
     <td>${i.status === "alerted" ? `<button data-act="ack" data-id="${i.id}">Accept</button>` : i.status === "accepted" ? `<button data-act="arrived" data-id="${i.id}">Arrived</button>` : i.status === "arrived" ? `<button class="ghost" data-act="close" data-id="${i.id}">Close</button>` : ""}</td></tr>
@@ -40,12 +40,12 @@ function clock(i) {
 setInterval(() => render(), 15000);
 document.addEventListener("click", async e => {
   const id = e.target.dataset.id; if (!id) return;
-  await fetch(`/api/incidents/${id}/${e.target.dataset.act}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: $("hosp").selectedOptions[0].text }) });
+  await fetch(`api/incidents/${id}/${e.target.dataset.act}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: $("hosp").selectedOptions[0].text }) });
 });
 $("hosp").onchange = () => render();
-fetch("/api/hospitals").then(r => r.json()).then(d => d.hospitals.forEach(h => $("hosp").add(new Option(h.name, h.id))));
-fetch("/api/incidents").then(r => r.json()).then(d => { list = d.incidents; render(); });
-const es = new EventSource("/api/stream");
+fetch("api/hospitals").then(r => r.json()).then(d => d.hospitals.forEach(h => $("hosp").add(new Option(h.name, h.id))));
+fetch("api/incidents").then(r => r.json()).then(d => { list = d.incidents; render(); });
+const es = new EventSource("api/stream");
 es.onopen = () => { $("live").textContent = "live"; };
 es.onerror = () => { $("live").textContent = "reconnecting…"; };
 es.addEventListener("incident", ev => { const i = JSON.parse(ev.data); list.unshift(i); render(i.id);

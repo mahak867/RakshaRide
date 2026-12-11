@@ -6,9 +6,11 @@ Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency 
 
 | | |
 |---|---|
+| **Live demo (try it, no install)** | **[https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/RakshaRide/hospital.html) in a second tab to watch alerts arrive. |
 | Demo video (2 min) | [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) · captions [`.srt`](pitch/RakshaRide-demo.srt) |
 | Pitch deck | [`pitch/deck.html`](pitch/deck.html) (open in a browser; arrow keys) · [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf) |
-| Results | [`results/RESULTS.md`](results/RESULTS.md) |
+| Results | [`results/RESULTS.md`](results/RESULTS.md) · field-test protocol [`TESTING.md`](TESTING.md) |
+| Responsible design (privacy, misuse) | [`RESPONSIBLE.md`](RESPONSIBLE.md) |
 | Research and evidence | [`RESEARCH.md`](RESEARCH.md) |
 | Hardware (ESP32 crash unit) | [`hardware/README.md`](hardware/README.md) |
 
@@ -68,7 +70,10 @@ Also included: a camera **pothole scan** (`/scan.html`). It gives approximate de
 | Crash detector | `lib/detector.js` | **Stage 1:** an impact of 4 g or more while moving above 15 km/h. **Stage 2:** within 6 s, the phone tilts 50° or more and stays still for 2.5 s. This rejects potholes, drops and hard braking. Hard braking (0.55 g or more) is logged as a near-miss. |
 | Crash unit | `hardware/crash-unit/` | The same two stages on an MPU6050 mounted on the frame, with an ESP32 and BLE to the app. After 15 s with no phone answer it sounds a siren and sends the SOS by SIM800L SMS or Wi-Fi. The logic lives in `crash_logic.h`, which is tested on a laptop and matched exactly by `lib/unit-sim.js`. |
 | Hospital choice | `lib/triage.js` | Distance × 1.35 at 45 km/h. A critical patient goes to trauma level 1 or 2, unless that is more than 30 min further than the nearest hospital, in which case the plan is "stabilise, then transfer". A hospital in the cashless scheme wins a near-tie. |
-| Server | `server/server.js` | Node 18 with no dependencies and a JSON store. Covers incidents, SMS inbound, bystander reports, tracking, the risk grid, profiles and the iRAD CSV. If the app and the SMS both arrive, it keeps one. |
+| API rules | `lib/core.js` | One module for every endpoint: incidents, SMS inbound, bystander reports, tracking, the risk grid, profiles and the iRAD CSV. Rate limits per device, input cleaning, and retention (photos 30 days, tracks 24 h). If the app, the SMS and the crash unit all report one crash, it keeps one. |
+| Server | `server/server.js` | Node 18 with no dependencies and a JSON store. Serves the app, runs `lib/core.js` and streams alerts to hospitals (SSE). |
+| Live demo | `public/static-backend.js`, `tools/build-static.js` | The GitHub Pages build runs the same `lib/core.js` inside the browser (localStorage, tabs linked by BroadcastChannel), so judges can try everything without a server. |
+| Field test | `lib/ride-log.js`, `tools/replay-rides.js` | The app records real rides (and the crash unit streams raw data over USB with `D,1`). Replaying them through the detector measures false alarms per 100 km. See [`TESTING.md`](TESTING.md). |
 | Offline | `public/sw.js` | A service worker keeps the app, the detector and the hospital list working with no data. |
 | Pothole scan | `lib/scan.js`, `public/scan.html` | Depth Anything V2 (transformers.js) gives relative depth. It is fitted to the road plane worked out from the phone's tilt and holding height, which gives centimetres on a true-scale grid. |
 
@@ -81,7 +86,7 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 25 tests: the detector, triage, server, pothole scan, and the crash-unit C++/JS match (the last one needs `g++`).
+`npm test` runs 32 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, ride logs, and the crash-unit C++/JS match (the last one needs `g++`).
 ```bash
 node tools/evaluate.js
 ```
@@ -95,6 +100,9 @@ This regenerates `results/RESULTS.md`.
 - `/report.html` is the bystander report (English and Hindi).
 - `/help.html?id=…` is the helmet QR page (English, Hindi, Odia).
 - `/map.html` is the risk map. `/scan.html` is the pothole scan. `/track.html?t=…` is the live tracking page.
+- Card **06 Field test** in the rider app records a ride log for [`TESTING.md`](TESTING.md).
+
+**Live demo build.** `node tools/build-static.js` writes `_site/`, a static copy that needs no server. `node tools/test-pages.js` checks it in Chromium. The `pages` workflow publishes it on every push to `main` (one-time setup: Settings → Pages → Source: GitHub Actions). On a real deployment behind a proxy, set `RR_TRUST_PROXY=1` so rate limits see the rider's address.
 
 **Hardware.** Follow [`hardware/README.md`](hardware/README.md) for parts, wiring, flashing and the bench test. `hardware/compile-all.sh` builds the firmware with `arduino-cli`, and CI compiles it for ESP32 cores 3.3.10 and 4.0.0.
 
@@ -133,16 +141,17 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 | Crash → hospital alert | About 23 s (3 s to confirm, plus the 20 s rider countdown) plus network time. |
 
 **Where it fails, or is not yet shown:**
-- **No real crash data.** Thresholds could be too strict for low-speed slides in rain, or too loose on rough roads. False alarms per 100 km on real rides are not yet measured.
+- **No real crash data.** Thresholds could be too strict for low-speed slides in rain, or too loose on rough roads. False alarms per 100 km on real rides are not yet measured: the recorder and replay tool are ready ([`TESTING.md`](TESTING.md)), and results will go in `results/RIDES.md`.
 - **Night:** crash detection is unaffected, because it uses no camera. The pothole scan needs daylight and fails on water-filled potholes.
 - **Rural:**
   - The SMS path has not been tested with a live gateway.
   - ETA is straight-line × 1.35, which underestimates on winding roads.
   - Hospital trauma and cashless data are mostly unverified.
 - **Hardware:** the unit has not yet been run on a board. Without a phone it has no GPS, so it cannot send a location (a NEO-6M module is the next step).
-- **Bystander page:** abuse controls such as rate limits and duplicate merging are basic.
+- **Bystander page:** there are rate limits per device and duplicate merging ([`RESPONSIBLE.md`](RESPONSIBLE.md)), but no phone verification, so a determined attacker with many devices could still send fake reports. Hospitals see how each alert arrived.
 
 ## 7. Demo and pitch
+- **Live demo:** [https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/). Everything runs in your browser; nothing is sent anywhere.
 - **Demo video (2 min, captioned):** [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository.
 - **Pitch deck:** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf)).
 - **Idea submission text:** [`SUBMISSION.md`](SUBMISSION.md).

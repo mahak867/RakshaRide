@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Help this rider</title><link rel="stylesheet" href="app.css"></head>
 <body>
-<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Bystander help</span><span style="margin-left:auto"></span><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option><option value="or">ଓଡ଼ିଆ</option></select></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Bystander help</span><span style="margin-left:auto"></span><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option><option value="or">ଓଡ଼ିଆ</option></select></header>
 <main class="narrow">
   <div class="card"><a class="btn red" href="tel:112" style="font-size:22px;width:100%;padding:22px" id="call">Call 108</a></div>
   <div class="card" id="helpCard"><button class="green" id="helping" style="width:100%;font-size:18px">✋ I'm helping — tell the hospital (no name needed)</button><p class="mute" id="helpMsg"></p></div>
@@ -38,11 +38,11 @@ function render(l) {
 }
 $("lang").onchange = e => render(e.target.value);
 const id = new URLSearchParams(location.search).get("id");
-if (id) fetch("/api/profile/" + encodeURIComponent(id)).then(r => r.ok ? r.json() : null).then(p => { if (p) { prof = p; $("patient").hidden = false; if (p.lang && T[p.lang]) $("lang").value = p.lang; } render($("lang").value); });
+if (id) fetch("api/profile/" + encodeURIComponent(id)).then(r => r.ok ? r.json() : null).then(p => { if (p) { prof = p; $("patient").hidden = false; if (p.lang && T[p.lang]) $("lang").value = p.lang; } render($("lang").value); });
 render("en");
 $("helping").onclick = async () => {
   $("helping").disabled = true;
-  try { const r = await (await fetch(`/api/profile/${encodeURIComponent(id)}/helping`, { method: "POST" })).json();
+  try { const r = await (await fetch(`api/profile/${encodeURIComponent(id)}/helping`, { method: "POST" })).json();
     $("helpMsg").textContent = r.linked ? `Thank you. ${r.hospitalName} knows help is on scene (ambulance ETA about ${r.etaMin} min).` : "Thank you. Please call 112 — no alert from this rider is active yet."; }
   catch { $("helpMsg").textContent = "No connection — please call 112."; }
 };

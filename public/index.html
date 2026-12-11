@@ -3,7 +3,7 @@
 <title>RakshaRide · Rider</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1115"></head>
 <body>
-<header><a class="brand" href="/"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="/" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
 <main>
   <section style="display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:4px 0 18px">
     <div><div class="eyebrow">Two-wheeler · Odisha pilot</div><h1>Ride. If you fall,<br>help finds you.</h1>
@@ -48,7 +48,7 @@
 
   <div class="card" id="unitCard">
     <h2 data-n="03">Crash unit</h2>
-    <p class="mute">Optional ₹500 ESP32 unit on the bike frame (<a href="https://github.com/mahak867/RakshaRide/tree/main/hardware">build guide</a>). It reads the bike's tilt, not the phone's, and if the phone is broken in the crash it sounds a siren and sends the SOS itself. No unit yet? The simulated unit runs the same firmware logic and speaks the same Bluetooth messages.</p>
+    <p class="mute">Optional ₹625 ESP32 unit on the bike frame (<a href="https://github.com/mahak867/RakshaRide/tree/main/hardware">build guide</a>). It reads the bike's tilt, not the phone's, and if the phone is broken in the crash it sounds a siren and sends the SOS itself. No unit yet? The simulated unit runs the same firmware logic and speaks the same Bluetooth messages.</p>
     <div class="row">
       <button id="unitBtn" class="ghost">Connect unit (Bluetooth)</button>
       <button id="simBtn" class="ghost">Use simulated unit</button>
@@ -81,13 +81,30 @@
     </div>
     <div class="row" style="margin-top:12px"><button id="saveProfile">Save profile</button><a id="qrLink" class="btn ghost" style="display:none" target="_blank">Open my helmet QR page</a></div>
   </div>
+  <div class="card" id="fieldCard">
+    <h2 data-n="06">Field test: record a ride</h2>
+    <p class="mute">Help us measure false alarms on real roads. Tick "record", then press <b>Start ride</b> and ride normally. The phone saves its motion sensor and GPS readings on this phone only; nothing is uploaded. Afterwards, download the CSV and add it to <code>data/rides/</code>. Only tap a label when you are stopped, or let a pillion rider do it.</p>
+    <div class="row">
+      <label class="row" style="margin:0"><input type="checkbox" id="recOn" style="width:auto"> record this ride</label>
+      <select id="recMount" style="width:auto"><option value="pocket">phone in pocket</option><option value="holder">handlebar holder</option><option value="bag">bag / backpack</option><option value="tank">tank bag</option></select>
+      <span id="recState" class="mute">not recording</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" data-label="pothole" disabled>Pothole</button>
+      <button class="ghost" data-label="speed_breaker" disabled>Speed breaker</button>
+      <button class="ghost" data-label="drop" disabled>Phone dropped</button>
+      <button class="ghost" data-label="bump" disabled>Other bump</button>
+      <button id="recSave" disabled>Download ride log (CSV)</button>
+    </div>
+    <div id="recSummary" class="mute" style="margin-top:8px"></div>
+  </div>
 </main>
 
 <div id="overlay"><div style="font-size:22px">Crash detected</div><div class="count" id="count">20</div>
 <div>Then SOS goes to 112, the nearest trauma hospital and your emergency contact.</div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
-<script src="/lib/detector.js"></script><script src="/lib/triage.js"></script><script src="/lib/unit-sim.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -104,7 +121,7 @@ showQr();
 $("saveProfile").onclick = async () => {
   PF.forEach(k => profile[k] = $("p_" + k).value.trim());
   localStorage.ghcProfile = JSON.stringify(profile);
-  try { const r = await (await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile) })).json();
+  try { const r = await (await fetch("api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile) })).json();
     profile.id = r.id; localStorage.ghcProfile = JSON.stringify(profile); showQr(); log("profile saved"); }
   catch { log("saved on this phone; will sync when online"); }
 };
@@ -136,7 +153,7 @@ async function sendSos() {
   const offline = $("offline").checked || !navigator.onLine;
   let res = null;
   if (!offline) {
-    try { const r = await fetch("/api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }); if (r.ok) res = await r.json(); } catch {}
+    try { const r = await fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }); if (r.ok) res = await r.json(); } catch {}
   }
   if (res) return showResult(res, p);
   // Offline: rank hospitals on the phone and open an SMS with the compact code to the gateway + contact.
@@ -150,13 +167,13 @@ async function sendSos() {
 function queue(p) { const q = JSON.parse(localStorage.ghcQueue || "[]"); q.push(p); localStorage.ghcQueue = JSON.stringify(q); }
 window.addEventListener("online", async () => {
   const q = JSON.parse(localStorage.ghcQueue || "[]"); localStorage.ghcQueue = "[]";
-  for (const p of q) await fetch("/api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).catch(() => queue(p));
+  for (const p of q) await fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).catch(() => queue(p));
 });
 
 function showResult(r, p, smsHref) {
   const i = r.incident;
   activeToken = i.token || null;
-  const trackUrl = i.token ? `${location.origin}/track.html?t=${i.token}` : null;
+  const trackUrl = i.token ? new URL(`track.html?t=${i.token}`, location.href).href : null;
   const shareText = `I crashed. Live location and hospital: ${trackUrl || `https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`}`;
   window.operatorScript = `Road crash. Two-wheeler rider${profile.name ? ", " + profile.name : ""}. Location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}. Blood group ${profile.blood || "unknown"}. Being taken to ${i.hospitalName || "nearest hospital"}.`;
   $("result").hidden = false; $("status").textContent = "SOS sent";
@@ -176,7 +193,7 @@ function showResult(r, p, smsHref) {
 async function checkRisk() {
   if (!pos || Date.now() - lastAdviceAt < 3000) return; lastAdviceAt = Date.now();
   try {
-    const a = await (await fetch(`/api/risk?lat=${pos.lat}&lon=${pos.lon}&speed=${lastSpeedKmh}`)).json();
+    const a = await (await fetch(`api/risk?lat=${pos.lat}&lon=${pos.lon}&speed=${lastSpeedKmh}`)).json();
     $("risk").innerHTML = a.level === "none" ? "Low" : `<span class="pill ${a.level}">${a.level}</span>`;
     const b = $("riskBanner");
     if (a.advisoryKmh) {
@@ -186,29 +203,61 @@ async function checkRisk() {
     } else b.classList.remove("on");
   } catch {}
 }
-async function reportNearMiss() { if (pos) fetch("/api/near-miss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {}); }
+async function reportNearMiss() { if (pos) fetch("api/near-miss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {}); }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = profile.lang === "hi" ? "hi-IN" : profile.lang === "or" ? "or-IN" : "en-IN"; speechSynthesis.speak(u); } catch {} }
 
 // ---------- real ride: sensors ----------
 let lastGpsSpeed = null;
+let rec = null, recTimer = null;
 function onMotion(ev) {
   const a = ev.accelerationIncludingGravity; if (!a || a.x == null) return;
-  onEvent(det.push({ t: performance.now(), ax: a.x, ay: a.y, az: a.z, speed: lastGpsSpeed }));
+  const t = performance.now();
+  if (rec) rec.motion(t, a.x, a.y, a.z);
+  const e = det.push({ t, ax: a.x, ay: a.y, az: a.z, speed: lastGpsSpeed });
+  if (rec && e) rec.event("det:" + e.type);
+  onEvent(e);
 }
 $("startBtn").onclick = async () => {
   if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) { try { await DeviceMotionEvent.requestPermission(); } catch {} }
   window.addEventListener("devicemotion", onMotion);
   watchId = navigator.geolocation?.watchPosition(g => {
     pos = { lat: g.coords.latitude, lon: g.coords.longitude };
-    lastGpsSpeed = g.coords.speed; lastSpeedKmh = (g.coords.speed || 0) * 3.6;
+    lastGpsSpeed = g.coords.speed; if (rec) rec.gps(pos.lat, pos.lon, g.coords.speed); lastSpeedKmh = (g.coords.speed || 0) * 3.6;
     $("speed").textContent = Math.round(lastSpeedKmh); checkRisk();
-    if (activeToken) fetch(`/api/track/${activeToken}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {});
+    if (activeToken) fetch(`api/track/${activeToken}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {});
   }, err => log("GPS: " + err.message), { enableHighAccuracy: true });
   $("status").textContent = "Riding"; $("startBtn").disabled = true; $("stopBtn").disabled = false;
+  if ($("recOn").checked) startRecording();
 };
 $("stopBtn").onclick = () => {
   window.removeEventListener("devicemotion", onMotion); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null;
   $("status").textContent = "Not riding"; $("startBtn").disabled = false; $("stopBtn").disabled = true;
+  if (rec) stopRecording();
+};
+
+// ---------- field test: ride recorder (lib/ride-log.js) ----------
+let lastLog = null;
+function startRecording() {
+  rec = new RRRideLog.RideRecorder({ mount: $("recMount").value, device: navigator.userAgent.replace(/[,|]/g, " ").slice(0, 120) });
+  document.querySelectorAll("[data-label]").forEach(b => b.disabled = false); $("recSave").disabled = true; $("recSummary").textContent = "";
+  clearInterval(recTimer);
+  recTimer = setInterval(() => { $("recState").textContent = `recording · ${(rec.seconds / 60).toFixed(1)} min · ${rec.rows.length} samples`; }, 1000);
+  log("ride recording started (stays on this phone)");
+}
+function stopRecording() {
+  clearInterval(recTimer);
+  document.querySelectorAll("[data-label]").forEach(b => b.disabled = true);
+  lastLog = rec; rec = null;
+  const r = RRRideLog.analyze(RRRideLog.parseCSV(lastLog.toCSV()));
+  $("recState").textContent = "stopped";
+  $("recSave").disabled = !lastLog.rows.length;
+  $("recSummary").textContent = `${r.km} km · ${r.durationMin} min · sensor ${r.sampleHz} Hz · impacts seen ${r.candidates} · crash alarms ${r.crashes} · hard brakes ${r.hardBrakes}`;
+}
+document.querySelectorAll("[data-label]").forEach(b => b.onclick = () => { if (rec) { rec.label(b.dataset.label); log(`label: ${b.dataset.label}`); } });
+$("recSave").onclick = () => {
+  if (!lastLog) return;
+  const a = document.createElement("a"), stamp = lastLog.meta.started.slice(0, 16).replace(/[:T]/g, "-");
+  a.href = URL.createObjectURL(new Blob([lastLog.toCSV()], { type: "text/csv" })); a.download = `ride-${stamp}-${lastLog.meta.mount}.csv`; a.click();
 };
 
 // ---------- demo replay ----------
@@ -274,7 +323,7 @@ $("simBtn").onclick = () => {
   sim.onSos = async u => {   // what the SIM800L / Wi-Fi fallback in the firmware does
     const body = { lat: u.lat, lon: u.lon, t: (u.crashEpoch(sim.now()) * 1000) || Date.now(), severity: u.severity(), via: "device", riderId: profile.id || null,
       notes: "crash unit: phone did not answer (simulated unit, SIM800L/Wi-Fi path)", detector: { peakG: +u.peakG.toFixed(1), tiltDeg: Math.trunc(u.tilt), speedBeforeKmh: Math.trunc(u.candKmh), source: "device" } };
-    try { const r = await (await fetch("/api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+    try { const r = await (await fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
       log(`unit SOS delivered: ${r.incident.hospitalName} pre-alerted, ETA ${r.incident.etaMin} min`); }
     catch { log("unit SOS: server unreachable (a real unit would still send the SMS)"); }
   };
@@ -294,7 +343,7 @@ document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => {
 $("unitPress").onclick = () => { sim && sim.pressButton(); };
 $("phoneBroken").onchange = e => log(e.target.checked ? "phone now ignores the unit (as if broken in the crash)" : "phone answering the unit again");
 
-fetch("/api/hospitals").then(r => r.json()).then(d => { window.HOSPITALS = d.hospitals; localStorage.ghcHospitals = JSON.stringify(d.hospitals); })
+fetch("api/hospitals").then(r => r.json()).then(d => { window.HOSPITALS = d.hospitals; localStorage.ghcHospitals = JSON.stringify(d.hospitals); })
   .catch(() => { window.HOSPITALS = JSON.parse(localStorage.ghcHospitals || "[]"); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

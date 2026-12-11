@@ -92,6 +92,7 @@ Command-line build, the same as CI: `hardware/compile-all.sh` (needs `arduino-cl
 | phone → unit | `S,<km/h>,<lat>,<lon>,<epoch_s>` | speed and location, once a second |
 | phone → unit | `A` | the phone has taken over (countdown and SOS) |
 | phone → unit | `X` | the rider cancelled on the phone |
+| laptop → unit (USB only) | `D,1` / `D,0` | start / stop raw data logging (see below) |
 
 ## Bench test (no phone, no bike)
 Open the Serial Monitor at 115200 baud, line ending "Newline".
@@ -108,6 +109,12 @@ Open the Serial Monitor at 115200 baud, line ending "Newline".
 5. **Knock while parked:**
    - Type `S,0,20.2997,85.8626,1765000000` and rap the board.
    - Expected: `X,not_moving`, once.
+
+## Logging raw data (for tuning the thresholds)
+Type `D,1` in the Serial Monitor. The unit streams its accelerometer at 50 samples a second in the same CSV format as the
+rider app's ride recorder (`t_ms,ax,ay,az,speed_ms,lat,lon,event`, acceleration in m/s²). Unit messages such as `K,..`
+are printed as `# K,..` so the file stays valid. Type `D,0` to stop, save the text as `data/rides/unit-<something>.csv`
+and run `node tools/replay-rides.js`. The full protocol is in [TESTING.md](../TESTING.md).
 
 ## Test results so far (laptop, `npm test`)
 | Scenario (synthetic trace) | Result |
