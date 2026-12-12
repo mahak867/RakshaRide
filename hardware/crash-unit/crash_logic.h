@@ -15,6 +15,9 @@
  *   "X,<reason>"            rejected or cancelled: not_moving | upright | kept_moving | cancelled | rearmed
  *   "C,<g*10>,<tilt>,<kmh>" crash confirmed
  *   "F,<lat>,<lon>"         fallback started: no phone answered, siren on, unit sends SOS itself
+ *   "P,<k>,<sev>,<g*10>,<kmh>"         road bump (bump_logic.h): k = p pothole | s speed breaker, sev 1..3 (low..high),
+ *                                      sent 2.5 s after the bump; the phone places it on its GPS track
+ *   "P,r,<sev>,<g*10>,<kmh>,<metres>"  rough stretch of road and its length, sent about 1.5 s after it ends
  * Messages it accepts (phone -> device):
  *   "S,<kmh>,<lat>,<lon>,<epoch_s>"  speed and location, once a second while riding
  *   "A"                               phone has taken over (it runs the countdown and SOS)

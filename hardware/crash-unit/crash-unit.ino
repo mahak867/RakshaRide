@@ -4,10 +4,11 @@
  * Mounted on the bike frame, it detects a crash more reliably than a phone in a pocket,
  * and still raises the alarm if the phone is thrown or broken in the crash.
  * The detection logic lives in crash_logic.h (tested on a laptop: hardware/test/).
+ * It also reports potholes, speed breakers and rough road felt by the frame (bump_logic.h, message "P,...").
  *
  * Talks to the rider app over BLE (Web Bluetooth):
  *   service  6e1a0001-7c3a-4b8e-9a51-6f2d0c0ffee1
- *   notify   6e1a0002-...  device -> phone   (H, K, X, C, F messages; see crash_logic.h)
+ *   notify   6e1a0002-...  device -> phone   (H, K, X, C, F, P messages; see crash_logic.h)
  *   write    6e1a0003-...  phone -> device   (S, A, X)
  * The same messages also work over USB serial at 115200 baud, so you can bench-test with
  * the Arduino Serial Monitor and no phone: type  S,40,20.2997,85.8626,0  then knock and tip the board.
@@ -36,6 +37,7 @@
 #include <BLE2902.h>
 #endif
 #include "crash_logic.h"
+#include "bump_logic.h"
 
 // ---------------- settings ----------------
 #define USE_SIM800 0                         // 1 if a SIM800L is fitted
@@ -73,6 +75,10 @@ void emit(const char* msg, void*) {
   else if (msg[0] == 'X' && msg[2] != 'w') strcpy(logEvent, "det:rejected");
 }
 rr::CrashLogic logic(emit, nullptr);
+// Road bumps (pothole, speed breaker, rough road): sent as "P,..." like any other unit message. Needs the phone's speed.
+void bumpEmit(const rr::BumpEvent& ev, void*) { char m[24]; if (rr::bumpMessage(ev, m, sizeof m)) emit(m, nullptr); }
+rr::BumpCore bump(bumpEmit, nullptr);
+rr::PhoneSpeed bumpSpeed;
 
 // BLE writes arrive on the Bluetooth task: queue them and hand them to the logic from loop().
 portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
@@ -226,13 +232,14 @@ void loop() {
     else if (lineLen < 39) line[lineLen++] = ch;
   }
   char msg[40];
-  while (dequeue(msg)) logic.onPhoneMessage(millis(), msg);
+  while (dequeue(msg)) { logic.onPhoneMessage(millis(), msg); bumpSpeed.onPhoneMessage(millis(), msg); }
 
   if ((int32_t)(millis() - next) < 0) return;
   next += 10;                                  // 100 Hz
   uint32_t now = millis();
   float a[3]; if (!readAccel(a)) return;
   buzz(logic.step(now, a[0], a[1], a[2], digitalRead(PIN_BUTTON) == LOW));
+  bump.step(now, a[0], a[1], a[2], bumpSpeed.kmh(now));
   if (logging && (logN++ % 2 == 0 || logEvent[0])) logRow(now, a);
   if (logic.takeSos()) { sendSms(now); postIncident(now); next = millis(); }
 }
