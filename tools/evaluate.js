@@ -111,6 +111,10 @@ The compact SOS code is ${res.smsChars} characters (limit 160): \`${sms}\`.
 - **Night and rain:** the crash detector does not use the camera, so light does not matter. Rain changes how bikes fall (more low-speed slides), and that is untested. The pothole scan needs daylight. At night or with water in the pothole the depth model is unreliable, and the app says so.
 - **Rural roads:** the SMS fallback is built for no-data zones but has not been tested on a live SMS gateway. The ETA uses straight-line distance × 1.35, which underestimates on winding rural roads. OSRM routing is the next step.
 - **Hardware:** the ESP32 firmware compiles for cores 3.3.10 and 4.0.0 but has not been run on a board yet.
+- **Road bumps on real roads:** section 5 is simulated rides only, with thresholds tuned on the same model. Recorded rides with pothole and speed-breaker labels (card 06, \`node tools/replay-rides.js\`) are needed to measure real precision and recall, and severity needs depth measurements of the defects that were felt.
 `;
-fs.writeFileSync(path.join(dir, "RESULTS.md"), md);
+// Section 5 (road bumps) is written by tools/eval-bump.js: keep it when this file is regenerated.
+let bumpSection = "";
+try { const old = fs.readFileSync(path.join(dir, "RESULTS.md"), "utf8"), a = old.indexOf("## 5. Road bumps"), b = old.indexOf("## What we have not measured"); if (a >= 0 && b > a) bumpSection = old.slice(a, b); } catch {}
+fs.writeFileSync(path.join(dir, "RESULTS.md"), bumpSection ? md.replace("## What we have not measured", bumpSection + "## What we have not measured") : md);
 console.log(md);

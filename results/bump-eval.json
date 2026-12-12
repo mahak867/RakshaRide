@@ -1,0 +1,236 @@
+{
+ "generated": "2026-12-12",
+ "simulated": true,
+ "note": "SIMULATED rides (lib/bump.js syntheticRide, a two-quarter-car model). Thresholds were tuned on the same simulator, so these numbers are optimistic. Real-ride validation is pending.",
+ "setup": {
+  "rides": 240,
+  "km": 239.8,
+  "speedsKmh": [
+   15,
+   25,
+   35,
+   45,
+   55,
+   70
+  ],
+  "mounts": [
+   "holder",
+   "tank",
+   "pocket",
+   "unit"
+  ],
+  "orientation": "random per ride (phones); fixed (unit)",
+  "gpsLagS": "0.6-1.4 (compensation assumes 1.0)",
+  "gpsNoiseM": "1.5-4 (correlated)",
+  "sensorHz": "50/60 phone, 100 unit"
+ },
+ "ours": {
+  "pothole": {
+   "tp": 349,
+   "fp": 63,
+   "fn": 131,
+   "precision": 0.8470873786407767,
+   "recall": 0.7270833333333333,
+   "f1": 0.7825112107623318
+  },
+  "speed_breaker": {
+   "tp": 380,
+   "fp": 64,
+   "fn": 100,
+   "precision": 0.8558558558558559,
+   "recall": 0.7916666666666666,
+   "f1": 0.8225108225108225
+  },
+  "rough_patch": {
+   "tp": 240,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1,
+   "recall": 1,
+   "f1": 1
+  }
+ },
+ "oursAnyDefect": {
+  "tp": 969,
+  "fp": 127,
+  "fn": 231,
+  "precision": 0.8841240875912408,
+  "recall": 0.8075,
+  "f1": 0.8440766550522647
+ },
+ "falseReportsPerKm": {
+  "ours": 0.53,
+  "zThreshMagnitude": 2.33,
+  "zThreshVertical": 1.98
+ },
+ "falseReportsBySource": {
+  "joint series": 15,
+  "a defect, wrong class": 96,
+  "knock": 8,
+  "second report of a defect": 1,
+  "brake": 4,
+  "nothing nearby": 1,
+  "joint": 2
+ },
+ "lookAlikesPresent": {
+  "brake": 240,
+  "stop": 240,
+  "joint series": 119,
+  "knock": 240,
+  "joint": 121
+ },
+ "baselineZThreshMagnitude": {
+  "pothole": {
+   "tp": 440,
+   "fp": 3174,
+   "fn": 40,
+   "precision": 0.12174875484228002,
+   "recall": 0.9166666666666666,
+   "f1": 0.21494870542256958
+  },
+  "anyDefect": {
+   "tp": 1071,
+   "fp": 558,
+   "fn": 129,
+   "precision": 0.6574585635359116,
+   "recall": 0.8925,
+   "f1": 0.7571580063626724
+  }
+ },
+ "baselineZThreshVertical": {
+  "pothole": {
+   "tp": 440,
+   "fp": 3095,
+   "fn": 40,
+   "precision": 0.12446958981612447,
+   "recall": 0.9166666666666666,
+   "f1": 0.2191780821917808
+  },
+  "anyDefect": {
+   "tp": 1072,
+   "fp": 476,
+   "fn": 128,
+   "precision": 0.6925064599483204,
+   "recall": 0.8933333333333333,
+   "f1": 0.7802037845705967
+  }
+ },
+ "localisationM": {
+  "pothole": {
+   "lagCompensated": {
+    "n": 349,
+    "median": 4.2,
+    "p90": 7.8
+   },
+   "latestFix": {
+    "n": 349,
+    "median": 11.3,
+    "p90": 22.3
+   }
+  },
+  "speed_breaker": {
+   "lagCompensated": {
+    "n": 380,
+    "median": 3.6,
+    "p90": 7.4
+   },
+   "latestFix": {
+    "n": 380,
+    "median": 7.5,
+    "p90": 16.4
+   }
+  },
+  "rough_patch_ends": {
+   "n": 480,
+   "median": 4.4,
+   "p90": 9.1
+  },
+  "baselineZThreshPothole": {
+   "n": 440,
+   "median": 15.3,
+   "p90": 27.4
+  }
+ },
+ "severityConfusion": {
+  "pothole": {
+   "low": {
+    "high": 24,
+    "low": 20,
+    "medium": 21
+   },
+   "high": {
+    "high": 37,
+    "medium": 44,
+    "low": 61
+   },
+   "medium": {
+    "high": 61,
+    "low": 60,
+    "medium": 21
+   }
+  },
+  "speed_breaker": {
+   "low": {
+    "low": 69,
+    "medium": 78,
+    "high": 14
+   },
+   "medium": {
+    "high": 134,
+    "medium": 35
+   },
+   "high": {
+    "high": 50
+   }
+  },
+  "rough_patch": {
+   "low": {
+    "medium": 35,
+    "low": 63
+   },
+   "medium": {
+    "high": 38,
+    "medium": 27,
+    "low": 14
+   },
+   "high": {
+    "high": 52,
+    "medium": 11
+   }
+  }
+ },
+ "recallByMount": {
+  "holder|speed_breaker": 0.83,
+  "holder|pothole": 0.76,
+  "holder|rough_patch": 1,
+  "tank|pothole": 0.66,
+  "tank|rough_patch": 1,
+  "tank|speed_breaker": 0.78,
+  "pocket|pothole": 0.68,
+  "pocket|speed_breaker": 0.82,
+  "pocket|rough_patch": 1,
+  "unit|speed_breaker": 0.73,
+  "unit|pothole": 0.81,
+  "unit|rough_patch": 1
+ },
+ "recallBySpeed": {
+  "15|speed_breaker": 0.72,
+  "15|pothole": 0.6,
+  "15|rough_patch": 1,
+  "25|rough_patch": 1,
+  "25|speed_breaker": 0.89,
+  "25|pothole": 0.79,
+  "35|pothole": 0.84,
+  "35|speed_breaker": 0.76,
+  "35|rough_patch": 1,
+  "45|speed_breaker": 0.82,
+  "45|pothole": 0.79,
+  "45|rough_patch": 1,
+  "55|pothole": 0.71,
+  "55|speed_breaker": 0.74,
+  "55|rough_patch": 1,
+  "70|pothole": 0.64,
+  "70|speed_breaker": 0.81,
+  "70|rough_patch": 1
+ }
+}
