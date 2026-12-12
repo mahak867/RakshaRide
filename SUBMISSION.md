@@ -23,7 +23,7 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **Data for the state:** every alert, near-miss and pothole is exported in iRAD format for Odisha's IIT Madras road-safety dashboard.
 
 **Novelty**
-- **The right hospital:** phone crash detection today (Google, Apple) only texts a contact. RakshaRide routes the patient by trauma capability and the cashless-treatment scheme.
+- **The right hospital:** phone crash detection today (Google Pixel, Apple) calls 112, but it is built for cars, needs a premium phone, and stops at the control room; Indian two-wheeler alerts mostly text family. RakshaRide works on any phone, routes the patient by trauma capability and the cashless-treatment scheme (PM-RAHAT), and pre-alerts that hospital.
 - **No-data alerts:** the alert works with no data, through a compact SMS code the server decodes.
 - **Victims without the app:** bystander reporting needs no app, so victims who never installed it are covered.
 - **Hardware fallback:** a ₹625 open-hardware unit covers the case where the phone is destroyed. Its firmware logic is tested and matches the app's simulator exactly.
@@ -44,7 +44,7 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **Bystanders hold back:** 74% would not help (SaveLIFE Foundation), and 84% do not know the law protects them.
 - **Policy support:**
   - the Supreme Court's May 2026 order to merge 108 into ERSS 112 with real-time GPS;
-  - the Cashless Treatment Scheme 2025 (₹1.5 lakh for 7 days);
+  - the cashless treatment scheme for crash victims, now run as PM-RAHAT (₹1.5 lakh for 7 days);
   - the ₹25,000 Rahveer Good Samaritan award.
 - **Our tests (synthetic data):**
   - 200 of 200 simulated crashes detected;

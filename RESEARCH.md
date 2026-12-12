@@ -18,7 +18,7 @@ The likely format, based on past CoERS events (unverified for this one): an onli
 | Event | Winners | What won |
 |---|---|---|
 | CoERS ADAS hackathon 2023 (HL Mando) | 1. Safety Guardians · 2. Safety Sentinels (IIT Roorkee) · 3. Tons of Tech | Bike safety alerts to a phone · LiDAR lane departure · **first-responder location + traffic-signal pre-emption** |
-| BIMSTEC AI Road Safety, Jul 2026 | 1. Cipher · 2. Civics Forge · 3. Tejas (all Indian teams) | Projects not published |
+| BIMSTEC AI Road Safety, Jul 2026 | 1. Cipher · 2. Civics Forge · 3. Tejas (all Indian teams) | Not found in detail; one unconfirmed post links the winner to the RoadSoS emergency-response track (research/prior-art.md) |
 | IITM Hackcidents 2023 (Renault Nissan) | 1. Team Megami | Collision shock-wave sensing |
 | National 2025 / 2026 | Not found | Finalists included smart helmets, LiDAR lane discipline, pothole alerts, drowsiness detection |
 
@@ -40,7 +40,7 @@ The likely format, based on past CoERS events (unverified for this one): an onli
 
 ## Policy hooks to use in the pitch
 - **Supreme Court, May 2026:** trauma care is part of the right to life. States must merge 108 into **ERSS 112** within 3 months, with real-time GPS.
-- **Cashless Treatment Scheme:** S.O. 2015(E), 5 May 2025. ₹1.5 L for 7 days.
+- **Cashless Treatment Scheme:** S.O. 2015(E), 5 May 2025. ₹1.5 L for 7 days. Since Feb 2026 it runs as **PM-RAHAT** (see research/prior-art.md).
 - **Good Samaritans:** MV Act s.134A, and the Rahveer award of ₹25,000.
 - **Odisha:**
   - Road deaths: 5,739 (2023) · 6,142 (2024) · **6,483 (2025), about 18 a day**.
@@ -67,7 +67,7 @@ The likely format, based on past CoERS events (unverified for this one): an onli
 
 ## Your friend's idea (ESP32 sensor pothole map + complaint-portal directory)
 - **Not new:** MIT Pothole Patrol (2008) and Microsoft Research India's Nericell (2008, with a test-of-time award) did this. So did Boston's Street Bump. MapmyIndia's Mappls already gives pothole alerts, and MapmyIndia works with MoRTH and IIT Madras. A pothole-alert team already reached an IIT Madras hackathon (Hackcidents 2023).
-- **Small impact on deaths:** potholes caused 2,161 deaths in 2023, about 1.3% of road deaths. Nobody has shown that pothole maps reduce deaths, because the weak step is the repair, not the detection.
+- **Small impact on deaths:** potholes cause a small share of road deaths (official MoRTH figures put it at roughly 1–2%; see research/prior-art.md for the latest numbers and sources). Nobody has shown that pothole maps reduce deaths, because the weak step is the repair, not the detection.
 - **The portal directory adds little:** governments already see their own portals. The real problem is that complaints don't get acted on.
 - **Practical problems:** it needs many vehicles per road, speed breakers and manholes cause false detections, and it needs real field data to prove it works.
 - Your friend's team has already entered this hackathon with this idea, so we would be competing directly with them.

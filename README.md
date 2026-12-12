@@ -11,7 +11,7 @@ Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency 
 | Pitch deck | [`pitch/deck.html`](pitch/deck.html) (open in a browser; arrow keys) · [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf) |
 | Results | [`results/RESULTS.md`](results/RESULTS.md) · field-test protocol [`TESTING.md`](TESTING.md) |
 | Responsible design (privacy, misuse) | [`RESPONSIBLE.md`](RESPONSIBLE.md) |
-| Research and evidence | [`RESEARCH.md`](RESEARCH.md) |
+| Research and evidence | [`RESEARCH.md`](RESEARCH.md) · prior art and past winners [`research/prior-art.md`](research/prior-art.md) |
 | Hardware (ESP32 crash unit) | [`hardware/README.md`](hardware/README.md) |
 
 ---
@@ -50,7 +50,7 @@ RakshaRide is a phone web app (no install, it works offline) plus an optional �
 Also included: a camera **pothole scan** (`/scan.html`). It gives approximate depth with a 25 cm ground grid, using a depth model that runs in the browser. It is a minor hazard layer, not the core of the project.
 
 **What is new compared with today:**
-- **Phone crash detection exists but stops at "SMS a contact"** (Google, Apple). RakshaRide sends the patient to a **hospital that can treat them**, which means trauma level 1 or 2 for a critical case.
+- **Phone crash detection exists, but it is built for cars, needs a premium phone, and stops at the 112 call** (Google Pixel, Apple). Indian helmet and two-wheeler alerts mostly text family. RakshaRide works on any phone or a ₹625 bike unit, and sends the patient to a **hospital that can treat them**, which means trauma level 1 or 2 for a critical case, with a pre-alert to that hospital.
 - **It still works with no data,** using a compact SMS code that the server decodes.
 - **Bystanders without the app can report too,** so a victim who never installed it still gets help.
 - **A ₹500 open-hardware unit** gives a fallback when the phone dies in the crash.
