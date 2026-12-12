@@ -196,6 +196,7 @@ function evidenceCell(c) {
   const e = c.evidence, out = [];
   if (e.photos.length) out.push(`<a href="api/hazards/${e.photos[0]}/photo" target="_blank" title="Open the photo"><img class="thumb" src="api/hazards/${e.photos[0]}/photo" alt="Photo of the ${esc((KIND[c.kind] || "").toLowerCase())}"></a>`);
   if (e.maxDepthCm != null || e.maxWidthCm != null) out.push(`<div>${e.maxDepthCm != null ? `depth ≈ <b>${e.maxDepthCm} cm</b>` : "size"}${e.maxWidthCm != null && e.maxLengthCm != null ? ` · ${e.maxWidthCm}×${e.maxLengthCm} cm` : ""}</div>`);
+  if (e.maxVolumeL != null) out.push(`<div title="From a depth-sensor (LiDAR / ToF) scan. Cold mix = volume × 1.1 compaction × 2.4 t/m³; a quantity, not a price">volume ≈ <b>${e.maxVolumeL} L</b>${e.coldMixKgEst != null ? ` · cold mix ≈ ${e.coldMixKgEst} kg` : ""}</div>`);
   if (e.motion) out.push(`<div>${plural(e.motion, "bump")}${e.maxPeakG != null ? ` · peak <b>${e.maxPeakG} g</b>` : ""}</div>${spark(e.peaks)}`);
   const chips = [e.camera && `camera ${e.camera}`, e.phone && `phone ${e.phone}`, e.unit && `crash unit ${e.unit}`, e.person && `people ${e.person}`].filter(Boolean);
   return out.join("") + `<div class="chips">${chips.map(x => `<span>${x}</span>`).join("")}</div>`;
@@ -265,7 +266,7 @@ function renderRules() {
   $("legend").innerHTML = ["action", "authority", "claimed", "verified", "unconfirmed", "rejected"].map(g => `<span><i style="background:${HOLLOW.has(g) ? "transparent" : GCOL[g]};border-color:${HOLLOW.has(g) ? GCOL[g] : "var(--ink)"}"></i>${GLABEL[g]}</span>`).join("") + '<span><i class="dash"></i>Speed breaker</span>';
 }
 function popup(c) {
-  return `<b>${KIND[c.kind]}</b> · ${ST[c.status]}${c.synthetic ? " · demo data" : ""}<br>${c.severity} severity · ${plural(c.reporters, "reporter")} · confidence ${c.confidence.toFixed(2)}<br>open ${dur(c.daysOpen)}${c.sla && c.sla.breached && !c.sla.met ? " · <b>SLA breached</b>" : ""}${c.flags.unmarked ? " · <b>unmarked?</b>" : ""}` +
+  return `<b>${KIND[c.kind]}</b> · ${ST[c.status]}${c.synthetic ? " · demo data" : ""}<br>${c.severity} severity · ${plural(c.reporters, "reporter")} · confidence ${c.confidence.toFixed(2)}<br>open ${dur(c.daysOpen)}${c.sla && c.sla.breached && !c.sla.met ? " · <b>SLA breached</b>" : ""}${c.flags.unmarked ? " · <b>unmarked?</b>" : ""}${c.evidence.maxVolumeL != null ? `<br>volume ≈ ${c.evidence.maxVolumeL} L · cold mix ≈ ${c.evidence.coldMixKgEst} kg` : ""}` +
     (c.evidence.photos.length ? `<br><img src="api/hazards/${c.evidence.photos[0]}/photo" alt="" style="width:170px;margin-top:6px;border:1px solid #121212">` : "") + `<br><span class="mono">${c.id}</span>`;
 }
 function renderMap() {

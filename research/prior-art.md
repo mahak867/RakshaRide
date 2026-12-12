@@ -542,6 +542,7 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 **What RakshaRide adds or should change**
 - Call the depth approximate. Our 0.4–0.5 cm error figure was measured on generated depth maps only.
 - Use the scan as photo evidence that confirms a motion hit (the pothole was both seen and felt). The hazard loop already rewards this. Do not present it as a measurement.
+- Where the phone has real depth (LiDAR, time-of-flight or AR depth), measure in metres instead: section 2.11.
 
 ### 2.10 Data for the state
 
@@ -562,6 +563,48 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 **What RakshaRide adds**
 - A feed of crashes detected by the app, near-misses and confirmed hazards.
 - Cheap next step: match column names to the e-DAR data dictionary, if we can get it. Mark each row's source (app, unit or bystander) so the state never mistakes it for a police record.
+
+### 2.11 Depth-sensor (LiDAR / time-of-flight) pothole measurement
+
+*Checked 12 Dec 2026. Code: `lib/pointcloud.js`, the Depth sensor panel in `public/scan.html`, `ios/RakshaRideDepth/`.*
+
+**What each route can reach**
+
+| Route | Where | What the code gets | What we built |
+|---|---|---|---|
+| Web page on iPhone / iPad (Safari) | LiDAR iPhone Pro / iPad Pro | Nothing: Safari on iOS has no WebXR depth sensing ([web-features](https://web-platform-dx.github.io/web-features-explorer/features/webxr-depth-sensing)), so a page cannot read the LiDAR | The page says so and offers the two routes below |
+| Native ARKit | LiDAR iPhone Pro / iPad Pro | `ARFrame.sceneDepth` (`ARDepthData`): per-pixel distance in metres from the camera plane (`DepthFloat32`) plus a confidence map (low / medium / high), when `.sceneDepth` is in the world-tracking `frameSemantics` ([Apple: ARDepthData](https://developer.apple.com/documentation/arkit/ardepthdata), [confidenceMap](https://developer.apple.com/documentation/arkit/ardepthdata/confidencemap)) | `ios/RakshaRideDepth`: SwiftUI + ARKit, tap the pothole, merge 8 frames, measure with a Swift port of `lib/pointcloud.js`, report or export JSON. **Not compiled or run** |
+| WebXR Depth Sensing in Chrome | ARCore Android phones that support depth | `XRFrame.getDepthInformation(view)`: CPU depth in `luminance-alpha`, `unsigned-short` or `float32`, times `rawValueToMeters`, measured from the camera plane, mapped to the view by `normDepthBufferFromNormView` ([W3C WebXR Depth Sensing Module](https://www.w3.org/TR/webxr-depth-sensing-1/)). Chrome Android has it since version 90; Chrome 139 added raw/smooth choice, pause/resume and depth that need not match the view ([Intent to Ship](https://groups.google.com/a/chromium.org/g/blink-dev/c/6z48GgKC95I)). The depth comes from ARCore's Depth API, which "does not need a ToF sensor" but may combine one if present, and not every ARCore device supports it ([ARCore Depth guide](https://developers.google.com/ar/develop/java/depth/developer-guide)) | Live "Start AR depth measure" in the scan page: 6 depth frames merged in the AR reference space, then measured. **Not run on a phone**. Because most Android depth is estimated from motion rather than a hardware sensor, the report mode is `depth-sensor`, not `lidar` |
+| Scanner-app export | Any LiDAR device | PLY or OBJ point clouds in metres (Laan Labs' 3D Scanner App was used this way in the studies below) | Import on the scan page: ASCII and binary PLY, OBJ, and our compact JSON (`raksharide-depth` v1), up to 40 MB / 2 million points |
+
+**Accuracy to expect, from the literature**
+- **iPhone 12 Pro LiDAR, general:** about ±1 cm absolute accuracy on small objects; objects with sides above 10 cm are measured reliably, the limit of detection is about 5 cm; range up to 5 m (Luetzenburg, Kroon & Bjørk, *Sci Rep* 11, 22221, 2021, [doi:10.1038/s41598-021-01763-9](https://doi.org/10.1038/s41598-021-01763-9)). So a 1 cm depth error is 20–33 % of a 3–5 cm pothole but about 10 % of a 10 cm one.
+- **Potholes with iPhone 12 Pro LiDAR:** Zeybek & Ediz (*Advanced LiDAR* 2(2):48–53, 2022, [PDF](https://publish.mersin.edu.tr/index.php/lidar/article/download/465/589/3188)) scanned four potholes, picked road points by region growing, fitted a least-squares plane and took point-to-plane distance as depth (our method too). They report depths of about 3–15 cm but **no comparison with a reference survey**; photogrammetry from the same phone gave more detail, and the phone's IMU misaligned overlapping scans.
+- **Pavement with iPad / iPhone LiDAR vs a survey-grade scanner:** best-case resolution about 1 cm; small cracks and **shallow potholes were missed**; longer scans distorted the surface; the authors conclude it "falls short of providing the necessary resolution and accuracy" for comprehensive road-damage assessment (Beavers et al., Mineta Transportation Institute report 24-16, 2024, [doi:10.31979/mti.2024.2224](https://rosap.ntl.bts.gov/view/dot/75721)).
+- **Volumes with phone LiDAR (not potholes):** an iPhone 13 Pro Max with the 3D Scanner App measured a utility trench at 23.6 m³ against 24.2 m³ from a Trimble SX12 scanner (2.3 %), with a 2 cm mean surface difference; the report recommends short scan loops (FHWA-HRT-25-015, [PDF](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-25-015.pdf)). iPhone 12 Pro stockpile volumes were within 0.6–1.9 % for regular shapes and 4.5 % for a sand pile (Chathuranga et al., ISPRS Archives XLVIII-M-10-2025, 2026, [PDF](https://isprs-archives.copernicus.org/articles/XLVIII-M-10-2025/91/2026/isprs-archives-XLVIII-M-10-2025-91-2026.pdf)). These are objects of cubic metres; a pothole holds a few litres, so the relative error will be larger.
+- **Why volume, not length × width × depth:** on terrestrial-laser scans of potholes in Vellore, the length × width × depth rectangle gave about 2 to 4.5 times the volume of the scanned surface, so it over-orders patching material (Riyaz Khan & Vasantha Kumar, *Civil Engineering Journal* 11(7), 2025, [PDF](https://civilejournal.org/index.php/cej/article/download/5954/1890/16240)). Their depth agreed with field measurement to about 9 % (MAPE).
+
+**What `lib/pointcloud.js` does:** back-project the depth map with the intrinsics and drop low-confidence pixels (ARKit) → seeded RANSAC + total-least-squares road plane → signed distance below it → 2D grid in the plane (median per cell) → hysteresis segmentation with thresholds from the measured noise (at least 1.5 cm to start a pothole) → fill gaps the sensor could not see when the pothole encloses them → per pothole: rectangle along its principal axes (width = short side), area, 95th-percentile depth, mean depth, volume by integration, and cold mix = volume × 1.1 × 2.4 t/m³. The 2.4 t/m³ is the density a cold-mix maker lists ([Boral Bitupack](https://www.boral.com.au/bitupack)); the 1.1 compaction allowance is our assumption. No price is shown: we did not find an official schedule-of-rates figure to cite. Severity uses the camera scan's bands (`lib/scan.js band()`), which are ours, not a standard. Reports go to the hazard loop as `mode: "depth-sensor"` with `volumeL`, and the authority desk and work-order CSV show volume and cold mix.
+
+**Results on SIMULATED scans only** (`node tools/eval-pointcloud.js`): ray-marched depth maps (256 × 192, 60° field of view) of potholes of known shape, with Gaussian noise, 1 % spikes, 3 % dropouts, a road cross-slope and grade. Real LiDAR error also has bias on dark or wet surfaces, multipath and drift between frames, which this does not model, so treat these as the algorithm's floor, not the phone's accuracy.
+
+| View | Noise σ | Profile | Width MAE cm | Length MAE cm | Depth MAE cm | Volume MAPE % | Missed |
+|---|---|---|---|---|---|---|---|
+| 1.0 m, 65° | 3 mm | bowl | 0.6 | 0.5 | 0.0 | 0.8 | 0 |
+| 1.0 m, 65° | 3 mm | flat | 1.5 | 0.8 | 0.2 | 1.7 | 0 |
+| 1.0 m, 65° | 6 mm | bowl | 0.9 | 1.0 | 0.1 | 1.1 | 0 |
+| 1.0 m, 65° | 6 mm | flat | 2.3 | 1.8 | 0.5 | 1.7 | 0 |
+| 1.2 m, 40° | 3 mm | bowl | 1.0 | 1.1 | 0.0 | 1.2 | 0 |
+| 1.2 m, 40° | 3 mm | flat | 2.0 | 1.4 | 0.1 | 6.6 | 0 |
+| 1.2 m, 40° | 6 mm | bowl | 1.8 | 1.3 | 0.0 | 1.3 | 0 |
+| 1.2 m, 40° | 6 mm | flat | 2.6 | 1.7 | 0.2 | 7.4 | 0 |
+
+Flat roads (noise 3–7 mm, 1–7 % spikes): 0/30 false potholes.
+
+**Still needs real hardware**
+- Compile and run the iOS module on a LiDAR iPhone; run the WebXR mode on an ARCore phone with depth (ideally one with a ToF sensor and one without).
+- Measure 10–20 real potholes with tape, a straight-edge and ruler, and a sand or water fill for volume, and compare the three routes (LiDAR app, Android AR depth, scanner-app PLY) and the monocular camera scan.
+- Check water-filled and very shallow (under 3 cm) potholes, which the literature suggests phone LiDAR misses.
 
 ---
 
@@ -587,7 +630,7 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 
 | System | How it finds hazards | Vehicles | Confirmation | Sent to the road owner | Repair checked | Status |
 |---|---|---|---|---|---|---|
-| **RakshaRide** (with the Dec 2026 hazard loop) | Motion on the phone and frame unit (Pothole Patrol and Nericell methods; pothole, speed breaker and rough road told apart; wheelbase and GPS-lag aware), camera scan, manual reports | Two-wheelers | 3 independent reporters, or a camera scan plus motion from 2 | Authority desk with deadlines; work-order CSV and GeoJSON | Yes: 5 clean passes by 3 riders; reopens when bumps return | Thresholds tuned on simulated rides only |
+| **RakshaRide** (with the Dec 2026 hazard loop) | Motion on the phone and frame unit (Pothole Patrol and Nericell methods; pothole, speed breaker and rough road told apart; wheelbase and GPS-lag aware), camera scan, depth-sensor scan (LiDAR / AR depth: size, depth, volume), manual reports | Two-wheelers | 3 independent reporters, or a camera scan plus motion from 2 | Authority desk with deadlines; work-order CSV and GeoJSON | Yes: 5 clean passes by 3 riders; reopens when bumps return | Thresholds tuned on simulated rides only |
 | **Rival ESP32 pothole entry** (as described to us) | ESP device reading accelerometer and gyroscope changes | Unknown | Unknown | Users submit locations to government portals | Unknown | Reached the top 20 in an earlier edition |
 | **Pothole Patrol** (MIT 2008) | Accelerometer at 380–400 Hz, a chain of 5 filters | Taxis | Clustering across drives | No (research) | No | Research |
 | **Nericell** (MSR India 2008) | Reoriented phone accelerometer | Phones in vehicles | Not stated | No | No | Research |
