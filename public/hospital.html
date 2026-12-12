@@ -1,56 +1,258 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RakshaRide · Hospital desk</title><link rel="stylesheet" href="app.css"></head>
+<title>RakshaRide · Hospital desk</title><link rel="stylesheet" href="app.css">
+<style>
+  #soundBanner{cursor:pointer}
+  .desk-controls{margin-top:12px;align-items:flex-end;gap:14px}
+  .desk-controls>*{flex:0 0 auto}
+  .desk-controls label{margin:0 0 4px}
+  .desk-controls input[type=text]{width:220px}
+  .inline{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .actcell .pill{white-space:nowrap}
+  .pill.full{color:var(--red);background:#fde8e6}.pill.standby{color:#8a5a00;background:#fff3c4}.pill.routine{color:var(--ink-2);background:var(--paper-2)}
+  .atmist{border:1.5px solid var(--ink);background:#fff;padding:16px;margin:2px 0 10px}
+  .act{border:2px solid currentColor;padding:10px 14px}
+  .act.full{color:var(--red);background:#fde8e6}.act.standby{color:#8a5a00;background:#fff3c4}.act.routine{color:var(--ink-2);background:var(--paper-2)}
+  .act h3{margin:0;font:800 26px/1.2 var(--sans)}
+  .act ul{margin:8px 0 4px;color:var(--ink);font-size:16px}.act li small{display:block;color:var(--ink-2);font-size:12.5px}
+  .act .note{color:var(--ink-2);font-size:12.5px;margin:6px 0 0}
+  .atmist dl{display:grid;grid-template-columns:64px 1fr;gap:12px 16px;margin:16px 0}
+  .atmist dt{font:800 40px/1 var(--mono);color:var(--signal-ink);text-align:center;border:2px solid var(--ink);padding:8px 0;align-self:start}
+  .atmist dd{margin:0;font:600 23px/1.3 var(--sans)}
+  .atmist dd small,.extra small{display:block;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font:600 21px/1.3 var(--sans);border-top:1px solid var(--hair);padding-top:12px}
+  .shorttxt{font:13px/1.5 var(--mono);background:var(--paper-2);padding:8px 10px;border:1px solid var(--hair);margin:12px 0 0;word-break:break-word}
+  .team{font:600 14px var(--sans)}
+  .metric .v{font:700 34px/1.1 var(--mono);letter-spacing:-.03em}.metric .nd{font:600 15px/1.6 var(--mono);color:var(--ink-3)}
+  .metric .sub{font-size:12.5px;color:var(--ink-2)}
+  @media (max-width:760px){.atmist dd{font-size:18px}.atmist dt{font-size:30px}.atmist dl{grid-template-columns:46px 1fr}.extra{font-size:17px}}
+</style>
+<script src="lib/handover.js"></script>
+</head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Trauma pre-alert</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html" class="on">Hospital desk</a><a href="map.html">Risk map</a></nav><select id="hosp" ><option value="">All hospitals</option></select></header>
 <main>
+  <div id="soundBanner" class="banner warn on" role="button" tabindex="0">Click here to enable alert sounds. The browser keeps sound off until someone clicks on this page.</div>
   <div class="card"><div class="row"><span id="live" class="pill live">connecting…</span>
-  <span class="mute">New crashes appear here before the patient arrives: location, severity, blood group, ETA, and a golden-hour clock.</span>
-  <a class="btn ghost" style="margin-left:auto" href="api/export/irad.csv">Export for iRAD / state dashboard (CSV)</a></div></div>
+  <span class="mute">New crashes appear here before the patient arrives: an ATMIST handover, a suggested trauma-team response with its reasons, blood group, ETA and a golden-hour clock.</span>
+  <a class="btn ghost" style="margin-left:auto" href="api/export/irad.csv">Export for iRAD / state dashboard (CSV)</a></div>
+  <div class="row desk-controls">
+    <div><label for="staff">Staff on desk (recorded with each decision)</label><input id="staff" type="text" maxlength="60" placeholder="Name / role"></div>
+    <label class="inline"><input type="checkbox" id="mute"> Mute</label>
+    <div><label for="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div>
+    <label class="inline"><input type="checkbox" id="speak"> Read handover aloud</label>
+    <button class="ghost" id="testFull" type="button">Test urgent alarm</button><button class="ghost" id="testStandby" type="button">Test standby chime</button>
+  </div>
+  <p id="alarmNote" class="mute" hidden><b>Urgent alarm on:</b> a "Full trauma team" suggestion is waiting. It repeats until someone accepts the alert or records an activation decision.</p></div>
   <div class="card"><h2 data-n="01">Incoming</h2>
-  <table><thead><tr><th>When</th><th>Severity</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <table><thead><tr><th>When</th><th>Severity</th><th>Suggested response</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   <p class="mute" id="empty">No incidents yet. Use "Simulate crash" in the rider app.</p></div>
-  <div class="card"><h2 data-n="02">Cashless Treatment Scheme 2025 — checklist</h2>
+  <div class="card"><h2 data-n="02">Desk metrics</h2>
+  <div class="grid" id="metrics"><p class="mute">Loading…</p></div>
+  <p class="mute" style="margin-top:12px">Computed from the incidents stored on this server (or, in the live demo, in this browser), for the hospital picked above. A bystander report linked to an alert already on the desk counts once. Lead time = alert received to arrival. Golden hour = arrival within 60 min of the crash. Under-triage = patients who needed the trauma team but were not suggested (or given) a full activation, as a share of those who needed it. Over-triage = full activations for patients who did not need the team, as a share of those who did not. Outcomes come only from the selector shown when closing an alert.</p></div>
+  <div class="card"><h2 data-n="03">Cashless Treatment Scheme 2025 — checklist</h2>
   <ul class="mute"><li>Treatment up to ₹1.5 lakh per victim, for up to 7 days from the crash, at designated hospitals.</li>
   <li>Non-designated hospitals: provide stabilisation treatment, then transfer.</li>
   <li>Do not demand a deposit or wait for police formalities before treating (Supreme Court, Pt. Parmanand Katara v. Union of India, 1989; Motor Vehicles Act s.134A).</li></ul></div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
+const HO = window.RRHandover || null;
 let list = [];
+const open = new Set();
+const outcomeSel = {};   // outcome picked before Close; survives the 15 s re-render
 const fmt = t => new Date(t).toLocaleTimeString();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+
+// Incidents stored before the handover existed (or created by a page without lib/handover.js) get one built here.
+const actOf = i => i.activation || (HO ? HO.activate(i) : null);
+const hoOf = i => (HO ? HO.build(i, { now: Date.now(), activation: actOf(i), eta: i.handover && i.handover.eta && i.handover.eta.from === "last tracked position" ? i.handover.eta : null, readyAt: i.handover ? i.handover.readyAt : undefined }) : i.handover || null);
+const tierOf = i => (actOf(i) || {}).tier || null;
+const rankOf = t => ({ full: 2, standby: 1, routine: 0 }[t] ?? -1);
+const visible = () => { const h = $("hosp").value; return list.filter(i => !h || i.hospitalId === h); };
+const needsAck = i => tierOf(i) === "full" && i.status === "alerted" && !i.team;
+const by = () => $("staff").value.trim() || ($("hosp").value ? $("hosp").selectedOptions[0].text : "hospital desk");
+
 function render(flashId) {
-  const h = $("hosp").value, rows = list.filter(i => !h || i.hospitalId === h);
+  const rows = visible();
   $("empty").hidden = rows.length > 0;
-  $("rows").innerHTML = rows.map(i => `<tr id="r${i.id}" class="${i.id === flashId ? "flash" : ""}">
-    <td>${fmt(i.t)}</td><td><span class="pill ${i.severity}">${i.severity}</span></td>
-    <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span></td>
+  $("rows").innerHTML = rows.map(i => {
+    const a = actOf(i), tier = a ? a.tier : null, isOpen = open.has(i.id);
+    return `<tr id="r${i.id}" class="${i.id === flashId ? "flash" : ""}">
+    <td>${fmt(i.t)}</td><td><span class="pill ${esc(i.severity)}">${esc(i.severity)}</span></td>
+    <td class="actcell">${a ? `<span class="pill ${tier}">${esc(a.label)}</span>${i.team ? `<br><span class="mute">${i.team.status === "activated" ? "Team activated" : "Stood down"} · ${esc(i.team.by)} ${fmt(i.team.at)}</span>` : ""}` : `<span class="mute">not available</span>`}
+      <br><button class="ghost" style="margin-top:6px;padding:7px 10px" data-toggle="${i.id}" aria-expanded="${isOpen}">ATMIST ${isOpen ? "▴" : "▾"}</button></td>
+    <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span>${i.linkedTo ? `<br><span class="mute">probably the same crash as alert ${esc(i.linkedTo)}</span>` : ""}</td>
     <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span></td>
-    <td>${clock(i)}<br><span class="mute">via ${i.via}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span></td><td>${i.status}</td>
-    <td>${i.status === "alerted" ? `<button data-act="ack" data-id="${i.id}">Accept</button>` : i.status === "accepted" ? `<button data-act="arrived" data-id="${i.id}">Arrived</button>` : i.status === "arrived" ? `<button class="ghost" data-act="close" data-id="${i.id}">Close</button>` : ""}</td></tr>
-    <tr><td></td><td colspan="6" class="mute" style="font-size:12px">${(i.timeline || []).map(e => `${fmt(e.at)} ${esc(e.what)}`).join(" → ")}</td></tr>`).join("");
+    <td>${clock(i)}<br><span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span></td><td>${esc(i.status)}</td>
+    <td>${actions(i)}</td></tr>
+    ${isOpen ? `<tr><td colspan="8">${card(i)}</td></tr>` : ""}
+    <tr><td></td><td colspan="7" class="mute" style="font-size:12px">${(i.timeline || []).map(e => `${fmt(e.at)} ${esc(e.what)}`).join(" → ")}</td></tr>`;
+  }).join("");
+}
+function actions(i) {
+  if (i.status === "alerted") return `<button data-act="ack" data-id="${i.id}">Accept</button>`;
+  if (i.status === "accepted") return `<button data-act="arrived" data-id="${i.id}">Arrived</button>`;
+  if (i.status === "arrived") { const v = outcomeSel[i.id] || ""; return `<label for="out-${i.id}">Trauma team needed?</label><select id="out-${i.id}" data-outcome="${i.id}" style="margin-bottom:8px">${[["", "Not recorded"], ["yes", "Yes"], ["no", "No"]].map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select><button class="ghost" data-act="close" data-id="${i.id}">Close</button>`; }
+  return i.outcome ? `<span class="mute">outcome: team ${i.outcome.neededTraumaTeam ? "needed" : "not needed"}</span>` : "";
+}
+function card(i) {
+  const a = actOf(i), h = hoOf(i);
+  if (!a || !h) return `<p class="mute">Handover not available on this page (lib/handover.js did not load).</p>`;
+  const since = Math.max(0, Math.round((Date.now() - i.t) / 60000));
+  const reasons = a.reasons.length ? `<ul>${a.reasons.map(r => `<li>${esc(r.text)}<small>${esc(r.basis)}. Proxy: ${esc(r.proxy)}.</small></li>`).join("")}</ul>`
+    : `<p style="margin:6px 0 0;color:var(--ink)">No activation criterion is met by the data received.${a.dataLimited ? " Physiology is unknown; this is not a sign of minor injury." : ""}</p>`;
+  const team = i.team ? `${i.team.status === "activated" ? "Trauma team activated" : "Stood down"} by ${esc(i.team.by)} at ${fmt(i.team.at)}` : "No team decision recorded yet";
+  return `<div class="atmist">
+    <div class="act ${a.tier}"><small class="eyebrow" style="color:inherit">Suggested response</small><h3>${esc(a.label)}</h3>${reasons}
+      <p class="note">Unknown: ${esc(a.missing.join(", "))}. ${esc(a.note)}</p></div>
+    <dl>
+      <dt>A</dt><dd><small>Age</small>${esc(h.age.text)}</dd>
+      <dt>T</dt><dd><small>Time of injury</small>${esc(h.time.clockIst)} IST · ${since} min ago</dd>
+      <dt>M</dt><dd><small>Mechanism</small>${esc(h.mechanism.text)}</dd>
+      <dt>I</dt><dd><small>Injuries (as reported, never diagnosed)</small>${esc(h.injuries.text)}</dd>
+      <dt>S</dt><dd><small>Signs</small>${esc(h.signs.text)}</dd>
+      <dt>T</dt><dd><small>Treatment so far</small>${esc(h.treatment.text)}</dd>
+    </dl>
+    <div class="extra"><div><small>Blood group</small>${esc(h.blood)}</div><div><small>Known conditions (rider's profile)</small>${esc(h.conditions)}</div>
+      <div><small>ETA · destination</small>${esc(h.eta.text)}${h.eta.hospitalName ? ` · ${esc(h.eta.hospitalName)}` : ""}${h.eta.plan ? ` · ${esc(h.eta.plan)}` : ""}</div></div>
+    ${i.linkedReports && i.linkedReports.length ? `<p class="mute">Bystander report${i.linkedReports.length > 1 ? "s" : ""} linked to this alert: ${i.linkedReports.map(esc).join(", ")} (matched by place and time, so the match may be wrong).</p>` : ""}
+    <div class="row" style="margin-top:14px"><button class="red" data-act="activate" data-decision="activate" data-id="${i.id}">Activate trauma team</button>
+      <button class="ghost" data-act="activate" data-decision="stand_down" data-id="${i.id}">Stand down</button>
+      <button class="ghost" data-say="${i.id}">Read aloud</button><span class="team">${team}</span></div>
+    <p class="shorttxt">${esc(h.short)}</p>
+    <p class="mute" style="margin:6px 0 0">Handover ready ${i.handover && i.handover.readyAt ? "at " + fmt(i.handover.readyAt) : "(built on this page)"}; short version ${h.short.length}/300 characters, for SMS.</p>
+  </div>`;
 }
 function clock(i) {
-  const end = i.status === "arrived" || i.status === "closed" ? (i.timeline.find(e => /arrived/.test(e.what))?.at || Date.now()) : Date.now();
+  const arr = i.arrivedAt ?? (i.timeline || []).find(e => /^patient arrived/.test(e.what))?.at;
+  const end = (i.status === "arrived" || i.status === "closed") && arr ? arr : Date.now();
   const m = Math.floor((end - i.t) / 60000), left = 60 - m;
   const cls = left > 30 ? "low" : left > 10 ? "medium" : "high";
   return `<span class="pill ${cls}">${m} min${left > 0 ? ` · ${left} left` : " · over"}</span>`;
 }
+
+// ---------------- metrics (computed by the API from stored incidents) ----------------
+const pct = x => Math.round(x * 100) + "%";
+const nd = '<span class="nd">no data yet</span>';
+let mTimer = null;
+function loadMetrics() { clearTimeout(mTimer); mTimer = setTimeout(async () => {
+  const h = $("hosp").value;
+  try {
+    const r = await fetch("api/desk/metrics" + (h ? "?hospital=" + encodeURIComponent(h) : ""));
+    if (!r.ok) throw new Error("status " + r.status);
+    renderMetrics(await r.json());
+  } catch { $("metrics").innerHTML = `<p class="mute">Metrics are not available right now.</p>`; }
+}, 250); }
+function renderMetrics(m) {
+  const stat = (k, v, sub) => `<div class="stat metric"><div class="k">${k}</div>${v}${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+  const med = x => (x.n ? `<div class="v">${x.median} min</div>` : nd);
+  const tri = m.triage, rate = r => (r.of ? `${pct(r.rate)} <span class="sub">(${r.n} of ${r.of})</span>` : "n/a");
+  $("metrics").innerHTML = [
+    stat("Alert → accept (median)", med(m.alertToAcceptMin), m.alertToAcceptMin.n ? `${m.alertToAcceptMin.n} accepted alerts` : ""),
+    stat("Pre-alert lead time (median)", med(m.preAlertLeadMin), m.preAlertLeadMin.n ? `alert received → arrival, ${m.preAlertLeadMin.n} arrivals` : ""),
+    stat("Arrived within golden hour", m.goldenHour.n ? `<div class="v">${pct(m.goldenHour.share)}</div>` : nd, m.goldenHour.n ? `${m.goldenHour.within} of ${m.goldenHour.n} arrivals` : ""),
+    stat("Suggested response", m.incidents ? `<div class="v" style="font-size:22px">${m.tiers.full} full · ${m.tiers.standby} standby · ${m.tiers.routine} routine</div>` : nd,
+      m.incidents ? `desk decisions: ${m.decisions.activated} activated, ${m.decisions.stood_down} stood down` : ""),
+    stat("Under-triage", tri ? `<div class="v" style="font-size:22px">rules ${rate(tri.rules.under)}</div><div class="sub">desk ${rate(tri.desk.under)}</div>` : nd, tri ? `${m.outcomes} outcomes recorded` : "record an outcome when closing"),
+    stat("Over-triage", tri ? `<div class="v" style="font-size:22px">rules ${rate(tri.rules.over)}</div><div class="sub">desk ${rate(tri.desk.over)}</div>` : nd, tri ? `${m.outcomes} outcomes recorded` : "record an outcome when closing"),
+  ].join("");
+}
+
+// ---------------- sound: WebAudio tones (no audio files) and speech ----------------
+const AC = window.AudioContext || window.webkitAudioContext;
+let ac = null, master = null;
+try { if (AC) { ac = new AC(); master = ac.createGain(); master.connect(ac.destination); } } catch { ac = null; }
+const soundOn = () => !!ac && ac.state === "running";
+function applyVolume() { if (master) master.gain.value = $("mute").checked ? 0 : +$("vol").value; }
+function updateBanner() {
+  const b = $("soundBanner");
+  if (!ac) { b.textContent = "This browser cannot play alert sounds. Keep this page in view."; b.classList.add("on"); return; }
+  b.classList.toggle("on", !soundOn());
+}
+function unlock() { if (ac && ac.state !== "running") ac.resume().then(updateBanner, updateBanner); }
+if (ac) ac.onstatechange = updateBanner;
+$("soundBanner").onclick = unlock;
+$("soundBanner").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); unlock(); } };
+document.addEventListener("pointerdown", unlock, true);
+function tone(freq, at, dur, type, peak) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.03);
+}
+const SOUNDS = {
+  // full activation: two bursts of fast alternating high tones, repeated by the alarm loop until acknowledged
+  urgent() { const t = ac.currentTime + 0.02; for (const s of [0, 0.75]) [988, 740, 988, 740].forEach((f, k) => tone(f, t + s + k * 0.16, 0.13, "square", 0.3)); },
+  // standby: one soft rising two-note chime
+  chime() { const t = ac.currentTime + 0.02; tone(659.25, t, 1.3, "sine", 0.7); tone(880, t + 0.24, 1.5, "sine", 0.6); },
+  // routine: one short low tone
+  tick() { tone(523.25, ac.currentTime + 0.02, 0.3, "triangle", 0.5); },
+};
+const play = name => { if (soundOn() && !$("mute").checked) try { SOUNDS[name](); } catch {} };
+const canSpeak = "speechSynthesis" in window;
+function say(i) {
+  if (!canSpeak || $("mute").checked) return;
+  const h = hoOf(i); if (!h) return;
+  const u = new SpeechSynthesisUtterance(h.speak); u.lang = "en-IN"; u.volume = Math.max(0.1, +$("vol").value); u.rate = 0.95;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function announce(i, raised) {
+  const t = tierOf(i);
+  if (t === "full") { open.add(i.id); play("urgent"); } else if (t === "standby") play("chime"); else if (!raised) play("tick");
+  if ($("speak").checked) say(i);
+}
+setInterval(() => {
+  const waiting = visible().filter(needsAck);
+  $("alarmNote").hidden = !waiting.length;
+  if (waiting.length) play("urgent");
+}, 2600);
+
+// settings, kept in this browser
+$("vol").value = load("rrDeskVol") ?? "0.7"; $("mute").checked = load("rrDeskMute") === "1"; $("speak").checked = load("rrDeskSpeak") === "1"; $("staff").value = load("rrDeskStaff") || "";
+if (!canSpeak) { $("speak").disabled = true; $("speak").parentElement.title = "This browser has no speech synthesis"; }
+$("vol").oninput = () => { store("rrDeskVol", $("vol").value); applyVolume(); };
+$("mute").onchange = () => { store("rrDeskMute", $("mute").checked ? "1" : "0"); applyVolume(); if ($("mute").checked && canSpeak) speechSynthesis.cancel(); };
+$("speak").onchange = () => { store("rrDeskSpeak", $("speak").checked ? "1" : "0"); if (!$("speak").checked && canSpeak) speechSynthesis.cancel(); };
+$("staff").onchange = () => store("rrDeskStaff", $("staff").value.trim());
+$("testFull").onclick = () => { unlock(); setTimeout(() => play("urgent"), 50); };
+$("testStandby").onclick = () => { unlock(); setTimeout(() => play("chime"), 50); };
+applyVolume(); updateBanner();
+
 setInterval(() => render(), 15000);
+setInterval(loadMetrics, 60000);
 document.addEventListener("click", async e => {
-  const id = e.target.dataset.id; if (!id) return;
-  await fetch(`api/incidents/${id}/${e.target.dataset.act}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: $("hosp").selectedOptions[0].text }) });
+  const el = e.target.closest && e.target.closest("button"); if (!el) return;
+  if (el.dataset.toggle) { const id = el.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); return render(); }
+  if (el.dataset.say) { const i = list.find(x => x.id === el.dataset.say); if (i) say(i); return; }
+  const id = el.dataset.id; if (!id || !el.dataset.act) return;
+  const body = { by: by() };
+  if (el.dataset.act === "activate") body.decision = el.dataset.decision;
+  if (el.dataset.act === "close") { const o = $("out-" + id); if (o && o.value) body.neededTraumaTeam = o.value; }
+  el.disabled = true;
+  try { await fetch(`api/incidents/${id}/${el.dataset.act}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); } finally { el.disabled = false; }
 });
-$("hosp").onchange = () => render();
+document.addEventListener("change", e => { const id = e.target.dataset && e.target.dataset.outcome; if (id) outcomeSel[id] = e.target.value; });
+$("hosp").onchange = () => { render(); loadMetrics(); };
 fetch("api/hospitals").then(r => r.json()).then(d => d.hospitals.forEach(h => $("hosp").add(new Option(h.name, h.id))));
-fetch("api/incidents").then(r => r.json()).then(d => { list = d.incidents; render(); });
+fetch("api/incidents").then(r => r.json()).then(d => { list = d.incidents; render(); loadMetrics(); });
 const es = new EventSource("api/stream");
 es.onopen = () => { $("live").textContent = "live"; };
 es.onerror = () => { $("live").textContent = "reconnecting…"; };
-es.addEventListener("incident", ev => { const i = JSON.parse(ev.data); list.unshift(i); render(i.id);
-  try { const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.4); } catch {}
-  document.title = "🔴 New crash · Hospital desk"; });
-es.addEventListener("update", ev => { const i = JSON.parse(ev.data); list = list.map(x => x.id === i.id ? i : x); render(); });
+const mine = i => !$("hosp").value || i.hospitalId === $("hosp").value;
+es.addEventListener("incident", ev => {
+  const i = JSON.parse(ev.data); list = [i].concat(list.filter(x => x.id !== i.id));
+  if (mine(i)) { announce(i, false); document.title = "🔴 New crash · Hospital desk"; }
+  render(i.id); loadMetrics();
+});
+es.addEventListener("update", ev => {
+  const i = JSON.parse(ev.data), old = list.find(x => x.id === i.id);
+  list = old ? list.map(x => (x.id === i.id ? i : x)) : [i].concat(list);
+  const raised = old && rankOf(tierOf(i)) > rankOf(tierOf(old));
+  if (raised && mine(i)) { announce(i, true); document.title = "🔴 Raised: " + (actOf(i) || {}).label + " · Hospital desk"; }
+  render(raised ? i.id : undefined); loadMetrics();
+});
 </script>
 </body></html>
