@@ -12,6 +12,12 @@
 #result{touch-action:none;cursor:crosshair}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .kv div{border-left:3px solid var(--ink);padding:2px 0 2px 12px}.kv span{font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase}.kv b{display:block;font:700 30px/1.1 var(--mono);letter-spacing:-.03em}
 input[type=range]{padding:0}
+#dsMap{width:100%;max-width:520px;image-rendering:pixelated;border:1.5px solid var(--ink);background:var(--ink);display:block;margin-top:10px}
+#xrOverlay{position:fixed;inset:0;display:none;color:#fff;font:600 15px var(--sans);pointer-events:none}
+#xrOverlay .dot{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid var(--yellow);border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.6)}
+#xrOverlay .bar{position:absolute;left:0;right:0;bottom:0;padding:14px;background:rgba(18,18,18,.78);display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+#xrOverlay .bar .row{gap:10px}
+.warn{border-left:3px solid var(--signal);padding:2px 0 2px 12px;margin:6px 0}
 </style></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road hazard scan</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html" class="on">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
@@ -50,8 +56,35 @@ input[type=range]{padding:0}
     <p id="sent" class="mute"></p>
   </div>
 
+  <div class="card" id="ds">
+    <h2 data-n="03">Depth sensor (LiDAR / time-of-flight) <span id="dsSev" class="pill" hidden></span></h2>
+    <p class="mute" style="margin-top:0">Phones with a depth sensor measure distance directly, in metres, so the pothole's size, depth and volume do not depend on guessing the phone's height and tilt. The road plane is fitted from the scan itself and the pothole is measured below it.</p>
+    <p id="dsSupport" class="mute">Checking what this phone and browser can do…</p>
+    <div class="row">
+      <button id="dsAr" hidden>Start AR depth measure</button>
+      <label class="btn ghost" style="margin:0">Import a LiDAR scan (.ply, .obj, .json)<input type="file" accept=".ply,.obj,.json" id="dsFile" hidden></label>
+      <button id="dsSim" class="ghost">Try a simulated scan</button>
+    </div>
+    <div id="dsOut" hidden>
+      <canvas id="dsMap" aria-label="Top-down depth map of the scan"></canvas>
+      <p class="mute" id="dsMapNote" style="margin-top:4px"></p>
+      <div class="kv">
+        <div><span class="mute">Width</span><b id="dsW">–</b></div><div><span class="mute">Length</span><b id="dsL">–</b></div>
+        <div><span class="mute">Max depth</span><b id="dsD">–</b></div><div><span class="mute">Mean depth</span><b id="dsMD">–</b></div>
+        <div><span class="mute">Area</span><b id="dsA">–</b></div><div><span class="mute">Volume</span><b id="dsV">–</b></div>
+        <div><span class="mute">Cold mix to patch</span><b id="dsM">–</b></div>
+      </div>
+      <div id="dsWarn"></div>
+      <p class="mute" id="dsNote"></p>
+      <div class="row"><button id="dsSend" class="green" hidden>Submit with report</button></div>
+      <p id="dsSent" class="mute"></p>
+    </div>
+    <p class="mute" id="dsStatus"></p>
+    <div id="xrOverlay"><div class="dot"></div><div class="bar"><span id="xrMsg">Starting AR…</span><div class="row"><button id="xrMeasure">Measure</button><button id="xrExit" class="ghost" style="color:#fff;border-color:#fff">Exit</button></div></div></div>
+  </div>
+
   <div class="card">
-    <h2 data-n="03">Other road hazard (no photo needed)</h2>
+    <h2 data-n="04">Other road hazard (no photo needed)</h2>
     <p class="mute" style="margin-top:0">Stand where it is and tap what you see. A hazard goes to the road authority once independent people or riders confirm it; your phone counts once.</p>
     <div class="row" id="quick">
       <button class="ghost" data-kind="open_manhole">Open manhole / drain</button><button class="ghost" data-kind="speed_breaker" data-sev="medium">Unmarked speed breaker</button>
@@ -62,6 +95,7 @@ input[type=range]{padding:0}
 </main>
 
 <script src="lib/scan.js"></script>
+<script src="lib/pointcloud.js"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const AW = 160;                    // analysis width (px); the depth map is resampled to this
@@ -359,5 +393,170 @@ $("demoBtn").onclick = () => runScene("chennai");
 })();
 window.runScene = runScene;
 function status(t) { $("status").textContent = t; }
+window.__scanShared = { deviceId, confirmNote, getPos: () => pos };
+</script>
+<script type="module">
+// ---------- depth sensor: WebXR depth on Android, imported LiDAR scans, a SIMULATED scan ----------
+const $ = id => document.getElementById(id), PC = window.GHPointCloud, shared = window.__scanShared;
+let dsResult = null, dsCtx = null;   // dsCtx: { mode label, synthetic, location, right (3D right vector or null) }
+const dsStatus = t => { $("dsStatus").textContent = t; };
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+(async function detect() {
+  let ar = false;
+  try { ar = !!(navigator.xr && await navigator.xr.isSessionSupported("immersive-ar")); } catch {}
+  if (ar) { $("dsAr").hidden = false; $("dsSupport").textContent = "This browser offers AR. If the phone's AR service provides depth (ARCore Depth; a time-of-flight sensor helps), Start AR depth measure gives a live measurement."; }
+  else if (isIOS) $("dsSupport").textContent = "Safari on iPhone and iPad does not give web pages the LiDAR depth (no WebXR). On a LiDAR iPhone Pro or iPad Pro, measure with the RakshaRide Depth iOS module, or export a PLY or OBJ from a LiDAR scanner app, then import it here.";
+  else $("dsSupport").textContent = "This browser has no WebXR AR, so it cannot read a depth sensor. Live measuring needs Chrome on an ARCore Android phone. You can still import a scan (PLY, OBJ, or the iOS module's JSON) or try a simulated scan.";
+})();
+
+// ---------- results ----------
+function showDepth(r, ctx) {
+  dsResult = r; dsCtx = ctx; $("dsOut").hidden = false; $("dsSent").textContent = ""; $("dsWarn").innerHTML = "";
+  const b = r.best;
+  if (r.error) { dsStatus(r.error); $("dsOut").hidden = true; return; }
+  drawMap(r, ctx);
+  const set = (id, t) => { $(id).textContent = t; };
+  set("dsW", b ? b.widthCm + " cm" : "–"); set("dsL", b ? b.lengthCm + " cm" : "–"); set("dsD", b ? b.maxDepthCm + " cm" : "–"); set("dsMD", b ? b.meanDepthCm + " cm" : "–");
+  set("dsA", b ? (b.areaCm2 / 1e4).toFixed(2) + " m²" : "–"); set("dsV", b ? b.volumeL + " L" : "–"); set("dsM", b ? b.coldMixKg + " kg" : "–");
+  $("dsSev").hidden = !b; if (b) { $("dsSev").className = "pill " + r.severity; $("dsSev").textContent = r.severity; }
+  for (const w of r.warnings) $("dsWarn").append(Object.assign(document.createElement("p"), { className: "warn mute", textContent: w }));
+  $("dsNote").textContent = (ctx.synthetic ? "SIMULATED scan: computer-generated depth with sensor-like noise, for trying the measurement. " : `Source: ${ctx.label}. `) +
+    `Road plane fit: ${r.plane.inliers} points, ${r.plane.rmsMm} mm RMS; grid ${r.quality.cellCm} cm; noise ≈ ${r.quality.noiseMm} mm. ` +
+    "Width is the short side of the rectangle along the pothole's axes, length the long side. Cold mix = volume × 1.1 compaction allowance × 2.4 t/m³ (a quantity, not a price). Not yet checked against tape-and-ruler measurements on real potholes.";
+  $("dsSend").hidden = !b;
+  dsStatus(b ? "Pothole measured." : "No depression deeper than " + r.quality.thresholdsCm[1] + " cm found. Keep a ring of flat road around the pothole in the scan.");
+  $("ds").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+// Top-down depth map: grey = road, yellow → red = deeper below the road plane, dark = no data, green outline = the measured pothole.
+function drawMap(r, ctx) {
+  const g = r.grid, c = $("dsMap"), k = Math.max(1, Math.floor(520 / Math.max(g.nx, g.ny)));
+  // far edge at the top: rows follow u (the viewing direction when known), columns follow v
+  const mirror = ctx.right ? (r.basis.e2[0] * ctx.right[0] + r.basis.e2[1] * ctx.right[1] + r.basis.e2[2] * ctx.right[2]) < 0 : false;
+  c.width = g.ny * k; c.height = g.nx * k;
+  const x = c.getContext("2d"), img = x.createImageData(g.ny, g.nx), maxD = Math.max(0.03, (r.best ? r.best.maxDepthCm : 3) / 100);
+  for (let ix = 0; ix < g.nx; ix++) for (let iy = 0; iy < g.ny; iy++) {
+    const cell = iy * g.nx + ix, raw = g.value[cell], v = raw === raw ? raw : g.gap[cell], px = mirror ? g.ny - 1 - iy : iy, py = g.nx - 1 - ix, o = (py * g.ny + px) * 4;
+    let rgb;
+    if (v !== v) rgb = [40, 40, 40];
+    else if (v < 0.004) { const t = Math.max(0, Math.min(1, 0.5 - v * 20)); rgb = [150 + 60 * t, 150 + 60 * t, 145 + 55 * t]; }
+    else { const t = Math.min(1, v / maxD); rgb = [245, 196 - 150 * t, 0 + 30 * (1 - t)]; }
+    if (g.label[cell] === g.bestId && g.bestId >= 0) {
+      const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const a = ix + dx, b = iy + dy; return a < 0 || b < 0 || a >= g.nx || b >= g.ny || g.label[b * g.nx + a] !== g.bestId; });
+      if (edge) rgb = [11, 122, 75];
+    }
+    img.data.set([rgb[0], rgb[1], rgb[2], 255], o);
+  }
+  const off = document.createElement("canvas"); off.width = g.ny; off.height = g.nx; off.getContext("2d").putImageData(img, 0, 0);
+  x.imageSmoothingEnabled = false; x.drawImage(off, 0, 0, c.width, c.height);
+  if (r.best && r.best.rect.corners.length) {   // the measured rectangle
+    x.strokeStyle = "#ffffff"; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath();
+    r.best.rect.corners.forEach(([u, v], i) => { const ix = (u - g.umin) / g.cell, iy = (v - g.vmin) / g.cell, px = (mirror ? g.ny - iy : iy) * k, py = (g.nx - ix) * k; i ? x.lineTo(px, py) : x.moveTo(px, py); });
+    x.closePath(); x.stroke(); x.setLineDash([]);
+  }
+  // scale bar: 25 cm
+  const bar = 0.25 / g.cell * k; x.fillStyle = "rgba(0,0,0,.7)"; x.fillRect(6, c.height - 26, bar + 12, 20); x.fillStyle = "#fff"; x.fillRect(12, c.height - 12, bar, 4);
+  x.font = "600 11px system-ui"; x.fillText("25 cm", 12, c.height - 15);
+  $("dsMapNote").textContent = "Top-down view of the scan" + (ctx.right ? " (far side at the top)" : "") + ": grey is road, yellow to red is deeper, dark has no depth data, green outlines the measured pothole, dashed white is its rectangle.";
+}
+
+// ---------- SIMULATED scan ----------
+let simN = 0;
+$("dsSim").onclick = () => {
+  const presets = [{ rx: 0.25, rz: 0.3, depthCm: 6, profile: "bowl" }, { rx: 0.18, rz: 0.35, depthCm: 9, profile: "flat", rotDeg: 25 }, { rx: 0.12, rz: 0.15, depthCm: 3.5, profile: "bowl" }];
+  const h = presets[simN % presets.length], dm = PC.syntheticDepthMap({ holes: [{ x: 0.04, z: 1 / Math.tan(65 * Math.PI / 180), ...h }], slopeX: 0.02, slopeZ: 0.03, rollDeg: 4, seed: 100 + simN });
+  simN++;
+  const t = dm.truth[0], r = PC.measureDepthMap(dm);
+  showDepth(r, { label: "simulated depth map", synthetic: true, right: [1, 0, 0] });
+  dsStatus(`SIMULATED: the true pothole is ${Math.round(t.widthCm)} × ${Math.round(t.lengthCm)} cm, ${t.maxDepthCm} cm deep, ${t.volumeL.toFixed(1)} L, seen from 1 m by a 256 × 192 depth sensor with noise and dropouts. ` +
+    `Measured: ${r.best ? `${r.best.widthCm} × ${r.best.lengthCm} cm, ${r.best.maxDepthCm} cm, ${r.best.volumeL} L` : "nothing"}.`);
+};
+
+// ---------- import a scan file ----------
+$("dsFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > PC.LIMITS.maxBytes) { dsStatus(`That file is ${(f.size / 1e6).toFixed(0)} MB; the limit is ${PC.LIMITS.maxBytes / 1e6} MB. Crop the scan to the pothole and a metre of road around it.`); return; }
+  dsStatus("Reading " + f.name + "…");
+  try {
+    const buf = await f.arrayBuffer(), d = PC.parseFile(f.name, new Uint8Array(buf));
+    await new Promise(r => setTimeout(r, 30));
+    const r = PC.measureLoaded(d);
+    const label = d.kind === "depthmap" ? `depth map from ${d.source || "a JSON file"}${d.device ? " (" + d.device + ")" : ""}` : `${d.format ? d.format.toUpperCase() : "point cloud"}${d.source ? " from " + d.source : ""}, ${(d.count || d.points.length / 3).toLocaleString()} points`;
+    showDepth(r, { label: label + " · " + f.name, synthetic: d.source === "simulated", location: d.location || null, right: d.kind === "depthmap" ? [1, 0, 0] : null });
+    if (!d.location) $("dsNote").textContent += " The report will use this phone's current location, so import and report while standing at the pothole.";
+  } catch (err) { dsStatus("Could not read that scan: " + err.message); }
+};
+
+// ---------- submit ----------
+$("dsSend").onclick = async () => {
+  const b = dsResult && dsResult.best; if (!b) return;
+  const p = dsCtx.location || shared.getPos() || { lat: 20.2997, lon: 85.8626 }, demoLoc = !dsCtx.location && !shared.getPos();
+  try {
+    const res = await fetch("api/hazards", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "pothole", lat: p.lat, lon: p.lon, widthCm: b.widthCm, lengthCm: b.lengthCm, depthCm: b.maxDepthCm, volumeL: b.volumeL,
+        severity: dsResult.severity, mode: "depth-sensor", deviceId: shared.deviceId(), ...(dsCtx.synthetic ? { demo: true } : {}) }) });
+    const j = await res.json(); if (!res.ok) throw new Error(j.error);
+    $("dsSent").textContent = (dsCtx.synthetic ? "Simulated scan submitted as demo data. " : "") + shared.confirmNote(j, demoLoc);
+    $("dsSend").disabled = true; setTimeout(() => $("dsSend").disabled = false, 3000);
+  } catch (err) { $("dsSent").textContent = "Could not submit: " + err.message; }
+};
+
+// ---------- live AR depth (WebXR Depth Sensing, Chrome on ARCore Android) ----------
+let xr = null;   // { session, ref, gl, frames: [], collecting, origin, right, tap }
+const xrMsg = t => { $("xrMsg").textContent = t; };
+$("dsAr").onclick = async () => {
+  if (xr) return;
+  const overlay = $("xrOverlay"), canvas = document.createElement("canvas"), gl = canvas.getContext("webgl", { xrCompatible: true, alpha: true });
+  try {
+    const session = await navigator.xr.requestSession("immersive-ar", {
+      requiredFeatures: ["depth-sensing"], optionalFeatures: ["dom-overlay"], domOverlay: { root: overlay },
+      depthSensing: { usagePreference: ["cpu-optimized"], dataFormatPreference: ["float32", "luminance-alpha", "unsigned-short"], depthTypeRequest: ["raw", "smooth"] },
+    });
+    if (gl.makeXRCompatible) await gl.makeXRCompatible();
+    session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+    if (session.depthUsage !== "cpu-optimized") { await session.end(); dsStatus("This phone only offers depth on the GPU; this page needs CPU depth."); return; }
+    xr = { session, gl, ref: await session.requestReferenceSpace("local"), frames: [], collecting: false };
+    overlay.style.display = "block";
+    xrMsg("Stand at the road edge. Aim the yellow ring at the pothole from about 1 m, with flat road around it, then tap Measure.");
+    session.addEventListener("end", () => { overlay.style.display = "none"; xr = null; });
+    session.addEventListener("select", () => { if (!session.domOverlayState) startCollect(); });   // no DOM overlay: tap the screen
+    session.requestAnimationFrame(onXRFrame);
+  } catch (err) {
+    xr = null; overlay.style.display = "none";
+    dsStatus(err && err.name === "NotSupportedError" ? "This phone's AR service does not offer depth sensing to the browser. Import a scan instead." : "Could not start AR: " + (err && err.message || err));
+  }
+};
+$("xrExit").onclick = () => xr && xr.session.end();
+$("xrMeasure").onclick = () => startCollect();
+function startCollect() { if (!xr || xr.collecting) return; xr.frames = []; xr.collecting = true; xrMsg("Hold still… reading depth"); }
+const mul4 = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
+function onXRFrame(t, frame) {
+  if (!xr) return;
+  const s = frame.session; s.requestAnimationFrame(onXRFrame);
+  const gl = xr.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, s.renderState.baseLayer.framebuffer); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const pose = frame.getViewerPose(xr.ref); if (!pose) return;
+  const view = pose.views[0];
+  let di = null; try { di = frame.getDepthInformation(view); } catch {}
+  if (!di) { if (!xr.collecting) xrMsg("Move the phone slowly so the AR can see depth…"); return; }
+  const centre = di.getDepthInMeters(0.5, 0.5);
+  if (!xr.collecting) { xrMsg(centre > 0 ? `Ring is ${centre.toFixed(2)} m away. Tap Measure when the pothole and some road around it are in view.` : "No depth at the ring yet; move a little."); return; }
+  // Copy this frame's depth now: the buffer is only valid inside the frame callback.
+  const W = di.width, H = di.height, raw = s.depthDataFormat === "float32" ? new Float32Array(di.data) : new Uint16Array(di.data), vals = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) vals[i] = raw[i] * di.rawValueToMeters;
+  const proj = di.projectionMatrix || view.projectionMatrix, xf = di.transform || view.transform;
+  const bp = PC.backprojectView({ values: vals, width: W, height: H, proj, normViewFromNormDepth: di.normDepthBufferFromNormView.inverse.matrix, viewMatrix: xf.matrix });
+  xr.frames.push(bp.points); xr.origin = bp.origin;
+  xr.right = [xf.matrix[0], xf.matrix[1], xf.matrix[2]];
+  if (centre > 0) { const d = centre, p = mul4(xf.matrix, proj[8] * d / proj[0], proj[9] * d / proj[5], -d); xr.tap = p; }
+  xrMsg(`Hold still… ${xr.frames.length}/6 depth frames`);
+  if (xr.frames.length >= 6) {
+    const total = xr.frames.reduce((n, f) => n + f.length, 0), all = new Float64Array(total); let o = 0;
+    for (const f of xr.frames) { all.set(f, o); o += f.length; }
+    const ctx = { label: `live AR depth (${s.depthDataFormat}, ${W} × ${H}, 6 frames)`, synthetic: false, right: xr.right, location: null };
+    const r = PC.measure(all, { origin: xr.origin, up: [0, 1, 0], tap: xr.tap || null, cropRadiusM: 2.5 });
+    xr.collecting = false; s.end();
+    showDepth(r, ctx);
+  }
+}
 </script>
 </body></html>
