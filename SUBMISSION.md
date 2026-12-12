@@ -20,6 +20,8 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **Bike unit (optional):** a ₹625 ESP32 unit on the frame sounds a siren and sends the SOS itself if the phone is broken.
 - **Bystander report:** anyone at the scene can report a crash in three taps from a web link or a QR code, with no app and no name. They get a code to read out to 112, plus their Good Samaritan protection.
 - **Hospital desk:** shows a golden-hour clock and the Accept, Arrived and Close steps.
+- **Hospital confirmation:** each alert goes to the best-placed trauma-capable hospital and two backups, which accept or decline (with a reason) within 90 seconds. The first to accept gets the patient; no answer or all declining moves on to the next hospitals, and if none confirms the rider and family are told to call 108 / 112. This is a demo protocol: a real deployment needs each hospital onboarded with a verified contact channel.
+- **Crash black box:** the SOS carries the last 15 seconds of g-force and speed from the phone, shown to the hospital as a chart with the impact marked.
 - **Data for the state:** every alert, near-miss and pothole is exported in iRAD format for Odisha's IIT Madras road-safety dashboard.
 
 **Novelty**
