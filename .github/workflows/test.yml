@@ -20,6 +20,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tools/build-static.js
       - run: node tools/test-pages.js
+      - name: Screenshots of each screen
+        if: always()
+        run: node tools/screenshots.js screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screens, path: screens/, if-no-files-found: warn }
 
   firmware:
     runs-on: ubuntu-latest

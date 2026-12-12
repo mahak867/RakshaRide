@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+// Screenshots of the live demo for the README and the team: serves _site/ like tools/test-pages.js, walks through
+// each feature on a phone-sized screen (the hospital and road desks on a laptop-sized one) and saves PNGs to
+// screens/ (or the folder given). Usage: node tools/build-static.js && node tools/screenshots.js [outDir]
+// Every step is independent: a step that fails is logged and the rest still run.
+const http = require("http"), fs = require("fs"), path = require("path"), { chromium } = require("playwright");
+const SITE = path.resolve(process.env.PAGES_SITE || path.join(__dirname, "..", "_site")), OUT = path.resolve(process.argv[2] || path.join(__dirname, "..", "screens"));
+const PORT = Number(process.env.PAGES_PORT) || 8098;
+const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".pdf": "application/pdf" };
+const srv = http.createServer((q, s) => {
+  let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
+  if (!p.startsWith("/raksharide/")) { s.writeHead(404); return s.end(); }
+  p = p.slice("/raksharide".length); if (p.endsWith("/")) p += "index.html";
+  const f = path.join(SITE, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("404"); }
+  s.writeHead(200, { "Content-Type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(s);
+}).listen(PORT);
+const B = `http://localhost:${PORT}/raksharide/`, PHONE = { width: 390, height: 844 }, DESK = { width: 1366, height: 900 };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let n = 0, failed = 0;
+async function step(name, fn) {
+  try { await fn(); console.log("ok  ", name); } catch (e) { failed++; console.log("FAIL", name, "-", e.message.split("\n")[0]); }
+}
+const shot = async (target, file, opts = {}) => { n++; const p = path.join(OUT, file); await target.screenshot({ path: p, ...opts }); };
+const card = (page, sel) => page.locator(sel).locator("xpath=ancestor-or-self::div[contains(@class,'card')][1]");
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: PHONE, deviceScaleFactor: 2, geolocation: { latitude: 20.2961, longitude: 85.8245 }, permissions: ["geolocation"], hasTouch: true });
+  ctx.on("page", p => p.on("dialog", d => d.dismiss().catch(() => {})));
+
+  // The hospital desk is open first, so it receives the alert live, like a real desk would.
+  const desk = await ctx.newPage(); await desk.setViewportSize(DESK); await desk.goto(B + "hospital.html"); await wait(800);
+  const rider = await ctx.newPage(); await rider.goto(B); await wait(1000);
+  let token = null, hospitalId = null;
+
+  await step("rider app", () => shot(rider, "01-rider-app.png"));
+  await step("road bumps: simulated ride through lib/bump.js", async () => {
+    await rider.locator('button[data-ride="pothole"]').click(); await wait(4000);
+    await shot(card(rider, 'button[data-ride="pothole"]'), "02-road-bump-detection.png");
+  });
+  await step("crash countdown", async () => {
+    await rider.locator('button[data-trace="crash"]').click();
+    await rider.waitForSelector("#overlay.on", { timeout: 15000 }); await wait(1200);
+    await shot(rider, "03-crash-countdown.png");
+  });
+  await step("SOS sent, hospitals contacted", async () => {
+    await rider.locator("#nowBtn").click(); await wait(2000);
+    const href = await rider.locator("#resultBody a", { hasText: "Live tracking" }).first().getAttribute("href").catch(() => null);
+    token = href && new URL(href, B).searchParams.get("t");
+    hospitalId = await rider.evaluate(() => fetch("api/incidents").then(r => r.json()).then(d => d.incidents[0]?.hospitalId || null));
+    await rider.locator("#result").scrollIntoViewIfNeeded();
+    await shot(rider.locator("#result"), "04-sos-sent-hospitals-contacted.png");
+  });
+  await step("hospital desk: request inbox", async () => {
+    if (hospitalId) await desk.selectOption("#hosp", hospitalId).catch(() => {});
+    await wait(1200); await shot(desk, "05-hospital-desk-requests.png");
+  });
+  await step("hospital desk: ATMIST card with black box", async () => {
+    const t = desk.locator("button[data-toggle]").first(); await t.click(); await wait(800);
+    await shot(desk, "06-hospital-desk-atmist-blackbox.png", { fullPage: true });
+  });
+  await step("hospital accepts, rider sees it", async () => {
+    await desk.locator('button[data-act="accept-req"]').first().click(); await wait(1500);
+    await shot(desk, "07-hospital-desk-accepted.png");
+  });
+  await step("family tracking page", async () => {
+    if (!token) throw new Error("no tracking token");
+    const tr = await ctx.newPage(); await tr.goto(B + "track.html?t=" + token); await wait(1500);
+    await shot(tr, "08-family-tracking.png", { fullPage: true }); await tr.close();
+  });
+  await step("ride mode pocket screen", async () => {
+    const p = await ctx.newPage(); await p.goto(B); await wait(800);
+    await p.locator("#startBtn").click(); await wait(2500);
+    await shot(p, "09-ride-mode-pocket-screen.png"); await p.close();
+  });
+  await step("SOS glance screen", async () => {
+    const p = await ctx.newPage(); await p.goto(B + "sos.html"); await wait(1200);
+    await shot(p, "10-sos-glance-screen.png", { fullPage: true }); await p.close();
+  });
+  await step("bystander first aid", async () => {
+    const p = await ctx.newPage(); await p.goto(B + "help.html?id=demo#rr1&b=O%2B&c=asthma&l=en"); await wait(1200);
+    await shot(p, "11-bystander-first-aid-start.png");
+    // Safe → not responding → on to the breathing and helmet questions, then the CPR coach if reached.
+    await p.locator("#yes").click().catch(() => {}); await wait(400);
+    await p.locator("#no").click().catch(() => {}); await wait(400);
+    for (let k = 0; k < 4; k++) {
+      if (await p.locator("#cprGo").isVisible().catch(() => false)) break;
+      const nx = p.locator("button[data-to]").first();
+      if (await nx.isVisible().catch(() => false)) await nx.click(); else await p.locator("#no").click().catch(() => {});
+      await wait(400);
+    }
+    await shot(p, "12-bystander-first-aid-steps.png");
+    if (await p.locator("#cprGo").isVisible().catch(() => false)) { await p.locator("#cprGo").click(); await wait(2500); await shot(p, "13-bystander-cpr-coach.png"); }
+    await p.selectOption("#lang", "ta").catch(() => {}); await wait(600);
+    await shot(p, "14-bystander-tamil.png", { fullPage: true }); await p.close();
+  });
+  await step("depth-sensor pothole measurement (simulated scan)", async () => {
+    const p = await ctx.newPage(); await p.goto(B + "scan.html"); await wait(1200);
+    await p.locator("#dsSim").click(); await wait(2500);
+    await shot(card(p, "#dsSim"), "15-depth-sensor-measurement.png"); await p.close();
+  });
+  await step("road authority desk", async () => {
+    const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "authority.html"); await wait(1000);
+    await p.locator("#dSeed").click().catch(() => {}); await wait(2000);
+    await shot(p, "16-road-authority-desk.png"); await p.close();
+  });
+
+  await b.close(); srv.close();
+  console.log(`${n} screenshots in ${OUT}${failed ? `, ${failed} steps failed` : ""}`);
+})().catch(e => { console.error(e); srv.close(); process.exit(1); });
