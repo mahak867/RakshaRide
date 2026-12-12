@@ -24,6 +24,8 @@ function broadcast(type, data) { const msg = `event: ${type}\ndata: ${JSON.strin
 // All API rules live in lib/core.js, shared with the in-browser demo backend (GitHub Pages).
 const core = createCore({ hospitals: HOSPITALS, seedEvents, db, save, broadcast, randomBytes: n => crypto.randomBytes(n) });
 const purgeTimer = setInterval(core.purge, 3600e3); purgeTimer.unref(); core.purge();
+// Hospital request deadlines (lib/requests.js): expire unanswered requests and escalate to the next hospitals.
+const tickTimer = setInterval(core.tick, 2000); tickTimer.unref();
 
 function send(res, code, body) { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(body)); }
 function readBody(req, max) {

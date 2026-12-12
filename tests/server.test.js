@@ -116,3 +116,32 @@ test("API: hospital desk over HTTP (handover on the live event, activate, outcom
     assert.ok(m.body.alertToAcceptMin.n >= 1 && m.body.preAlertLeadMin.n >= 1 && m.body.goldenHour.n >= 1);
   } finally { ctl.abort(); srv.close(); }
 });
+
+test("API: nearby-hospital requests over HTTP (status, respond, live update, tracking view, black box)", async () => {
+  const srv = createServer().listen(0); const base = `http://127.0.0.1:${srv.address().port}`;
+  const j = (p, body) => fetch(base + p, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(async r => ({ status: r.status, body: await r.json() }));
+  const ctl = new AbortController();
+  try {
+    const hs = await j("/api/hospitals");
+    assert.ok(hs.body.hospitals.length > 3); assert.equal(hs.body.requestRules.deadlineMs, 90000);
+    const bb = { v: 1, hz: 10, tEnd: Date.now(), s: Array.from({ length: 150 }, (_, k) => [(k - 149) * 100, k === 100 ? 65 : 10, k < 100 ? 48 : 0, k < 100 ? 3 : 85]) };
+    const sos = await j("/api/incidents", { lat: 20.35, lon: 85.82, severity: "serious", t: Date.now(), blackbox: bb });
+    const inc = sos.body.incident;
+    assert.equal(inc.requests.length, 3); assert.equal(inc.blackbox.speedBeforeKmh, 48); assert.equal(inc.detector.speedSource, "blackbox");
+    const stream = await fetch(base + "/api/stream", { signal: ctl.signal }), reader = stream.body.getReader();
+    const heard = (async () => { let s = ""; while (!s.includes("event: update")) { const { value, done } = await reader.read(); if (done) break; s += Buffer.from(value).toString(); } return s; })();
+    const backup = inc.requests[2].hospitalId;
+    assert.equal((await j(`/api/incidents/${inc.id}/respond`, { hospitalId: backup, decision: "decline" })).status, 400);
+    const acc = await j(`/api/incidents/${inc.id}/respond`, { hospitalId: backup, decision: "accept", blood: true, by: "Casualty" });
+    assert.equal(acc.status, 200); assert.equal(acc.body.hospitalId, backup); assert.equal(acc.body.dispatch.state, "confirmed");
+    assert.match(await heard, /event: update\ndata: \{"id":"/);
+    const tr = await j(`/api/track/${inc.token}`);
+    assert.equal(tr.body.requests.confirmed.name, acc.body.hospitalName); assert.equal(tr.body.hospitalName, acc.body.hospitalName);
+    const st = await j(`/api/hospitals/${inc.requests[0].hospitalId}/status`, { mode: "diverting", icuBeds: 0 });
+    assert.equal(st.status, 200); assert.equal(st.body.status.mode, "diverting");
+    assert.equal((await j("/api/hospitals")).body.statuses[inc.requests[0].hospitalId].mode, "diverting");
+    await j(`/api/hospitals/${inc.requests[0].hospitalId}/status`, { mode: "accepting" });
+    const m = await j(`/api/desk/metrics?hospital=${backup}`);
+    assert.ok(m.body.requests.requests.accepted >= 1);
+  } finally { ctl.abort(); srv.close(); }
+});

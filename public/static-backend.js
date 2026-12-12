@@ -6,7 +6,7 @@
  *    so the rider app in one tab and the hospital dashboard in another work together as they do with the server
  *  - <img src="api/..."> and <a href="api/..."> (photos, iRAD CSV export) are served from the same store
  * Nothing leaves the device. "Reset demo" in the banner clears it.
- * Loaded by tools/build-static.js after demo-data.js, lib/triage.js and lib/core.js.
+ * Loaded by tools/build-static.js after demo-data.js, lib/triage.js, lib/handover.js, lib/requests.js, lib/blackbox.js and lib/core.js.
  */
 (function () {
   const KEY = "raksharide-demo-db-v1";
@@ -34,6 +34,15 @@
   const D = window.RR_DEMO_DATA;
   let core = RRCore.createCore({ hospitals: D.hospitals, seedEvents: () => D.seedEvents, db, save, broadcast, randomBytes: random });
   core.purge();
+  // Hospital request deadlines (lib/requests.js). One tab at a time runs them (a lease in localStorage), so two
+  // open tabs do not both escalate and ring the desk twice; another tab takes over if that one closes.
+  const TAB = Math.random().toString(36).slice(2), LEASE = "raksharide-demo-tick";
+  setInterval(() => {
+    let l = null; try { l = JSON.parse(localStorage.getItem(LEASE)); } catch {}
+    if (l && l.id !== TAB && Date.now() - l.at < 6000) return;
+    try { localStorage.setItem(LEASE, JSON.stringify({ id: TAB, at: Date.now() })); } catch {}
+    core.tick && core.tick();
+  }, 2000);
   // Another tab changed the store: reload it, rebuild the risk map, pass the event on to this tab's streams.
   function reloadFromStorage(snapshot) {
     let fresh; try { fresh = snapshot ? Object.assign(empty(), JSON.parse(snapshot)) : read(); } catch { fresh = read(); } for (const k of Object.keys(db)) delete db[k]; Object.assign(db, fresh);
