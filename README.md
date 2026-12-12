@@ -92,7 +92,7 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 108 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, road bumps, first aid, ride logs, ride mode (on simulated traces), and the crash-unit C++/JS match (the last one needs `g++`).
+`npm test` runs 134 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, road bumps, first aid, ride logs, ride mode (on simulated traces), and the crash-unit C++/JS match (the last one needs `g++`).
 ```bash
 node tools/evaluate.js
 ```

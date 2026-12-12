@@ -23,6 +23,12 @@ async function step(name, fn) {
 const shot = async (target, file, opts = {}) => { n++; const p = path.join(OUT, file); await target.screenshot({ path: p, ...opts }); };
 const card = (page, sel) => page.locator(sel).locator("xpath=ancestor-or-self::div[contains(@class,'card')][1]");
 
+if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job log read on stdin
+  const out = path.resolve(process.argv[3] || "screens"), parts = {}; fs.mkdirSync(out, { recursive: true });
+  for (const line of fs.readFileSync(0, "utf8").split("\n")) { const m = /@@([\w.-]+\.png)@@([A-Za-z0-9+/=]+)/.exec(line); if (m) (parts[m[1]] ||= []).push(m[2]); }
+  for (const [f, p] of Object.entries(parts)) fs.writeFileSync(path.join(out, f), Buffer.from(p.join(""), "base64"));
+  console.log(Object.keys(parts).length + " pictures written to " + out); process.exit(0);
+}
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
@@ -107,5 +113,11 @@ const card = (page, sel) => page.locator(sel).locator("xpath=ancestor-or-self::d
   });
 
   await b.close(); srv.close();
+  // SCREENS_LOG=1 also prints each picture as base64 between markers, for places where CI artifacts cannot be
+  // downloaded but the job log can: rebuild with  grep '^@@' log | node tools/screenshots.js --from-log outDir
+  if (process.env.SCREENS_LOG) for (const f of fs.readdirSync(OUT).filter(f => f.endsWith(".png")).sort()) {
+    const b64 = fs.readFileSync(path.join(OUT, f)).toString("base64");
+    for (let i = 0; i < b64.length; i += 6000) console.log(`@@${f}@@${b64.slice(i, i + 6000)}`);
+  }
   console.log(`${n} screenshots in ${OUT}${failed ? `, ${failed} steps failed` : ""}`);
 })().catch(e => { console.error(e); srv.close(); process.exit(1); });
