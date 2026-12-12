@@ -77,6 +77,10 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await desk.waitForSelector(".atmist .hrnow", { timeout: 8000 }).catch(() => {}); await wait(800);
     await shot(desk.locator(".atmist").first(), "18-hospital-heart-rate.png");
   });
+  await step("hospital desk: PM-RAHAT status and 24-hour clock", async () => {
+    await desk.waitForSelector(".atmist .rahatbox", { timeout: 5000 }); await desk.locator(".atmist .rahatbox").first().scrollIntoViewIfNeeded();
+    await shot(desk.locator(".atmist .rahatbox").first(), "20-hospital-pm-rahat.png");
+  });
   await step("hospital accepts, rider sees it", async () => {
     await desk.locator('button[data-act="accept-req"]').first().click(); await wait(1500);
     await shot(desk, "07-hospital-desk-accepted.png");
@@ -132,6 +136,25 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     const p = await ctx.newPage(); await p.addInitScript(() => localStorage.setItem("rrNavDemo", "1"));
     await p.setViewportSize(DESK); await p.goto(B + "nav.html"); await wait(1500);
     await shot(p, "19-navigation-addon.png", { fullPage: true }); await p.close();
+  });
+
+  // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
+  // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
+  await step("phone bench mode", async () => {
+    const p = await ctx.newPage(); await p.goto(B); await wait(800);
+    await p.check("#benchMode"); await wait(300);
+    await shot(card(p, "#benchMode"), "21-bench-mode.png");
+    await p.locator("#startBtn").click(); await wait(500);
+    await p.evaluate(async () => {
+      const fire = (x, y, z) => { const e = new Event("devicemotion"); e.accelerationIncludingGravity = { x, y, z }; window.dispatchEvent(e); };
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      for (let i = 0; i < 125; i++) { fire(0.2, 9.8, 0.3); await sleep(20); }
+      for (let i = 0; i < 20; i++) { fire(25 * Math.sin(i), 9.8 + 40 * Math.cos(i), 12); await sleep(20); }
+      for (let i = 0; i < 200; i++) { fire(0.1, 0.2, 9.8); await sleep(20); }
+    });
+    await p.waitForSelector("#overlay.on", { timeout: 8000 }); await wait(800);
+    await shot(p, "22-bench-mode-countdown.png");
+    await p.locator("#okBtn").click().catch(() => {}); await p.close();
   });
 
   await b.close(); srv.close();
