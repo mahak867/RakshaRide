@@ -53,9 +53,19 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   const [gj] = await Promise.all([desk.waitForEvent("download", { timeout: 3000 }), desk.click("#expGeo")]);
   const fc = JSON.parse(fs.readFileSync(await gj.path(), "utf8"));
   ok(fc.type === "FeatureCollection" && fc.features.some(f => f.id === hz.id && f.properties.status === "sent"), "GeoJSON work-order layer downloads (" + gj.suggestedFilename() + ")");
+  // navigation add-on: live counts, and the GPX and Waze CIFS files made in the browser
+  const nav = await ctx.newPage(); await nav.goto(B + "nav.html");
+  await nav.waitForFunction(() => /\d/.test(document.getElementById("nHaz").textContent), null, { timeout: 5000 }).catch(() => {});
+  ok(+(await nav.locator("#nHaz").innerText()) >= 1, "navigation add-on counts the confirmed hazard: " + (await nav.locator("#byKind").innerText()).slice(0, 60));
+  const [gpxDl] = await Promise.all([nav.waitForEvent("download", { timeout: 3000 }), nav.click("#dlGpx")]);
+  const gpxText = fs.readFileSync(await gpxDl.path(), "utf8");
+  ok(gpxDl.suggestedFilename() === "raksharide-hazards.gpx" && /<gpx version="1\.1"/.test(gpxText) && gpxText.includes(hz.id), "GPX for navigation apps downloads (" + gpxDl.suggestedFilename() + ")");
+  const [cifsDl] = await Promise.all([nav.waitForEvent("download", { timeout: 3000 }), nav.click("#dlCifs")]);
+  const cifs = JSON.parse(fs.readFileSync(await cifsDl.path(), "utf8"));
+  ok(cifs.incidents.some(i => i.id === "RR-" + hz.id && i.subtype === "HAZARD_ON_ROAD_POT_HOLE"), "Waze CIFS feed downloads with the pothole (" + cifsDl.suggestedFilename() + ")");
   await map.reload(); await map.waitForTimeout(1500);
   ok(/^1 open work order\b/.test(await map.locator("#hzNote").innerText()), "risk map shows the hazard layer: " + (await map.locator("#hzNote").innerText()).slice(0, 60));
-  for (const p of ["scan.html", "report.html", "help.html", "sos.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
+  for (const p of ["nav.html", "scan.html", "report.html", "help.html", "sos.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
   const help = await ctx.newPage(); await help.goto(B + "help.html?id=x#rr1&b=O%2B&l=hi"); await help.waitForTimeout(500);
   ok((await help.locator("#stepTitle").innerText()).trim().length > 0 && (await help.locator("#lang").inputValue()) === "hi", "bystander page opens in the QR's language");
   ok((await help.locator("#sms112").getAttribute("href") || "").startsWith("sms:112"), "one-tap SMS to 112 is ready");

@@ -70,13 +70,14 @@ details.demo summary{cursor:pointer;font:700 13px var(--sans);letter-spacing:.04
 .leaflet-popup-content{font-size:13px;line-height:1.45}
 </style></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road authority desk</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="authority.html" class="on">Road desk</a></nav><select id="who" aria-label="Acting as"><option>Municipal ward engineer</option><option>State PWD division</option><option>NH project unit</option><option>Repair contractor</option></select></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road authority desk</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="authority.html" class="on">Road desk</a><a href="nav.html">Nav add-on</a></nav><select id="who" aria-label="Acting as"><option>Municipal ward engineer</option><option>State PWD division</option><option>NH project unit</option><option>Repair contractor</option></select></header>
 <main class="wide">
   <div class="card"><div class="row">
     <span id="live" class="pill live">connecting…</span>
     <span class="mute" style="flex:1 1 380px">Road hazards felt and seen by riders, confirmed by independent reports and ranked by severity × confidence × days open × closeness to blackspots. A repair counts only when riders pass over the spot without a bump.</span>
     <a class="btn ghost" id="expCsv" href="api/export/hazards.csv">Work orders (CSV)</a>
     <a class="btn ghost" id="expGeo" href="api/export/hazards.geojson">Map layer (GeoJSON)</a>
+    <a class="btn ghost" id="navLink" href="nav.html">Navigation apps</a>
   </div></div>
 
   <div class="kpis" id="kpis" aria-live="polite"></div>
@@ -338,7 +339,7 @@ const SCENES = [
   { at: [20.29915, 85.86305], kind: "pothole", hits: [[12.2, "high", 2.8, 41], [11.1, "high", 3.1, 44], [10.3, "medium", 2.2, 35], [9.4, "high", 2.9, 39, "unit"]], scan: [9.0, "high", 9, 70, 95] },
   { at: [20.29528, 85.83010], kind: "pothole", scan: [4.1, "medium", 5, 45, 60], hits: [[3.2, "medium", 1.9, 33]], then: ["sent"] },
   { at: [20.08935, 85.82395], kind: "pothole", hits: [[21, "medium", 2.0, 52], [20.5, "medium", 2.3, 48], [20.1, "medium", 1.9, 55]], then: ["sent", "acknowledged", "fixed_claimed"] },
-  { at: [20.24428, 85.77335], kind: "rough_patch", hits: [[1.2, "low", 1.4, 28]] },
+  { at: [20.24428, 85.77335], kind: "rough_patch", hits: [[1.2, "low", 1.4, 28]], line: [[20.24400, 85.77320], [20.24456, 85.77350]] },
   { at: [20.26652, 85.78385], kind: "open_manhole", people: [2.3, 2.1, 1.6] },
   { at: [20.30048, 85.86522], kind: "speed_breaker", hits: [[6.0, "high", 2.6, 38], [5.2, "medium", 2.1, 34], [2.4, "high", 2.7, 37]] },
   { at: [20.24985, 85.78362], kind: "speed_breaker", hits: [[8, "low", 0.6, 17], [6, "low", 0.5, 15], [3, "low", 0.7, 19]] },
@@ -348,7 +349,8 @@ $("dSeed").onclick = async () => {
   try {
     for (const s of SCENES) {
       let last = null;
-      for (const [d, severity, peakG, speedKmh, src] of s.hits || []) { last = await post("api/hazards", { ...near(...s.at), kind: s.kind, severity, peakG, speedKmh, mode: "motion", source: src || "phone", t: now - d * DAY, deviceId: rid(), demo: true }); n++; }
+      const stretch = s.line ? { startLat: s.line[0][0], startLon: s.line[0][1], endLat: s.line[1][0], endLon: s.line[1][1] } : {};   // a rough stretch's start and end
+      for (const [d, severity, peakG, speedKmh, src] of s.hits || []) { last = await post("api/hazards", { ...near(...s.at), ...stretch, kind: s.kind, severity, peakG, speedKmh, mode: "motion", source: src || "phone", t: now - d * DAY, deviceId: rid(), demo: true }); n++; }
       if (s.scan) { const [d, severity, depthCm, widthCm, lengthCm] = s.scan; last = await post("api/hazards", { ...near(...s.at, 2), kind: s.kind, severity, depthCm, widthCm, lengthCm, mode: "depth-model", photo: samplePhoto(), t: now - d * DAY, deviceId: rid(), demo: true }); n++; }
       for (const d of s.people || []) { last = await post("api/hazards", { ...near(...s.at), kind: s.kind, mode: "manual", t: now - d * DAY, deviceId: rid(), demo: true }); n++; }
       for (const to of s.then || []) await post(`api/hazards/clusters/${last.cluster.id}/status`, { status: to, by: to === "fixed_claimed" ? "Repair contractor (demo)" : "Ward engineer (demo)" });
