@@ -119,3 +119,13 @@ Rules: any red proxy means **"Full trauma team"**. Any other trigger means **"Tr
 2. We have no vital signs, no GCS and no clinician's assessment. The suggestion is decision support for staff, not a diagnosis. The receiving team decides (NICE NG40 rec. 1.3.3), and the desk records that decision (who and when) apart from the suggestion.
 3. A bystander report is linked to a rider's alert only by place and time (within 500 m and 60 min), so a link can be wrong. The desk says so.
 4. Over- and under-triage are computed only from outcomes staff record when closing an alert ("trauma team needed: yes/no"). They are not compared with Injury Severity Score or any other reference standard. As a yardstick for later: the 2021 paper notes trauma-system targets of ≤5% under-triage and ≤35% over-triage, but those are for field triage to trauma centres, not for this desk.
+
+---
+
+# Round 5: measuring potholes with a depth sensor (12 Dec 2026)
+
+Details, sources and simulated results: research/prior-art.md section 2.11.
+- **What is reachable:** a web page on iPhone cannot read the LiDAR (Safari has no WebXR depth); native ARKit can (`sceneDepth`, metres plus confidence). Chrome on ARCore Android phones exposes WebXR depth, but ARCore depth does not need a ToF sensor, so most of it is estimated from motion. Scanner apps on LiDAR devices export PLY or OBJ.
+- **What we built:** `lib/pointcloud.js` (robust road plane, depth below it, size, depth, volume, cold-mix quantity), a Depth sensor panel on the scan page (live WebXR depth, import, a labelled simulated scan), an iOS SwiftUI + ARKit module, and volume and cold mix on the authority desk and work-order CSV.
+- **Honest status:** tested on simulated scans only. The iOS module has not been compiled and the WebXR mode has not been run on a phone. Published phone-LiDAR tests point to about ±1 cm accuracy and missed shallow potholes, so depth is most useful for potholes deeper than about 5 cm, and volume is the number the road authority can use to order material.
+

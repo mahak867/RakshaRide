@@ -47,7 +47,7 @@ RakshaRide is a phone web app (no install, it works offline) plus an optional �
 | **Hospital / 108 desk** | `/hospital.html` | Live pre-alert with location, severity, blood group, a golden-hour clock and a live-tracking link. Steps: Accept → Arrived → Close. |
 | **CoERS / State** | `/map.html`, `/api/export/irad.csv` | A blackspot risk map, plus an iRAD-style export that feeds Odisha's road-safety dashboard. |
 
-Also included: a camera **pothole scan** (`/scan.html`). It gives approximate depth with a 25 cm ground grid, using a depth model that runs in the browser. It is a minor hazard layer, not the core of the project.
+Also included: a camera **pothole scan** (`/scan.html`). It gives approximate depth with a 25 cm ground grid, using a depth model that runs in the browser. It is a minor hazard layer, not the core of the project. On phones with real depth it measures in metres instead: size, depth and volume from a LiDAR iPhone Pro / iPad Pro (a small iOS module in `ios/RakshaRideDepth`, or a PLY/OBJ export from a scanner app), or live through WebXR depth in Chrome on ARCore Android phones ([prior-art 2.11](research/prior-art.md#211-depth-sensor-lidar--time-of-flight-pothole-measurement)).
 
 **What is new compared with today:**
 - **Phone crash detection exists, but it is built for cars, needs a premium phone, and stops at the 112 call** (Google Pixel, Apple). Indian helmet and two-wheeler alerts mostly text family. RakshaRide works on any phone or a ₹625 bike unit, and sends the patient to a **hospital that can treat them**, which means trauma level 1 or 2 for a critical case, with a pre-alert to that hospital.
@@ -76,6 +76,7 @@ Also included: a camera **pothole scan** (`/scan.html`). It gives approximate de
 | Field test | `lib/ride-log.js`, `tools/replay-rides.js` | The app records real rides (and the crash unit streams raw data over USB with `D,1`). Replaying them through the detector measures false alarms per 100 km. See [`TESTING.md`](TESTING.md). |
 | Offline | `public/sw.js` | A service worker keeps the app, the detector and the hospital list working with no data. |
 | Pothole scan | `lib/scan.js`, `public/scan.html` | Depth Anything V2 (transformers.js) gives relative depth. It is fitted to the road plane worked out from the phone's tilt and holding height, which gives centimetres on a true-scale grid. |
+| Depth-sensor scan | `lib/pointcloud.js`, `public/scan.html`, `ios/RakshaRideDepth/` | Metric depth (ARKit LiDAR, WebXR / ARCore depth, or an imported PLY/OBJ): seeded RANSAC road plane, depth below it, segmentation, then width, length, depth, volume and a cold-mix quantity for the authority's work order. The iOS module and the live Android mode are not yet run on a device. |
 
 ## 4. Setup and run
 **Software** (Node 18+, no `npm install` needed):
@@ -137,6 +138,7 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 | Crash unit logic, 1,000 synthetic scenarios | 200/200 crashes caught, 0/600 false alarms. With the phone broken, the unit sent the SOS itself in 200/200 runs. |
 | Firmware | Compiles for ESP32 Arduino cores 3.3.10 and 4.0.0 (plain 88% of flash; Wi-Fi build uses the Huge APP partition). The C++ logic gives identical output to the JS simulator. |
 | Pothole depth (generated depth maps, 3–12 cm) | Mean error 0.4–0.5 cm. It rises to 1.3 cm if the phone is held 20 cm higher than assumed. 0/30 false potholes on a flat road. |
+| Depth-sensor scan (simulated 256 × 192 depth maps, 192 potholes) | Mean depth error 0.0–0.5 cm, size 0.5–2.6 cm, volume 0.8–7.4 %; 0/30 false potholes. Simulated sensor noise only; phone LiDAR is about ±1 cm in published tests ([prior-art 2.11](research/prior-art.md#211-depth-sensor-lidar--time-of-flight-pothole-measurement)). |
 | SOS SMS | 113 characters, within the 160 limit. |
 | Crash → hospital alert | About 23 s (3 s to confirm, plus the 20 s rider countdown) plus network time. |
 
