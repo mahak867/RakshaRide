@@ -1,6 +1,6 @@
 # Crash unit (ESP32)
 
-This is a bike-mounted unit that costs about ₹500. It detects crashes with the same two-stage logic as the app (`lib/detector.js`) and talks to the rider app over Bluetooth Low Energy.
+This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or about ₹1,100 with the SMS module (see Parts). Only the SMS version can send an alert with no phone and no Wi-Fi. It detects crashes with the same two-stage logic as the app (`lib/detector.js`) and talks to the rider app over Bluetooth Low Energy.
 
 **Status:**
 - The firmware compiles for ESP32 Arduino core 3.3.10 and 4.0.0, in all three configurations (see `compile-all.sh`).
@@ -153,7 +153,7 @@ The C++ firmware logic and the JavaScript simulator give identical output on all
 ## Known limits (honest list)
 - **Not field tested.** The thresholds (4 g impact, 50° tilt, 2.5 s still) come from the literature and the app's detector, not from rides on Indian roads. Expect to tune them after the first rides.
 - **Road bumps are tuned on simulated rides only.** The bike and road model is a pair of quarter-cars, not a real scooter on an Indian road. Expect to re-tune the thresholds from recorded rides.
-- **No location without a phone.** The unit has no GPS. A NEO-6M GPS module (about ₹250) would fix this and is the next step.
+- **Location comes from the phone.** The unit has no GPS of its own. It sends the last position the phone gave it: the phone streams `S,<km/h>,<lat>,<lon>,<epoch_s>` every second and the unit keeps the last fix, so if the phone dies in the crash the SOS still carries where it was a moment before. If no phone was ever connected on that ride, it has no position to send. A NEO-6M GPS module (about ₹250) is the next step.
 - **Engine idling while parked** may count as "moving" when no phone is connected, because the fallback motion check uses vibration.
 - **A bike falling over at very low speed** (below 15 km/h, for example while turning in traffic) is ignored on purpose, to avoid false alarms.
 - **Wi-Fi fallback** only helps where the bike can reach a known network (a depot, a fleet hub or a second hotspot). SMS is the realistic roadside fallback.

@@ -91,7 +91,7 @@ The public fall dataset is run with `node tools/eval-public.js` (see [data/publi
 
 ## Automated checks
 ```bash
-npm test                                                  # 31 unit, API, detector and firmware-parity tests
+npm test                                                  # 184 unit, API, detector, importer and firmware-parity tests
 node tools/evaluate.js                                    # regenerates results/RESULTS.md (simulation)
 node tools/build-static.js && node tools/test-pages.js    # builds and checks the GitHub Pages live demo in Chromium
 hardware/compile-all.sh                                   # compiles the firmware (needs arduino-cli + esp32 core)
