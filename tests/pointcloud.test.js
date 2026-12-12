@@ -176,3 +176,23 @@ test("the point cap subsamples instead of failing", () => {
   assert.ok(r.warnings.some(w => /Subsampled/.test(w)));
   near(r.best.maxDepthCm, 6, 0.6, "depth"); near(r.best.volumeL, cl.truth[0].volumeL, 0.1 * cl.truth[0].volumeL, "volume");
 });
+
+test("hazard API: a depth-sensor report keeps its volume, and the work order carries volume and cold mix", () => {
+  const crypto = require("crypto"), { createCore } = require("../lib/core.js");
+  const core = createCore({ hospitals: require("../data/hospitals.json").hospitals, db: {}, randomBytes: n => crypto.randomBytes(n), broadcast: () => {}, now: () => 1.8e12 });
+  const dm = PC.syntheticDepthMap({ seed: 21 }), b = PC.measureDepthMap(dm).best;   // SIMULATED scan
+  const r = core.handle("POST", "/api/hazards", {}, { lat: 20.3, lon: 85.84, kind: "pothole", widthCm: b.widthCm, lengthCm: b.lengthCm, depthCm: b.maxDepthCm,
+    volumeL: b.volumeL, severity: "medium", mode: "depth-sensor", deviceId: "dev-lidar01", demo: true });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.mode, "depth-sensor"); assert.equal(r.json.source, "scan"); assert.equal(r.json.volumeL, b.volumeL); assert.equal(r.json.synthetic, true);
+  assert.equal(r.json.cluster.evidence.maxVolumeL, b.volumeL);
+  near(r.json.cluster.evidence.coldMixKgEst, b.volumeL * 1.1 * 2.4, 0.1, "cold mix kg");
+  assert.match(r.json.cluster.timeline[0].what, /depth-sensor scan/);
+  // other modes do not carry a volume
+  const cam = core.handle("POST", "/api/hazards", {}, { lat: 21.3, lon: 85.84, widthCm: 40, depthCm: 5, volumeL: 9, mode: "depth-model", deviceId: "dev-cam002" });
+  assert.equal(cam.json.volumeL, undefined); assert.equal(cam.json.cluster.evidence.maxVolumeL, null);
+  const csv = core.handle("GET", "/api/export/hazards.csv", { base: "https://example.org/" }).text.split("\n");
+  const head = csv[0].split(","), row = csv.find(l => l.startsWith(r.json.cluster.id)).split(",");
+  assert.equal(row[head.indexOf("volume_l")], String(b.volumeL));
+  assert.equal(row[head.indexOf("cold_mix_kg_est")], String(r.json.cluster.evidence.coldMixKgEst));
+});
