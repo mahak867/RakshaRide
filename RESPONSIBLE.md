@@ -23,8 +23,19 @@ These are the rules built into the code, and where each one lives.
 
 ## Privacy
 - **No account, no login.** A rider profile is optional and stored under a random id.
-- **The helmet QR page is public, so it shows only what helps a medic** (name, age, blood group, conditions, language);
-  never the phone number.
+- **The helmet QR page is public, so it shows only what helps a medic** (name, age, blood group, conditions, language).
+  The server never returns the phone number.
+- **The helmet QR link also carries a small #fragment** (`help.html?id=…#rr1&b=…&c=…&l=…`) so the bystander page can show
+  the blood group and conditions when the profile cannot be fetched (no signal at the crash). Trade-off, stated plainly:
+  - Anyone who scans or photographs the sticker can read these fields from the link itself, even if the profile is later
+    deleted from the server; changing them means printing a new QR. Name and age are left out of the fragment.
+  - The emergency contact number is added **only if the rider ticks a box** in the profile ("Put my emergency contact
+    number on the helmet QR"), so that a helper with no data can text the family. Unticked (the default), the number
+    never appears on the QR or the page.
+  - The fragment (the part after `#`) is never sent to the server: it is not in the HTTP request, the server's access
+    logs or the Referer header. It does stay in the helper's browser history.
+  - Only four fields are accepted (blood group from the fixed list, conditions cut to 80 characters, a 6–15 digit
+    number, a language code); anything else in the fragment is ignored (`lib/firstaid.js`, tested).
 - **Bystander reports are anonymous**: no name or number is asked.
 - **Tracking links expire** 6 hours after the crash; the token is random (72 bits).
 - **Retention**: incident and hazard photos are deleted after 30 days; location tracks are cut to the crash point after
@@ -60,6 +71,28 @@ must not track anyone.
   like a clean pass; needing 5 in a row from 3 riders, and reopening on 2 new bumps, limits the damage. Phone GPS is
   good to about 5 to 10 m, so two potholes a few metres apart become one hazard. Demo data is marked synthetic on the
   desk and in the exports.
+
+## Bystander first aid page (public/help.html, lib/firstaid.js)
+- **Medical content is cited, and written for people with no training.** Hands-only CPR at 100–120/min, 5–6 cm (AHA 2025
+  BLS; Resuscitation Council UK 2025); helmet left on unless CPR is needed, then removed by two people (MoHFW 2021 MPW
+  manual; Transport for NSW); no recovery position after trauma, head and neck held in line, airway first (RC UK 2025
+  First Aid; AHA/Red Cross 2024 First Aid); firm direct pressure on bleeding for at least 10 minutes (MoHFW 2021). The
+  sources are listed on the page. We could not open the Indian First Aid Manual's text while writing it, so nothing on
+  the page is taken from it. It still needs review by an Indian emergency physician before real use.
+- **Translations are unreviewed drafts.** Hindi, Odia, Tamil, Telugu and Bengali were drafted without a native speaker or
+  a clinician; the page says so in each of them and points to English. They must be reviewed before real use.
+- **The law card cites its sources** (MV Act s.134A; Good Samaritan Rules 2020; MoRTH guidelines 2015 and SOP 2016 made
+  binding in SaveLife Foundation v. Union of India, 2016; PIB releases of 4 Jan and 14 Feb 2026 for Rah-Veer and the
+  cashless scheme). The Rah-Veer scheme pages we found run to 31 Mar 2026; the page says to check its current status.
+- **Offline, honestly.** The page needs no network once it has loaded: all text, the steps and the CPR metronome are in
+  the page and `lib/firstaid.js`. A phone that has never opened the site cannot load it with no signal at all; the
+  service worker only helps phones that have opened it before. With a weak or no connection the page leads with
+  one-tap SMS to 112 (MHA lists SMS among ERSS 112's channels) and to the rider's contact if the QR carries it, with
+  GPS, a maps link and the time. Whether an SMS to 112 reaches a control room in every state has not been tested.
+- **"I'm helping" stays anonymous** and, if it cannot be sent, waits on the helper's phone (no name, only the rider id)
+  and is retried when the phone is back online; it is dropped after 6 hours, when it could no longer be linked.
+- **Voice prompts never guess.** If the phone has no voice for the chosen language, the page stays silent rather than
+  reading the text in another language.
 
 ## What it does not do
 - It does not replace 112/108: the app tells the rider and bystanders to call, and shows the number.

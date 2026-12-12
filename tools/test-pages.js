@@ -54,6 +54,11 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await map.reload(); await map.waitForTimeout(1500);
   ok(/^1 open work order\b/.test(await map.locator("#hzNote").innerText()), "risk map shows the hazard layer: " + (await map.locator("#hzNote").innerText()).slice(0, 60));
   for (const p of ["scan.html", "report.html", "help.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
+  const help = await ctx.newPage(); await help.goto(B + "help.html?id=x#rr1&b=O%2B&l=hi"); await help.waitForTimeout(500);
+  ok((await help.locator("#stepTitle").innerText()).trim().length > 0 && (await help.locator("#lang").inputValue()) === "hi", "bystander page opens in the QR's language");
+  ok((await help.locator("#sms112").getAttribute("href") || "").startsWith("sms:112"), "one-tap SMS to 112 is ready");
+  const first = await help.locator("#stepTitle").innerText(); await help.click("#yes"); await help.waitForTimeout(200);
+  ok((await help.locator("#stepTitle").innerText()) !== first, "first aid steps advance on Yes");
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));
