@@ -25,6 +25,17 @@
   .team{font:600 14px var(--sans)}
   .metric .v{font:700 34px/1.1 var(--mono);letter-spacing:-.03em}.metric .nd{font:600 15px/1.6 var(--mono);color:var(--ink-3)}
   .metric .sub{font-size:12.5px;color:var(--ink-2)}
+  .req{border:1.5px solid var(--ink);background:#fff;padding:12px 14px;margin:0 0 10px}
+  .req.closed{border-color:var(--hair);background:transparent;padding:8px 14px}
+  .req .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .req .cd{font:700 20px var(--mono);margin-left:auto}.req .cd.over{color:var(--red)}
+  .req .form{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
+  .req .form input[type=text]{width:240px}.req .form select{width:auto}
+  .hst{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:12px}
+  .hst input[type=number]{width:80px}.hst .groups label{display:inline-flex;gap:3px;margin:0 6px 0 0;text-transform:none;letter-spacing:0;font:500 13px var(--sans);color:var(--ink)}
+  .hst button.on-acc{background:var(--green);border-color:var(--green)}.hst button.on-div{background:var(--red);border-color:var(--red)}
+  canvas.bb{display:block;width:100%;height:150px;margin-top:10px;border:1px solid var(--hair);background:var(--paper)}
+  .bbcap{font:500 12.5px/1.4 var(--sans);color:var(--ink-2);margin-top:4px}
   @media (max-width:760px){.atmist dd{font-size:18px}.atmist dt{font-size:30px}.atmist dl{grid-template-columns:46px 1fr}.extra{font-size:17px}}
 </style>
 <script src="lib/handover.js"></script>
@@ -44,13 +55,16 @@
     <button class="ghost" id="testFull" type="button">Test urgent alarm</button><button class="ghost" id="testStandby" type="button">Test standby chime</button>
   </div>
   <p id="alarmNote" class="mute" hidden><b>Urgent alarm on:</b> a "Full trauma team" suggestion is waiting. It repeats until someone accepts the alert or records an activation decision.</p></div>
-  <div class="card"><h2 data-n="01">Incoming</h2>
+  <div class="card" id="reqCard"><h2 data-n="01">Requests</h2>
+  <div id="hstatus"></div><div id="inbox"></div>
+  <p class="mute" id="reqNote" style="margin:8px 0 0">Each new alert is sent to the best-placed hospital and two backups. The first to accept gets the patient; the others are told it is covered. No answer in time, or every hospital declines: the next hospitals on the list are asked. Demo protocol: in a real deployment each desk is onboarded and reached over a verified channel.</p></div>
+  <div class="card"><h2 data-n="02">Incoming</h2>
   <table><thead><tr><th>When</th><th>Severity</th><th>Suggested response</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   <p class="mute" id="empty">No incidents yet. Use "Simulate crash" in the rider app.</p></div>
-  <div class="card"><h2 data-n="02">Desk metrics</h2>
+  <div class="card"><h2 data-n="03">Desk metrics</h2>
   <div class="grid" id="metrics"><p class="mute">Loading…</p></div>
-  <p class="mute" style="margin-top:12px">Computed from the incidents stored on this server (or, in the live demo, in this browser), for the hospital picked above. A bystander report linked to an alert already on the desk counts once. Lead time = alert received to arrival. Golden hour = arrival within 60 min of the crash. Under-triage = patients who needed the trauma team but were not suggested (or given) a full activation, as a share of those who needed it. Over-triage = full activations for patients who did not need the team, as a share of those who did not. Outcomes come only from the selector shown when closing an alert.</p></div>
-  <div class="card"><h2 data-n="03">Cashless Treatment Scheme 2025 — checklist</h2>
+  <p class="mute" style="margin-top:12px">Computed from the incidents stored on this server (or, in the live demo, in this browser), for the hospital picked above. A bystander report linked to an alert already on the desk counts once. Lead time = alert received to arrival. Golden hour = arrival within 60 min of the crash. Under-triage = patients who needed the trauma team but were not suggested (or given) a full activation, as a share of those who needed it. Over-triage = full activations for patients who did not need the team, as a share of those who did not. Outcomes come only from the selector shown when closing an alert. Requests: first acceptance = alert sent to the first hospital until one accepts; answer time = request sent to this desk's accept or decline; "missed deadline" counts requests not answered within the deadline (some were answered later).</p></div>
+  <div class="card"><h2 data-n="04">Cashless Treatment Scheme 2025 — checklist</h2>
   <ul class="mute"><li>Treatment up to ₹1.5 lakh per victim, for up to 7 days from the crash, at designated hospitals.</li>
   <li>Non-designated hospitals: provide stabilisation treatment, then transfer.</li>
   <li>Do not demand a deposit or wait for police formalities before treating (Supreme Court, Pt. Parmanand Katara v. Union of India, 1989; Motor Vehicles Act s.134A).</li></ul></div>
@@ -71,8 +85,14 @@ const actOf = i => i.activation || (HO ? HO.activate(i) : null);
 const hoOf = i => (HO ? HO.build(i, { now: Date.now(), activation: actOf(i), eta: i.handover && i.handover.eta && i.handover.eta.from === "last tracked position" ? i.handover.eta : null, readyAt: i.handover ? i.handover.readyAt : undefined }) : i.handover || null);
 const tierOf = i => (actOf(i) || {}).tier || null;
 const rankOf = t => ({ full: 2, standby: 1, routine: 0 }[t] ?? -1);
-const visible = () => { const h = $("hosp").value; return list.filter(i => !h || i.hospitalId === h); };
-const needsAck = i => tierOf(i) === "full" && i.status === "alerted" && !i.team;
+// ---------------- nearby-hospital requests (lib/requests.js on the server) ----------------
+const REASONS = { no_trauma_bay: "No trauma bay free", no_surgeon: "No surgeon available", no_icu_bed: "No ICU bed", no_blood: "No blood of that group", other: "Other (say why in the note)" };
+const BLOOD = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+const reqFor = (i, h) => (h && Array.isArray(i.requests) ? i.requests.find(r => r.hospitalId === h) : null);
+const isOpenReq = (i, r) => !!r && (r.state === "pending" || r.state === "expired") && i.status === "alerted";
+const visible = () => { const h = $("hosp").value; return list.filter(i => !h || i.hospitalId === h || isOpenReq(i, reqFor(i, h))); };
+// The urgent alarm stops for a hospital once the patient is covered elsewhere.
+const needsAck = i => { const h = $("hosp").value, r = reqFor(i, h); return tierOf(i) === "full" && i.status === "alerted" && !i.team && (!h || !i.requests || isOpenReq(i, r)); };
 const by = () => $("staff").value.trim() || ($("hosp").value ? $("hosp").selectedOptions[0].text : "hospital desk");
 
 function render(flashId) {
@@ -85,14 +105,26 @@ function render(flashId) {
     <td class="actcell">${a ? `<span class="pill ${tier}">${esc(a.label)}</span>${i.team ? `<br><span class="mute">${i.team.status === "activated" ? "Team activated" : "Stood down"} · ${esc(i.team.by)} ${fmt(i.team.at)}</span>` : ""}` : `<span class="mute">not available</span>`}
       <br><button class="ghost" style="margin-top:6px;padding:7px 10px" data-toggle="${i.id}" aria-expanded="${isOpen}">ATMIST ${isOpen ? "▴" : "▾"}</button></td>
     <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span>${i.linkedTo ? `<br><span class="mute">probably the same crash as alert ${esc(i.linkedTo)}</span>` : ""}</td>
-    <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span></td>
+    <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min${dispatchText(i)}<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span></td>
     <td>${clock(i)}<br><span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span></td><td>${esc(i.status)}</td>
     <td>${actions(i)}</td></tr>
     ${isOpen ? `<tr><td colspan="8">${card(i)}</td></tr>` : ""}
     <tr><td></td><td colspan="7" class="mute" style="font-size:12px">${(i.timeline || []).map(e => `${fmt(e.at)} ${esc(e.what)}`).join(" → ")}</td></tr>`;
   }).join("");
+  drawBlackboxes();
+  renderInbox();
+}
+function dispatchText(i) {
+  const d = i.dispatch; if (!d || !Array.isArray(i.requests)) return "";
+  const open = i.requests.filter(r => r.state === "pending").length;
+  if (d.state === "confirmed") { const r = i.requests.find(x => x.state === "accepted"); return `<br><span class="pill low">confirmed${r && r.hospitalId !== d.primaryId ? " by a backup" : ""}</span>`; }
+  if (d.state === "exhausted") return `<br><span class="pill high">no hospital confirmed</span>`;
+  if (d.state === "asking") return `<br><span class="mute">asking ${open} hospital${open === 1 ? "" : "s"}${d.escalations ? ` · escalated ${d.escalations}×` : ""}</span>`;
+  return "";
 }
 function actions(i) {
+  const h = $("hosp").value;
+  if (i.status === "alerted" && h && i.requests) return isOpenReq(i, reqFor(i, h)) ? `<button data-act="accept-req" data-id="${i.id}">Accept</button>` : `<span class="mute">not your request</span>`;
   if (i.status === "alerted") return `<button data-act="ack" data-id="${i.id}">Accept</button>`;
   if (i.status === "accepted") return `<button data-act="arrived" data-id="${i.id}">Arrived</button>`;
   if (i.status === "arrived") { const v = outcomeSel[i.id] || ""; return `<label for="out-${i.id}">Trauma team needed?</label><select id="out-${i.id}" data-outcome="${i.id}" style="margin-bottom:8px">${[["", "Not recorded"], ["yes", "Yes"], ["no", "No"]].map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select><button class="ghost" data-act="close" data-id="${i.id}">Close</button>`; }
@@ -111,7 +143,7 @@ function card(i) {
     <dl>
       <dt>A</dt><dd><small>Age</small>${esc(h.age.text)}</dd>
       <dt>T</dt><dd><small>Time of injury</small>${esc(h.time.clockIst)} IST · ${since} min ago</dd>
-      <dt>M</dt><dd><small>Mechanism</small>${esc(h.mechanism.text)}</dd>
+      <dt>M</dt><dd><small>Mechanism</small>${esc(h.mechanism.text)}${bbBlock(i)}</dd>
       <dt>I</dt><dd><small>Injuries (as reported, never diagnosed)</small>${esc(h.injuries.text)}</dd>
       <dt>S</dt><dd><small>Signs</small>${esc(h.signs.text)}</dd>
       <dt>T</dt><dd><small>Treatment so far</small>${esc(h.treatment.text)}</dd>
@@ -126,6 +158,36 @@ function card(i) {
     <p class="mute" style="margin:6px 0 0">Handover ready ${i.handover && i.handover.readyAt ? "at " + fmt(i.handover.readyAt) : "(built on this page)"}; short version ${h.short.length}/300 characters, for SMS.</p>
   </div>`;
 }
+// ---------------- crash black box: g-force and speed over the last 15 s before the SOS ----------------
+function bbBlock(i) {
+  const b = i.blackbox; if (!b || !Array.isArray(b.s) || !b.s.length) return "";
+  const span = Math.round(-b.s[0][0] / 1000);
+  return `<canvas class="bb" data-bb="${esc(i.id)}" role="img" aria-label="Crash black box chart: g-force and speed over the last ${span} seconds"></canvas>
+    <div class="bbcap">Crash black box from the rider's phone: last ${span} s, ${esc(b.hz)} readings/s. Solid line: g-force (peak in each tenth of a second). Dashed: GPS speed.
+    ${b.impactDt != null ? `Impact marked at ${(b.impactDt / 1000).toFixed(1)} s: ${esc(b.peakG)} g${b.speedBeforeKmh != null ? `, ${esc(b.speedBeforeKmh)} km/h just before` : ""}.` : "No impact of 2 g or more in the trace."} Phone sensors only, not a measurement of the rider's body.</div>`;
+}
+function drawBlackboxes() {
+  const css = getComputedStyle(document.body), col = k => css.getPropertyValue(k).trim() || "#000";
+  document.querySelectorAll("canvas[data-bb]").forEach(cv => {
+    const i = list.find(x => x.id === cv.dataset.bb), b = i && i.blackbox; if (!b) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, Hh = cv.clientHeight || 150;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const P = { l: 36, r: 48, t: 12, b: 22 }, x0 = Math.min(-1000, b.s[0][0]), pw = W - P.l - P.r, ph = Hh - P.t - P.b;
+    const gMax = Math.max(4, ...b.s.map(r => r[1] / 10)) * 1.1, vMax = Math.max(20, ...b.s.map(r => r[2] || 0)) * 1.1;
+    const X = dt => P.l + (dt - x0) / -x0 * pw, Yg = g => P.t + (1 - g / gMax) * ph, Yv = v => P.t + (1 - v / vMax) * ph;
+    c.font = "11px " + (css.getPropertyValue("--mono") || "monospace"); c.fillStyle = col("--ink-3"); c.strokeStyle = col("--hair"); c.lineWidth = 1;
+    for (let s = Math.ceil(x0 / 5000) * 5000; s <= 0; s += 5000) { c.beginPath(); c.moveTo(X(s), P.t); c.lineTo(X(s), P.t + ph); c.stroke(); c.fillText(s ? `${s / 1000} s` : "SOS", X(s) - 12, Hh - 6); }
+    for (const g of [1, Math.round(gMax / 2)]) { c.beginPath(); c.moveTo(P.l, Yg(g)); c.lineTo(P.l + pw, Yg(g)); c.stroke(); c.fillText(g + " g", 2, Yg(g) + 4); }
+    c.fillText(Math.round(vMax / 1.1) + " km/h", P.l + pw + 4, Yv(vMax / 1.1) + 4);
+    const line = (pick, Y, color, dash) => { c.beginPath(); c.setLineDash(dash); c.strokeStyle = color; c.lineWidth = 2; let on = false;
+      for (const r of b.s) { const v = pick(r); if (v == null) { on = false; continue; } on ? c.lineTo(X(r[0]), Y(v)) : c.moveTo(X(r[0]), Y(v)); on = true; } c.stroke(); c.setLineDash([]); };
+    line(r => r[2], Yv, col("--ink-2"), [5, 4]);
+    line(r => r[1] / 10, Yg, col("--red"), []);
+    if (b.impactDt != null) { const x = X(b.impactDt); c.strokeStyle = col("--signal"); c.lineWidth = 2; c.beginPath(); c.moveTo(x, P.t); c.lineTo(x, P.t + ph); c.stroke();
+      c.fillStyle = col("--signal-ink"); c.font = "bold 11px " + (css.getPropertyValue("--mono") || "monospace"); c.fillText(`impact ${b.peakG} g`, Math.min(x + 4, W - 90), P.t + 10); }
+  });
+}
 function clock(i) {
   const arr = i.arrivedAt ?? (i.timeline || []).find(e => /^patient arrived/.test(e.what))?.at;
   const end = (i.status === "arrived" || i.status === "closed") && arr ? arr : Date.now();
@@ -133,6 +195,87 @@ function clock(i) {
   const cls = left > 30 ? "low" : left > 10 ? "medium" : "high";
   return `<span class="pill ${cls}">${m} min${left > 0 ? ` · ${left} left` : " · over"}</span>`;
 }
+
+// ---------------- requests inbox and this hospital's status ----------------
+let statuses = {}, reqRules = null;
+const form = {};   // per alert: what the desk has typed or ticked; survives re-renders
+const recently = 10 * 60e3;
+function countdown(r) {
+  const left = Math.round((r.deadline - Date.now()) / 1000);
+  return left > 0 ? `${left} s` : "deadline passed";
+}
+function renderInbox() {
+  const h = $("hosp").value;
+  if (!h) { $("hstatus").innerHTML = ""; $("inbox").innerHTML = `<p class="mute">Pick your hospital at the top right to see the requests sent to it and to set its status.</p>`; return; }
+  const now = Date.now();
+  const items = list.map(i => ({ i, r: reqFor(i, h) })).filter(({ i, r }) => r && (isOpenReq(i, r)
+    || (r.state !== "pending" && r.state !== "expired" && now - Math.max(r.answeredAt || 0, (i.dispatch && i.dispatch.confirmedAt) || 0, r.sentAt) < recently)));
+  // keep the cursor where it was: re-rendering would otherwise drop it
+  const a = document.activeElement, keep = a && $("inbox").contains(a) && a.dataset ? { id: a.dataset.id, f: a.dataset.f } : null;
+  $("inbox").innerHTML = items.length ? items.map(({ i, r }) => item(i, r)).join("") : `<p class="mute">No open requests for this hospital.</p>`;
+  if (keep) { const el = $("inbox").querySelector(`[data-id="${keep.id}"][data-f="${keep.f}"]`); if (el) { el.focus(); if (el.type === "text") el.setSelectionRange(el.value.length, el.value.length); } }
+}
+function item(i, r) {
+  const a = actOf(i), h = hoOf(i), st = statuses[r.hospitalId] || {}, role = { primary: "Primary choice", backup: "Backup", escalation: "Escalated to you" }[r.role] || r.role;
+  const head = `<div class="head"><b>${esc(role)}</b><span class="pill ${esc(i.severity)}">${esc(i.severity)}</span>${a ? `<span class="pill ${a.tier}">${esc(a.label)}</span>` : ""}
+    <span class="mute">crash ${fmt(i.t)} · about ${r.etaMin} min (${r.km} km) from you</span>`;
+  if (!isOpenReq(i, r)) {
+    const conf = (i.requests || []).find(x => x.state === "accepted");
+    const what = r.state === "accepted" ? `You accepted at ${fmt(r.answeredAt)}${r.by ? " (" + esc(r.by) + ")" : ""}.`
+      : r.state === "declined" ? `You declined: ${esc(REASONS[r.reason] || r.reason)}${conf ? `. Covered by ${esc(conf.hospitalName)}.` : "."}`
+      : r.state === "covered" ? `Covered elsewhere: ${conf ? esc(conf.hospitalName) + " accepted" : "another hospital accepted"}. No action needed.`
+      : "Request closed. No action needed.";
+    return `<div class="req closed">${head}</div><p style="margin:4px 0 0">${what}</p></div>`;
+  }
+  const f = form[i.id] ||= { traumaBay: st.traumaBay === true, icuBed: st.icuBeds > 0, blood: !!(i.blood && Array.isArray(st.blood) && st.blood.includes(i.blood)), note: "", declining: false, reason: "" };
+  const box = (k, label) => `<label class="inline" style="margin:0"><input type="checkbox" data-id="${i.id}" data-f="${k}"${f[k] ? " checked" : ""}> ${label}</label>`;
+  const late = r.state === "expired" || r.deadline <= Date.now();
+  return `<div class="req">${head}<span class="cd${late ? " over" : ""}" data-deadline="${r.deadline}">${countdown(r)}</span></div>
+    ${late ? `<p style="margin:6px 0 0"><b>No answer in time; other hospitals were asked.</b> You can still accept until one of them does.</p>` : ""}
+    ${h ? `<p class="shorttxt">${esc(h.short)}</p>` : `<p class="mute">Handover not available on this page.</p>`}
+    <div class="form">${box("traumaBay", "Trauma bay ready")}${box("icuBed", "ICU bed")}${box("blood", `Blood ${i.blood ? esc(i.blood) : "(group unknown)"} available`)}
+      <input type="text" maxlength="120" placeholder="Note (optional)" data-id="${i.id}" data-f="note" value="${esc(f.note)}" aria-label="Note">
+      <button class="green" data-act="accept-req" data-id="${i.id}">Accept patient</button>
+      ${f.declining ? `<select data-id="${i.id}" data-f="reason" aria-label="Reason for declining"><option value="">Reason…</option>${Object.entries(REASONS).map(([k, t]) => `<option value="${k}"${k === f.reason ? " selected" : ""}>${t}</option>`).join("")}</select>
+        <button class="red" data-act="decline-req" data-id="${i.id}"${f.reason ? "" : " disabled"}>Send decline</button><button class="ghost" data-act="decline-cancel" data-id="${i.id}">Cancel</button>`
+        : `<button class="ghost" data-act="decline-open" data-id="${i.id}">Decline…</button>`}
+      <button class="ghost" data-toggle="${i.id}">Full ATMIST</button></div></div>`;
+}
+function renderStatus() {
+  const h = $("hosp").value; if (!h) { $("hstatus").innerHTML = ""; return; }
+  const st = statuses[h] || { mode: "accepting" }, div = st.mode === "diverting";
+  $("hstatus").innerHTML = `<div class="hst"><b>Your status</b>
+    <button type="button" class="${div ? "ghost" : "green"}" data-mode="accepting" aria-pressed="${!div}">Accepting</button>
+    <button type="button" class="${div ? "red" : "ghost"}" data-mode="diverting" aria-pressed="${div}">Diverting</button>
+    <label class="inline" style="margin:0"><input type="checkbox" id="stBay"${st.traumaBay ? " checked" : ""}> Trauma bay free</label>
+    <label class="inline" style="margin:0">ICU beds <input type="number" id="stIcu" min="0" max="500" value="${st.icuBeds ?? ""}"></label>
+    <span class="groups">Blood in stock: ${BLOOD.map(g => `<label><input type="checkbox" data-blood="${g}"${(st.blood || []).includes(g) ? " checked" : ""}>${g}</label>`).join("")}</span>
+    <input type="text" id="stNote" maxlength="120" placeholder="Note (optional)" value="${esc(st.note || "")}" style="width:200px" aria-label="Status note">
+    <button type="button" class="ghost" id="stSave">Save status</button>
+    <span class="mute" style="flex-basis:100%">${st.at ? `Set by ${esc(st.by)} at ${fmt(st.at)}. ` : "Not set yet: counted as accepting. "}"Diverting" takes this hospital out of new requests until you switch back${reqRules ? ` (a status is ignored after ${Math.round(reqRules.statusTtlMs / 3600e3)} h)` : ""}.</span></div>`;
+}
+async function saveStatus(mode) {
+  const h = $("hosp").value; if (!h) return;
+  const body = { mode: mode || (statuses[h] || {}).mode || "accepting", traumaBay: $("stBay").checked, icuBeds: $("stIcu").value, note: $("stNote").value,
+    blood: [...document.querySelectorAll("[data-blood]")].filter(x => x.checked).map(x => x.dataset.blood), by: by() };
+  try { const r = await fetch(`api/hospitals/${encodeURIComponent(h)}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.ok) { statuses[h] = (await r.json()).status; renderStatus(); } } catch {}
+}
+async function respond(id, decision) {
+  const h = $("hosp").value, f = form[id] || {}, body = { hospitalId: h, decision, note: f.note || "", by: by() };
+  // an unticked box means "not stated", not "no"
+  if (decision === "accept") for (const k of ["traumaBay", "icuBed", "blood"]) if (f[k]) body[k] = true;
+  else body.reason = f.reason;
+  const r = await fetch(`api/incidents/${id}/respond`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.error === "covered elsewhere" ? `Covered elsewhere${j.confirmed ? ": " + j.confirmed + " accepted" : ""}.` : j.error || "Could not send"); }
+}
+setInterval(() => document.querySelectorAll("#inbox .cd[data-deadline]").forEach(el => {
+  const left = Math.round((+el.dataset.deadline - Date.now()) / 1000);
+  el.textContent = left > 0 ? `${left} s` : "deadline passed"; el.classList.toggle("over", left <= 0);
+}), 1000);
+document.addEventListener("input", e => { const d = e.target.dataset; if (d && d.id && d.f && form[d.id]) form[d.id][d.f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; });
+// a new open request for the picked hospital (a new alert, or an escalation) rings like a new alert
+const newRequest = (i, old) => { const h = $("hosp").value, r = reqFor(i, h); return !!h && isOpenReq(i, r) && !(old && isOpenReq(old, reqFor(old, h))); };
 
 // ---------------- metrics (computed by the API from stored incidents) ----------------
 const pct = x => Math.round(x * 100) + "%";
@@ -158,7 +301,19 @@ function renderMetrics(m) {
       m.incidents ? `desk decisions: ${m.decisions.activated} activated, ${m.decisions.stood_down} stood down` : ""),
     stat("Under-triage", tri ? `<div class="v" style="font-size:22px">rules ${rate(tri.rules.under)}</div><div class="sub">desk ${rate(tri.desk.under)}</div>` : nd, tri ? `${m.outcomes} outcomes recorded` : "record an outcome when closing"),
     stat("Over-triage", tri ? `<div class="v" style="font-size:22px">rules ${rate(tri.rules.over)}</div><div class="sub">desk ${rate(tri.desk.over)}</div>` : nd, tri ? `${m.outcomes} outcomes recorded` : "record an outcome when closing"),
-  ].join("");
+  ].concat(reqStats(m.requests)).join("");
+}
+function reqStats(q) {
+  if (!q) return [];
+  const stat = (k, v, sub) => `<div class="stat metric"><div class="k">${k}</div>${v}${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+  const dec = Object.entries(q.declinesByReason).filter(([, n]) => n).map(([k, n]) => `${esc(REASONS[k] || k).replace(/ \(.*\)$/, "")}: ${n}`);
+  return [
+    stat("Alert → first hospital accepts (median)", q.firstAcceptSec.n ? `<div class="v">${q.firstAcceptSec.median} s</div>` : nd, q.firstAcceptSec.n ? `${q.firstAcceptSec.n} confirmed alerts${q.confirmedByOther ? `, ${q.confirmedByOther} by a backup or escalation` : ""}` : ""),
+    stat("Requests", q.requests.sent ? `<div class="v" style="font-size:22px">${q.requests.accepted} accepted · ${q.requests.declined} declined</div>` : nd,
+      q.requests.sent ? `${q.requests.sent} sent, ${q.requests.noAnswer} missed deadline, ${q.requests.covered} covered elsewhere${q.answerSec.n ? `; median answer ${q.answerSec.median} s` : ""}` : ""),
+    stat("Declines by reason", q.requests.declined ? `<div class="sub" style="font-size:14px;color:var(--ink)">${dec.join("<br>")}</div>` : nd, ""),
+    stat("Escalations", q.alerts ? `<div class="v">${q.escalations}</div>` : nd, q.alerts ? `${q.escalatedAlerts} alerts escalated; ${q.noHospitalConfirmed} with no hospital confirmed` : ""),
+  ];
 }
 
 // ---------------- sound: WebAudio tones (no audio files) and speech ----------------
@@ -227,21 +382,38 @@ document.addEventListener("click", async e => {
   const el = e.target.closest && e.target.closest("button"); if (!el) return;
   if (el.dataset.toggle) { const id = el.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); return render(); }
   if (el.dataset.say) { const i = list.find(x => x.id === el.dataset.say); if (i) say(i); return; }
+  if (el.dataset.mode) return saveStatus(el.dataset.mode);
+  if (el.id === "stSave") return saveStatus();
   const id = el.dataset.id; if (!id || !el.dataset.act) return;
+  const act = el.dataset.act;
+  if (act === "decline-open" || act === "decline-cancel") { if (form[id]) { form[id].declining = act === "decline-open"; form[id].reason = ""; } return renderInbox(); }
+  if (act === "accept-req" || act === "decline-req") {
+    if (act === "decline-req" && !(form[id] && form[id].reason)) return;
+    el.disabled = true; try { await respond(id, act === "accept-req" ? "accept" : "decline"); } finally { el.disabled = false; }
+    return;
+  }
   const body = { by: by() };
   if (el.dataset.act === "activate") body.decision = el.dataset.decision;
   if (el.dataset.act === "close") { const o = $("out-" + id); if (o && o.value) body.neededTraumaTeam = o.value; }
   el.disabled = true;
   try { await fetch(`api/incidents/${id}/${el.dataset.act}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); } finally { el.disabled = false; }
 });
-document.addEventListener("change", e => { const id = e.target.dataset && e.target.dataset.outcome; if (id) outcomeSel[id] = e.target.value; });
-$("hosp").onchange = () => { render(); loadMetrics(); };
-fetch("api/hospitals").then(r => r.json()).then(d => d.hospitals.forEach(h => $("hosp").add(new Option(h.name, h.id))));
+document.addEventListener("change", e => {
+  const d = e.target.dataset || {}; if (d.outcome) outcomeSel[d.outcome] = e.target.value;
+  if (d.f === "reason" && form[d.id]) { form[d.id].reason = e.target.value; renderInbox(); }
+});
+$("hosp").onchange = () => { store("rrDeskHosp", $("hosp").value); renderStatus(); render(); loadMetrics(); };
+fetch("api/hospitals").then(r => r.json()).then(d => {
+  d.hospitals.forEach(h => $("hosp").add(new Option(h.name, h.id)));
+  statuses = d.statuses || {}; reqRules = d.requestRules || null;
+  const saved = load("rrDeskHosp"); if (saved && d.hospitals.some(h => h.id === saved)) $("hosp").value = saved;
+  renderStatus(); render(); loadMetrics();
+});
 fetch("api/incidents").then(r => r.json()).then(d => { list = d.incidents; render(); loadMetrics(); });
 const es = new EventSource("api/stream");
 es.onopen = () => { $("live").textContent = "live"; };
 es.onerror = () => { $("live").textContent = "reconnecting…"; };
-const mine = i => !$("hosp").value || i.hospitalId === $("hosp").value;
+const mine = i => !$("hosp").value || i.hospitalId === $("hosp").value || isOpenReq(i, reqFor(i, $("hosp").value));
 es.addEventListener("incident", ev => {
   const i = JSON.parse(ev.data); list = [i].concat(list.filter(x => x.id !== i.id));
   if (mine(i)) { announce(i, false); document.title = "🔴 New crash · Hospital desk"; }
@@ -250,9 +422,11 @@ es.addEventListener("incident", ev => {
 es.addEventListener("update", ev => {
   const i = JSON.parse(ev.data), old = list.find(x => x.id === i.id);
   list = old ? list.map(x => (x.id === i.id ? i : x)) : [i].concat(list);
-  const raised = old && rankOf(tierOf(i)) > rankOf(tierOf(old));
-  if (raised && mine(i)) { announce(i, true); document.title = "🔴 Raised: " + (actOf(i) || {}).label + " · Hospital desk"; }
-  render(raised ? i.id : undefined); loadMetrics();
+  const raised = old && rankOf(tierOf(i)) > rankOf(tierOf(old)), asked = newRequest(i, old);
+  if (asked) { announce(i, false); document.title = "🔴 New request · Hospital desk"; }
+  else if (raised && mine(i)) { announce(i, true); document.title = "🔴 Raised: " + (actOf(i) || {}).label + " · Hospital desk"; }
+  render(raised || asked ? i.id : undefined); loadMetrics();
 });
+es.addEventListener("hospital", ev => { const d = JSON.parse(ev.data); statuses[d.id] = d.status; if (d.id === $("hosp").value && !$("hstatus").contains(document.activeElement)) renderStatus(); });
 </script>
 </body></html>
