@@ -47,6 +47,7 @@ RakshaRide is a phone web app (no install, it works offline) plus an optional �
 | **Any bystander** | `/report.html`, or a QR code on the helmet or a signboard | Anyone at the scene can report in 3 taps, with no app and no name. They get a code to read out to 112, plus their legal protection under MV Act s.134A and the ₹25,000 Rahveer award. |
 | **Hospital / 108 desk** | `/hospital.html` | Live pre-alert with location, severity, blood group, a golden-hour clock and a live-tracking link. A **Requests** inbox: accept or decline (with a reason) each request before its 90 s deadline, and set the hospital to accepting or diverting. Steps: Accept → Arrived → Close. |
 | **CoERS / State** | `/map.html`, `/api/export/irad.csv` | A blackspot risk map, plus an iRAD-style export that feeds Odisha's road-safety dashboard. |
+| **Riders in other navigation apps** | `/nav.html` | Confirmed, still-open road hazards as GPX (OsmAnd, Organic Maps), KML (Google My Maps, Google Earth), a Waze CIFS feed for a road authority in Waze for Cities, and a speed-breaker review list for OpenStreetMap mappers. We found no way for a third party to add hazards to Google Maps itself. What each app accepts: [`docs/navigation-addon.md`](docs/navigation-addon.md). |
 
 Also included: a camera **pothole scan** (`/scan.html`). It gives approximate depth with a 25 cm ground grid, using a depth model that runs in the browser. It is a minor hazard layer, not the core of the project. On phones with real depth it measures in metres instead: size, depth and volume from a LiDAR iPhone Pro / iPad Pro (a small iOS module in `ios/RakshaRideDepth`, or a PLY/OBJ export from a scanner app), or live through WebXR depth in Chrome on ARCore Android phones ([prior-art 2.11](research/prior-art.md#211-depth-sensor-lidar--time-of-flight-pothole-measurement)).
 
@@ -92,7 +93,7 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 134 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, road bumps, first aid, ride logs, ride mode (on simulated traces), and the crash-unit C++/JS match (the last one needs `g++`).
+`npm test` runs 144 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, road bumps, navigation-app feeds, first aid, ride logs, ride mode (on simulated traces), and the crash-unit C++/JS match (the last one needs `g++`).
 ```bash
 node tools/evaluate.js
 ```
@@ -107,7 +108,7 @@ This regenerates `results/RESULTS.md`.
 - `/hospital.html` is the hospital pre-alert desk. Open it in a second window.
 - `/report.html` is the bystander report (English and Hindi).
 - `/help.html?id=…` is the helmet QR page (English, Hindi, Odia).
-- `/map.html` is the risk map. `/scan.html` is the pothole scan. `/track.html?t=…` is the live tracking page.
+- `/map.html` is the risk map. `/nav.html` is the navigation add-on (hazard feeds for other apps). `/scan.html` is the pothole scan. `/track.html?t=…` is the live tracking page.
 - Card **06 Field test** in the rider app records a ride log for [`TESTING.md`](TESTING.md).
 
 **Live demo build.** `node tools/build-static.js` writes `_site/`, a static copy that needs no server. `node tools/test-pages.js` checks it in Chromium. The `pages` workflow publishes it on every push to `main` (one-time setup: Settings → Pages → Source: GitHub Actions). On a real deployment behind a proxy, set `RR_TRUST_PROXY=1` so rate limits see the rider's address.
