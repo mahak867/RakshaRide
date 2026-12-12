@@ -118,13 +118,20 @@
 <div>Then SOS goes to 112, the nearest trauma hospital and your emergency contact.</div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
 const COUNTDOWN = 20;
 let activeToken = null;
 let det = new GHDetector.CrashDetector(), pos = null, watchId = null, lastSpeedKmh = 0, lastAdviceAt = 0, spokenFor = null;
+
+// ---------- crash black box (lib/blackbox.js): the last 15 s of g-force, speed and tilt, sent with the SOS ----------
+// Any code that reads the motion sensors can feed it: rrBlackbox.push(t, ax, ay, az, speedMs). rrBlackbox() returns
+// the compact snapshot (frozen from the moment a crash is confirmed until the SOS is sent or cancelled), or null.
+const bbox = new RRBlackbox.Recorder();
+window.rrBlackbox = () => bbox.snapshot();
+Object.assign(window.rrBlackbox, { push: (t, ax, ay, az, speedMs) => bbox.push(t, ax, ay, az, speedMs), freeze: () => bbox.freeze(), unfreeze: () => bbox.unfreeze() });
 
 // ---------- profile ----------
 const PF = ["name", "age", "blood", "conditions", "contact", "lang"];
@@ -158,18 +165,19 @@ function onEvent(e) {
 // ---------- countdown + SOS ----------
 let timer = null, pending = null;
 function startCountdown(e) {
-  pending = e; let n = COUNTDOWN; $("count").textContent = n; $("overlay").classList.add("on");
+  pending = e; bbox.freeze(); let n = COUNTDOWN; $("count").textContent = n; $("overlay").classList.add("on");
   if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
   speak("Crash detected. Say OK or tap the screen to cancel.");
   timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); }, 1000);
 }
-$("okBtn").onclick = () => { unitWrite("X"); clearInterval(timer); $("overlay").classList.remove("on"); log("cancelled by rider"); pending = null; };
+$("okBtn").onclick = () => { unitWrite("X"); clearInterval(timer); bbox.unfreeze(); $("overlay").classList.remove("on"); log("cancelled by rider"); pending = null; };
 $("nowBtn").onclick = () => sendSos();
 
 async function sendSos() {
   clearInterval(timer); $("overlay").classList.remove("on");
   const e = pending; pending = null; if (!e) return;
-  const p = { lat: pos.lat, lon: pos.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined };
+  const p = { lat: pos.lat, lon: pos.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot() };
+  bbox.unfreeze();
   const offline = $("offline").checked || !navigator.onLine;
   let res = null;
   if (!offline) {
@@ -198,16 +206,41 @@ function showResult(r, p, smsHref) {
   window.operatorScript = `Road crash. Two-wheeler rider${profile.name ? ", " + profile.name : ""}. Location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}. Blood group ${profile.blood || "unknown"}. Being taken to ${i.hospitalName || "nearest hospital"}.`;
   $("result").hidden = false; $("status").textContent = "SOS sent";
   $("resultBody").innerHTML = `
-    <p><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min. <span class="mute">${i.reason || ""}</span></p>
+    <p id="resDest"><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min. <span class="mute">${i.reason || ""}</span></p>
     <p class="mute">Sent via ${i.via === "sms" ? "SMS (offline)" : "data"} · location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
     <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>
     <button class="ghost" onclick="speak(window.operatorScript)">🔊 Speak details to operator</button>
     ${trackUrl ? `<a class="btn" target="_blank" href="${trackUrl}">Live tracking link</a><a class="btn ghost" href="https://wa.me/${(profile.contact || "").replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}">Share on WhatsApp</a>` : ""}
     ${smsHref ? `<a class="btn" href="${smsHref}">Send SOS SMS</a>` : ""}
-    ${profile.id ? `<a class="btn ghost" href="${qrHref()}" target="_blank">Bystander page</a>` : ""}</div>`;
+    ${profile.id ? `<a class="btn ghost" href="${qrHref()}" target="_blank">Bystander page</a>` : ""}</div>
+    <h3 style="margin:16px 0 4px">Hospitals contacted</h3><div id="reqPanel"></div>`;
+  showRequests(RRRequests.publicView(i), i.via === "sms");
   $("result").scrollIntoView({ behavior: "smooth" });
   speak("Help has been alerted.");
+  if (i.token) pollRequests(i.token);
 }
+// "Hospitals contacted": who was asked, who answered, the confirmed destination (lib/requests.js on the server).
+let reqPoll = null, reqSaid = null;
+function showRequests(v, sms) {
+  $("reqPanel").innerHTML = v ? RRRequests.panel(v) : `<p class="mute">${sms ? "Sent by SMS: hospitals are asked when the SMS reaches the control server, and this phone cannot see their answers." : "Hospital answers are not available for this alert."} Call 108 or 112.</p>`;
+  const say = v && (v.confirmed ? "confirmed:" + v.confirmed.name : v.state === "exhausted" ? "exhausted" : null);
+  if (say && say !== reqSaid) { reqSaid = say; speak(v.confirmed ? `${v.confirmed.name} has confirmed it will take you.` : "No hospital has confirmed yet. Call 108 or 112."); }
+}
+function pollRequests(token) {
+  clearInterval(reqPoll); reqSaid = null;
+  const until = Date.now() + 60 * 60e3;
+  reqPoll = setInterval(async () => {
+    if (Date.now() > until) return clearInterval(reqPoll);
+    try {
+      const r = await fetch(`api/track/${token}`); if (!r.ok) return clearInterval(reqPoll);
+      const j = await r.json(), v = j.requests;
+      $("resDest").innerHTML = `<b>${escHtml(j.hospitalName || "Nearest hospital")}</b> — about ${j.etaMin ?? "?"} min.`;
+      showRequests(v);
+      if (!v || v.state === "confirmed" || v.state === "ended" || v.state === "merged") clearInterval(reqPoll);
+    } catch {}
+  }, 5000);
+}
+const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
 // ---------- risk advice ----------
 async function checkRisk() {
@@ -233,6 +266,7 @@ function onMotion(ev) {
   const a = ev.accelerationIncludingGravity; if (!a || a.x == null) return;
   const t = performance.now();
   if (rec) rec.motion(t, a.x, a.y, a.z);
+  bbox.push(t, a.x, a.y, a.z, lastGpsSpeed);
   const e = det.push({ t, ax: a.x, ay: a.y, az: a.z, speed: lastGpsSpeed });
   if (rec && e) rec.event("det:" + e.type);
   onEvent(e);
@@ -291,7 +325,7 @@ document.querySelectorAll("[data-trace]").forEach(b => b.onclick = () => {
   const kind = b.dataset.trace, tr = GHDetector.syntheticTrace(kind, { speedKmh: 55 });
   det = new GHDetector.CrashDetector(); log(`replaying "${kind}" trace (${tr.length} samples)`);
   lastSpeedKmh = 55; $("speed").textContent = 55; lastAdviceAt = 0; checkRisk();
-  let i = 0; const step = () => { for (let k = 0; k < 10 && i < tr.length; k++, i++) { onEvent(det.push(tr[i])); $("speed").textContent = Math.round((tr[i].speed || 0) * 3.6); }
+  let i = 0; const step = () => { for (let k = 0; k < 10 && i < tr.length; k++, i++) { bbox.push(tr[i].t, tr[i].ax, tr[i].ay, tr[i].az, tr[i].speed); onEvent(det.push(tr[i])); $("speed").textContent = Math.round((tr[i].speed || 0) * 3.6); }
     if (i < tr.length) setTimeout(step, 200 / 5); };   // ~2.5x real time
   step();
 });

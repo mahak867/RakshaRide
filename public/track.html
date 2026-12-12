@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live crash tracking</title><link rel="stylesheet" href="app.css"></head>
+<title>Live crash tracking</title><link rel="stylesheet" href="app.css">
+<script src="lib/requests.js"></script></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Live tracking</span><span style="margin-left:auto"></span></header>
 <main class="narrow">
@@ -12,7 +13,8 @@
       <div><div class="mute">Going to</div><div style="font-size:18px" id="hosp">–</div></div>
     </div>
     <div class="row" style="margin-top:12px"><a class="btn" id="maps" target="_blank">Open location in Maps</a><a class="btn red" href="tel:112">Call 112</a></div></div>
-    <div class="card"><h2 data-n="02">Timeline</h2><ol id="tl" class="mute"></ol></div>
+    <div class="card" id="reqCard" hidden><h2 data-n="02">Hospitals contacted</h2><div id="reqs"></div></div>
+    <div class="card"><h2 data-n="03">Timeline</h2><ol id="tl" class="mute"></ol></div>
   </div>
 </main>
 <script>
@@ -25,7 +27,10 @@ async function tick() {
   const i = await r.json(); $("body").hidden = false;
   $("since").textContent = Math.floor((Date.now() - i.t) / 60000) + " min";
   $("status").textContent = LABEL[i.status] || i.status;
-  $("hosp").textContent = `${i.hospitalName} (about ${i.etaMin} min)`;
+  const rq = i.requests, none = rq && rq.state === "exhausted";
+  $("hosp").textContent = none ? "No hospital confirmed yet: call 108 or 112" : `${i.hospitalName} (about ${i.etaMin} min)${rq && rq.state === "asking" ? ", waiting for it to confirm" : ""}`;
+  $("reqCard").hidden = !rq || !window.RRRequests;
+  if (rq && window.RRRequests) $("reqs").innerHTML = RRRequests.panel(rq);
   $("maps").href = `https://maps.google.com/?q=${i.lat},${i.lon}`;
   $("tl").innerHTML = i.timeline.map(e => `<li>${new Date(e.at).toLocaleTimeString()} — ${esc(e.what)}</li>`).join("");
 }

@@ -21,10 +21,12 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(await rider.locator("#rr-demo-banner").isVisible(), "demo banner shown");
   const r = await rider.evaluate(() => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.30, lon: 85.84, severity: "critical", t: Date.now() }) }).then(async x => ({ s: x.status, j: await x.json() })));
   ok(r.s === 201 && r.j.incident.hospitalName, "SOS answered in-browser: " + r.j.incident.hospitalName);
+  ok(Array.isArray(r.j.incident.requests) && r.j.incident.requests.length === 3, "SOS asks the primary and 2 backup hospitals in-browser");
   await hosp.waitForTimeout(400);
   ok((await hosp.content()).includes(r.j.incident.id.slice(0, 4)) || (await hosp.locator("body").innerText()).includes(r.j.incident.hospitalName), "hospital tab got the alert live (BroadcastChannel)");
   const track = await ctx.newPage(); await track.goto(B + "track.html?t=" + r.j.incident.token); await track.waitForTimeout(700);
   ok(/arrive|hospital|alert/i.test(await track.locator("body").innerText()), "tracking page loads the incident");
+  ok(/Hospitals contacted/.test(await track.locator("body").innerText()), "tracking page lists the hospitals contacted");
   // bystander report with photo
   const rep = await rider.evaluate(() => fetch("api/reports", { method: "POST", body: JSON.stringify({ lat: 20.29, lon: 85.83, injured: 2, conscious: false, photo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==" }) }).then(x => x.json()));
   ok(rep.severity === "critical", "bystander report triaged critical");
