@@ -32,7 +32,7 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: PHONE, deviceScaleFactor: 2, geolocation: { latitude: 20.2961, longitude: 85.8245 }, permissions: ["geolocation"], hasTouch: true });
+  const ctx = await b.newContext({ viewport: PHONE, deviceScaleFactor: 2, geolocation: { latitude: 20.2961, longitude: 85.8245 }, permissions: ["geolocation"], hasTouch: true, timezoneId: "Asia/Kolkata" });
   ctx.on("page", p => p.on("dialog", d => d.dismiss().catch(() => {})));
   // The live-demo banner would cover part of each picture: hide it (the pages say "demo" elsewhere too).
   await ctx.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { const st = document.createElement("style"); st.textContent = "#rr-demo-banner{display:none!important}"; document.head.appendChild(st); }));
@@ -119,15 +119,18 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   });
   await step("road authority desk", async () => {
     const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "authority.html"); await wait(1000);
-    await p.locator("#dSeed").click().catch(() => {}); await wait(2000);
+    await p.locator("#demo summary").click().catch(() => {}); await wait(300);   // the demo buttons sit in a closed section
+    await p.locator("#dSeed").click({ timeout: 5000 }).catch(() => {}); await p.waitForSelector("#toast:not([hidden])", { timeout: 15000 }).catch(() => {}); await wait(1500);
+    await p.locator("#demo summary").click().catch(() => {}); await wait(300);
     await shot(p, "16-road-authority-desk.png");
     // Riders confirm the sample rough patch too, so it appears in the navigation feeds as a line.
     await p.locator("tr.item", { hasText: "Rough patch" }).first().click().catch(() => {}); await wait(300);
-    await p.locator("#dHit").click().catch(() => {}); await wait(800); await p.close();
+    await p.locator("#demo summary").click().catch(() => {}); await wait(300);
+    await p.locator("#dHit").click({ timeout: 5000 }).catch(() => {}); await wait(1200); await p.close();
   });
   await step("navigation-app add-on", async () => {
     const p = await ctx.newPage(); await p.addInitScript(() => localStorage.setItem("rrNavDemo", "1"));
-    await p.goto(B + "nav.html"); await wait(1500);
+    await p.setViewportSize(DESK); await p.goto(B + "nav.html"); await wait(1500);
     await shot(p, "19-navigation-addon.png", { fullPage: true }); await p.close();
   });
 
