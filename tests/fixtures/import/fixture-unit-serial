@@ -1,0 +1,24 @@
+# FIXTURE: made-up Serial Monitor text for tests/import.test.js, not from a real board
+MPU6050 ok
+H,5
+test: crash
+K,72
+C,81,88,40
+F,1.00000,1.00000
+H,10
+X,rearmed
+test: cancel
+K,65
+C,65,79,40
+X,cancelled
+test: pothole
+K,58
+X,upright
+test: pothole
+K,61
+X,upright
+test: parked
+X,not_moving
+14:03:22.120 -> test: crash
+14:03:22.500 -> K,49
+14:03:28.600 -> X,kept_moving

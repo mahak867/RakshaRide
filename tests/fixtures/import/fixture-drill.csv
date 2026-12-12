@@ -1,0 +1,8 @@
+# FIXTURE: made-up drill table for tests/import.test.js
+run,arm,seconds,error_m,notes
+1,voice,74,350,caller unsure of the junction name
+2,voice,120,900,"highway, no landmark"
+3,voice,61,150,
+1,raksharide,9,0,tapped Send now
+2,raksharide,27,0,waited out the countdown
+3,raksharide,11,0,"tapped Send now, pin at 1.000000,1.000000"
