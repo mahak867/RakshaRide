@@ -91,3 +91,28 @@ test("API: crowd-verified hazards over HTTP (clusters, status, passes, live even
     assert.equal(csv.headers.get("content-type"), "text/csv"); assert.match((await csv.text()).split("\n")[0], /^id,status,kind/);
   } finally { ctl.abort(); srv.close(); }
 });
+
+test("API: hospital desk over HTTP (handover on the live event, activate, outcome on close, metrics)", async () => {
+  const srv = createServer().listen(0); const base = `http://127.0.0.1:${srv.address().port}`;
+  const j = (p, body) => fetch(base + p, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(async r => ({ status: r.status, body: await r.json() }));
+  const ctl = new AbortController();
+  try {
+    const stream = await fetch(base + "/api/stream", { signal: ctl.signal }), reader = stream.body.getReader();
+    const heard = (async () => { let s = ""; while (!s.includes("event: incident")) { const { value, done } = await reader.read(); if (done) break; s += Buffer.from(value).toString(); } return s; })();
+    const sos = await j("/api/incidents", { lat: 19.9, lon: 85.1, severity: "serious", t: Date.now(), detector: { peakG: 7, tiltDeg: 88, speedBeforeKmh: 52, source: "phone" } });
+    assert.equal(sos.status, 201); assert.equal(sos.body.incident.activation.tier, "standby");
+    const ev = JSON.parse((await heard).split("event: incident\ndata: ")[1].split("\n")[0]);
+    assert.equal(ev.handover.format, "ATMIST"); assert.equal(ev.activation.tier, "standby");
+    const id = sos.body.incident.id;
+    assert.equal((await j(`/api/incidents/${id}/activate`, { decision: "launch" })).status, 400);
+    const act = await j(`/api/incidents/${id}/activate`, { decision: "activate", by: "Trauma desk" });
+    assert.equal(act.status, 200); assert.equal(act.body.team.status, "activated");
+    await j(`/api/incidents/${id}/ack`, { by: "Trauma desk" });
+    await j(`/api/incidents/${id}/arrived`, {});
+    const closed = await j(`/api/incidents/${id}/close`, { neededTraumaTeam: "yes", by: "Trauma desk" });
+    assert.equal(closed.body.outcome.neededTraumaTeam, true);
+    const m = await j(`/api/desk/metrics?hospital=${encodeURIComponent(sos.body.incident.hospitalId)}`);
+    assert.equal(m.status, 200); assert.ok(m.body.incidents >= 1); assert.ok(m.body.outcomes >= 1); assert.ok(m.body.decisions.activated >= 1);
+    assert.ok(m.body.alertToAcceptMin.n >= 1 && m.body.preAlertLeadMin.n >= 1 && m.body.goldenHour.n >= 1);
+  } finally { ctl.abort(); srv.close(); }
+});

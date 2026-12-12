@@ -352,3 +352,108 @@ test("hazards: retention: photos 30 days, unconfirmed hazards 90 days, reporter 
   const kept = db.hazardClusters.find(c => c.id === id);
   assert.deepEqual(kept.rep, {}); assert.equal(kept.nrep, 3, "the count stays, the hashes go");
 });
+
+// ---------------- hospital desk: ATMIST handover, activation suggestion, team decision, outcome, metrics ----------------
+test("desk: every incident carries an ATMIST handover and an activation suggestion from creation", () => {
+  const clock = { t: 1.8e12 }, { core, events } = make(clock);
+  const prof = core.handle("POST", "/api/profile", {}, { name: "R", age: "41", blood: "A+", conditions: "on clopidogrel" }).json;
+  const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, severity: "serious", riderId: prof.id, t: clock.t, helmet: true,
+    detector: { peakG: 5.2, tiltDeg: 80, speedBeforeKmh: 28, score: 0.8, source: "phone" } }).json.incident;
+  assert.equal(inc.activation.tier, "standby");
+  assert.deepEqual(inc.activation.reasons.map(r => r.id).sort(), ["anticoagulant", "fall"]);
+  assert.equal(inc.handover.age.text, "41 years"); assert.match(inc.handover.mechanism.text, /about 28 km\/h.*helmet worn/);
+  assert.equal(inc.handover.readyAt, clock.t); assert.ok(inc.handover.short.length <= 300);
+  assert.equal(inc.timeline.length, 2, "no extra timeline entry at creation");
+  assert.equal(events[0], "incident");
+  // a plain SOS with nothing else known: routine, data-limited
+  const bare = core.handle("POST", "/api/incidents", {}, { lat: 20.1, lon: 85.6 }).json.incident;
+  assert.equal(bare.activation.tier, "routine"); assert.equal(bare.activation.dataLimited, true);
+});
+
+test("desk: a bystander report of the same crash is linked and raises the suggestion; far, late or closed ones are not", () => {
+  const clock = { t: 1.8e12 }, { core, db, events } = make(clock);
+  const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, t: clock.t, detector: { peakG: 6, tiltDeg: 80, speedBeforeKmh: 45, source: "phone" } }).json.incident;
+  assert.equal(inc.activation.tier, "standby");
+  const far = core.handle("POST", "/api/reports", {}, { lat: 20.31, lon: 85.84, injured: 1, conscious: false }).json;   // ~1.1 km away
+  assert.equal(db.incidents.find(i => i.token === far.token).linkedTo, undefined);
+  clock.t += 5 * 60e3; events.length = 0;
+  const rep = core.handle("POST", "/api/reports", {}, { lat: 20.3008, lon: 85.8402, injured: 2, conscious: false, bleeding: false, firstAid: "kept the rider still" });
+  assert.equal(rep.status, 201); assert.equal(rep.json.severity, "critical");
+  const repInc = db.incidents.find(i => i.token === rep.json.token);
+  assert.equal(repInc.linkedTo, inc.id); assert.deepEqual(inc.linkedReports, [repInc.id]);
+  assert.equal(repInc.scene.conscious, false); assert.equal(repInc.scene.firstAid, "kept the rider still");
+  assert.equal(inc.scene.injured, 2); assert.equal(inc.activation.tier, "full");
+  assert.match(inc.timeline.at(-2).what, /^bystander report \w+ probably of this crash \(\d+ m away\): 2 injured, not awake and talking$/);
+  assert.match(inc.timeline.at(-1).what, /^trauma activation suggestion raised to "Full trauma team": Bystander: injured person is not awake and talking$/);
+  assert.match(inc.handover.signs.text, /NOT awake and talking/); assert.match(inc.handover.treatment.text, /first aid reported: kept the rider still/);
+  assert.equal(inc.handover.readyAt, 1.8e12, "ready time is when the first handover was built");
+  assert.deepEqual(events, ["incident", "update", "update"]);
+  // a later report (outside 60 min) or one after the alert is closed is not linked
+  clock.t += 61 * 60e3;
+  const late = core.handle("POST", "/api/reports", {}, { lat: 20.3008, lon: 85.8402, injured: 1 }).json;
+  assert.equal(db.incidents.find(i => i.token === late.token).linkedTo, undefined);
+});
+
+test("desk: helping bystanders and track updates refresh the handover; activate / stand down / outcome are recorded", () => {
+  const clock = { t: 1.8e12 }, { core, events } = make(clock);
+  const prof = core.handle("POST", "/api/profile", {}, { name: "R" }).json;
+  const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, riderId: prof.id, t: clock.t }).json.incident;
+  const eta0 = inc.handover.eta.min;
+  core.handle("POST", `/api/profile/${prof.id}/helping`, {}, {});
+  assert.equal(inc.handover.treatment.text, "1 bystander helping on scene");
+  clock.t += 60e3;
+  core.handle("POST", `/api/track/${inc.token}`, {}, { lat: 20.24, lon: 85.80 });
+  assert.equal(inc.handover.eta.from, "last tracked position"); assert.notEqual(inc.handover.eta.min, eta0);
+  assert.equal(core.handle("POST", `/api/incidents/${inc.id}/activate`, {}, { decision: "maybe" }).status, 400);
+  clock.t += 30e3; events.length = 0;
+  const a = core.handle("POST", `/api/incidents/${inc.id}/activate`, {}, { decision: "activate", by: "TTL Dr Rao" });
+  assert.equal(a.status, 200); assert.equal(a.json.team.status, "activated"); assert.equal(a.json.team.by, "TTL Dr Rao"); assert.equal(a.json.team.at, clock.t);
+  assert.equal(a.json.team.suggested, "routine"); assert.equal(inc.timeline.at(-1).what, "trauma team activated by TTL Dr Rao");
+  assert.deepEqual(events, ["update"]);
+  clock.t += 60e3;
+  core.handle("POST", `/api/incidents/${inc.id}/activate`, {}, { decision: "stand_down", by: "TTL Dr Rao" });
+  assert.equal(inc.team.status, "stood_down"); assert.deepEqual(inc.team.history.map(h => h.status), ["activated", "stood_down"]);
+  assert.equal(core.handle("POST", "/api/incidents/nope/activate", {}, { decision: "activate" }).status, 404);
+  core.handle("POST", `/api/incidents/${inc.id}/ack`, {}, { by: "ED" });
+  clock.t += 20 * 60e3;
+  core.handle("POST", `/api/incidents/${inc.id}/arrived`, {}, {});
+  assert.equal(inc.arrivedAt, clock.t);
+  core.handle("POST", `/api/incidents/${inc.id}/close`, {}, { neededTraumaTeam: "no", by: "ED" });
+  assert.deepEqual(inc.outcome, { neededTraumaTeam: false, by: "ED", at: clock.t });
+  assert.equal(inc.timeline.at(-1).what, "closed; outcome: trauma team was not needed (ED)");
+  // close without an outcome keeps the old behaviour
+  const other = core.handle("POST", "/api/incidents", {}, { lat: 20.1, lon: 85.6 }).json.incident;
+  core.handle("POST", `/api/incidents/${other.id}/close`, {}, {});
+  assert.equal(other.outcome, undefined); assert.equal(other.timeline.at(-1).what, "closed");
+});
+
+test("desk: metrics route and the iRAD export use stored incidents only", () => {
+  const clock = { t: 1.8e12 }, { core } = make(clock);
+  const empty = core.handle("GET", "/api/desk/metrics").json;
+  assert.equal(empty.incidents, 0); assert.equal(empty.alertToAcceptMin.median, null); assert.equal(empty.triage, null);
+  const a = core.handle("POST", "/api/reports", {}, { lat: 20.3, lon: 85.84, injured: 1, conscious: false }).json;
+  const inc = core.db.incidents.find(i => i.token === a.token);
+  clock.t += 3 * 60e3; core.handle("POST", `/api/incidents/${inc.id}/ack`, {}, { by: "ED" });
+  clock.t += 30 * 60e3; core.handle("POST", `/api/incidents/${inc.id}/arrived`, {}, {});
+  core.handle("POST", `/api/incidents/${inc.id}/close`, {}, { neededTraumaTeam: true });
+  const m = core.handle("GET", "/api/desk/metrics").json;
+  assert.equal(m.incidents, 1); assert.deepEqual(m.alertToAcceptMin, { n: 1, median: 3 }); assert.deepEqual(m.preAlertLeadMin, { n: 1, median: 33 });
+  assert.deepEqual(m.goldenHour, { n: 1, within: 1, share: 1 }); assert.equal(m.tiers.full, 1);
+  assert.deepEqual(m.triage.rules.under, { n: 0, of: 1, rate: 0 }); assert.deepEqual(m.triage.desk.under, { n: 1, of: 1, rate: 1 });
+  assert.equal(core.handle("GET", "/api/desk/metrics", { hospital: "no-such-hospital" }).json.incidents, 0);
+  assert.equal(core.handle("GET", "/api/desk/metrics", { hospital: inc.hospitalId }).json.incidents, 1);
+  const rows = parseCsv(core.handle("GET", "/api/export/irad.csv").text);
+  assert.deepEqual(rows[0].slice(-3), ["activation_tier_suggested", "trauma_team_decision", "handover_ready_ist"]);
+  assert.deepEqual(rows[1].slice(-3), ["full", "", "2027-01-15T13:30:00.000+05:30"]);
+  assert.ok(rows.every(r => r.length === rows[0].length));
+});
+
+test("desk: incidents stored before the handover existed still work (suggestion computed on the fly)", () => {
+  const clock = { t: 1.8e12 }, db = { incidents: [{ id: "old00001", t: clock.t, receivedAt: clock.t, lat: 20.3, lon: 85.84, severity: "critical", via: "bystander",
+    injured: 1, notes: "unconscious", status: "alerted", acks: [], timeline: [], track: [{ lat: 20.3, lon: 85.84, at: clock.t }], hospitalId: "x" }] };
+  const core = createCore({ hospitals, db, randomBytes: n => crypto.randomBytes(n), now: () => clock.t });
+  assert.equal(core.handle("GET", "/api/desk/metrics").json.tiers.full, 1);
+  assert.match(core.handle("GET", "/api/export/irad.csv").text.split("\n")[1], /,alerted,full,,$/);
+  core.handle("POST", "/api/incidents/old00001/ack", {}, { by: "ED" });
+  assert.equal(db.incidents[0].activation.tier, "full"); assert.equal(db.incidents[0].handover.format, "ATMIST");
+});
