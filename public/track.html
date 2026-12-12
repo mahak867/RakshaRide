@@ -24,7 +24,7 @@ async function tick() {
   if (!r || !r.ok) { $("err").hidden = false; $("body").hidden = true; return; }
   const i = await r.json(); $("body").hidden = false;
   $("since").textContent = Math.floor((Date.now() - i.t) / 60000) + " min";
-  $("status").textContent = LABEL[i.status] || i.status;
+  $("status").textContent = (LABEL[i.status] || i.status) + (i.riderOk ? " · rider says OK" : "");
   $("hosp").textContent = `${i.hospitalName} (about ${i.etaMin} min)`;
   $("maps").href = `https://maps.google.com/?q=${i.lat},${i.lon}`;
   $("tl").innerHTML = i.timeline.map(e => `<li>${new Date(e.at).toLocaleTimeString()} — ${esc(e.what)}</li>`).join("");
