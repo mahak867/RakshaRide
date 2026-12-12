@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RakshaRide · SOS</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<style>
+/* Glance screen: one look, one tap. Black background, huge targets, the most likely action at the top. */
+body{background:#000;color:#eee;font-size:18px;background-image:none;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:620px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.top a{color:#aaa;font:600 14px var(--sans);text-decoration:none;padding:10px 4px}
+.top b{font:800 13px var(--mono);letter-spacing:.2em;color:var(--signal)}
+.big-call{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:96px;margin-bottom:10px;padding:14px 18px;border-radius:6px;text-decoration:none;
+  font:800 30px/1.1 var(--sans);letter-spacing:-.01em;text-transform:none;color:#fff;border:0;box-shadow:none;cursor:pointer}
+.big-call small{font:600 14px/1.3 var(--sans);opacity:.85;margin-top:4px;letter-spacing:0}
+.c112{background:#d7261e}.c108{background:#b23500}.cme{background:#1f5e3f}.cshare{background:#1d3f8f}
+.big-call.off{background:#222;color:#888}
+.big-call.pulse{outline:4px solid #fff;outline-offset:2px}
+.panel{border:1px solid #333;border-radius:6px;padding:14px 16px;margin-bottom:10px;background:#0b0b0b}
+.panel h2{font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#999;margin:0 0 8px}
+.panel .name{font:800 22px/1.2 var(--sans);color:#fff}
+.panel .meta{color:#aaa;font-size:15px;margin-top:4px}
+.row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row2 a,.row2 button{flex:1;min-height:54px;font-size:16px;text-transform:none;letter-spacing:0;box-shadow:none;background:#222;color:#fff;border:1px solid #444}
+#status{border-color:var(--green);background:#06150e}
+#status .name{color:#5fd39a}
+#status.sent-sms{border-color:#c9a227;background:#151106}#status.sent-sms .name{color:#e7c34a}
+#med{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+#med .bg{font:800 34px var(--mono);color:#fff;background:#7a1410;padding:2px 10px;border-radius:4px}
+#loc{font:600 14px var(--mono);color:#aaa;word-break:break-all}
+.note{color:#888;font-size:13.5px;line-height:1.45}
+.note a{color:#ccc}
+</style></head>
+<body>
+<main>
+  <div class="top"><a href="./">‹ Ride app</a><b>SOS</b><a href="help.html" id="helpLink">First aid guide ›</a></div>
+
+  <div class="panel" id="status" hidden>
+    <h2 id="stHead">Help is coming</h2>
+    <div class="name" id="stHosp"></div>
+    <div class="meta" id="stMeta"></div>
+    <div class="row2"><a id="stTrack" target="_blank" hidden>Live tracking</a><a id="stSms" hidden>Send SOS SMS</a><button id="stOk">I'm OK — tell the hospital</button></div>
+    <div class="note" id="stNote" style="margin-top:8px"></div>
+  </div>
+
+  <a class="big-call c112" id="call112" href="tel:112">Call 112<small>All emergencies (police, fire, ambulance)</small></a>
+  <a class="big-call c108" id="call108" href="tel:108">Call 108<small>Ambulance</small></a>
+  <a class="big-call cme" id="callMe" href="#">Call my emergency contact<small id="callMeSub"></small></a>
+  <button class="big-call cshare" id="share">Share my live location<small id="shareSub">Sends a map link of where you are</small></button>
+
+  <div class="panel" id="hosp">
+    <h2>Nearest trauma hospital</h2>
+    <div class="name" id="hName">Finding your location…</div>
+    <div class="meta" id="hMeta"></div>
+    <div class="row2"><a id="hDir" target="_blank" hidden>Directions</a><a id="hCall" hidden>Call hospital</a></div>
+    <div class="note" id="hNote" style="margin-top:8px"></div>
+  </div>
+
+  <div class="panel" id="medPanel" hidden>
+    <h2>For whoever is helping</h2>
+    <div id="med"></div>
+  </div>
+
+  <div class="panel"><h2>Where I am</h2><div id="loc">–</div></div>
+  <p class="note">This screen works offline once the app has been opened before. Calls and SMS use the phone network, not mobile data. A browser cannot dial by itself, so each call needs your tap. Hospital times are straight-line estimates; most phone numbers on our hospital list are not yet verified, so call 108 and name the hospital.</p>
+</main>
+
+<script src="lib/triage.js"></script><script src="lib/firstaid.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const telOf = n => String(n || "").replace(/[^\d+]/g, "");
+const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const profile = read("ghcProfile") || {};
+const TRACK_TTL = 6 * 3600e3;
+let here = null, hospitals = read("ghcHospitals") || [];
+
+// ---- call buttons ----
+const contact = telOf(profile.contact);
+if (contact) { $("callMe").href = "tel:" + contact; $("callMeSub").textContent = contact; }
+else { $("callMe").classList.add("off"); $("callMe").href = "./#p_contact"; $("callMeSub").textContent = "No contact saved: add one in your profile"; }
+const want = new URLSearchParams(location.search).get("call");   // from an app shortcut: highlight, never dial by itself
+const wantEl = { "112": "call112", "108": "call108", contact: "callMe" }[want];
+if (wantEl) { $(wantEl).classList.add("pulse"); $(wantEl).focus(); }
+
+// ---- medical strip (the rider's own saved profile, on the rider's own phone) ----
+if (profile.blood || profile.conditions || profile.name) {
+  $("medPanel").hidden = false;
+  $("med").innerHTML = `${profile.blood ? `<span class="bg">${esc(profile.blood)}</span>` : ""}<span><b>${esc(profile.name || "")}</b>${profile.age ? ", " + esc(profile.age) : ""}${profile.conditions ? `<br>${esc(profile.conditions)}` : ""}</span>`;
+}
+if (profile.id && window.RRFirstAid) $("helpLink").href = `help.html?id=${encodeURIComponent(profile.id)}` + RRFirstAid.encodeFragment({ blood: profile.blood, conditions: profile.conditions, lang: profile.lang, contact: profile.qrContact ? profile.contact : "" });
+
+// ---- location ----
+const mapsLink = p => `https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+function setHere(p, how) {
+  here = p;
+  const age = Math.round((Date.now() - p.at) / 60000);
+  $("loc").textContent = `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}${p.acc ? ` · ±${Math.round(p.acc)} m` : ""} · ${how}${age >= 1 ? `, ${age} min ago` : ""}`;
+  $("shareSub").textContent = `Sends ${mapsLink(p).replace("https://", "")}`;
+  showHospital();
+}
+const last = read("rrLastFix");
+if (last && Date.now() - last.at < 30 * 60000) setHere(last, "last known");
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition(
+  g => { const p = { lat: g.coords.latitude, lon: g.coords.longitude, acc: g.coords.accuracy, at: Date.now() }; setHere(p, "GPS now"); try { localStorage.rrLastFix = JSON.stringify({ lat: p.lat, lon: p.lon, at: p.at }); } catch {} },
+  e => { if (!here) { $("loc").textContent = "No location: " + e.message; $("hName").textContent = "Location needed to find the nearest hospital"; } },
+  { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+else $("loc").textContent = "This browser gives no location.";
+
+// ---- share location: the system share sheet, or SMS to the saved contact ----
+$("share").onclick = async () => {
+  if (!here) { $("shareSub").textContent = "Still finding your location… try again in a few seconds"; return; }
+  const text = `${profile.name ? profile.name + " needs" : "I need"} help. Location: ${mapsLink(here)} (${new Date(here.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, RakshaRide)`;
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  location.href = `sms:${contact}?body=${encodeURIComponent(text)}`;
+};
+
+// ---- nearest trauma hospital (lib/triage.js, the same rule as the SOS: critical -> trauma level 1-2) ----
+function showHospital() {
+  if (!here) return;
+  if (!hospitals.length) { $("hName").textContent = "Hospital list not on this phone yet"; $("hNote").textContent = "Open the ride app once with data to save it. Call 108: they know the nearest trauma centre."; return; }
+  const r = GHTriage.rankHospitals(here, hospitals, "critical"), h = r.target;
+  if (!h) { $("hName").textContent = "No hospital on our list"; return; }
+  $("hName").textContent = h.name;
+  $("hMeta").textContent = `${h.km} km · about ${h.etaMin} min by ambulance (straight-line estimate) · trauma level ${h.traumaLevel}${h.traumaLevelBasis && h.traumaLevelBasis !== "sourced" ? " (assumed from hospital type, not verified)" : ""}`;
+  $("hDir").hidden = false; $("hDir").href = `https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}`;
+  const ph = telOf(h.phone);
+  $("hCall").hidden = !ph; if (ph) $("hCall").href = "tel:" + ph;
+  const others = r.ranked.filter(x => x.id !== h.id).slice(0, 2).map(x => `${x.name} (${x.km} km)`).join("; ");
+  $("hNote").textContent = (r.plan === "stabilise_then_transfer" ? r.reason + " " : "") + (ph ? "" : "No verified phone number on our list: call 108 and name this hospital. ") + "Directions need mobile data." + (others ? ` Also near: ${others}.` : "");
+}
+fetch("api/hospitals").then(r => r.json()).then(d => { if (d.hospitals?.length) { hospitals = d.hospitals; try { localStorage.ghcHospitals = JSON.stringify(hospitals); } catch {} showHospital(); } }).catch(() => {});
+
+// ---- "help is coming": an SOS sent from the ride app in the last 6 hours ----
+const LABEL = { alerted: "Hospital alerted", accepted: "Hospital accepted: they are expecting you", arrived: "At hospital", closed: "Closed" };
+const sos = read("rrActiveSos");
+async function showStatus() {
+  if (!sos || Date.now() - sos.t > TRACK_TTL) return;
+  $("status").hidden = false;
+  const mins = Math.round((Date.now() - sos.t) / 60000);
+  const bySms = sos.via === "sms";
+  $("stHead").textContent = bySms ? "SOS by SMS" : "Help is coming";
+  $("stHosp").textContent = sos.hospitalName ? (bySms ? `Suggested hospital: ${sos.hospitalName}` : sos.hospitalName) : "Alert sent";
+  $("stOk").hidden = !sos.token;
+  let meta = `${sos.via === "sms" ? "SOS sent by SMS" : "Alert sent"} ${mins < 1 ? "just now" : mins + " min ago"}${sos.etaMin != null ? ` · about ${sos.etaMin} min away` : ""}`;
+  if (bySms) { $("status").classList.add("sent-sms"); if (sos.smsHref) { $("stSms").hidden = false; $("stSms").href = sos.smsHref; } meta = `No data connection ${mins < 1 ? "just now" : mins + " min ago"}: the SOS went into an SMS for your contact. Check it was actually sent, and call 112`; }
+  if (sos.token) {
+    $("stTrack").hidden = false; $("stTrack").href = `track.html?t=${encodeURIComponent(sos.token)}`;
+    try { const r = await fetch(`api/track/${encodeURIComponent(sos.token)}`); if (r.ok) { const i = await r.json(); meta += ` · ${LABEL[i.status] || i.status}${i.riderOk ? " · you told them you are OK" : ""}`; } } catch {}
+  }
+  $("stMeta").textContent = meta;
+  if (sos.riderOk) $("stNote").textContent = "You told the hospital desk you are OK. They may still call to check.";
+}
+$("stOk").onclick = async () => {
+  if (!sos) return;
+  let told = false;
+  if (sos.token) { try { told = (await fetch(`api/track/${encodeURIComponent(sos.token)}/ok`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).ok; } catch {} }
+  if (told) { sos.riderOk = Date.now(); try { localStorage.rrActiveSos = JSON.stringify(sos); } catch {} }
+  $("stNote").textContent = told ? "The hospital desk now shows \"rider says OK\". They may still call you to check." : "Could not reach the hospital desk. If an ambulance is coming, call 112 and tell them you are OK.";
+  showStatus();
+};
+showStatus(); setInterval(showStatus, 15000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body></html>
