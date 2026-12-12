@@ -229,6 +229,7 @@ test("black box: the phone recorder keeps 15 s at 10 rows/s, keeps the impact pe
   assert.deepEqual(rec.snapshot(), s, "the frozen snapshot is what the SOS sends 20 s later");
   rec.unfreeze(); setWall(wall() + 120e3);
   assert.equal(rec.snapshot(), null, "a stale buffer is not sent");
+  assert.equal(rec.freeze(), null, "an old buffer is not frozen for a later SOS either");
   assert.equal(new BB.Recorder().snapshot(), null);
 });
 
