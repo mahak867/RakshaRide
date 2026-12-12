@@ -159,8 +159,10 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 ## 8. Team
 | Name | Role | Built |
 |---|---|---|
-| mahak867 | Lead | App, server, detector, crash unit firmware, pitch |
-| *(add teammates: 1–4 members)* | | |
+| Mahak Fahad Koradan ([@mahak867](https://github.com/mahak867)) | Team leader | App, server, detector, crash unit firmware |
+| Roshini Ramkrishnan | Member | *(to be filled in)* |
+
+Team name on Unstop: **RakshaRide** (2 members).
 
 ## License
 MIT for our code. Third-party parts keep their own licences: Depth Anything V2 (Apache-2.0), Inter and JetBrains Mono (OFL), Leaflet (BSD-2), OpenStreetMap data (ODbL).

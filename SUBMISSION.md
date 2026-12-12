@@ -64,3 +64,6 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **Pilot:** 90 days on NH-16 Cuttack–Khordha, with 500 riders recruited through delivery fleets and two-wheeler dealers.
 - **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 32 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md). It has not yet been tested on real crashes or with a live SMS gateway.
 - **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md).
+
+**Team**
+Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan.
