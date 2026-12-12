@@ -87,7 +87,11 @@ test("drop guard: phone falls and stops -> 'stopped' (never a suppression: the c
   const tr = fallTrace([{ ms: 600, a: [8, 6, 5], speed: 6, noise: 3 }, { ms: 8000, dir: [1, 0.05, 0.1], speed: 0, noise: 0.2 }]);
   const ev = feed(new DropGuard(), tr);
   assert.equal(ev.length, 1); assert.equal(ev[0].verdict, "stopped");
-  assert.ok(feed(new CrashDetector(), tr).some(e => e.type === "crash"), "this looks like a crash to the detector, and stays one");
+  const det = new CrashDetector(), guard = new DropGuard(); let crash = null, fall = null;
+  for (const x of tr) { guard.push(x); const e = det.push(x); if (e && e.type === "crash") { crash = e; fall = guard.fallBefore(x.t); } }
+  assert.ok(crash, "this looks like a crash to the detector, and stays one");
+  assert.ok(fall && fall.fallMs >= 380, "the countdown can say the phone fell first");
+  assert.equal(guard.fallBefore(tr[tr.length - 1].t + 20000), null, "an old fall is not mentioned");
 });
 test("drop guard: a phone knocked off a table while parked -> 'parked'", () => {
   const ev = feed(new DropGuard(), fallTrace([{ ms: 8000, dir: [1, 0, 0], speed: 0 }], { speed: 0 }));
