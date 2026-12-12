@@ -70,15 +70,16 @@
 
   <div class="card">
     <h2 data-n="05">My medical profile</h2>
-    <p class="mute">Shown to hospitals and to anyone who scans your helmet QR. Your contact number is never shown on the QR page.</p>
+    <p class="mute">Shown to hospitals and to anyone who scans your helmet QR. Your blood group and conditions are also written into the QR link itself, so the page can show them with no internet. Your contact number goes on the QR only if you tick the box below.</p>
     <div class="grid">
       <div><label>Name</label><input id="p_name"></div>
       <div><label>Age</label><input id="p_age" inputmode="numeric"></div>
       <div><label>Blood group</label><select id="p_blood"><option></option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
       <div><label>Conditions / allergies</label><input id="p_conditions"></div>
       <div><label>Emergency contact phone</label><input id="p_contact" inputmode="tel"></div>
-      <div><label>Language</label><select id="p_lang"><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option><option value="en">English</option></select></div>
+      <div><label>Language</label><select id="p_lang"><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option><option value="en">English</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="bn">বাংলা</option></select></div>
     </div>
+    <label class="row" style="margin:12px 0 0;text-transform:none;letter-spacing:0;font:500 14px var(--sans);color:var(--ink)"><input type="checkbox" id="p_qrContact" style="width:auto"> Put my emergency contact number on the helmet QR, so a helper can text them even with no internet (anyone who scans the QR can see it)</label>
     <div class="row" style="margin-top:12px"><button id="saveProfile">Save profile</button><a id="qrLink" class="btn ghost" style="display:none" target="_blank">Open my helmet QR page</a></div>
   </div>
   <div class="card" id="fieldCard">
@@ -104,7 +105,7 @@
 <div>Then SOS goes to 112, the nearest trauma hospital and your emergency contact.</div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -116,12 +117,18 @@ let det = new GHDetector.CrashDetector(), pos = null, watchId = null, lastSpeedK
 const PF = ["name", "age", "blood", "conditions", "contact", "lang"];
 const profile = JSON.parse(localStorage.ghcProfile || "{}");
 PF.forEach(k => { if (profile[k]) $("p_" + k).value = profile[k]; });
-const showQr = () => { if (profile.id) { $("qrLink").href = `help.html?id=${profile.id}`; $("qrLink").style.display = ""; } };
+$("p_qrContact").checked = !!profile.qrContact;
+// Helmet QR link: the rider id, plus a #fragment with blood group, conditions, language and (only if the rider
+// ticked the box) the contact number. A #fragment is never sent to the server, so the bystander page can show
+// these with no network and they stay out of server logs (lib/firstaid.js encodeFragment, RESPONSIBLE.md).
+const qrHref = () => `help.html?id=${profile.id}` + RRFirstAid.encodeFragment({ blood: profile.blood, conditions: profile.conditions, lang: profile.lang, contact: profile.qrContact ? profile.contact : "" });
+const showQr = () => { if (profile.id) { $("qrLink").href = qrHref(); $("qrLink").style.display = ""; } };
 showQr();
 $("saveProfile").onclick = async () => {
   PF.forEach(k => profile[k] = $("p_" + k).value.trim());
+  profile.qrContact = $("p_qrContact").checked;
   localStorage.ghcProfile = JSON.stringify(profile);
-  try { const r = await (await fetch("api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile) })).json();
+  try { const r = await (await fetch("api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(PF.reduce((o, k) => (o[k] = profile[k], o), { id: profile.id })) })).json();
     profile.id = r.id; localStorage.ghcProfile = JSON.stringify(profile); showQr(); log("profile saved"); }
   catch { log("saved on this phone; will sync when online"); }
 };
@@ -184,7 +191,7 @@ function showResult(r, p, smsHref) {
     <button class="ghost" onclick="speak(window.operatorScript)">🔊 Speak details to operator</button>
     ${trackUrl ? `<a class="btn" target="_blank" href="${trackUrl}">Live tracking link</a><a class="btn ghost" href="https://wa.me/${(profile.contact || "").replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}">Share on WhatsApp</a>` : ""}
     ${smsHref ? `<a class="btn" href="${smsHref}">Send SOS SMS</a>` : ""}
-    ${profile.id ? `<a class="btn ghost" href="help.html?id=${profile.id}" target="_blank">Bystander page</a>` : ""}</div>`;
+    ${profile.id ? `<a class="btn ghost" href="${qrHref()}" target="_blank">Bystander page</a>` : ""}</div>`;
   $("result").scrollIntoView({ behavior: "smooth" });
   speak("Help has been alerted.");
 }
@@ -204,7 +211,7 @@ async function checkRisk() {
   } catch {}
 }
 async function reportNearMiss() { if (pos) fetch("api/near-miss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {}); }
-function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = profile.lang === "hi" ? "hi-IN" : profile.lang === "or" ? "or-IN" : "en-IN"; speechSynthesis.speak(u); } catch {} }
+function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = (RRFirstAid.LANGS[profile.lang] || RRFirstAid.LANGS.en).voice; speechSynthesis.speak(u); } catch {} }
 
 // ---------- real ride: sensors ----------
 let lastGpsSpeed = null;
