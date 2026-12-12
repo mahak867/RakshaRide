@@ -238,3 +238,12 @@ test("wearable liveView: plain flags, cited range, no diagnosis words", () => {
   for (const w of ["tachycardia", "bradycardia", "shock", "arrhythmia", "cardiac arrest"]) assert.ok(!all.includes(w), w);
   assert.equal(W.liveView(null), null);
 });
+
+test("handover: an SOS from the Apple Watch companion names Apple Watch fall detection as the source", () => {
+  const i = base({ detector: { source: "apple-watch-fall" }, vitals: stored({ source: "healthkit", device: "Apple Watch" }) });
+  const h = H.build(i, { now: T0 });
+  assert.match(h.mechanism.text, /detected by Apple Watch fall detection$/);
+  assert.match(h.signs.text, /HR 128 bpm from rider's wearable \(Apple Watch\)/);
+  assert.match(h.short, /M:2W crash speed\? watch /);
+  assert.equal(H.activate(i).tier, "routine", "a fall alert alone is not a field-triage criterion here");
+});

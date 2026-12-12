@@ -56,6 +56,11 @@ These are the rules built into the code, and where each one lives.
 - **Retention**: incident and hazard photos are deleted after 30 days; location tracks are cut to the crash point after
   24 hours (`purge()`, run hourly).
 - **Ride logs never leave the phone** unless the rider downloads and shares the CSV.
+- **Wearable heart rate** (`lib/wearable.js`, [`docs/wearables.md`](docs/wearables.md)) is read only after the rider
+  connects a band, stays in a 2-minute in-memory buffer on the phone, and is sent only with an SOS and while that alert
+  is open. The hospital desk sees it; the family's tracking link only sees that a wearable is connected. The
+  per-second series is deleted after 24 hours with the location track; the summary numbers stay with the incident.
+  The desk API has no login yet, so a real deployment must add one before health data goes through it.
 - **The live demo stores everything in the visitor's own browser** (localStorage) and sends nothing anywhere.
 
 ## Road hazard reports (lib/core.js)
@@ -112,4 +117,7 @@ must not track anyone.
 ## What it does not do
 - It does not replace 112/108: the app tells the rider and bystanders to call, and shows the number.
 - It does not diagnose injuries; severity is a rough triage from the sensors and the bystander's answers.
+- It does not treat a wearable's heart rate as a vital sign. It is labelled as the rider's own device reading, not
+  clinically verified, and it never changes the trauma-team suggestion (no field-triage criterion uses heart rate
+  alone); it can only add "check" notes. Simulated readings are labelled SIMULATED everywhere they appear.
 - It does not track riders outside an active SOS.
