@@ -75,3 +75,37 @@ The likely format, based on past CoERS events (unverified for this one): an onli
 ## Decision: stay with emergency care (RakshaRide), and add bystander-initiated reporting
 The biggest gap in the evidence is the first minutes after a crash. Usually the victim has no app, the people who find them are strangers, and the control room can't work out where the crash is. Our current build only helps riders who installed the app. The fix is **a one-tap web report for anyone at the scene** (no app or login). It sends GPS location, photos and the number of injured to the same hospital alert and tracking pipeline. It also shows the bystander their legal protection and the Rahveer award, and gives them a short code to read out to 112.
 Optional: the rider app's motion sensor could flag possible potholes as a minor hazard layer on the risk map. This would be a side feature, not the pitch, and it does not use your friend's design.
+
+---
+# Round 3: the hospital pre-alert — ATMIST handover and trauma-team activation (12 Dec 2026)
+
+## ATMIST: what the receiving team expects to hear
+- **ATMIST** = Age, Time (of injury), Mechanism of injury, Injuries sustained, Symptoms and signs, Treatments given. RCEM Learning (Royal College of Emergency Medicine, "Pre-alert" lesson) calls it the standard UK pre-alert tool and lists the minimum pre-alert data as ATMIST, crew call sign, ETA and special requirements.
+- **NICE NG40, *Major trauma: service delivery* (17 Feb 2016), rec. 1.3.1** asks trauma networks for a structured pre-alert that records age and sex, time of incident, mechanism, suspected injuries, signs (vital signs and GCS), treatment so far, ETA, special requirements, call sign, call taker and time. **Rec. 1.3.3**: a senior nurse or the trauma team leader receives the pre-alert and decides the level of trauma-team response under written local guidelines. Our desk follows that split: the system suggests, the team decides.
+- Scottish major-trauma guidelines (NHS Lothian, South East Scotland; NHS Grampian, North of Scotland) use ATMIST for pre-alert and handover and ask for a bedside handover of no more than 30 seconds.
+- Evidence is thin. Wood K, Crouch R, Rowland E, Pope C. *Clinical handovers between prehospital and hospital staff: literature review.* Emerg Med J 2015;32(7):577–581, doi:10.1136/emermed-2013-203165: mnemonics are the main way handovers are standardised, but the evidence of benefit is inconclusive. (Its abstract does not name ATMIST.) Fitzpatrick D et al., Scand J Trauma Resusc Emerg Med 2018;26:45, doi:10.1186/s13049-018-0512-3: ATMIST was the mnemonic Scottish prehospital clinicians preferred (36% of 184).
+
+**What we build (`lib/handover.js`):** an ATMIST handover from what the system actually has. Age comes from the rider's profile. Time is the crash time (IST) and minutes since. Mechanism uses speed before impact, peak g, a sensor-confirmed fall, helmet if sent, and who detected it (phone, crash unit or bystander). Injuries and Signs come only from the bystander report (number injured, "awake and talking?", heavy bleeding). Treatment is bystanders helping and first aid if reported. We add blood group, known conditions, ETA and the destination plan. Anything not reported says **unknown**: sex is not collected, breathing is not asked on the report form, and no vital signs or GCS ever reach us. The handover never names a diagnosis. It comes as structured fields, as a text of at most 300 characters for SMS and phones, and as a version for speech.
+
+## Trauma-team activation suggestion: mapping our data to field-triage criteria
+Sources, checked against the primary texts:
+- **2021 national guideline:** Newgard CD, Fischer PE, Gestring M, et al.; Writing Group for the 2021 National Expert Panel on Field Triage. *National guideline for the field triage of injured patients: Recommendations of the National Expert Panel on Field Triage, 2021.* **J Trauma Acute Care Surg 2022;93(2):e49–e60**, doi:10.1097/TA.0000000000003627. (It is in this journal, not J Am Coll Surg 2023.) Red criteria (high risk) go to the highest-level trauma centre available. Yellow criteria (moderate risk) go to a trauma centre, which need not be the highest level.
+- **2011 CDC guideline:** Sasser SM, Hunt RC, Faul M, et al. *Guidelines for field triage of injured patients: Recommendations of the National Expert Panel on Field Triage, 2011.* **MMWR Recomm Rep 2012;61(RR-1):1–20** (13 Jan 2012). Step 3 (mechanism) includes **"Motorcycle crash >20 mph"**, which means transport to a trauma centre that need not be the highest level.
+
+| Our data | Tier | Stands in for | Honest limit |
+|---|---|---|---|
+| Bystander: injured person is **not** awake and talking | Full | 2021 red: "Unable to follow commands (motor GCS <6)" | A lay answer, not a GCS score |
+| Bystander: heavy bleeding | Full | 2021 red: "Active bleeding requiring a tourniquet or wound packing with continuous pressure" | Lay report; nobody has assessed it |
+| Speed before impact > 32.19 km/h (20 mph) | Standby | 2011 Step 3: "Motorcycle crash >20 mph" | The 2021 panel removed the speed requirement because it added little predictive value: the study it cites found "motorcycle crash >20 mph or with rider separation" predicted poorly (+LR 1.0–1.2) |
+| Sensor-confirmed fall: at least 4 g, then tilted at least 50° and still (the detector's own two stages) | Standby | 2021 yellow: "Rider separated from transport vehicle with significant impact (e.g., motorcycle, ATV, horse, etc.)" | The sensors cannot tell whether the rider separated from the bike, and the criterion itself rests on limited data (same +LR 1.0–1.2 finding) |
+| Rider profile mentions an anticoagulant or antiplatelet drug | Standby | 2021 yellow EMS judgment: "Anticoagulation use" | The rider's own text, not checked by a clinician |
+| Rider profile mentions pregnancy | Standby | 2021 yellow EMS judgment: "Pregnancy >20 weeks" | Weeks unknown |
+| Bystander reports 2 or more injured | Standby | Local rule, not a field-triage criterion | More than one patient may arrive |
+
+Rules: any red proxy means **"Full trauma team"**. Any other trigger means **"Trauma alert / standby"**. Nothing means **"Routine: no activation criteria met"**, which the desk shows together with what is unknown, so that missing data is not read as minor injury. The thresholds are one `RULES` object. Every suggestion lists the reasons that fired it, with the criterion and the limit.
+
+**Limits, stated on the desk too:**
+1. The 2021 guideline says it is "not intended to guide mass casualty events or in-hospital trauma team responses". We borrow its criteria as the closest published risk markers. They are not a validated hospital activation tool, and our mapping has not been validated at all.
+2. We have no vital signs, no GCS and no clinician's assessment. The suggestion is decision support for staff, not a diagnosis. The receiving team decides (NICE NG40 rec. 1.3.3), and the desk records that decision (who and when) apart from the suggestion.
+3. A bystander report is linked to a rider's alert only by place and time (within 500 m and 60 min), so a link can be wrong. The desk says so.
+4. Over- and under-triage are computed only from outcomes staff record when closing an alert ("trauma team needed: yes/no"). They are not compared with Injury Severity Score or any other reference standard. As a yardstick for later: the 2021 paper notes trauma-system targets of ≤5% under-triage and ≤35% over-triage, but those are for field triage to trauma centres, not for this desk.
