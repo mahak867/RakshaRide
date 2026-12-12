@@ -43,6 +43,11 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   let token = null, hospitalId = null;
 
   await step("rider app", () => shot(rider, "01-rider-app.png"));
+  // Simulated heart-rate band (labelled as simulated on every screen), started before the crash so the SOS carries it.
+  await step("wearable heart rate (simulated band)", async () => {
+    await rider.locator("#wearSimBtn").click(); await wait(3500);
+    await shot(rider.locator("#wearCard"), "17-wearable-heart-rate.png");
+  });
   await step("road bumps: simulated ride through lib/bump.js", async () => {
     await rider.locator('button[data-ride="pothole"]').click(); await wait(4000);
     await shot(card(rider, 'button[data-ride="pothole"]'), "02-road-bump-detection.png");
@@ -67,6 +72,10 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   await step("hospital desk: ATMIST card with black box", async () => {
     const t = desk.locator("button[data-toggle]").first(); await t.click(); await wait(800);
     await shot(desk, "06-hospital-desk-atmist-blackbox.png", { fullPage: true });
+  });
+  await step("hospital desk: heart rate from the rider's wearable", async () => {
+    await desk.waitForSelector(".atmist .hrnow", { timeout: 8000 }).catch(() => {}); await wait(800);
+    await shot(desk.locator(".atmist").first(), "18-hospital-heart-rate.png");
   });
   await step("hospital accepts, rider sees it", async () => {
     await desk.locator('button[data-act="accept-req"]').first().click(); await wait(1500);
@@ -111,7 +120,15 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   await step("road authority desk", async () => {
     const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "authority.html"); await wait(1000);
     await p.locator("#dSeed").click().catch(() => {}); await wait(2000);
-    await shot(p, "16-road-authority-desk.png"); await p.close();
+    await shot(p, "16-road-authority-desk.png");
+    // Riders confirm the sample rough patch too, so it appears in the navigation feeds as a line.
+    await p.locator("tr.item", { hasText: "Rough patch" }).first().click().catch(() => {}); await wait(300);
+    await p.locator("#dHit").click().catch(() => {}); await wait(800); await p.close();
+  });
+  await step("navigation-app add-on", async () => {
+    const p = await ctx.newPage(); await p.addInitScript(() => localStorage.setItem("rrNavDemo", "1"));
+    await p.goto(B + "nav.html"); await wait(1500);
+    await shot(p, "19-navigation-addon.png", { fullPage: true }); await p.close();
   });
 
   await b.close(); srv.close();

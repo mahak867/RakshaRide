@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RakshaRide · Navigation add-on</title><link rel="stylesheet" href="app.css">
+<style>
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:6px 0 12px}
+.counts .stat{border:1px solid var(--rule);padding:10px 12px;background:#fff}
+.counts .v{font:700 32px/1.1 var(--mono);letter-spacing:-.03em}
+.counts .k{font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.dl>div{border:1px solid var(--rule);padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.dl .btn{text-align:center}
+.dl p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.chk{display:flex;gap:8px;align-items:center;font:600 14px var(--sans);text-transform:none;letter-spacing:0;margin:0}
+.st{white-space:nowrap;font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border:1.5px solid var(--ink)}
+.st.ok{background:#dff3e8}.st.wait{background:#fff3c4}.st.no{background:#f4e1df}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:4px 0}
+code.url{display:block;word-break:break-all;background:var(--paper-2);padding:8px;border:1px solid var(--hair);font-size:12.5px}
+.scroll{overflow-x:auto}
+</style></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Navigation add-on</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="authority.html">Road desk</a><a href="nav.html" class="on">Nav add-on</a></nav></header>
+<main>
+  <div class="eyebrow">Potholes and speed breakers, in the map you already use</div>
+  <h1 style="font-size:36px">Road hazards for navigation apps</h1>
+  <p class="mute">RakshaRide riders' phones feel potholes, rough road and speed breakers; people report open manholes, waterlogging and debris. A hazard goes into these files only after independent reporters confirm it (or the road authority takes it up), and leaves them once riders verify the repair or the authority rejects it. Navigation apps do not all accept outside data, so this page says plainly what works today and what does not.</p>
+
+  <div class="card"><h2 data-n="01">In the feeds now <span id="live" class="pill live" style="margin-left:auto">connecting…</span></h2>
+    <div class="counts">
+      <div class="stat"><div class="k">Hazards in the feeds</div><div class="v" id="nHaz">–</div></div>
+      <div class="stat"><div class="k">Sent to Waze format</div><div class="v" id="nWaze">–</div></div>
+      <div class="stat"><div class="k">Speed breakers for OSM review</div><div class="v" id="nOsm">–</div></div>
+      <div class="stat"><div class="k">Left out (unconfirmed or closed)</div><div class="v" id="nOut">–</div></div>
+    </div>
+    <p class="mute" id="byKind" style="margin:0 0 10px"></p>
+    <label class="chk"><input type="checkbox" id="incDemo" style="width:auto"> Include computer-generated demo hazards (marked DEMO in every file)</label>
+    <p class="mute" id="demoNote" style="margin:6px 0 0"></p>
+  </div>
+
+  <div class="card"><h2 data-n="02">Download</h2>
+    <div class="dl">
+      <div><b>GPX waypoints</b><p>For OsmAnd and Organic Maps (and most GPS apps): one point per hazard, with kind, severity and status in the description.</p><a class="btn" id="dlGpx" href="api/feeds/hazards.gpx">Download GPX</a></div>
+      <div><b>KML layer</b><p>For Google My Maps and Google Earth (Organic Maps and OsmAnd read it too). Coloured by severity; a rough stretch is drawn as a line.</p><a class="btn" id="dlKml" href="api/feeds/hazards.kml">Download KML</a></div>
+      <div><b>Waze CIFS feed (JSON)</b><p>For a road authority that is a Waze for Cities partner. Waze reads it only after the partner submits the URL and Waze approves it.</p><a class="btn ghost" id="dlCifs" href="api/feeds/waze-cifs.json">Download CIFS JSON</a></div>
+      <div><b>OpenStreetMap review list</b><p>Speed breakers felt by 3 or more riders, with the tag to check and a link to the map there. For a person to review: nothing is posted to OpenStreetMap.</p><a class="btn ghost" id="dlOsm" href="api/feeds/osm-notes.json">Download review list</a></div>
+    </div>
+  </div>
+
+  <div class="card"><h2 data-n="03">What works where</h2>
+    <div class="scroll"><table id="support"><thead><tr><th>App</th><th>How RakshaRide hazards get there</th><th>Status</th></tr></thead><tbody>
+      <tr><td><b>OsmAnd</b></td><td>Open the GPX in OsmAnd. OsmAnd's voice prompts can announce user points (waypoints, favourites) near your route during navigation, about a minute ahead. Not yet tried on a phone.</td><td><span class="st ok">Works today</span></td></tr>
+      <tr><td><b>Organic Maps</b></td><td>Open the GPX or KML with Organic Maps: the hazards appear as bookmarks on the map. Its help pages describe no alert for bookmarks, so you see them but are not warned.</td><td><span class="st ok">Works today</span> (display)</td></tr>
+      <tr><td><b>Google My Maps, Google Earth</b></td><td>Import the KML as a layer (My Maps: up to 2,000 rows, 5 MB). A map to look at and share, not a warning while driving.</td><td><span class="st ok">Works today</span> (display)</td></tr>
+      <tr><td><b>Waze</b></td><td>The CIFS feed, from a government agency or private road operator that joins Waze for Cities and submits the feed URL in Waze's Partner Hub. Waze validates it before it shows anything. Speed breakers are not sent: in Waze they are permanent road features that map editors and partners add.</td><td><span class="st wait">Needs partner approval</span></td></tr>
+      <tr><td><b>Google Maps</b></td><td>No route for a third party: hazard reports are made by drivers inside the app, and we found no public Google Maps Platform API that accepts hazards. It would need a partnership with Google.</td><td><span class="st no">Not possible for third parties</span></td></tr>
+      <tr><td><b>OpenStreetMap</b> (data behind OsmAnd, Organic Maps and many more)</td><td>A speed breaker mapped in OSM (traffic_calming=hump / bump / table) reaches every app that uses OSM. A person checks the review list and edits or writes a note; OSM does not want automated edits or automated notes. Potholes are not mapped in OSM: they are temporary.</td><td><span class="st ok">Works today</span> (people only)</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="card"><h2 data-n="04">Step by step</h2>
+    <p><b>OsmAnd</b></p>
+    <ol class="steps"><li>Tap <b>Download GPX</b> on the phone, then open the downloaded file with OsmAnd.</li>
+      <li>Turn on the announcements: Menu → Configure profile → Navigation settings → Voice prompts → <b>User points</b> (Android). On iOS: Menu → Navigation → Settings → Sound → Settings.</li>
+      <li>Start navigation as usual. Download a fresh file now and then: the hazards change as they are confirmed and fixed.</li></ol>
+    <p><b>Organic Maps</b></p>
+    <ol class="steps"><li>Download the GPX or KML, then open it with Organic Maps (Android: “Open with Organic Maps”; iOS: Share → “Import with Organic Maps”).</li>
+      <li>The hazards appear as a bookmark list you can show or hide.</li></ol>
+    <p><b>Google My Maps</b></p>
+    <ol class="steps"><li>On a computer, open My Maps, create a map, add a layer and click <b>Import</b>.</li><li>Choose the downloaded KML.</li></ol>
+    <p><b>Waze (road authorities)</b></p>
+    <ol class="steps"><li>Apply to Waze for Cities as a government agency or private road operator; Waze reviews the application.</li>
+      <li>On the road desk, fill in road names: the CIFS format requires a street name for each incident.</li>
+      <li>In the Partner Hub, submit the feed URL of your RakshaRide server: <code class="url" id="cifsUrl">api/feeds/waze-cifs.json</code> Demo hazards are never in it unless <code>includeSynthetic=1</code> is added; never add it for Waze.</li>
+      <li>Waze validates the feed and emails about any problem; once approved it fetches the feed every few minutes. Each hazard's end time rolls a week ahead while it stays open, so alerts lapse if the feed stops.</li></ol>
+    <p class="mute" id="pagesNote" hidden>This live demo runs entirely in your browser: the downloads work, but there is no server URL that Waze or an app could fetch. A deployed RakshaRide server serves the same files at the address above.</p>
+  </div>
+
+  <div class="card"><h2 data-n="05">Ride along with your navigation app</h2>
+    <p>The rider app (<a href="./">Ride</a>) speaks its own warnings: when “voice warning before confirmed road hazards” is on and you ride faster than 15 km/h, it says “Pothole ahead. Slow down.” (or speed breaker, rough road; other kinds are not spoken) for a confirmed hazard about 8 seconds ahead (60–250 m) and within 35° of your direction of travel, once per hazard. Unconfirmed single reports are never announced.</p>
+    <p><b>The limit:</b> this works only while the RakshaRide page is on screen. When a navigation app is in front, the browser stops motion readings for the hidden page and stops or slows its location updates, so the warnings and the bump detection pause (Ride mode tells you for how long). On Android, split-screen keeps both on screen, though we have not tested that yet. The dependable way to hear RakshaRide hazards while another app navigates is to put them into that app: the OsmAnd GPX above, or the Waze feed through a road authority. A native app could warn from the background; see docs/native-ride-mode.md in the repository.</p>
+  </div>
+  <p class="mute">Sources, dates checked and what each platform allows: docs/navigation-addon.md. <a href="authority.html">← Road authority desk</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const KIND = { pothole: ["pothole", "potholes"], rough_patch: ["rough stretch", "rough stretches"], speed_breaker: ["speed breaker", "speed breakers"], open_manhole: ["open manhole", "open manholes"], waterlogging: ["waterlogged spot", "waterlogged spots"], debris: ["debris spot", "debris spots"] };
+$("incDemo").checked = localStorage.rrNavDemo === "1";
+const pages = !!window.RRDemo;   // the GitHub Pages demo backend (static-backend.js)
+function params() {
+  const p = new URLSearchParams();
+  if ($("incDemo").checked) p.set("includeSynthetic", "1");
+  return p;
+}
+function links() {
+  const p = params(), q = p.toString() ? "?" + p : "", base = new URL("./", location.href).href;
+  $("dlGpx").href = "api/feeds/hazards.gpx?" + new URLSearchParams([...p, ["base", base]]);
+  $("dlKml").href = "api/feeds/hazards.kml" + q; $("dlCifs").href = "api/feeds/waze-cifs.json" + q; $("dlOsm").href = "api/feeds/osm-notes.json" + q;
+  $("cifsUrl").textContent = new URL("api/feeds/waze-cifs.json", base).href;
+  $("pagesNote").hidden = !pages;
+}
+async function load() {
+  try {
+    const s = await (await fetch("api/feeds?" + params())).json();
+    if (s.error) throw new Error(s.error);
+    $("nHaz").textContent = s.hazards; $("nWaze").textContent = s.waze; $("nOsm").textContent = s.osmSuggestions; $("nOut").textContent = s.notInFeeds;
+    const kinds = Object.entries(s.byKind).map(([k, n]) => `${n} ${KIND[k] ? KIND[k][n === 1 ? 0 : 1] : k}`);
+    $("byKind").textContent = s.hazards ? "In the files: " + kinds.join(", ") + "." : "No confirmed, open hazards yet. A single report is not enough: independent riders or people have to confirm it first.";
+    $("demoNote").textContent = s.includeSynthetic ? "Demo hazards are included and marked DEMO. Never submit these files to Waze or OpenStreetMap."
+      : s.demoExcluded ? `${s.demoExcluded} computer-generated demo hazard${s.demoExcluded === 1 ? " is" : "s are"} left out.` : "";
+  } catch (e) { $("byKind").textContent = "Could not load the feed counts: " + e.message; }
+}
+$("incDemo").onchange = () => { localStorage.rrNavDemo = $("incDemo").checked ? "1" : "0"; links(); load(); };
+const es = new EventSource("api/stream");
+es.onopen = () => { $("live").textContent = "live"; };
+es.onerror = () => { $("live").textContent = "reconnecting…"; };
+es.addEventListener("hazard", () => { clearTimeout(load.t); load.t = setTimeout(load, 200); });
+links(); load();
+</script>
+</body></html>

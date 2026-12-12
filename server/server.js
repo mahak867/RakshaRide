@@ -57,7 +57,15 @@ async function api(req, res, url) {
   }
   const r = core.handle(req.method, url.pathname, Object.fromEntries(url.searchParams), body, clientKey(req));
   if (r.dataUrl) { res.writeHead(r.status, { "Content-Type": "image/jpeg", "Cache-Control": "no-store" }); return res.end(Buffer.from(r.dataUrl.split(",")[1], "base64")); }
-  if (r.text != null) { res.writeHead(r.status, { "Content-Type": r.type || "text/plain", ...(r.headers || {}) }); return res.end(r.text); }
+  if (r.text != null) {
+    const h = r.headers || {};   // feeds carry ETag / Last-Modified: answer a repeat poll with 304 Not Modified
+    const inm = req.headers["if-none-match"], ims = Date.parse(req.headers["if-modified-since"] || "");
+    if (r.status === 200 && ((h.ETag && inm && inm.split(",").map(x => x.trim().replace(/^W\//, "")).includes(h.ETag))
+      || (!inm && h["Last-Modified"] && Number.isFinite(ims) && Date.parse(h["Last-Modified"]) <= ims))) {
+      res.writeHead(304, Object.fromEntries(Object.entries(h).filter(([k]) => /^(ETag|Last-Modified|Cache-Control)$/.test(k)))); return res.end();
+    }
+    res.writeHead(r.status, { "Content-Type": r.type || "text/plain", ...h }); return res.end(r.text);
+  }
   send(res, r.status, r.json);
 }
 

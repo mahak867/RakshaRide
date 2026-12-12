@@ -1,5 +1,5 @@
 /* Offline shell: the rider app, detector and hospital list keep working with no data connection. */
-const V = "ghc-v9", CORE = ["./", "index.html", "sos.html", "help.html", "app.css", "lib/detector.js", "lib/triage.js", "manifest.webmanifest", "icon.svg", "track.html", "report.html", "scan.html", "lib/scan.js", "lib/pointcloud.js", "lib/unit-sim.js", "lib/bump.js", "lib/firstaid.js", "lib/handover.js", "lib/requests.js", "lib/blackbox.js", "lib/ridemode.js", "lib/wearable.js", "lib/ride-log.js"];
+const V = "ghc-v10", CORE = ["./", "index.html", "sos.html", "help.html", "app.css", "lib/detector.js", "lib/triage.js", "manifest.webmanifest", "icon.svg", "track.html", "report.html", "scan.html", "lib/scan.js", "lib/pointcloud.js", "lib/unit-sim.js", "lib/bump.js", "lib/firstaid.js", "lib/handover.js", "lib/requests.js", "lib/blackbox.js", "lib/ridemode.js", "lib/wearable.js", "nav.html", "lib/feeds.js", "lib/ride-log.js"]
 const BASE = new URL("./", self.registration.scope).pathname;   // "/" on the Node server, "/raksharide/" on GitHub Pages
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
