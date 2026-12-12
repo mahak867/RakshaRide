@@ -49,6 +49,45 @@ Report what you actually rode, including gaps. A table with 0 rows for rain is m
    ```
    On a Mac the port is `/dev/cu.usbserial-*` and the flag is `-f` instead of `-F`.
 
+## Phone bench mode (indoor, no ride)
+The phone counterpart of typing `S,40,...` into the crash unit's Serial Monitor. It checks, on a real phone sensor,
+that the whole crash path runs: impact, tilt and stillness, the 20 s countdown, and the alert reaching the hospital desk.
+1. In card **02 Demo controls**, tick **Bench test: pretend 40 km/h (no real ride)**. A yellow banner says BENCH TEST.
+   Optionally tick **record this ride** in card 06 too.
+2. Tap **Start ride**. The status reads "Riding (BENCH TEST)" and the pocket screen starts with "BENCH TEST (pretend 40 km/h)".
+   The checkbox is locked until **Stop**, so one recording is either all bench or all real.
+3. Hold the phone upright, shake it hard for half a second (or rap it on a cushion), then lay it flat on the table and
+   leave it still. About 3 s later the countdown opens, titled "Crash detected (BENCH TEST)". Tap **I'm OK** or **Send now**.
+
+How it works: until an impact the detector is given 40 km/h instead of the GPS speed; after the impact the speed is
+"unknown", so stillness is judged from the accelerometer, exactly as on the crash unit when the phone's speed goes stale
+(`GHDetector.benchSpeed` in `lib/detector.js`). Without bench mode the same motions are rejected as "not moving".
+
+What it does **not** show: how well a real crash is caught. A shake by hand is not a fall from a moving bike.
+Its rules:
+- An alert it sends carries `demo: true` and the note "TEST: phone bench mode, not a real crash", so the hospital desk
+  shows it as TEST and the server stores it as synthetic. With no data connection it sends nothing: no SMS, no queue.
+  If indoors there is no GPS fix, the TEST alert uses the demo location picked in card 02.
+- A recording made in bench mode has `bench=1 | bench_kmh=40` in its header and downloads as `bench-<date>-<mount>.csv`.
+  `tools/import-results.js` files it under `data/bench/` and reports it in `results/BENCH.md`; `tools/replay-rides.js`
+  never counts it as riding, so bench minutes never add km or change false alarms per 100 km.
+
+## Importing the files testers send back
+```bash
+node tools/import-results.js path/to/files-or-folder [--trim-m 300]   # default: data/incoming/ and the chat uploads folder
+```
+Each file is recognised by its content (files without an extension are fine): ride logs go to `data/rides/`
+(`--trim-m 300` cuts the first and last 300 m of the track), recordings made standing still (room tests) to
+`data/room/`, bench-mode recordings and ESP32 Serial Monitor text to `data/bench/`, and drill tables
+(`run,arm,seconds,error_m,notes`) to `data/drill/`. Room and bench files lose their GPS columns. It then rewrites
+`results/RIDES.md`, `results/BENCH.md`, `results/DRILL.md` and the "Real data" section of `results/RESULTS.md`; no
+results page contains a GPS position. A file imported twice is skipped. `--as room|ride|bench` overrides the guess
+(for example a room test where indoor GPS jumped above 15 km/h). In Serial Monitor text, a line `test: crash`,
+`test: cancel`, `test: pothole` or `test: parked` before a trial lets BENCH.md compare each verdict with what was expected.
+Test fixtures (any file named `*fixture*`) are refused.
+
+The public fall dataset is run with `node tools/eval-public.js` (see [data/public/README.md](data/public/README.md)).
+
 ## Automated checks
 ```bash
 npm test                                                  # 31 unit, API, detector and firmware-parity tests

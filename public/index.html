@@ -53,6 +53,10 @@
       <label class="row" style="margin:0"><input type="checkbox" id="offline" style="width:auto"> force offline (SMS)</label>
     </div>
     <div class="row" style="margin-top:10px">
+      <label class="row" style="margin:0"><input type="checkbox" id="benchMode" style="width:auto"> Bench test: pretend 40 km/h (no real ride)</label>
+    </div>
+    <div id="benchBanner" class="banner warn" style="margin:10px 0 0">BENCH TEST, not a ride. The crash detector is told you are moving at 40 km/h, so a real phone can trigger it indoors: tap <b>Start ride</b>, shake the phone hard (or rap it on a cushion), then lay it flat and leave it still. Any alert is sent marked TEST, a bench test never sends an SMS, and nothing recorded counts as riding.</div>
+    <div class="row" style="margin-top:10px">
       <span class="mute">Road-bump demo (SIMULATED rides, 40 km/h):</span>
       <button class="ghost" data-ride="pothole">Pothole</button>
       <button class="ghost" data-ride="breaker">Speed breaker</button>
@@ -180,6 +184,12 @@ const telOf = n => String(n || "").replace(/[^\d+]/g, "");
 const COUNTDOWN = 20;
 let activeToken = null;
 let det = new GHDetector.CrashDetector(), pos = null, watchId = null, lastSpeedKmh = 0, lastAdviceAt = 0, spokenFor = null;
+// Bench test (card 02): the detector gets a pretend speed instead of GPS (GHDetector.benchSpeed), like typing S,40,...
+// into the crash unit's Serial Monitor. Fixed for a whole ride; everything it produces is labelled TEST.
+const BENCH_KMH = 40;
+let benchRide = false;
+const benchShow = () => $("benchBanner").classList.toggle("on", $("benchMode").checked);
+$("benchMode").onchange = benchShow; benchShow();
 
 // ---------- crash black box (lib/blackbox.js): the last 15 s of g-force, speed and tilt, sent with the SOS ----------
 // Any code that reads the motion sensors can feed it: rrBlackbox.push(t, ax, ay, az, speedMs). rrBlackbox() returns
@@ -214,7 +224,7 @@ function onEvent(e) {
   if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); wearImpact(); }
   if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; detChecking = false; impactCheck(false); }
   if (e.type === "hard_brake") { log(`hard brake ${e.decelG} g — logged as near-miss`); reportNearMiss(); }
-  if (e.type === "crash") { detChecking = false; impactCheck("crash"); wearImpact(true); log(`CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  if (e.type === "crash") { if (benchRide) e.bench = true; detChecking = false; impactCheck("crash"); wearImpact(true); log(`${e.bench ? "[BENCH TEST] " : ""}CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
 }
 
 // ---------- countdown + SOS ----------
@@ -242,7 +252,7 @@ function startCountdown(e, seconds = COUNTDOWN) {
   if (pending) return;
   pending = e; bbox.freeze(); let n = seconds; const manual = e.source === "manual";
   unlockAudio(); $("count").textContent = n; $("overlay").classList.add("on");
-  $("ovTitle").textContent = manual ? "SOS" : "Crash detected";
+  $("ovTitle").textContent = manual ? "SOS" : e.bench ? "Crash detected (BENCH TEST)" : "Crash detected";
   // Drop guard (lib/ridemode.js): a free fall just before the impact. A rider thrown off falls too, so this never stops
   // the SOS; it only tells someone whose phone fell on its own why it went off.
   const fall = !manual && dropGuard ? dropGuard.fallBefore(performance.now()) : null;
@@ -264,7 +274,8 @@ async function sendSos() {
   stopAlarm(); $("overlay").classList.remove("on");
   const e = pending; pending = null; if (!e) return;
   exitPocket();
-  const at = pos || lastFixStored();
+  let at = pos || lastFixStored();
+  if (!at && e.bench) { const [lat, lon] = $("demoLoc").value.split(",").map(Number); at = { lat, lon }; log("[BENCH TEST] no GPS fix indoors: the TEST alert uses the demo location"); }
   if (!at) {   // no GPS fix at all yet: the alert cannot say where, so lead with the phone call
     $("result").hidden = false; $("status").textContent = "No location yet";
     $("resultBody").innerHTML = `<p><b>No GPS location yet, so no alert could be sent.</b> Call now and say where you are.</p>
@@ -272,13 +283,19 @@ async function sendSos() {
     $("result").scrollIntoView({ behavior: "smooth" }); speak("No location yet. Call 112."); bbox.unfreeze(); return;
   }
   const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot(), vitals: wearSnapshot() || undefined };
+  if (e.bench) Object.assign(p, { demo: true, notes: "TEST: phone bench mode, not a real crash" });   // the desk shows it as TEST
   bbox.unfreeze();
   const offline = $("offline").checked || !navigator.onLine;
+  if (e.bench && offline) {   // a test must never reach a contact or the SMS gateway
+    $("result").hidden = false; $("status").textContent = "Bench test: nothing sent";
+    $("resultBody").innerHTML = `<p><b>BENCH TEST.</b> No data connection, so nothing was sent. A bench test never sends an SMS or queues an alert.</p>`;
+    log("[BENCH TEST] offline: no alert sent, no SMS"); return;
+  }
   let res = null;
   if (!offline) {
     try { const r = await fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }); if (r.ok) res = await r.json(); } catch {}
   }
-  if (res) return showResult(res, p);
+  if (res) { showResult(res, p); if (e.bench) { $("status").textContent = "TEST alert sent (bench)"; $("resultBody").insertAdjacentHTML("afterbegin", `<p class="banner warn on" style="margin:0 0 10px">BENCH TEST: this alert is marked TEST on the hospital desk.</p>`); } return; }
   // Offline: rank hospitals on the phone and open an SMS with the compact code to the gateway + contact.
   const local = GHTriage.rankHospitals(p, window.HOSPITALS || [], p.severity);
   const sms = GHTriage.encodeSms(p);
@@ -368,7 +385,7 @@ function onMotion(ev) {
   const t = performance.now();
   if (rec) rec.motion(t, a.x, a.y, a.z);
   bbox.push(t, a.x, a.y, a.z, lastGpsSpeed);
-  const e = det.push({ t, ax: a.x, ay: a.y, az: a.z, speed: lastGpsSpeed });
+  const e = det.push({ t, ax: a.x, ay: a.y, az: a.z, speed: benchRide ? GHDetector.benchSpeed(det, BENCH_KMH) : lastGpsSpeed });
   if (rec && e) rec.event("det:" + e.type);
   onEvent(e);
   if (bump) for (const b of bump.push({ t, ax: a.x, ay: a.y, az: a.z, speed: bumpSpeed })) onBump(b, { source: "phone" });
@@ -376,6 +393,8 @@ function onMotion(ev) {
 }
 $("startBtn").onclick = async () => {
   if (riding) return;
+  benchRide = $("benchMode").checked; $("benchMode").disabled = true;
+  if (benchRide) log(`[BENCH TEST] the crash detector is told you are moving at ${BENCH_KMH} km/h: shake the phone hard, then lay it flat and still`);
   // Everything that needs the rider's tap is asked here, first: motion permission (iOS), audio for the alarm,
   // the screen wake lock and (once) notifications for the "screen turned off" warning.
   if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) {
@@ -393,7 +412,7 @@ $("startBtn").onclick = async () => {
     $("speed").textContent = Math.round(lastSpeedKmh); checkRisk();
     if (activeToken) postTrack(activeToken);
   }, err => log("GPS: " + err.message), { enableHighAccuracy: true });
-  $("status").textContent = "Riding"; $("startBtn").disabled = true; $("stopBtn").disabled = false;
+  $("status").textContent = benchRide ? "Riding (BENCH TEST)" : "Riding"; $("startBtn").disabled = true; $("stopBtn").disabled = false;
   if ($("recOn").checked) startRecording();
   startRideMode();
 };
@@ -403,12 +422,13 @@ $("stopBtn").onclick = () => {
   $("status").textContent = "Not riding"; $("startBtn").disabled = false; $("stopBtn").disabled = true;
   if (rec) stopRecording();
   stopRideMode();
+  benchRide = false; $("benchMode").disabled = false;
 };
 
 // ---------- field test: ride recorder (lib/ride-log.js) ----------
 let lastLog = null;
 function startRecording() {
-  rec = new RRRideLog.RideRecorder({ mount: $("recMount").value, device: navigator.userAgent.replace(/[,|]/g, " ").slice(0, 120) });
+  rec = new RRRideLog.RideRecorder({ mount: $("recMount").value, device: navigator.userAgent.replace(/[,|]/g, " ").slice(0, 120), ...(benchRide ? { bench: 1, bench_kmh: BENCH_KMH } : {}) });
   document.querySelectorAll("[data-label]").forEach(b => b.disabled = false); $("recSave").disabled = true; $("recSummary").textContent = "";
   clearInterval(recTimer);
   recTimer = setInterval(() => { $("recState").textContent = `recording · ${(rec.seconds / 60).toFixed(1)} min · ${rec.rows.length} samples`; }, 1000);
@@ -421,13 +441,18 @@ function stopRecording() {
   const r = RRRideLog.analyze(RRRideLog.parseCSV(lastLog.toCSV()));
   $("recState").textContent = "stopped";
   $("recSave").disabled = !lastLog.rows.length;
+  if (lastLog.meta.bench) {   // replay the way it ran: with the pretend speed, not the GPS speed in the file
+    const d = new GHDetector.CrashDetector(); let k = 0, c = 0;
+    for (const row of lastLog.rows) { const ev = d.push({ t: row[0], ax: row[1], ay: row[2], az: row[3], speed: GHDetector.benchSpeed(d, BENCH_KMH) }); if (ev && ev.type === "candidate") k++; if (ev && ev.type === "crash") c++; }
+    $("recSummary").textContent = `BENCH TEST (not riding, counts towards no km) · ${r.durationMin} min · sensor ${r.sampleHz} Hz · impacts seen ${k} · crash alarms ${c}`;
+  } else
   $("recSummary").textContent = `${r.km} km · ${r.durationMin} min · sensor ${r.sampleHz} Hz · impacts seen ${r.candidates} · crash alarms ${r.crashes} · hard brakes ${r.hardBrakes}`;
 }
 document.querySelectorAll("[data-label]").forEach(b => b.onclick = () => { if (rec) { rec.label(b.dataset.label); log(`label: ${b.dataset.label}`); } });
 $("recSave").onclick = () => {
   if (!lastLog) return;
   const a = document.createElement("a"), stamp = lastLog.meta.started.slice(0, 16).replace(/[:T]/g, "-");
-  a.href = URL.createObjectURL(new Blob([lastLog.toCSV()], { type: "text/csv" })); a.download = `ride-${stamp}-${lastLog.meta.mount}.csv`; a.click();
+  a.href = URL.createObjectURL(new Blob([lastLog.toCSV()], { type: "text/csv" })); a.download = `${lastLog.meta.bench ? "bench" : "ride"}-${stamp}-${lastLog.meta.mount}.csv`; a.click();
 };
 
 // ---------- demo replay ----------
@@ -850,8 +875,9 @@ function renderPocket() {
     : calibState === "waiting" ? ["Put the phone in your pocket or mount…", "wait"]
     : calibState === "running" ? ["Hold still: learning how the phone sits (3 s)", "wait"]
     : detChecking ? ["Checking an impact…", "warn"]
+    : benchRide ? ["Armed by the pretend speed: shake hard, then lay flat and still", "ok"]
     : lastSpeedKmh >= 15 ? ["Watching for crashes", "ok"] : ["Ready · arms above 15 km/h", "ok"];
-  $("pkDet").textContent = txt; $("pkDet").className = "pk-det " + cls;
+  $("pkDet").textContent = benchRide ? `BENCH TEST (pretend ${BENCH_KMH} km/h) · ${txt}` : txt; $("pkDet").className = "pk-det " + (benchRide && cls === "ok" ? "warn" : cls);
   $("pkWake").textContent = { on: "Screen kept on", none: "This browser cannot keep the screen on: set the screen timeout to the longest", refused: "Screen keep-on refused (battery saver?)", lost: "Screen keep-on lost: tap the screen", off: "" }[wakeState] || "";
   $("pkWake").className = wakeState === "on" ? "ok" : "warn";
   $("pkUnit").textContent = unitConnected() ? "Frame unit connected: it keeps watching even if this screen goes off" : "No frame unit";
