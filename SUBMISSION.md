@@ -16,23 +16,26 @@ When a two-wheeler rider crashes on a highway or rural road, the minutes that de
 **Proposed solution**
 RakshaRide turns a rider's phone into a crash detector that alerts the right hospital, even without mobile data:
 - **Crash detection:** a two-stage motion check confirms a crash (impact, then the bike lying still). It ignores potholes, dropped phones and hard braking.
-- **Alerting:** after a 20-second "I'm OK" countdown, it sends the location, blood group and a live-tracking link to the nearest hospital that can treat the patient, which means trauma level 1 or 2 for a critical case. With no data, it sends a 160-character SMS code instead.
+- **Alerting:** after a 20-second "I'm OK" countdown, it sends the location, blood group and a live-tracking link to the nearest hospital that can treat the patient, which means trauma level 1 or 2 for a critical case. With no data, it sends a 160-character SMS code instead. After an alert, "I'm OK" tells the desk the rider says they are OK; it does not cancel the alert.
 - **Ride mode:** a dark pocket screen keeps the phone awake for the ride, ignores stray touches, warns if the phone is loose or falls out, and runs a loud, cancellable countdown. A web page cannot read the sensors with the screen off, so the app says when detection was paused.
 - **SOS screen:** one page with Call 112, Call 108, call my contact, share my location and the nearest trauma hospital. It works offline and opens from the app icon on Android.
-- **Bike unit (optional):** a ₹625 ESP32 unit on the frame sounds a siren and sends the SOS itself if the phone is broken, and keeps watching when the phone's screen is off.
+- **Bike unit (optional):** an ESP32 unit on the frame, ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module. If no phone answers after a crash it sounds a siren and sends the SOS itself, with the last position the phone gave it; only the SMS version can do this with no phone and no Wi-Fi. It keeps watching when the phone's screen is off. It has not yet been run on a real board.
 - **Bystander report:** anyone at the scene can report a crash in three taps from a web link or a QR code, with no app and no name. They get a code to read out to 112, plus their Good Samaritan protection.
 - **Hospital desk:** shows a golden-hour clock and the Accept, Arrived and Close steps.
 - **Hospital confirmation:** each alert goes to the best-placed trauma-capable hospital and two backups, which accept or decline (with a reason) within 90 seconds. The first to accept gets the patient; no answer or all declining moves on to the next hospitals, and if none confirms the rider and family are told to call 108 / 112. This is a demo protocol: a real deployment needs each hospital onboarded with a verified contact channel.
 - **Crash black box:** the SOS carries the last 15 seconds of g-force and speed from the phone, shown to the hospital as a chart with the impact marked.
-- **Data for the state:** every alert, near-miss and pothole is exported in iRAD format for Odisha's IIT Madras road-safety dashboard.
+- **Wearable heart rate (optional):** a Bluetooth heart-rate strap, or a watch that broadcasts heart rate, connects in Chrome on Android; the SOS carries the last 2 minutes, shown to the hospital as the rider's own device reading, not clinically verified, and it never changes the trauma-team suggestion. Tested in software only; the Apple Watch companion is written but has never been built.
+- **Road hazards:** the same motion sensors report potholes, speed breakers and rough road (tested on simulated rides only), and a phone with a depth sensor (LiDAR) can measure a pothole's size, depth and volume (simulated scans only; the iPhone module is not yet built). A hazard goes to the road authority only after 3 independent riders confirm it, and counts as fixed only after 5 clean passes by 3 riders.
+- **Data for the state:** every alert and near-miss is exported in an iRAD-style CSV for Odisha's IIT Madras road-safety dashboard (not yet loaded into it); road hazards export as a GeoJSON and CSV work order.
 - **Hazards in other navigation apps:** confirmed potholes and speed breakers download as GPX for OsmAnd and Organic Maps and KML for Google My Maps; a road authority that joins Waze for Cities can submit the Waze feed; speed breakers go to OpenStreetMap only through a person's review. We found no way for a third party to add hazards to Google Maps itself: that would need a partnership with Google.
 
 **Novelty**
-- **The right hospital:** phone crash detection today (Google Pixel, Apple) calls 112, but it is built for cars, needs a premium phone, and stops at the control room; Indian two-wheeler alerts mostly text family. RakshaRide works on any phone, routes the patient by trauma capability and the cashless-treatment scheme (PM-RAHAT), and pre-alerts that hospital.
-- **No-data alerts:** the alert works with no data, through a compact SMS code the server decodes.
-- **Victims without the app:** bystander reporting needs no app, so victims who never installed it are covered.
-- **Hardware fallback:** a ₹625 open-hardware unit covers the case where the phone is destroyed. Its firmware logic is tested and matches the app's simulator exactly.
-- **State data:** the output plugs into the iRAD and state dashboards, not just a family WhatsApp group.
+We do not claim crash detection as new: crash detectors, including two-wheeler fall detection, already won Smart India Hackathon 2019, the CoERS ADAS hackathon 2023 and IIT Madras Hackcidents 2023. What is new is what happens after detection.
+- **The right hospital, warned ahead:** Apple and Pixel phones call emergency services after a car crash, on premium phones (Pixel in India since October 2023). Indian two-wheeler and helmet alerts text family. None of the products we surveyed picks a hospital that can treat the injury and warns it ahead. RakshaRide routes a critical patient to trauma level 1 or 2 by arrival time, asks that hospital to accept within 90 seconds with two backups, and gives it a handover and the crash black box before arrival.
+- **A retrofit unit when the phone is smashed:** a ₹625 open-hardware unit (about ₹1,100 with the SMS module) for any bike, against a new premium bike or a ₹7,910 smart helmet. Its firmware logic matches the app's simulator exactly in tests; it has not yet run on a board.
+- **Victims without the app:** a passer-by with no app raises the same hospital alert in three taps.
+- **No-data alerts:** a compact SMS code the server decodes (not yet tested on a live gateway).
+- **State data:** the output is in the iRAD style for state dashboards, not just a family WhatsApp group.
 
 **Road safety impact**
 - **Target:** cut the time from crash to hospital alert from tens of minutes (or never, for unwitnessed crashes) to under one minute. Raise the share of serious cases taken straight to a trauma-capable hospital.
@@ -48,13 +51,14 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **Victims reach hospital late:** only about 21% reached hospital within the golden hour in a 2025 hospital study, and most arrive by taxi, auto or police vehicle (BMJ Global Health 2019).
 - **Bystanders hold back:** 74% would not help (SaveLIFE Foundation), and 84% do not know the law protects them.
 - **Policy support:**
-  - the Supreme Court's May 2026 order to merge 108 into ERSS 112 with real-time GPS;
-  - the cashless treatment scheme for crash victims, now run as PM-RAHAT (₹1.5 lakh for 7 days);
+  - the Supreme Court's order of 26 May 2026 to merge 108 and other helplines into 112, with ambulance GPS linked to 112;
+  - PM-RAHAT (launched February 2026): cashless treatment up to ₹1.5 lakh per victim for 7 days at designated hospitals, and 112 gives callers the nearest designated hospital (PIB, 14 Feb 2026);
   - the ₹25,000 Rahveer Good Samaritan award.
-- **Our tests (synthetic data):**
+- **Our tests (simulated data only):**
   - 200 of 200 simulated crashes detected;
-  - 0 of 600 false alarms on potholes, dropped phones and hard braking;
-  - 3.2 s from impact to confirmation.
+  - 0 of 600 false alarms on simulated potholes, dropped phones and hard braking;
+  - 3.2 s from impact to confirmation, in simulation.
+- **Real-world testing (in progress):** real ride logs and crash-unit bench logs are being collected with the protocol in TESTING.md. There are no real-data results yet.
 - Sources are in RESEARCH.md; results are in results/RESULTS.md.
 
 **Feasibility**
@@ -65,9 +69,9 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **Cost:**
   - the server is about ₹500 a month;
   - SMS costs about ₹0.15 per SOS;
-  - the optional bike unit is about ₹625 (₹1,100 with the SMS module).
+  - the optional bike unit is ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module.
 - **Pilot:** 90 days on NH-16 Cuttack–Khordha, with 500 riders recruited through delivery fleets and two-wheeler dealers.
-- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 108 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md). It has not yet been tested on real crashes or with a live SMS gateway, and Ride mode has not yet been checked on a real phone.
+- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 158 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md); those rides are being recorded now. Not yet done: real crashes (never staged), a live SMS gateway, the crash unit on a real board, Ride mode on a real phone, the wearable heart-rate reader with a real strap, the Apple Watch companion and the iPhone depth-sensor module (both written, never built), and importing the navigation feeds on a phone or into Waze. The hospital request protocol runs between the app's own pages; no hospital is onboarded.
 - **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md).
 
 **Team**
