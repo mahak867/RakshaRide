@@ -34,6 +34,8 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: PHONE, deviceScaleFactor: 2, geolocation: { latitude: 20.2961, longitude: 85.8245 }, permissions: ["geolocation"], hasTouch: true });
   ctx.on("page", p => p.on("dialog", d => d.dismiss().catch(() => {})));
+  // The live-demo banner would cover part of each picture: hide it (the pages say "demo" elsewhere too).
+  await ctx.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { const st = document.createElement("style"); st.textContent = "#rr-demo-banner{display:none!important}"; document.head.appendChild(st); }));
 
   // The hospital desk is open first, so it receives the alert live, like a real desk would.
   const desk = await ctx.newPage(); await desk.setViewportSize(DESK); await desk.goto(B + "hospital.html"); await wait(800);
