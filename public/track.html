@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live crash tracking</title><link rel="stylesheet" href="app.css">
-<script src="lib/requests.js"></script></head>
+<script src="lib/triage.js"></script><script src="lib/requests.js"></script></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Live tracking</span><span style="margin-left:auto"></span></header>
 <main class="narrow">
@@ -12,6 +12,7 @@
       <div><div class="mute">Status</div><div class="big" style="font-size:26px" id="status">–</div></div>
       <div><div class="mute">Going to</div><div style="font-size:18px" id="hosp">–</div></div>
     </div>
+    <p id="rahat" hidden style="margin:12px 0 0;font-size:15px;padding:6px 8px"></p>
     <p class="mute" id="wear" hidden style="margin:12px 0 0">The rider's wearable is connected: their heart rate goes to the hospital desk only.</p>
     <div class="row" style="margin-top:12px"><a class="btn" id="maps" target="_blank">Open location in Maps</a><a class="btn red" href="tel:112">Call 112</a></div></div>
     <div class="card" id="reqCard" hidden><h2 data-n="02">Hospitals contacted</h2><div id="reqs"></div></div>
@@ -30,6 +31,11 @@ async function tick() {
   $("status").textContent = (LABEL[i.status] || i.status) + (i.riderOk ? " · rider says OK" : "");
   const rq = i.requests, none = rq && rq.state === "exhausted";
   $("hosp").textContent = none ? "No hospital confirmed yet: call 108 or 112" : `${i.hospitalName} (about ${i.etaMin} min)${rq && rq.state === "asking" ? ", waiting for it to confirm" : ""}`;
+  // PM-RAHAT (lib/triage.js): the free-treatment line only for a designated hospital, otherwise "unverified".
+  const TR = window.GHTriage && window.GHTriage.RAHAT ? window.GHTriage : null, d = i.pmRahatDesignated;
+  $("rahat").hidden = !TR || none || !i.hospitalName;
+  if (TR) { $("rahat").dataset.rahat = d === true ? "designated" : "unverified"; $("rahat").className = d === true ? "low" : "mute";
+    $("rahat").textContent = d === true ? TR.RAHAT.freeLine + "." : (d === false ? "Not PM-RAHAT designated" : TR.RAHAT.unverifiedLine) + ". Treatment must not wait for payment."; }
   $("reqCard").hidden = !rq || !window.RRRequests;
   if (rq && window.RRRequests) $("reqs").innerHTML = RRRequests.panel(rq);
   $("maps").href = `https://maps.google.com/?q=${i.lat},${i.lon}`;

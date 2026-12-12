@@ -41,16 +41,19 @@
   .hrnow .sim{color:var(--red);border:1.5px solid currentColor;padding:1px 6px}
   .hrflags{margin:6px 0 0;padding-left:18px;font:500 13px/1.45 var(--sans);color:var(--ink-2)}
   .act .checks{margin:8px 0 4px;color:var(--ink);font-size:15px}
+  .rahat{display:inline-block;margin-top:4px;font:600 12.5px/1.35 var(--sans);padding:2px 6px;border:1.5px solid currentColor}
+  .rahat.ok{color:var(--green);background:var(--green-2)}.rahat.unv{color:var(--ink-2);border-style:dashed}
+  .rahatbox p{margin:4px 0 0;font:500 13px/1.45 var(--sans);color:var(--ink-2)}
   @media (max-width:760px){.atmist dd{font-size:18px}.atmist dt{font-size:30px}.atmist dl{grid-template-columns:46px 1fr}.extra{font-size:17px}}
 </style>
-<script src="lib/wearable.js"></script><script src="lib/handover.js"></script>
+<script src="lib/triage.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Trauma pre-alert</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html" class="on">Hospital desk</a><a href="map.html">Risk map</a></nav><select id="hosp" ><option value="">All hospitals</option></select></header>
 <main>
   <div id="soundBanner" class="banner warn on" role="button" tabindex="0">Click here to enable alert sounds. The browser keeps sound off until someone clicks on this page.</div>
   <div class="card"><div class="row"><span id="live" class="pill live">connecting…</span>
-  <span class="mute">New crashes appear here before the patient arrives: an ATMIST handover, a suggested trauma-team response with its reasons, blood group, ETA and a golden-hour clock.</span>
+  <span class="mute">New crashes appear here before the patient arrives: an ATMIST handover, a suggested trauma-team response with its reasons, blood group, ETA, a golden-hour clock and the PM-RAHAT 24-hour clock.</span>
   <a class="btn ghost" style="margin-left:auto" href="api/export/irad.csv">Export for iRAD / state dashboard (CSV)</a></div>
   <div class="row desk-controls">
     <div><label for="staff">Staff on desk (recorded with each decision)</label><input id="staff" type="text" maxlength="60" placeholder="Name / role"></div>
@@ -64,15 +67,19 @@
   <div id="hstatus"></div><div id="inbox"></div>
   <p class="mute" id="reqNote" style="margin:8px 0 0">Each new alert is sent to the best-placed hospital and two backups. The first to accept gets the patient; the others are told it is covered. No answer in time, or every hospital declines: the next hospitals on the list are asked. Demo protocol: in a real deployment each desk is onboarded and reached over a verified channel.</p></div>
   <div class="card"><h2 data-n="02">Incoming</h2>
-  <table><thead><tr><th>When</th><th>Severity</th><th>Suggested response</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <table><thead><tr><th>When</th><th>Severity</th><th>Suggested response</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour · PM-RAHAT 24 h</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   <p class="mute" id="empty">No incidents yet. Use "Simulate crash" in the rider app.</p></div>
   <div class="card"><h2 data-n="03">Desk metrics</h2>
   <div class="grid" id="metrics"><p class="mute">Loading…</p></div>
   <p class="mute" style="margin-top:12px">Computed from the incidents stored on this server (or, in the live demo, in this browser), for the hospital picked above. A bystander report linked to an alert already on the desk counts once. Lead time = alert received to arrival. Golden hour = arrival within 60 min of the crash. Under-triage = patients who needed the trauma team but were not suggested (or given) a full activation, as a share of those who needed it. Over-triage = full activations for patients who did not need the team, as a share of those who did not. Outcomes come only from the selector shown when closing an alert. Requests: first acceptance = alert sent to the first hospital until one accepts; answer time = request sent to this desk's accept or decline; "missed deadline" counts requests not answered within the deadline (some were answered later).</p></div>
-  <div class="card"><h2 data-n="04">Cashless Treatment Scheme 2025 — checklist</h2>
-  <ul class="mute"><li>Treatment up to ₹1.5 lakh per victim, for up to 7 days from the crash, at designated hospitals.</li>
-  <li>Non-designated hospitals: provide stabilisation treatment, then transfer.</li>
-  <li>Do not demand a deposit or wait for police formalities before treating (Supreme Court, Pt. Parmanand Katara v. Union of India, 1989; Motor Vehicles Act s.134A).</li></ul></div>
+  <div class="card" id="rahatCard"><h2 data-n="04">PM-RAHAT (cashless treatment of road accident victims) — checklist</h2>
+  <ul class="mute"><li>Treatment up to ₹1.5 lakh per victim, for up to 7 days from the crash, at designated hospitals; hospitals empanelled under AB PM-JAY are deemed designated (MoRTH guidelines S.O. 2489(E), cl. 3.1, 7.4; scheme renamed PM-RAHAT by S.O. 952(E), 19 Feb 2026).</li>
+  <li>A victim whose first hospitalisation starts more than 24 h after the crash is not eligible (cl. 2.4): the "24 h" clock above.</li>
+  <li>Police confirm the case within 24 h of the TMS treatment ID, 48 h in all when the hospital flags it life-threatening; stabilisation continues meanwhile (cl. 6.5–6.8, 9.5).</li>
+  <li>Non-designated hospitals: provide stabilisation treatment, then refer to the nearest designated hospital (cl. 3.3, 7.10).</li>
+  <li>Odisha: empanelled hospitals run a 24×7 help desk for PM-RAHAT patients (State Health Assurance Society directive, 13 Aug 2026, as reported by PTI).</li>
+  <li>Do not demand a deposit or wait for police formalities before treating (Supreme Court, Pt. Parmanand Katara v. Union of India, 1989; Motor Vehicles Act s.134A).</li></ul>
+  <p class="mute">Designation status for each hospital, with sources and what is still unverified: docs/hospitals.md in the project repository.</p></div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -111,8 +118,8 @@ function render(flashId) {
     <td class="actcell">${a ? `<span class="pill ${tier}">${esc(a.label)}</span>${i.team ? `<br><span class="mute">${i.team.status === "activated" ? "Team activated" : "Stood down"} · ${esc(i.team.by)} ${fmt(i.team.at)}</span>` : ""}` : `<span class="mute">not available</span>`}
       <br><button class="ghost" style="margin-top:6px;padding:7px 10px" data-toggle="${i.id}" aria-expanded="${isOpen}">ATMIST ${isOpen ? "▴" : "▾"}</button></td>
     <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span>${hrPill(i)}${i.linkedTo ? `<br><span class="mute">probably the same crash as alert ${esc(i.linkedTo)}</span>` : ""}</td>
-    <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min${dispatchText(i)}<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span></td>
-    <td>${clock(i)}<br><span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span></td><td>${esc(i.status)}${i.riderOk ? `<br><span class="pill low" title="Sent from the rider's tracking link; call back before standing down">rider says OK ${fmt(i.riderOk.at)}</span>` : ""}</td>
+    <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min${dispatchText(i)}<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span><br>${rahatLine(i)}</td>
+    <td>${clock(i)}<br>${clock24(i)}<br><span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span></td><td>${esc(i.status)}${i.riderOk ? `<br><span class="pill low" title="Sent from the rider's tracking link; call back before standing down">rider says OK ${fmt(i.riderOk.at)}</span>` : ""}</td>
     <td>${actions(i)}</td></tr>
     ${isOpen ? `<tr><td colspan="8">${card(i)}</td></tr>` : ""}
     <tr><td></td><td colspan="7" class="mute" style="font-size:12px">${(i.timeline || []).map(e => `${fmt(e.at)} ${esc(e.what)}`).join(" → ")}</td></tr>`;
@@ -155,7 +162,8 @@ function card(i) {
       <dt>T</dt><dd><small>Treatment so far</small>${esc(h.treatment.text)}</dd>
     </dl>
     <div class="extra"><div><small>Blood group</small>${esc(h.blood)}</div><div><small>Known conditions (rider's profile)</small>${esc(h.conditions)}</div>
-      <div><small>ETA · destination</small>${esc(h.eta.text)}${h.eta.hospitalName ? ` · ${esc(h.eta.hospitalName)}` : ""}${h.eta.plan ? ` · ${esc(h.eta.plan)}` : ""}</div></div>
+      <div><small>ETA · destination</small>${esc(h.eta.text)}${h.eta.hospitalName ? ` · ${esc(h.eta.hospitalName)}` : ""}${h.eta.plan ? ` · ${esc(h.eta.plan)}` : ""}</div>
+      <div class="rahatbox"><small>PM-RAHAT</small>${rahatLine(i)}<br>${clock24(i)}${TR ? `<p>${esc(rahatPoliceNote)}</p>` : ""}</div></div>
     ${i.linkedReports && i.linkedReports.length ? `<p class="mute">Bystander report${i.linkedReports.length > 1 ? "s" : ""} linked to this alert: ${i.linkedReports.map(esc).join(", ")} (matched by place and time, so the match may be wrong).</p>` : ""}
     <div class="row" style="margin-top:14px"><button class="red" data-act="activate" data-decision="activate" data-id="${i.id}">Activate trauma team</button>
       <button class="ghost" data-act="activate" data-decision="stand_down" data-id="${i.id}">Stand down</button>
@@ -245,8 +253,30 @@ function drawBlackboxes() {
       c.fillStyle = col("--signal-ink"); c.font = "bold 11px " + (css.getPropertyValue("--mono") || "monospace"); c.fillText(`impact ${b.peakG} g`, Math.min(x + 4, W - 90), P.t + 10); }
   });
 }
+// PM-RAHAT (lib/triage.js RAHAT): the destination's designation, and the scheme's 24-hour clock. The scheme's
+// guidelines (S.O. 2489(E), cl. 2.4) exclude a victim whose first hospitalisation starts more than 24 h after the
+// crash; arrival at this hospital stands in for that first hospitalisation (an earlier one elsewhere is not known).
+const TR = window.GHTriage && window.GHTriage.RAHAT ? window.GHTriage : null;
+let hospById = {};
+const rahatOfInc = i => (i.pmRahat && i.pmRahat.hospitalId === i.hospitalId ? i.pmRahat.designated : TR && hospById[i.hospitalId] ? TR.rahatOf(hospById[i.hospitalId]) : null);
+function rahatLine(i) {
+  if (!TR || !i.hospitalId) return "";
+  const d = rahatOfInc(i);
+  return d === true ? `<span class="rahat ok" data-rahat="designated">${esc(TR.RAHAT.freeLine)}</span>`
+    : `<span class="rahat unv" data-rahat="unverified" title="No official PM-RAHAT designation found for this hospital in our list; treat first, then ask your PM-RAHAT help desk">${esc(d === false ? "Not PM-RAHAT designated" : TR.RAHAT.unverifiedLine)}</span>`;
+}
+const rahatPoliceNote = TR ? `Admission within ${TR.RAHAT.firstAdmissionHours} h of the crash keeps the patient eligible (${TR.RAHAT.cite24h}). Police confirm the case on TMS within ${TR.RAHAT.policeHours} h of the treatment ID, ${TR.RAHAT.lifeThreateningPoliceHours} h in all if the hospital flags it life-threatening; stabilisation continues meanwhile and is paid if police do not answer (${TR.RAHAT.citePolice}).` : "";
+const arrivedOf = i => i.arrivedAt ?? (i.timeline || []).find(e => /^patient arrived/.test(e.what))?.at;
+function clock24(i) {
+  if (!TR) return "";
+  const arr = arrivedOf(i), c = TR.rahatClock(i.t, Date.now(), (i.status === "arrived" || i.status === "closed") && arr ? arr : null);
+  const hm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+  const [cls, text] = c.state === "met" ? ["low", "24 h: arrived in time"] : c.state === "missed" ? ["high", "24 h: arrived after 24 h, covered only if admitted elsewhere first"]
+    : c.state === "over" ? ["high", "24 h passed: a first admission now is not covered"] : [c.leftMin > 360 ? "low" : c.leftMin > 60 ? "medium" : "high", `24 h · ${hm(c.leftMin)} left`];
+  return `<span class="pill ${cls}" data-clock="rahat24" title="PM-RAHAT: first hospitalisation within 24 h of the crash (${esc(TR.RAHAT.cite24h)})">${text}</span>`;
+}
 function clock(i) {
-  const arr = i.arrivedAt ?? (i.timeline || []).find(e => /^patient arrived/.test(e.what))?.at;
+  const arr = arrivedOf(i);
   const end = (i.status === "arrived" || i.status === "closed") && arr ? arr : Date.now();
   const m = Math.floor((end - i.t) / 60000), left = 60 - m;
   const cls = left > 30 ? "low" : left > 10 ? "medium" : "high";
@@ -462,6 +492,7 @@ document.addEventListener("change", e => {
 $("hosp").onchange = () => { store("rrDeskHosp", $("hosp").value); renderStatus(); render(); loadMetrics(); };
 fetch("api/hospitals").then(r => r.json()).then(d => {
   d.hospitals.forEach(h => $("hosp").add(new Option(h.name, h.id)));
+  hospById = Object.fromEntries(d.hospitals.map(h => [h.id, h]));
   statuses = d.statuses || {}; reqRules = d.requestRules || null;
   const saved = load("rrDeskHosp"); if (saved && d.hospitals.some(h => h.id === saved)) $("hosp").value = saved;
   renderStatus(); render(); loadMetrics();

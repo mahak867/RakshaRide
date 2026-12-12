@@ -17,6 +17,7 @@ main.narrow{padding-top:14px}
 .big-btn{width:100%;min-height:62px;font-size:19px;text-transform:none;letter-spacing:0}
 .pair{display:flex;gap:10px}.pair>*{flex:1}
 .stack{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#rahat{font-size:16px;line-height:1.4;margin:10px 0 0;padding:8px 10px;border:2px dashed var(--ink-3)}#rahat.ok{border:2px solid var(--green);background:var(--green-2);color:#121212}
 #back{min-height:52px;text-transform:none;letter-spacing:0;font-size:16px}
 #callRow{margin-bottom:8px}#callRow a{min-height:62px;font-size:19px;text-transform:none;letter-spacing:0}
 /* CPR coach */
@@ -80,7 +81,7 @@ header select{font-size:16px;min-height:44px}
 
   <section class="card"><h2 data-n="03" id="t_script"></h2><ol id="script"></ol></section>
 
-  <section class="card" id="helpCard"><button class="green big-btn" id="helping" type="button"></button><p class="mute" id="helpMsg" role="status"></p></section>
+  <section class="card" id="helpCard"><button class="green big-btn" id="helping" type="button"></button><p class="mute" id="helpMsg" role="status"></p><p id="rahat" lang="en" hidden></p></section>
 
   <section class="card" style="border-color:var(--green)"><h2 data-n="04" id="t_law"></h2><ul id="law"></ul></section>
 
@@ -89,7 +90,7 @@ header select{font-size:16px;min-height:44px}
 
 <nav id="callbar" aria-label="Emergency calls"><a class="btn red" href="tel:112" id="call"><span id="callTxt">Call 112</span><small id="callSub"></small></a><a class="btn" href="tel:108" id="call108">108</a></nav>
 
-<script src="lib/firstaid.js"></script>
+<script src="lib/firstaid.js"></script><script src="lib/triage.js"></script>
 <script>
 const F = RRFirstAid, $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -237,10 +238,24 @@ async function sendHelping(rid) {
   if (!r.ok) throw new Error("http " + r.status);
   return r.json();
 }
-const resultMsg = (r, pre) => (r && r.linked ? { k: "helpLinked", h: r.hospitalName, m: r.etaMin ?? "?", pre } : { k: "helpNotLinked", pre });
+const resultMsg = (r, pre) => (r && r.linked ? { k: "helpLinked", h: r.hospitalName, m: r.etaMin ?? "?", pre, d: r.pmRahatDesignated ?? null } : { k: "helpNotLinked", pre });
+// PM-RAHAT (lib/triage.js RAHAT), English only for now: the free-treatment line only when the rider's hospital is a
+// designated one; otherwise its status is shown as unverified. Before the hospital is known: 112 gives the nearest
+// designated hospital (PIB, 14 Feb 2026).
+const TR = window.GHTriage && window.GHTriage.RAHAT ? window.GHTriage : null;
+function paintRahat() {
+  const el = $("rahat"); el.hidden = !TR; if (!TR) return;
+  const known = helpMsg && helpMsg.k === "helpLinked" && helpMsg.h;
+  el.dataset.rahat = !known ? "unknown" : helpMsg.d === true ? "designated" : "unverified";
+  el.className = helpMsg && helpMsg.d === true && known ? "rahat ok" : "rahat";
+  el.innerHTML = !known ? `Hospital not known yet: 112 can give the nearest PM-RAHAT designated hospital.`
+    : helpMsg.d === true ? `<b>${esc(TR.RAHAT.freeLine)}.</b> ${esc(helpMsg.h)} is marked designated in our hospital list.`
+    : `${esc(helpMsg.h)}: ${esc(helpMsg.d === false ? "not PM-RAHAT designated" : TR.RAHAT.unverifiedLine)}. Treatment must still not wait for money.`;
+}
 function paintHelp() {
   $("helping").textContent = "✋ " + T("helping");
   $("helpMsg").textContent = helpMsg ? (helpMsg.pre ? T(helpMsg.pre) + " " : "") + T(helpMsg.k, { h: helpMsg.h, m: helpMsg.m }) : "";
+  paintRahat();
 }
 $("helping").onclick = async () => {
   if (!id) { helpMsg = { k: "helpNoId" }; return paintHelp(); }
