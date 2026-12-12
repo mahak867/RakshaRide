@@ -49,7 +49,7 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
 **Evidence**
 - **Crashes are deadlier:** severity rose from 21.6 to 36.3 deaths per 100 accidents (2005 to 2024, MoRTH).
 - **Victims reach hospital late:** only about 21% reached hospital within the golden hour in a 2025 hospital study, and most arrive by taxi, auto or police vehicle (BMJ Global Health 2019).
-- **Bystanders hold back:** 74% would not help (SaveLIFE Foundation), and 84% do not know the law protects them.
+- **Bystanders hold back:** 74% were unlikely to help (SaveLIFE Foundation), and 84% did not know the law protects them (2018 survey).
 - **Policy support:**
   - the Supreme Court's order of 26 May 2026 to merge 108 and other helplines into 112, with ambulance GPS linked to 112;
   - PM-RAHAT (launched February 2026): cashless treatment up to ₹1.5 lakh per victim for 7 days at designated hospitals, and 112 gives callers the nearest designated hospital (PIB, 14 Feb 2026);

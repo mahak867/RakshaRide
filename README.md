@@ -34,8 +34,8 @@ The victim is often alone or unconscious. Strangers nearby are afraid to get inv
 - **Crashes are getting deadlier:** severity rose from 21.6 to 36.3 deaths per 100 accidents between 2005 and 2024 (organiser's brief, MoRTH).
 - **Locating the crash is slow:** in a highway drill, a 112 control room took **37 minutes to locate the caller** (ThePrint, "India's missing minutes").
 - **Most victims arrive late:** only about 21% reached hospital within the golden hour in one 2025 hospital study. Most arrive by taxi, auto or police vehicle (BMJ Global Health 2019).
-- **Bystanders hold back:** **74% would not help** (SaveLIFE Foundation), and 84% do not know the law protects them.
-- Sources and more figures are in [`RESEARCH.md`](RESEARCH.md).
+- **Bystanders hold back:** **74% were unlikely to help** (SaveLIFE Foundation), and 84% did not know the law protects them (2018 survey).
+- Sources and more figures are in [`RESEARCH.md`](RESEARCH.md). Its Round 6 table says which numbers we re-checked against their source; the rural share (70.8%), the 18–45 share (66.1%) and the golden-hour study are not yet re-checked.
 
 ## 2. Solution overview
 RakshaRide is a phone web app (no install, it works offline) plus an optional bike unit: ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module. Each part has its own user:
