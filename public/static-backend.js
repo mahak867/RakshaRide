@@ -6,7 +6,8 @@
  *    so the rider app in one tab and the hospital dashboard in another work together as they do with the server
  *  - <img src="api/..."> and <a href="api/..."> (photos, iRAD CSV export) are served from the same store
  * Nothing leaves the device. "Reset demo" in the banner clears it.
- * Loaded by tools/build-static.js after demo-data.js, lib/triage.js, lib/handover.js, lib/requests.js, lib/blackbox.js and lib/core.js.
+ * Loaded by tools/build-static.js after demo-data.js, lib/triage.js, lib/wearable.js, lib/handover.js, lib/requests.js, lib/blackbox.js
+ * and lib/core.js.
  */
 (function () {
   const KEY = "raksharide-demo-db-v1";

@@ -20,7 +20,7 @@ const data = {
 fs.mkdirSync(path.join(OUT, "hardware"), { recursive: true }); fs.copyFileSync(path.join(ROOT, "hardware", "wiring.svg"), path.join(OUT, "hardware", "wiring.svg"));
 fs.writeFileSync(path.join(OUT, "demo-data.js"), "window.RR_DEMO_DATA = " + JSON.stringify(data) + ";\n");
 
-const inject = '<script src="demo-data.js"></script><script src="lib/triage.js"></script><script src="lib/handover.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/core.js"></script><script src="static-backend.js"></script>\n';
+const inject = '<script src="demo-data.js"></script><script src="lib/triage.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/core.js"></script><script src="static-backend.js"></script>\n';
 let pages = 0;
 for (const f of fs.readdirSync(OUT).filter(f => f.endsWith(".html"))) {
   const p = path.join(OUT, f), html = fs.readFileSync(p, "utf8");
