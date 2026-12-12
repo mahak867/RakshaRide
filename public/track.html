@@ -26,7 +26,7 @@ async function tick() {
   if (!r || !r.ok) { $("err").hidden = false; $("body").hidden = true; return; }
   const i = await r.json(); $("body").hidden = false;
   $("since").textContent = Math.floor((Date.now() - i.t) / 60000) + " min";
-  $("status").textContent = LABEL[i.status] || i.status;
+  $("status").textContent = (LABEL[i.status] || i.status) + (i.riderOk ? " · rider says OK" : "");
   const rq = i.requests, none = rq && rq.state === "exhausted";
   $("hosp").textContent = none ? "No hospital confirmed yet: call 108 or 112" : `${i.hospitalName} (about ${i.etaMin} min)${rq && rq.state === "asking" ? ", waiting for it to confirm" : ""}`;
   $("reqCard").hidden = !rq || !window.RRRequests;

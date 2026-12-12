@@ -42,6 +42,7 @@ RakshaRide is a phone web app (no install, it works offline) plus an optional �
 | Who | What they use | What it does |
 |---|---|---|
 | **Rider** | Rider app `/` | Detects a crash with the phone's motion sensors and runs a 20 s "I'm OK" countdown. It then alerts the right hospital. With no data, it sends a 160-character SMS code instead. It also warns before listed blackspots. |
+| **Rider, on the ride** | Ride mode (Start ride) and the SOS screen `/sos.html` | A dark pocket screen that keeps the screen on, learns how the phone sits, warns if it keeps sliding or falls out, and ignores stray touches. If the screen turns off, it says that detection on the phone has stopped and for how long. The SOS screen puts Call 112, Call 108, call my contact, share my location and the nearest trauma hospital on one page, offline. |
 | **Bike** (optional) | ESP32 crash unit, about ₹500 | Reads the *bike's* tilt. If the phone is broken in the crash, it sounds a siren and sends the SOS itself. |
 | **Any bystander** | `/report.html`, or a QR code on the helmet or a signboard | Anyone at the scene can report in 3 taps, with no app and no name. They get a code to read out to 112, plus their legal protection under MV Act s.134A and the ₹25,000 Rahveer award. |
 | **Hospital / 108 desk** | `/hospital.html` | Live pre-alert with location, severity, blood group, a golden-hour clock and a live-tracking link. A **Requests** inbox: accept or decline (with a reason) each request before its 90 s deadline, and set the hospital to accepting or diverting. Steps: Accept → Arrived → Close. |
@@ -71,6 +72,8 @@ Also included: a camera **pothole scan** (`/scan.html`). It gives approximate de
 | Crash unit | `hardware/crash-unit/` | The same two stages on an MPU6050 mounted on the frame, with an ESP32 and BLE to the app. After 15 s with no phone answer it sounds a siren and sends the SOS by SIM800L SMS or Wi-Fi. The logic lives in `crash_logic.h`, which is tested on a laptop and matched exactly by `lib/unit-sim.js`. |
 | Hospital requests | `lib/requests.js` | Each alert is sent to the top-ranked suitable hospital and 2 backups, each with a 90 s deadline (fan-out, deadline and reach are data). The first to accept gets the patient: if it is a backup, the destination and ETA switch to it, and the others are told "covered elsewhere". Declines need a reason (no trauma bay, no surgeon, no ICU bed, no blood of that group, other). No answer in time, or all declined: the next 2 on the ranked list are asked; when the list runs out the rider app and the family page say "no hospital confirmed: call 108 / 112". Hospitals set to *diverting* are skipped. The old one-button Accept counts as the primary accepting. Every request and answer goes into the timeline and the desk metrics (time to first acceptance, declines by reason, escalations). **This is a demo protocol:** desks are not authenticated, and a real deployment needs each hospital onboarded with a verified contact channel. |
 | Crash black box | `lib/blackbox.js` | The rider app keeps the last 15 s of motion at 10 rows a second (peak g in each tenth of a second, GPS speed, tilt from the riding position), freezes it when a crash is confirmed and sends it with the SOS (about 3 KB). The server validates and caps it (150 rows), the desk draws it in the ATMIST card, and it supplies the speed before impact when the detector sent none. Phone sensor data only, not a measurement of the rider's body. |
+| Ride mode | `lib/ridemode.js`, `public/index.html` | Pocket calibration (3 s at rest), a "phone not secured" check (repeated slides to a new orientation while moving), a drop guard (free fall then landing; it prompts "phone dropped?" only when GPS says the phone is still moving and never stops an SOS), a pause tracker for screen-off gaps, and the countdown's siren, vibration and voice cues. Browser limits and the native path: [`docs/native-ride-mode.md`](docs/native-ride-mode.md). |
+| SOS screen | `public/sos.html`, `public/manifest.webmanifest` | One glanceable page, cached offline. On Android, long-press the installed app icon for "SOS screen", "Call 112" and "Start ride". A page cannot dial by itself, so every call is one tap. |
 | Hospital choice | `lib/triage.js` | Distance × 1.35 at 45 km/h. A critical patient goes to trauma level 1 or 2, unless that is more than 30 min further than the nearest hospital, in which case the plan is "stabilise, then transfer". A hospital in the cashless scheme wins a near-tie. |
 | API rules | `lib/core.js` | One module for every endpoint: incidents, SMS inbound, bystander reports, tracking, the risk grid, profiles and the iRAD CSV. Rate limits per device, input cleaning, and retention (photos 30 days, tracks 24 h). If the app, the SMS and the crash unit all report one crash, it keeps one. |
 | Server | `server/server.js` | Node 18 with no dependencies and a JSON store. Serves the app, runs `lib/core.js` and streams alerts to hospitals (SSE). |
@@ -88,7 +91,7 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 32 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, ride logs, and the crash-unit C++/JS match (the last one needs `g++`).
+`npm test` runs 108 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, road bumps, first aid, ride logs, ride mode (on simulated traces), and the crash-unit C++/JS match (the last one needs `g++`).
 ```bash
 node tools/evaluate.js
 ```
@@ -98,6 +101,8 @@ This regenerates `results/RESULTS.md`.
   - In **Demo controls**, *Simulate crash*, *Pothole hit*, *Phone dropped* and *Hard brake* replay sensor traces through the real detector.
   - Tick *force offline* to see the SMS fallback.
   - In **Crash unit**, *Use simulated unit* runs the firmware logic. Tick *phone broken* to watch the unit send the SOS itself.
+- **Start ride** opens the pocket screen. Hold the bottom bar (or two fingers anywhere) to leave it; hold the red area 2 s for a manual SOS with a 10 s countdown.
+- `/sos.html` is the emergency call screen.
 - `/hospital.html` is the hospital pre-alert desk. Open it in a second window.
 - `/report.html` is the bystander report (English and Hindi).
 - `/help.html?id=…` is the helmet QR page (English, Hindi, Odia).
@@ -144,6 +149,7 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 
 **Where it fails, or is not yet shown:**
 - **No real crash data.** Thresholds could be too strict for low-speed slides in rain, or too loose on rough roads. False alarms per 100 km on real rides are not yet measured: the recorder and replay tool are ready ([`TESTING.md`](TESTING.md)), and results will go in `results/RIDES.md`.
+- **Screen off:** a web page gets no motion readings while the screen is off or another app is in front (a browser rule), so the phone cannot detect a crash then. Ride mode keeps the screen on where the browser allows it and reports any gap; the frame unit keeps watching on its own. A native app would close this gap ([`docs/native-ride-mode.md`](docs/native-ride-mode.md)). Ride mode has been tested only on simulated traces and a stubbed page, not yet on a phone.
 - **Night:** crash detection is unaffected, because it uses no camera. The pothole scan needs daylight and fails on water-filled potholes.
 - **Rural:**
   - The SMS path has not been tested with a live gateway.

@@ -55,7 +55,7 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(fc.type === "FeatureCollection" && fc.features.some(f => f.id === hz.id && f.properties.status === "sent"), "GeoJSON work-order layer downloads (" + gj.suggestedFilename() + ")");
   await map.reload(); await map.waitForTimeout(1500);
   ok(/^1 open work order\b/.test(await map.locator("#hzNote").innerText()), "risk map shows the hazard layer: " + (await map.locator("#hzNote").innerText()).slice(0, 60));
-  for (const p of ["scan.html", "report.html", "help.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
+  for (const p of ["scan.html", "report.html", "help.html", "sos.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
   const help = await ctx.newPage(); await help.goto(B + "help.html?id=x#rr1&b=O%2B&l=hi"); await help.waitForTimeout(500);
   ok((await help.locator("#stepTitle").innerText()).trim().length > 0 && (await help.locator("#lang").inputValue()) === "hi", "bystander page opens in the QR's language");
   ok((await help.locator("#sms112").getAttribute("href") || "").startsWith("sms:112"), "one-tap SMS to 112 is ready");

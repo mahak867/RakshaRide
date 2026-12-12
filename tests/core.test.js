@@ -457,3 +457,18 @@ test("desk: incidents stored before the handover existed still work (suggestion 
   core.handle("POST", "/api/incidents/old00001/ack", {}, { by: "ED" });
   assert.equal(db.incidents[0].activation.tier, "full"); assert.equal(db.incidents[0].handover.format, "ATMIST");
 });
+
+test("core: rider 'I'm OK' after an alert is recorded once, never closes the alert, and dies with the link", () => {
+  const clock = { t: 1.8e12 }, { core, events } = make(clock);
+  const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, severity: "serious" }).json.incident;
+  assert.equal(core.handle("POST", "/api/track/not-a-real-token/ok").status, 404);
+  const r = core.handle("POST", `/api/track/${inc.token}/ok`, {}, {});
+  assert.equal(r.status, 200); assert.equal(r.json.status, "alerted", "the alert stays open for the desk");
+  assert.ok(inc.riderOk && inc.riderOk.at === clock.t); assert.ok(events.includes("update"));
+  const lines = inc.timeline.length; clock.t += 5000;
+  core.handle("POST", `/api/track/${inc.token}/ok`, {}, {});
+  assert.equal(inc.timeline.length, lines, "a second tap adds nothing"); assert.equal(inc.riderOk.at, clock.t - 5000);
+  assert.ok(core.handle("GET", `/api/track/${inc.token}`).json.riderOk, "the tracking page sees it");
+  clock.t += 7 * 3600e3;
+  assert.equal(core.handle("POST", `/api/track/${inc.token}/ok`).status, 404, "expired with the tracking link");
+});

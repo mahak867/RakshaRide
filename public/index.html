@@ -3,7 +3,7 @@
 <title>RakshaRide · Rider</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1115"></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="sos.html" class="sosnav" title="Emergency call screen: 112, 108, your contact, nearest trauma hospital">SOS</a><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
 <main>
   <section style="display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:4px 0 18px">
     <div><div class="eyebrow">Two-wheeler · Odisha pilot</div><h1>Ride. If you fall,<br>help finds you.</h1>
@@ -20,11 +20,14 @@
       <div class="stat"><div class="k">Road risk here</div><div id="risk" class="big" style="font-size:30px;padding-top:12px">–</div></div>
       <div class="stat"><div class="k">Status</div><div id="status" style="font:700 20px var(--sans);padding-top:16px">Not riding</div></div>
     </div>
+    <div id="rideHint" class="banner warn">Tap <b>Start ride</b> to begin: the browser needs one tap before it can use the motion sensor and keep the screen on.</div>
     <div class="row" style="margin-top:14px">
       <button id="startBtn">Start ride</button>
+      <button id="pocketBtn" class="ghost" hidden>Pocket screen</button>
       <button id="stopBtn" class="ghost" disabled>Stop</button>
     </div>
     <p class="mute">Keep the phone in a pocket or a mount. Crash detection arms only above 15 km/h, so parking, walking and dropped phones never trigger it. It also warns you before high-risk stretches.</p>
+    <p class="mute"><b>Ride mode.</b> Start ride switches to a dark pocket screen that keeps the screen on and ignores stray touches (hold to exit). <b>Keep that screen on:</b> a web page gets no motion readings once the screen is off or you switch apps, so crash detection on the phone stops until you come back, and the app tells you for how long. The frame unit, if connected, keeps watching on its own.</p>
     <div class="row">
       <label class="row" style="margin:0"><input type="checkbox" id="bumpReport" style="width:auto"> report potholes, speed breakers and rough road felt on the ride</label>
       <label class="row" style="margin:0"><input type="checkbox" id="bumpVoice" style="width:auto"> voice warning before confirmed road hazards</label>
@@ -76,6 +79,13 @@
     </div>
   </div>
 
+  <div class="card" id="okCard" hidden>
+    <h2 data-n="OK">Glad you're OK</h2>
+    <p id="okText" class="mute"></p>
+    <div class="row"><a class="btn green" id="okSms">Text my contact I'm OK</a><a class="btn ghost" id="okWa">WhatsApp</a><button class="ghost" id="okShare" hidden>Share…</button><button class="ghost" id="okClose">Dismiss</button></div>
+    <p class="mute" style="margin-top:8px">Nothing is sent until you press send in your messaging app.</p>
+  </div>
+
   <div class="card" id="result" hidden>
     <h2 data-n="04">Help is on the way</h2>
     <div id="resultBody"></div>
@@ -114,14 +124,29 @@
   </div>
 </main>
 
-<div id="overlay"><div style="font-size:22px">Crash detected</div><div class="count" id="count">20</div>
-<div>Then SOS goes to 112, the nearest trauma hospital and your emergency contact.</div>
+<div id="overlay"><div style="font-size:22px" id="ovTitle">Crash detected</div><div class="count" id="count">20</div>
+<div id="ovText">Then the alert goes to the nearest trauma hospital's desk with your location, and you get one-tap Call 112 and a message to your emergency contact.</div>
+<div id="ovNote" hidden></div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script>
+<!-- Ride mode pocket screen: near-black for OLED, big type, stray touches ignored (every control needs a hold). -->
+<div id="pocket" hidden aria-live="polite">
+  <div class="pk-top"><span id="pkDet" class="pk-det">Starting…</span><span id="pkClock" class="pk-clock">0:00</span></div>
+  <div class="pk-speed"><span id="pkSpeed">0</span><small>km/h</small></div>
+  <div id="pkMsg" class="pk-msg"></div>
+  <div id="pkDrop" class="pk-drop" hidden><b>Phone dropped?</b> It fell, but you are still moving. Check it is secure when you stop. <button id="pkDropOk" class="ghost">It's fine</button></div>
+  <div class="pk-chips"><span id="pkWake"></span><span id="pkUnit"></span><span id="pkSecure"></span></div>
+  <div class="pk-keep">Keep this screen on. If it turns off or you switch apps, crash detection on the phone stops (a browser limit).</div>
+  <div class="pk-hold pk-sos" id="pkSos"><span>Hold 2 s for SOS</span><i></i></div>
+  <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
+</div>
+
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const telOf = n => String(n || "").replace(/[^\d+]/g, "");
 const COUNTDOWN = 20;
 let activeToken = null;
 let det = new GHDetector.CrashDetector(), pos = null, watchId = null, lastSpeedKmh = 0, lastAdviceAt = 0, spokenFor = null;
@@ -156,27 +181,67 @@ $("saveProfile").onclick = async () => {
 // ---------- detector events ----------
 function onEvent(e) {
   if (!e) return;
-  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; impactCheck(true); }
-  if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; impactCheck(false); }
+  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); }
+  if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; detChecking = false; impactCheck(false); }
   if (e.type === "hard_brake") { log(`hard brake ${e.decelG} g — logged as near-miss`); reportNearMiss(); }
-  if (e.type === "crash") { impactCheck("crash"); log(`CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  if (e.type === "crash") { detChecking = false; impactCheck("crash"); log(`CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
 }
 
 // ---------- countdown + SOS ----------
-let timer = null, pending = null;
-function startCountdown(e) {
-  pending = e; bbox.freeze(); let n = COUNTDOWN; $("count").textContent = n; $("overlay").classList.add("on");
-  if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
-  speak("Crash detected. Say OK or tap the screen to cancel.");
-  timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); }, 1000);
+// The countdown is loud on purpose: a siren (WebAudio), a vibration pattern (Android; iOS has no Vibration API) and a
+// spoken prompt, so a conscious rider notices and cancels. The cue for each second comes from lib/ridemode.js.
+let timer = null, pending = null, actx = null;
+function unlockAudio() { try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {} }
+function tone(kind) {   // about 0.9 s of sound
+  if (!actx || kind === "none") return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime;
+    o.type = "square"; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.0001, t0);
+    if (kind === "siren") { o.frequency.setValueAtTime(880, t0); o.frequency.setValueAtTime(660, t0 + 0.45); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.02); g.gain.setValueAtTime(0.5, t0 + 0.85); }
+    else { o.frequency.setValueAtTime(1046, t0); for (let k = 0; k < 3; k++) { g.gain.setValueAtTime(0.55, t0 + k * 0.3); g.gain.setValueAtTime(0.0001, t0 + k * 0.3 + 0.16); } }
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9); o.start(t0); o.stop(t0 + 0.92);
+  } catch {}
 }
-$("okBtn").onclick = () => { unitWrite("X"); clearInterval(timer); bbox.unfreeze(); $("overlay").classList.remove("on"); log("cancelled by rider"); pending = null; };
+function cue(left, total, manual) {
+  const c = RRRideMode.countdownCue(left, total);
+  if (c.speak) speak(manual ? `Sending SOS in ${left} seconds. Tap I'm OK to cancel.` : left === total ? "Crash detected. Tap I'm OK to cancel." : `Sending SOS in ${left} seconds. Tap I'm OK to cancel.`);
+  tone(c.tone);
+  if (c.vibrate && navigator.vibrate) navigator.vibrate(c.vibrate);
+}
+function startCountdown(e, seconds = COUNTDOWN) {
+  if (pending) return;
+  pending = e; bbox.freeze(); let n = seconds; const manual = e.source === "manual";
+  unlockAudio(); $("count").textContent = n; $("overlay").classList.add("on");
+  $("ovTitle").textContent = manual ? "SOS" : "Crash detected";
+  // Drop guard (lib/ridemode.js): a free fall just before the impact. A rider thrown off falls too, so this never stops
+  // the SOS; it only tells someone whose phone fell on its own why it went off.
+  const fall = !manual && dropGuard ? dropGuard.fallBefore(performance.now()) : null;
+  $("ovNote").hidden = !fall;
+  if (fall) $("ovNote").textContent = `Your phone fell freely for ${(fall.fallMs / 1000).toFixed(1)} s just before the impact. If only the phone fell and you are fine, tap I'm OK.`;
+  cue(n, seconds, manual);
+  timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); else cue(n, seconds, manual); }, 1000);
+}
+function stopAlarm() { clearInterval(timer); if (navigator.vibrate) navigator.vibrate(0); try { speechSynthesis.cancel(); } catch {} }
+$("okBtn").onclick = () => {
+  unitWrite("X"); stopAlarm(); $("overlay").classList.remove("on"); log("cancelled by rider");
+  bbox.unfreeze();
+  const e = pending; pending = null;
+  if (e && e.source !== "manual") { exitPocket(); showOkCard("cancelled"); }   // a fall the rider walked away from: offer to tell family
+};
 $("nowBtn").onclick = () => sendSos();
 
 async function sendSos() {
-  clearInterval(timer); $("overlay").classList.remove("on");
+  stopAlarm(); $("overlay").classList.remove("on");
   const e = pending; pending = null; if (!e) return;
-  const p = { lat: pos.lat, lon: pos.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot() };
+  exitPocket();
+  const at = pos || lastFixStored();
+  if (!at) {   // no GPS fix at all yet: the alert cannot say where, so lead with the phone call
+    $("result").hidden = false; $("status").textContent = "No location yet";
+    $("resultBody").innerHTML = `<p><b>No GPS location yet, so no alert could be sent.</b> Call now and say where you are.</p>
+      <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
+    $("result").scrollIntoView({ behavior: "smooth" }); speak("No location yet. Call 112."); bbox.unfreeze(); return;
+  }
+  const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot() };
   bbox.unfreeze();
   const offline = $("offline").checked || !navigator.onLine;
   let res = null;
@@ -204,6 +269,9 @@ function showResult(r, p, smsHref) {
   const trackUrl = i.token ? new URL(`track.html?t=${i.token}`, location.href).href : null;
   const shareText = `I crashed. Live location and hospital: ${trackUrl || `https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`}`;
   window.operatorScript = `Road crash. Two-wheeler rider${profile.name ? ", " + profile.name : ""}. Location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}. Blood group ${profile.blood || "unknown"}. Being taken to ${i.hospitalName || "nearest hospital"}.`;
+  // The SOS screen (sos.html) shows "help is coming" from this, for as long as the tracking link lives (6 h).
+  try { localStorage.rrActiveSos = JSON.stringify({ token: i.token || null, hospitalName: i.hospitalName || null, etaMin: i.etaMin ?? null, via: i.via || "app", t: Date.now(), lat: p.lat, lon: p.lon, smsHref: smsHref || null }); } catch {}
+  $("okCard").hidden = true;
   $("result").hidden = false; $("status").textContent = "SOS sent";
   $("resultBody").innerHTML = `
     <p id="resDest"><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min. <span class="mute">${i.reason || ""}</span></p>
@@ -213,7 +281,9 @@ function showResult(r, p, smsHref) {
     ${trackUrl ? `<a class="btn" target="_blank" href="${trackUrl}">Live tracking link</a><a class="btn ghost" href="https://wa.me/${(profile.contact || "").replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}">Share on WhatsApp</a>` : ""}
     ${smsHref ? `<a class="btn" href="${smsHref}">Send SOS SMS</a>` : ""}
     ${profile.id ? `<a class="btn ghost" href="${qrHref()}" target="_blank">Bystander page</a>` : ""}</div>
+    <div class="row" style="margin-top:10px"><button class="green" id="imOk">I'm OK — tell the hospital</button><span class="mute" id="imOkNote">${i.token ? "Adds \"rider says OK\" to the alert. The desk still calls back before standing down." : "Sent by SMS: no data link to the hospital desk from here. Use the buttons to tell your family."}</span></div>
     <h3 style="margin:16px 0 4px">Hospitals contacted</h3><div id="reqPanel"></div>`;
+  $("imOk").onclick = () => riderOk(i);
   showRequests(RRRequests.publicView(i), i.via === "sms");
   $("result").scrollIntoView({ behavior: "smooth" });
   speak("Help has been alerted.");
@@ -271,14 +341,22 @@ function onMotion(ev) {
   if (rec && e) rec.event("det:" + e.type);
   onEvent(e);
   if (bump) for (const b of bump.push({ t, ax: a.x, ay: a.y, az: a.z, speed: bumpSpeed })) onBump(b, { source: "phone" });
+  rideMotion({ t, ax: a.x, ay: a.y, az: a.z, speed: lastGpsSpeed });
 }
 $("startBtn").onclick = async () => {
-  if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) { try { await DeviceMotionEvent.requestPermission(); } catch {} }
+  if (riding) return;
+  // Everything that needs the rider's tap is asked here, first: motion permission (iOS), audio for the alarm,
+  // the screen wake lock and (once) notifications for the "screen turned off" warning.
+  if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) {
+    try { if (await DeviceMotionEvent.requestPermission() !== "granted") log("motion sensor not allowed: crash detection on the phone cannot run"); } catch {}
+  }
+  unlockAudio();
   window.addEventListener("devicemotion", onMotion);
   startBumps();
   watchId = navigator.geolocation?.watchPosition(g => {
     const prev = pos;
     pos = { lat: g.coords.latitude, lon: g.coords.longitude };
+    storeFix(pos);
     bumpFix(prev, g.coords);
     lastGpsSpeed = g.coords.speed; if (rec) rec.gps(pos.lat, pos.lon, g.coords.speed); lastSpeedKmh = (g.coords.speed || 0) * 3.6;
     $("speed").textContent = Math.round(lastSpeedKmh); checkRisk();
@@ -286,12 +364,14 @@ $("startBtn").onclick = async () => {
   }, err => log("GPS: " + err.message), { enableHighAccuracy: true });
   $("status").textContent = "Riding"; $("startBtn").disabled = true; $("stopBtn").disabled = false;
   if ($("recOn").checked) startRecording();
+  startRideMode();
 };
 $("stopBtn").onclick = () => {
   window.removeEventListener("devicemotion", onMotion); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null;
   stopBumps();
   $("status").textContent = "Not riding"; $("startBtn").disabled = false; $("stopBtn").disabled = true;
   if (rec) stopRecording();
+  stopRideMode();
 };
 
 // ---------- field test: ride recorder (lib/ride-log.js) ----------
@@ -549,6 +629,182 @@ document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => {
 });
 $("unitPress").onclick = () => { sim && sim.pressButton(); };
 $("phoneBroken").onchange = e => log(e.target.checked ? "phone now ignores the unit (as if broken in the crash)" : "phone answering the unit again");
+
+// ---------- Ride mode: pocket screen, wake lock, calibration, drop guard, paused-detection warning (lib/ridemode.js) ----------
+// What a web page can and cannot do here (sources in docs/native-ride-mode.md): motion events reach a page only
+// while it is visible, so with the screen off or another app in front the phone does not watch for crashes. The
+// pocket screen keeps the screen on with a Screen Wake Lock where the browser allows it, and says so when it cannot.
+const RM = RRRideMode;
+let riding = false, rideStartedAt = 0, detChecking = false, lastMotionAt = 0, wakeLock = null, wakeState = "off", pkTick = null;
+let calib = null, calibFrom = 0, calibTries = 0, calibState = "", secure = null, dropGuard = null, pause = new RM.PauseTracker(), pocketOn = false, securedWarned = false;
+const CAL_DELAY_MS = 5000;   // time to put the phone away after tapping Start
+const storeFix = (() => { let last = 0; return p => { if (Date.now() - last > 10000) { last = Date.now(); try { localStorage.rrLastFix = JSON.stringify({ lat: +p.lat.toFixed(6), lon: +p.lon.toFixed(6), at: Date.now() }); } catch {} } }; })();
+function lastFixStored() { try { const f = JSON.parse(localStorage.rrLastFix || "null"); return f && Date.now() - f.at < 30 * 60000 ? f : null; } catch { return null; } }
+
+function startRideMode() {
+  riding = true; rideStartedAt = Date.now(); lastMotionAt = 0; detChecking = false; securedWarned = false;
+  calib = new RM.Calibrator(); calibFrom = performance.now() + CAL_DELAY_MS; calibTries = 0; calibState = "waiting";
+  secure = new RM.SecureMonitor(); dropGuard = new RM.DropGuard(); pause = new RM.PauseTracker();
+  $("rideHint").classList.remove("on"); $("pocketBtn").hidden = false;
+  requestWake();
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+  enterPocket();
+  clearInterval(pkTick); pkTick = setInterval(renderPocket, 1000);
+  log("ride mode on: pocket screen, screen kept on where the browser allows it");
+}
+function stopRideMode() {
+  if (!riding) return;
+  riding = false; clearInterval(pkTick); exitPocket(); $("pocketBtn").hidden = true;
+  if (wakeLock) wakeLock.release().catch(() => {}); wakeLock = null; wakeState = "off";
+  const paused = pause.totalMs(Date.now()), mins = Math.round((Date.now() - rideStartedAt) / 60000);
+  log(`ride ended after ${mins} min` + (pause.gaps.length ? `; detection on the phone was off ${pause.gaps.length} time(s), ${RM.fmtDuration(paused)} in all (screen off or app in the background)` : "; detection stayed on the whole ride"));
+  clearPausedNotice();
+}
+
+// One motion sample during a ride: calibration first, then the securedness check and the drop guard.
+function rideMotion(s) {
+  if (!riding) return;
+  lastMotionAt = Date.now();
+  if (calib && calibState !== "done") {
+    if (s.t < calibFrom) calibState = "waiting";
+    else {
+      calibState = "running";
+      const r = calib.push(s);
+      if (r && r.ok) { secure.setReference(r.gravity); calibState = "done"; pkMessage("Calibrated: the phone's resting position is learned."); log(`ride mode: calibrated (gravity ${r.g} g, steadiness ${r.std})`); }
+      else if (r) {
+        calibTries++;
+        if (calibTries >= 3) { calibState = "done"; pkMessage("Calibration skipped: the 'phone not secured' check will learn the phone's position as you ride."); log("ride mode: calibration skipped, " + r.reason); }
+        else { pkMessage(`Calibration: ${r.reason}. Trying again…`); calib.reset(); calibFrom = s.t + 1500; }
+      }
+    }
+  } else if (secure) {
+    const e = secure.push(s);
+    if (e && e.type === "unsecured") {
+      securedWarned = true; log(`phone not secured: it slid to a new position ${e.shifts} times in 2 minutes while moving`);
+      pkMessage("Phone not secured: it keeps sliding. Use a zipped pocket or tighten the mount when you stop.");
+      if (navigator.vibrate) navigator.vibrate([150, 80, 150]); speak("Your phone is moving around. Secure it when you stop.");
+    }
+  }
+  const d = dropGuard && dropGuard.push(s);
+  if (d && d.verdict === "moving") {   // the crash detector rejects this case; the rider just gets told
+    log(`phone dropped? It fell ${d.heightM} m (${d.fallMs} ms) but is still moving at bike speed`);
+    $("pkDrop").hidden = false; if (navigator.vibrate) navigator.vibrate([100, 60, 100]); speak("Phone dropped? Check it when you stop.");
+  } else if (d) log(`phone fell ${d.heightM} m (${d.verdict === "parked" ? "while parked" : "and stopped; the crash detector decides"})`);
+}
+$("pkDropOk").onclick = () => { $("pkDrop").hidden = true; };
+
+// ---- pocket screen ----
+let pkMsgTimer = null;
+function pkMessage(t, ms = 12000) { $("pkMsg").textContent = t; clearTimeout(pkMsgTimer); if (ms) pkMsgTimer = setTimeout(() => { $("pkMsg").textContent = ""; }, ms); }
+function enterPocket() { if (!riding) return; pocketOn = true; $("pocket").hidden = false; document.body.classList.add("pocket-on"); renderPocket(); }
+function exitPocket() { pocketOn = false; $("pocket").hidden = true; document.body.classList.remove("pocket-on"); }
+$("pocketBtn").onclick = () => enterPocket();
+const unitConnected = () => !!(unitRx || sim) && Date.now() - lastBeat < 15000;
+function renderPocket() {
+  if (!riding) return;
+  const secs = Math.floor((Date.now() - rideStartedAt) / 1000), h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60;
+  $("pkClock").textContent = (h ? `${h}:${String(m).padStart(2, "0")}` : m) + ":" + String(secs % 60).padStart(2, "0");
+  $("pkSpeed").textContent = Math.round(lastSpeedKmh);
+  const noSensor = Date.now() - (lastMotionAt || rideStartedAt) > 3000;
+  const [txt, cls] = noSensor ? ["No motion sensor readings: crash detection is not running", "bad"]
+    : calibState === "waiting" ? ["Put the phone in your pocket or mount…", "wait"]
+    : calibState === "running" ? ["Hold still: learning how the phone sits (3 s)", "wait"]
+    : detChecking ? ["Checking an impact…", "warn"]
+    : lastSpeedKmh >= 15 ? ["Watching for crashes", "ok"] : ["Ready · arms above 15 km/h", "ok"];
+  $("pkDet").textContent = txt; $("pkDet").className = "pk-det " + cls;
+  $("pkWake").textContent = { on: "Screen kept on", none: "This browser cannot keep the screen on: set the screen timeout to the longest", refused: "Screen keep-on refused (battery saver?)", lost: "Screen keep-on lost: tap the screen", off: "" }[wakeState] || "";
+  $("pkWake").className = wakeState === "on" ? "ok" : "warn";
+  $("pkUnit").textContent = unitConnected() ? "Frame unit connected: it keeps watching even if this screen goes off" : "No frame unit";
+  $("pkUnit").className = unitConnected() ? "ok" : "";
+  $("pkSecure").textContent = securedWarned ? "Phone not secured" : calibState === "done" && secure && secure.ref ? "Phone position learned" : "";
+  $("pkSecure").className = securedWarned ? "warn" : "ok";
+}
+
+// ---- Screen Wake Lock: released by the browser whenever the page is hidden, so it is asked for again on return ----
+async function requestWake() {
+  if (!riding || document.hidden) return;
+  if (!("wakeLock" in navigator)) { wakeState = "none"; return; }
+  if (wakeLock) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen"); wakeState = "on";
+    wakeLock.addEventListener("release", () => { wakeLock = null; wakeState = riding && !document.hidden ? "lost" : "off"; renderPocket(); });
+  } catch (e) { wakeState = "refused"; log("screen wake lock refused: " + e.message); }
+  renderPocket();
+}
+document.addEventListener("pointerdown", () => { if (riding && !wakeLock && wakeState !== "none") requestWake(); }, { passive: true });
+
+// ---- page hidden: detection stops; warn (notification, app badge) and report the gap on return ----
+async function notifyPaused() {
+  try { navigator.setAppBadge && navigator.setAppBadge().catch(() => {}); } catch {}
+  if (!("Notification" in window) || Notification.permission !== "granted" || !navigator.serviceWorker) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification("RakshaRide: crash detection paused", { tag: "rr-paused", renotify: false, requireInteraction: true,
+      body: unitConnected() ? "The screen is off, so this phone has stopped watching. Your frame unit is still watching. Open RakshaRide to resume." : "The screen is off, so this phone has stopped watching for crashes. Open RakshaRide to resume.", icon: "icon.svg" });
+  } catch {}
+}
+async function clearPausedNotice() {
+  try { navigator.clearAppBadge && navigator.clearAppBadge().catch(() => {}); } catch {}
+  try { const reg = await navigator.serviceWorker?.getRegistration(); (await reg?.getNotifications({ tag: "rr-paused" }) || []).forEach(n => n.close()); } catch {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (!riding) return;
+  if (document.hidden) { pause.hidden(Date.now()); log("page hidden: crash detection on the phone paused"); notifyPaused(); return; }
+  const gap = pause.visible(Date.now());
+  clearPausedNotice(); requestWake(); renderPocket();
+  if (gap && gap.ms >= 2000) {
+    const hm = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const msg = `Crash detection on the phone was off for ${RM.fmtDuration(gap.ms)} (${hm(gap.from)}–${hm(gap.to)}) while the screen was off or another app was open.` + (unitConnected() ? " The frame unit kept watching." : "");
+    log(msg); pkMessage(msg, 30000);
+  }
+});
+
+// ---- hold gestures: nothing on the pocket screen reacts to a tap, so a pocket or a glove cannot press it ----
+function holdButton(el, ms, done) {
+  let t0 = 0, raf = 0, x0 = 0, y0 = 0;
+  const stop = () => { cancelAnimationFrame(raf); t0 = 0; el.style.setProperty("--p", 0); el.classList.remove("holding"); };
+  const frame = () => { if (!t0) return; const p = Math.min(1, (performance.now() - t0) / ms); el.style.setProperty("--p", p); if (p >= 1) { stop(); done(); } else raf = requestAnimationFrame(frame); };
+  el.addEventListener("pointerdown", e => { e.preventDefault(); t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; el.classList.add("holding"); try { el.setPointerCapture(e.pointerId); } catch {} raf = requestAnimationFrame(frame); });
+  el.addEventListener("pointermove", e => { if (t0 && Math.hypot(e.clientX - x0, e.clientY - y0) > 40) stop(); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(k => el.addEventListener(k, stop));
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+holdButton($("pkExit"), 1500, () => { exitPocket(); log("pocket screen closed (ride and detection continue)"); });
+holdButton($("pkSos"), 2000, () => { log("SOS held on the pocket screen"); startCountdown({ type: "crash", source: "manual", severity: "serious", score: 1 }, 10); });
+// Two fingers held anywhere on the pocket screen for 1.5 s also leaves it.
+(() => {
+  let tm = null; const pk = $("pocket");
+  pk.addEventListener("touchstart", e => { if (e.touches.length >= 2 && !tm) tm = setTimeout(() => { tm = null; exitPocket(); }, 1500); }, { passive: true });
+  ["touchend", "touchcancel"].forEach(k => pk.addEventListener(k, e => { if (e.touches.length < 2) { clearTimeout(tm); tm = null; } }, { passive: true }));
+  pk.addEventListener("contextmenu", e => e.preventDefault());
+})();
+
+// ---- after a cancelled countdown, or after an alert when the rider is fine: tell family / the hospital ----
+function showOkCard(kind, extra = {}) {
+  const at = pos || lastFixStored();
+  const text = RM.riderOkMessage({ name: profile.name, kind, lat: at?.lat, lon: at?.lon, ...extra });
+  const to = telOf(profile.contact);
+  $("okText").textContent = text;
+  $("okSms").href = `sms:${to}?body=${encodeURIComponent(text)}`;
+  $("okWa").href = `https://wa.me/${to.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+  $("okSms").textContent = to ? "Text my contact I'm OK" : "Text family I'm OK";
+  $("okShare").hidden = !navigator.share; $("okShare").onclick = () => navigator.share({ text }).catch(() => {});
+  $("okCard").hidden = false; $("okCard").scrollIntoView({ behavior: "smooth" });
+}
+$("okClose").onclick = () => { $("okCard").hidden = true; };
+async function riderOk(i) {
+  let told = false;
+  if (i.token && navigator.onLine && !$("offline").checked) {
+    try { const r = await fetch(`api/track/${encodeURIComponent(i.token)}/ok`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); told = r.ok; } catch {}
+  }
+  $("imOkNote").textContent = told ? "The hospital desk now shows \"rider says OK\". They may still call you to check." : i.token ? "Could not reach the hospital desk (no data?). Call 112 or the hospital if they are on their way." : "Sent by SMS: tell your family with the buttons below.";
+  log(told ? "rider said OK: hospital desk updated" : "rider said OK: hospital desk not reached");
+  try { const a = JSON.parse(localStorage.rrActiveSos || "null"); if (a) { a.riderOk = told ? Date.now() : a.riderOk || null; localStorage.rrActiveSos = JSON.stringify(a); } } catch {}
+  showOkCard("sent", { hospitalName: i.hospitalName, hospitalTold: told });
+}
+
+// Opened from the "Start ride" app shortcut (manifest.webmanifest): the browser still needs one tap to start.
+if (new URLSearchParams(location.search).get("ride") === "1") { $("rideHint").classList.add("on"); $("startBtn").classList.add("pulse"); $("startBtn").scrollIntoView({ block: "center" }); }
 
 fetch("api/hospitals").then(r => r.json()).then(d => { window.HOSPITALS = d.hospitals; localStorage.ghcHospitals = JSON.stringify(d.hospitals); })
   .catch(() => { window.HOSPITALS = JSON.parse(localStorage.ghcHospitals || "[]"); });

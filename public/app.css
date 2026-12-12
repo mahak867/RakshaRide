@@ -106,3 +106,31 @@ header select{font-size:13px;padding:7px 9px;max-width:220px}
 /* crash unit buzzer indicator */
 .unit-led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#d8d2c4;border:2px solid var(--ink,#121212);vertical-align:middle}
 .unit-led.on{background:var(--signal,#ff4f00);box-shadow:0 0 0 4px rgba(255,79,0,.25)}
+
+/* ---------- ride mode pocket screen (index.html): near-black for OLED, large type, every control needs a hold ---------- */
+#pocket{position:fixed;inset:0;z-index:8;background:#000;color:#8f8a80;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+  font-family:var(--sans);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+#pocket[hidden]{display:none!important}
+body.pocket-on{overflow:hidden}
+.pk-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pk-det{font:700 15px/1.3 var(--sans)}
+.pk-det.ok{color:#3f9b6e}.pk-det.wait{color:#b0a89a}.pk-det.warn{color:#c9a227}.pk-det.bad{color:#d0443c}
+.pk-clock{font:600 22px var(--mono);color:#6d685f}
+.pk-speed{font:700 min(34vw,170px)/1 var(--mono);letter-spacing:-.05em;color:#a8a296;text-align:center;margin-top:4vh}
+.pk-speed small{display:block;font:600 13px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#5b574f;margin-top:6px}
+.pk-msg{min-height:2.6em;font:600 15px/1.35 var(--sans);color:#c9a227;text-align:center}
+.pk-drop{border:1px solid #c9a227;color:#c9a227;padding:10px 12px;font-size:15px}
+.pk-drop button{margin-left:8px;padding:8px 12px;color:#c9a227;border-color:#c9a227;box-shadow:none}
+.pk-chips{display:flex;flex-direction:column;gap:4px;font:500 12.5px/1.35 var(--mono);color:#6d685f}
+.pk-chips .ok{color:#3f7f5e}.pk-chips .warn{color:#b08a1f}
+.pk-keep{font:500 12.5px/1.4 var(--sans);color:#6d685f;border-top:1px solid #222;padding-top:8px}
+.pk-hold{position:relative;overflow:hidden;border:2px solid #333;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 17px var(--sans);color:#8f8a80;cursor:pointer;touch-action:none;--p:0}
+.pk-hold i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p) * 100%);background:rgba(255,255,255,.12);pointer-events:none}
+.pk-hold span{position:relative;pointer-events:none}
+.pk-sos{flex:1;min-height:120px;border-color:#5a1a16;color:#d0443c;font-size:22px;margin-top:auto}
+.pk-sos i{background:rgba(208,68,60,.35)}
+.pk-exit{min-height:64px;font-size:14px;font-weight:600}
+.pk-hold.holding{border-color:#777}
+header nav a.sosnav{background:var(--signal);color:#fff;font-weight:800}
+.pulse{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,79,0,.35)}}
+#ovNote{max-width:560px;background:rgba(0,0,0,.25);padding:10px 14px;font-weight:600}
