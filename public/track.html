@@ -12,6 +12,7 @@
       <div><div class="mute">Status</div><div class="big" style="font-size:26px" id="status">–</div></div>
       <div><div class="mute">Going to</div><div style="font-size:18px" id="hosp">–</div></div>
     </div>
+    <p class="mute" id="wear" hidden style="margin:12px 0 0">The rider's wearable is connected: their heart rate goes to the hospital desk only.</p>
     <div class="row" style="margin-top:12px"><a class="btn" id="maps" target="_blank">Open location in Maps</a><a class="btn red" href="tel:112">Call 112</a></div></div>
     <div class="card" id="reqCard" hidden><h2 data-n="02">Hospitals contacted</h2><div id="reqs"></div></div>
     <div class="card"><h2 data-n="03">Timeline</h2><ol id="tl" class="mute"></ol></div>
@@ -32,6 +33,7 @@ async function tick() {
   $("reqCard").hidden = !rq || !window.RRRequests;
   if (rq && window.RRRequests) $("reqs").innerHTML = RRRequests.panel(rq);
   $("maps").href = `https://maps.google.com/?q=${i.lat},${i.lon}`;
+  $("wear").hidden = !i.wearable;   // never the readings themselves (privacy): see docs/wearables.md
   $("tl").innerHTML = i.timeline.map(e => `<li>${new Date(e.at).toLocaleTimeString()} — ${esc(e.what)}</li>`).join("");
 }
 tick(); setInterval(tick, 5000);

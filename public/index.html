@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RakshaRide · Rider</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f1115"></head>
+<meta name="theme-color" content="#0f1115">
+<style>canvas.wear-chart{display:block;width:100%;height:90px;margin-top:10px;border:1px solid var(--hair);background:var(--paper)}.wear-live .stat .big{font-variant-numeric:tabular-nums}</style></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="sos.html" class="sosnav" title="Emergency call screen: 112, 108, your contact, nearest trauma hospital">SOS</a><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a></nav></header>
 <main>
@@ -79,6 +80,35 @@
     </div>
   </div>
 
+  <div class="card" id="wearCard">
+    <h2 data-n="HR">Wearable heart rate</h2>
+    <p class="mute">Optional. A chest strap, arm band or watch that sends its heart rate over standard Bluetooth connects to this page. If an SOS goes out, the hospital desk gets your heart rate from the last 2 minutes, then live readings with your location while the alert is open. These are readings from your own consumer device, shown to staff as not clinically verified. Your family's tracking link only shows that a wearable is connected, never the numbers.</p>
+    <div class="row">
+      <button id="wearBtn" class="ghost">Connect heart-rate band (Bluetooth)</button>
+      <button id="wearSimBtn" class="ghost">Use simulated wearable</button>
+      <button id="wearOff" class="ghost" hidden>Disconnect</button>
+    </div>
+    <div class="grid wear-live" id="wearLive" hidden style="margin-top:12px">
+      <div class="stat"><div class="k">Heart rate</div><div class="big"><span id="wearBpm">–</span><small> BPM</small></div></div>
+      <div class="stat"><div class="k">Device</div><div id="wearDev" style="font:700 17px var(--sans);padding-top:14px">–</div></div>
+      <div class="stat"><div class="k">Sensor contact</div><div id="wearContact" style="font:700 17px var(--sans);padding-top:14px">–</div></div>
+    </div>
+    <canvas id="wearChart" class="wear-chart" hidden role="img" aria-label="Heart rate over the last 2 minutes"></canvas>
+    <div class="row" style="margin-top:8px"><span id="wearState" class="mute">no wearable</span></div>
+    <div class="row" id="wearSimControls" hidden style="margin-top:8px">
+      <span class="mute">SIMULATED band follows the demo: resting, riding after Start ride or a replay, a spike at an impact.</span>
+      <label class="row" style="margin:0"><input type="checkbox" id="wearStrapOff" style="width:auto"> strap comes off</label>
+    </div>
+    <details style="margin-top:10px"><summary class="mute">Which devices and phones work</summary>
+      <ul class="mute" style="margin:6px 0 0">
+        <li><b>Works here:</b> Chrome or Edge on Android, Windows, macOS, Linux or ChromeOS (Web Bluetooth), with a device that offers the standard Bluetooth Heart Rate Service: most chest straps, and watches or bands that have a "broadcast heart rate" setting. Turn that setting on before you connect.</li>
+        <li><b>Does not work here:</b> Safari and every browser on iPhone and iPad (no Web Bluetooth), and Firefox.</li>
+        <li><b>Apple Watch:</b> it does not offer the standard Bluetooth heart-rate service to other devices, so this page cannot read it. It needs the RakshaRide watch app (HealthKit), which is written but not yet built or tested.</li>
+        <li><b>Wear OS, Fitbit, Galaxy Watch, Mi Band without broadcast:</b> need a native app (Health Services on the watch); not built yet.</li>
+        <li>Keep the screen on, as for crash detection: a web page loses Bluetooth notifications when it is closed.</li>
+      </ul></details>
+  </div>
+
   <div class="card" id="okCard" hidden>
     <h2 data-n="OK">Glad you're OK</h2>
     <p id="okText" class="mute"></p>
@@ -135,13 +165,13 @@
   <div class="pk-speed"><span id="pkSpeed">0</span><small>km/h</small></div>
   <div id="pkMsg" class="pk-msg"></div>
   <div id="pkDrop" class="pk-drop" hidden><b>Phone dropped?</b> It fell, but you are still moving. Check it is secure when you stop. <button id="pkDropOk" class="ghost">It's fine</button></div>
-  <div class="pk-chips"><span id="pkWake"></span><span id="pkUnit"></span><span id="pkSecure"></span></div>
+  <div class="pk-chips"><span id="pkWake"></span><span id="pkUnit"></span><span id="pkWear"></span><span id="pkSecure"></span></div>
   <div class="pk-keep">Keep this screen on. If it turns off or you switch apps, crash detection on the phone stops (a browser limit).</div>
   <div class="pk-hold pk-sos" id="pkSos"><span>Hold 2 s for SOS</span><i></i></div>
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -181,10 +211,10 @@ $("saveProfile").onclick = async () => {
 // ---------- detector events ----------
 function onEvent(e) {
   if (!e) return;
-  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); }
+  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); wearImpact(); }
   if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; detChecking = false; impactCheck(false); }
   if (e.type === "hard_brake") { log(`hard brake ${e.decelG} g — logged as near-miss`); reportNearMiss(); }
-  if (e.type === "crash") { detChecking = false; impactCheck("crash"); log(`CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  if (e.type === "crash") { detChecking = false; impactCheck("crash"); wearImpact(true); log(`CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
 }
 
 // ---------- countdown + SOS ----------
@@ -241,7 +271,7 @@ async function sendSos() {
       <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
     $("result").scrollIntoView({ behavior: "smooth" }); speak("No location yet. Call 112."); bbox.unfreeze(); return;
   }
-  const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot() };
+  const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot(), vitals: wearSnapshot() || undefined };
   bbox.unfreeze();
   const offline = $("offline").checked || !navigator.onLine;
   let res = null;
@@ -288,6 +318,7 @@ function showResult(r, p, smsHref) {
   $("result").scrollIntoView({ behavior: "smooth" });
   speak("Help has been alerted.");
   if (i.token) pollRequests(i.token);
+  if (i.token) wearTrackStart(i.token);
 }
 // "Hospitals contacted": who was asked, who answered, the confirmed destination (lib/requests.js on the server).
 let reqPoll = null, reqSaid = null;
@@ -360,7 +391,7 @@ $("startBtn").onclick = async () => {
     bumpFix(prev, g.coords);
     lastGpsSpeed = g.coords.speed; if (rec) rec.gps(pos.lat, pos.lon, g.coords.speed); lastSpeedKmh = (g.coords.speed || 0) * 3.6;
     $("speed").textContent = Math.round(lastSpeedKmh); checkRisk();
-    if (activeToken) fetch(`api/track/${activeToken}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {});
+    if (activeToken) postTrack(activeToken);
   }, err => log("GPS: " + err.message), { enableHighAccuracy: true });
   $("status").textContent = "Riding"; $("startBtn").disabled = true; $("stopBtn").disabled = false;
   if ($("recOn").checked) startRecording();
@@ -403,7 +434,7 @@ $("recSave").onclick = () => {
 document.querySelectorAll("[data-trace]").forEach(b => b.onclick = () => {
   const [lat, lon] = $("demoLoc").value.split(",").map(Number); pos = { lat, lon };
   const kind = b.dataset.trace, tr = GHDetector.syntheticTrace(kind, { speedKmh: 55 });
-  det = new GHDetector.CrashDetector(); log(`replaying "${kind}" trace (${tr.length} samples)`);
+  det = new GHDetector.CrashDetector(); log(`replaying "${kind}" trace (${tr.length} samples)`); wearPhase("ride");
   lastSpeedKmh = 55; $("speed").textContent = 55; lastAdviceAt = 0; checkRisk();
   let i = 0; const step = () => { for (let k = 0; k < 10 && i < tr.length; k++, i++) { bbox.push(tr[i].t, tr[i].ax, tr[i].ay, tr[i].az, tr[i].speed); onEvent(det.push(tr[i])); $("speed").textContent = Math.round((tr[i].speed || 0) * 3.6); }
     if (i < tr.length) setTimeout(step, 200 / 5); };   // ~2.5x real time
@@ -565,7 +596,7 @@ function unitBumpPos() {   // simulated unit demo: a short straight track throug
 function onUnitMessage(msg) {
   const [k, ...f] = msg.split(",");
   if (k === "H") { lastBeat = Date.now(); unitState(sim ? "simulated unit connected ✓" : "unit connected ✓"); return; }
-  if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); }
+  if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); wearImpact(); }
   if (k === "X") { log(`crash unit: ${f[0].replace(/_/g, " ")}`); impactCheck(false); }
   if (k === "F") log(`crash unit: no phone answered — siren on, unit sends the SOS itself from ${f[0]}, ${f[1]}`);
   if (k === "P") {   // road bump felt by the unit on the frame (hardware/crash-unit/bump_logic.h)
@@ -574,7 +605,7 @@ function onUnitMessage(msg) {
   }
   if (k === "C") {
     const peakG = f[0] / 10, tiltDeg = +f[1], speedBeforeKmh = +f[2];
-    log(`CRASH confirmed by crash unit: ${peakG} g, tilt ${tiltDeg}°, ${speedBeforeKmh} km/h`); impactCheck("crash");
+    log(`CRASH confirmed by crash unit: ${peakG} g, tilt ${tiltDeg}°, ${speedBeforeKmh} km/h`); impactCheck("crash"); wearImpact(true);
     unitWrite("A");
     if (!pending) startCountdown({ type: "crash", source: "device", peakG, tiltDeg, speedBeforeKmh, score: 0.9, severity: peakG >= 8 || speedBeforeKmh >= 60 ? "critical" : "serious" });
   }
@@ -630,6 +661,115 @@ document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => {
 $("unitPress").onclick = () => { sim && sim.pressButton(); };
 $("phoneBroken").onchange = e => log(e.target.checked ? "phone now ignores the unit (as if broken in the crash)" : "phone answering the unit again");
 
+// ---------- wearable heart rate (lib/wearable.js): a Bluetooth heart-rate band, or a SIMULATED one ----------
+// Standard GATT Heart Rate Service (0x180D), Heart Rate Measurement notifications (0x2A37). The last 2 minutes go with
+// the SOS as `vitals`; while the alert is open the latest reading goes to the tracking route with the location.
+const wear = { mode: null, vit: new RRWearable.Vitals(), dev: null, name: null, sim: null, simTimer: null, tries: 0, trackTimer: null, lastPost: 0, token: null };
+function wearShow(state) {
+  const l = wear.vit.latest(), fresh = l && Date.now() - l.t < 10000;
+  $("wearLive").hidden = !wear.mode; $("wearChart").hidden = !wear.mode; $("wearOff").hidden = !wear.mode;
+  $("wearSimControls").hidden = wear.mode !== "sim";
+  $("wearBtn").disabled = wear.mode === "sim"; $("wearSimBtn").disabled = wear.mode === "ble";
+  $("wearBpm").textContent = fresh ? l.bpm : "–";
+  $("wearDev").textContent = wear.mode === "sim" ? "SIMULATED band (demo data)" : wear.name || "–";
+  $("wearContact").textContent = wear.vit.contact === true ? "on skin" : wear.vit.contact === false ? "NO CONTACT" : wear.mode ? "not reported" : "–";
+  if (state) $("wearState").textContent = state;
+  else if (wear.mode) $("wearState").textContent = fresh ? `${wear.mode === "sim" ? "simulated wearable" : "connected"} ✓ · last 60 s: ${(() => { const st = wear.vit.stats(); return st.n ? `${st.min}–${st.max} bpm` : "no readings"; })()}` : `no reading for ${l ? Math.round((Date.now() - l.t) / 1000) : "?"} s (strap off or out of range?)`;
+  wearDraw();
+}
+function wearDraw() {
+  const cv = $("wearChart"); if (cv.hidden) return;
+  const css = getComputedStyle(document.body), col = k => css.getPropertyValue(k).trim() || "#000";
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, Hh = cv.clientHeight || 90, now = Date.now();
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+  const pts = wear.vit.samples.filter(s => s[0] >= now - 120e3), P = { l: 34, r: 8, t: 8, b: 16 }, pw = W - P.l - P.r, ph = Hh - P.t - P.b;
+  const lo = Math.min(50, ...pts.map(p => p[1])) - 5, hi = Math.max(130, ...pts.map(p => p[1])) + 5;
+  const X = t => P.l + (t - (now - 120e3)) / 120e3 * pw, Y = b => P.t + (1 - (b - lo) / (hi - lo)) * ph;
+  c.font = "10px " + (css.getPropertyValue("--mono") || "monospace"); c.fillStyle = col("--ink-3"); c.strokeStyle = col("--hair"); c.lineWidth = 1;
+  for (const b of [60, 100]) { c.beginPath(); c.moveTo(P.l, Y(b)); c.lineTo(P.l + pw, Y(b)); c.stroke(); c.fillText(b, 4, Y(b) + 3); }
+  c.fillText("-2 min", P.l, Hh - 3); c.fillText("now", P.l + pw - 20, Hh - 3);
+  if (wear.vit.impactAt && wear.vit.impactAt > now - 120e3) { const x = X(wear.vit.impactAt); c.strokeStyle = col("--signal"); c.beginPath(); c.moveTo(x, P.t); c.lineTo(x, P.t + ph); c.stroke(); c.fillText("impact", Math.min(x + 3, W - 40), P.t + 9); }
+  c.beginPath(); c.strokeStyle = col("--red"); c.lineWidth = 2; let prev = null;
+  for (const [t, b] of pts) { (prev && t - prev < 5000) ? c.lineTo(X(t), Y(b)) : c.moveTo(X(t), Y(b)); prev = t; }
+  c.stroke();
+}
+function wearReading(r) { wear.vit.push(r); wearShow(); }
+function wearSnapshot() { return wear.mode || wear.vit.lastPacketAt ? wear.vit.snapshot({ source: wear.mode === "sim" ? "simulated" : "ble-hr", device: wear.mode === "sim" ? "Simulated band" : wear.name }) : null; }
+// an impact the crash detector or the unit saw: marks "before / after impact" in the readings (a confirmed crash only
+// counts when no impact was marked in the 30 s before it)
+function wearImpact(confirmed) {
+  const t = Date.now();
+  if (confirmed && wear.vit.impactAt && t - wear.vit.impactAt < 30000) return;
+  wear.vit.markImpact(t); if (wear.sim) wear.sim.setPhase("impact");
+}
+function wearPhase(ph) { if (wear.sim && !(ph === "ride" && wear.sim.phase !== "rest")) wear.sim.setPhase(ph); }
+$("wearBtn").onclick = async () => {
+  if (!navigator.bluetooth) { wearShow("This browser has no Web Bluetooth: use Chrome or Edge on Android or a computer. On iPhone, no browser can do this."); log("wearable: Web Bluetooth not available in this browser"); return; }
+  try {
+    wear.dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }] });
+    wear.name = wear.dev.name || "Heart-rate band"; wear.tries = 0; wear.vit.reset();
+    wear.dev.addEventListener("gattserverdisconnected", wearLost);
+    await wearConnect();
+  } catch (e) { wearShow("Not connected: " + e.message); }
+};
+async function wearConnect() {
+  const gatt = await wear.dev.gatt.connect(), svc = await gatt.getPrimaryService("heart_rate"), ch = await svc.getCharacteristic("heart_rate_measurement");
+  ch.addEventListener("characteristicvaluechanged", ev => { const r = RRWearable.parseHeartRate(ev.target.value); if (r) wearReading(r); });
+  await ch.startNotifications();
+  wear.mode = "ble"; wear.tries = 0; wearShow(); log(`wearable connected: ${wear.name}`);
+}
+// The band dropped (out of range, strap off, battery): try again a few times without asking the rider to pick it again.
+async function wearLost() {
+  if (wear.mode !== "ble" || !wear.dev) return;
+  wearShow(`${wear.name} disconnected: reconnecting…`); log(`wearable disconnected: ${wear.name}`);
+  while (wear.mode === "ble" && wear.dev && !wear.dev.gatt.connected && wear.tries < 6) {
+    wear.tries++;
+    await new Promise(r => setTimeout(r, Math.min(30000, 1000 * 2 ** wear.tries)));
+    if (wear.mode !== "ble" || !wear.dev) return;
+    try { await wearConnect(); log("wearable reconnected"); return; } catch { wearShow(`${wear.name}: reconnect attempt ${wear.tries} failed`); }
+  }
+  if (wear.mode === "ble" && wear.dev && !wear.dev.gatt.connected) wearShow(`${wear.name} lost. Readings from before still go with an SOS for 2 minutes. Tap Connect to try again.`);
+}
+$("wearSimBtn").onclick = () => {
+  if (wear.mode === "sim") return $("wearOff").click();
+  wear.sim = new RRWearable.SimulatedBand({ seed: Date.now() % 1e6 }); wear.mode = "sim"; wear.name = "Simulated band"; wear.vit.reset();
+  if (riding) wear.sim.setPhase("ride");
+  $("wearStrapOff").checked = false;
+  // fill the last minute so the chart and the snapshot have something from the start
+  const t0 = Date.now(); for (let k = 60; k >= 1; k--) wear.vit.push(wear.sim.next(1), t0 - k * 1000);
+  clearInterval(wear.simTimer); wear.simTimer = setInterval(() => wearReading(wear.sim.next(1)), 1000);
+  wearShow(); log("[simulated] wearable connected: heart-rate readings are SIMULATED demo data");
+};
+$("wearStrapOff").onchange = e => { if (wear.sim) { wear.sim.strapOff(e.target.checked); log(e.target.checked ? "[simulated] strap off: the band sends 'no contact'" : "[simulated] strap back on"); } };
+$("wearOff").onclick = () => {
+  const m = wear.mode; wear.mode = null; clearInterval(wear.simTimer); wear.sim = null; wear.vit.reset();   // switched off by the rider: nothing goes with an SOS
+  if (wear.dev) { try { wear.dev.removeEventListener("gattserverdisconnected", wearLost); wear.dev.gatt.disconnect(); } catch {} wear.dev = null; }
+  wearShow("no wearable"); if (m) log("wearable disconnected by the rider");
+};
+// Location (+ the latest heart rate if fresh) to the tracking route. Called by the GPS watch on every fix during a real
+// ride, and every 5 s by the timer below while an alert is open, so a still phone still sends heart rate.
+function postTrack(token) {
+  const at = pos || lastFixStored(); if (!at || !token) return;
+  const body = { lat: at.lat, lon: at.lon }, l = wear.vit.latest();
+  if (wear.mode && l && Date.now() - l.t < 5000) Object.assign(body, { hr: l.bpm, t: l.t, contact: wear.vit.contact ?? undefined, source: wear.mode === "sim" ? "simulated" : "ble-hr", device: wear.name || undefined });
+  wear.lastPost = Date.now();
+  fetch(`api/track/${encodeURIComponent(token)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then(r => { if (r.status === 404) wearTrackStop(); }).catch(() => {});
+}
+function wearTrackStart(token) {
+  wearTrackStop(); wear.token = token;
+  const until = Date.now() + 6 * 3600e3;   // the tracking link's own lifetime
+  wear.trackTimer = setInterval(() => {
+    if (Date.now() > until || activeToken !== token) return wearTrackStop();
+    if (!wear.mode || Date.now() - wear.lastPost < 4500 || $("offline").checked || !navigator.onLine) return;
+    postTrack(token);
+  }, 5000);
+}
+function wearTrackStop() { clearInterval(wear.trackTimer); wear.trackTimer = null; }
+setInterval(() => { if (wear.mode) wearShow(); }, 2000);
+wearShow();
+
 // ---------- Ride mode: pocket screen, wake lock, calibration, drop guard, paused-detection warning (lib/ridemode.js) ----------
 // What a web page can and cannot do here (sources in docs/native-ride-mode.md): motion events reach a page only
 // while it is visible, so with the screen off or another app in front the phone does not watch for crashes. The
@@ -648,13 +788,13 @@ function startRideMode() {
   $("rideHint").classList.remove("on"); $("pocketBtn").hidden = false;
   requestWake();
   if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
-  enterPocket();
+  enterPocket(); wearPhase("ride");
   clearInterval(pkTick); pkTick = setInterval(renderPocket, 1000);
   log("ride mode on: pocket screen, screen kept on where the browser allows it");
 }
 function stopRideMode() {
   if (!riding) return;
-  riding = false; clearInterval(pkTick); exitPocket(); $("pocketBtn").hidden = true;
+  riding = false; clearInterval(pkTick); exitPocket(); $("pocketBtn").hidden = true; wearPhase("rest");
   if (wakeLock) wakeLock.release().catch(() => {}); wakeLock = null; wakeState = "off";
   const paused = pause.totalMs(Date.now()), mins = Math.round((Date.now() - rideStartedAt) / 60000);
   log(`ride ended after ${mins} min` + (pause.gaps.length ? `; detection on the phone was off ${pause.gaps.length} time(s), ${RM.fmtDuration(paused)} in all (screen off or app in the background)` : "; detection stayed on the whole ride"));
@@ -716,6 +856,9 @@ function renderPocket() {
   $("pkWake").className = wakeState === "on" ? "ok" : "warn";
   $("pkUnit").textContent = unitConnected() ? "Frame unit connected: it keeps watching even if this screen goes off" : "No frame unit";
   $("pkUnit").className = unitConnected() ? "ok" : "";
+  const wl = wear.vit.latest(), wFresh = wl && Date.now() - wl.t < 10000;
+  $("pkWear").textContent = wear.mode ? (wFresh ? `Heart-rate ${wear.mode === "sim" ? "band (SIMULATED)" : "band"}: ${wl.bpm} bpm` : "Heart-rate band: no reading") : "";
+  $("pkWear").className = wear.mode ? (wFresh ? "ok" : "warn") : "";
   $("pkSecure").textContent = securedWarned ? "Phone not secured" : calibState === "done" && secure && secure.ref ? "Phone position learned" : "";
   $("pkSecure").className = securedWarned ? "warn" : "ok";
 }
