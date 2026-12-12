@@ -12,6 +12,21 @@ These are the rules built into the code, and where each one lives.
 - **Hospitals see why.** Each alert carries the peak g, tilt and speed before the crash, and how it arrived (app, SMS,
   crash unit, bystander), so staff can judge it.
 
+## Ride mode and the SOS screen (public/index.html, public/sos.html, lib/ridemode.js)
+- **Honest about the screen.** A web page gets no motion readings while the screen is off or another app is open, so
+  the phone does not watch for crashes then. The pocket screen says so, a notification says so when allowed, and the
+  app reports each gap when the rider comes back. It never claims to watch in the background.
+- **No pocket SOS.** Nothing on the pocket screen reacts to a tap: leaving it needs a 1.5 s hold (or two fingers), and a
+  manual SOS needs a 2 s hold and still runs a 10 s countdown that can be cancelled.
+- **A fall is never a reason to stay silent.** The drop guard only adds a "phone dropped?" prompt when GPS shows the
+  phone still moving at bike speed (the crash detector rejects that case anyway), and a note on the countdown when the
+  phone fell just before an impact. A rider thrown off falls too, so it never cancels or delays an SOS.
+- **"I'm OK" informs, it does not cancel.** After an alert, the rider's "I'm OK" adds "rider says OK" to the desk and
+  the tracking page; the alert stays open until the desk stands down. Anyone holding the tracking link can send it,
+  so the desk should call back. Messages to family open in the rider's messaging app; nothing is sent without their tap.
+- **Stays on the phone.** The last GPS fix (kept 30 minutes for the SOS screen) and the active alert (6 hours, the life
+  of the tracking link) are stored in the phone's own browser storage and are not uploaded.
+
 ## Abuse protection (lib/core.js)
 - **Rate limits per device** on every write: 6 crash alerts and 6 bystander reports per 10 minutes, and similar limits
   for hazards, profiles, near-misses and tracking. Over the limit the API answers 429 with "if this is a real emergency

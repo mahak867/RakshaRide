@@ -17,7 +17,9 @@ When a two-wheeler rider crashes on a highway or rural road, the minutes that de
 RakshaRide turns a rider's phone into a crash detector that alerts the right hospital, even without mobile data:
 - **Crash detection:** a two-stage motion check confirms a crash (impact, then the bike lying still). It ignores potholes, dropped phones and hard braking.
 - **Alerting:** after a 20-second "I'm OK" countdown, it sends the location, blood group and a live-tracking link to the nearest hospital that can treat the patient, which means trauma level 1 or 2 for a critical case. With no data, it sends a 160-character SMS code instead.
-- **Bike unit (optional):** a ₹625 ESP32 unit on the frame sounds a siren and sends the SOS itself if the phone is broken.
+- **Ride mode:** a dark pocket screen keeps the phone awake for the ride, ignores stray touches, warns if the phone is loose or falls out, and runs a loud, cancellable countdown. A web page cannot read the sensors with the screen off, so the app says when detection was paused.
+- **SOS screen:** one page with Call 112, Call 108, call my contact, share my location and the nearest trauma hospital. It works offline and opens from the app icon on Android.
+- **Bike unit (optional):** a ₹625 ESP32 unit on the frame sounds a siren and sends the SOS itself if the phone is broken, and keeps watching when the phone's screen is off.
 - **Bystander report:** anyone at the scene can report a crash in three taps from a web link or a QR code, with no app and no name. They get a code to read out to 112, plus their Good Samaritan protection.
 - **Hospital desk:** shows a golden-hour clock and the Accept, Arrived and Close steps.
 - **Data for the state:** every alert, near-miss and pothole is exported in iRAD format for Odisha's IIT Madras road-safety dashboard.
@@ -62,7 +64,7 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
   - SMS costs about ₹0.15 per SOS;
   - the optional bike unit is about ₹625 (₹1,100 with the SMS module).
 - **Pilot:** 90 days on NH-16 Cuttack–Khordha, with 500 riders recruited through delivery fleets and two-wheeler dealers.
-- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 32 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md). It has not yet been tested on real crashes or with a live SMS gateway.
+- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 108 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md). It has not yet been tested on real crashes or with a live SMS gateway, and Ride mode has not yet been checked on a real phone.
 - **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md).
 
 **Team**
