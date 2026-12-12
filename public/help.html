@@ -1,50 +1,286 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Help this rider</title><link rel="stylesheet" href="app.css"></head>
-<body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Bystander help</span><span style="margin-left:auto"></span><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option><option value="or">ଓଡ଼ିଆ</option></select></header>
-<main class="narrow">
-  <div class="card"><a class="btn red" href="tel:112" style="font-size:22px;width:100%;padding:22px" id="call">Call 108</a></div>
-  <div class="card" id="helpCard"><button class="green" id="helping" style="width:100%;font-size:18px">✋ I'm helping — tell the hospital (no name needed)</button><p class="mute" id="helpMsg"></p></div>
-  <div class="card" id="patient" hidden><h2 data-n="01" id="t_patient"></h2><div id="pbody"></div></div>
-  <div class="card"><h2 data-n="02" id="t_steps"></h2><ol id="steps"></ol></div>
-  <div class="card" style="border-color:var(--green)"><h2 data-n="03" id="t_law"></h2><ul id="law"></ul>
-  <p><b>Rahveer award:</b> MoRTH gives ₹25,000 to a Good Samaritan who takes a victim to hospital within the golden hour (Rahveer scheme guidelines, 2025).</p>
-  <p class="mute">Motor Vehicles Act 1988, s.134A (added 2019); MoRTH Good Samaritan guidelines (2015), upheld by the Supreme Court in 2016.</p></div>
-  <p class="mute" id="odNote"></p>
-</main>
-<script>
-const T = {
-  en: { call: "Call 112", patient: "Rider's medical details", steps: "What to do now", law: "You are protected by law",
-    s: ["Make the place safe: switch on hazard lights, stop traffic, keep people back.", "Do NOT remove the helmet unless the rider is not breathing.", "Do not move the rider unless there is fire or other danger. Support the head and neck if you must.", "Check breathing. If not breathing and you are trained, start chest compressions.", "Press firmly on any heavy bleeding with a clean cloth.", "Keep the rider warm and talk to them until the ambulance arrives."],
-    l: ["You will not face any civil or criminal case for helping.", "You do not have to give your name or phone number to police or the hospital.", "The hospital cannot ask you for money or make you wait.", "You can leave after taking the victim to hospital. Being a witness is your choice."],
-    blood: "Blood group", cond: "Conditions" },
-  hi: { call: "112 पर कॉल करें", patient: "सवार की चिकित्सा जानकारी", steps: "अभी क्या करें", law: "क़ानून आपकी रक्षा करता है",
-    s: ["जगह सुरक्षित करें: हैज़र्ड लाइट जलाएँ, ट्रैफ़िक रोकें, भीड़ हटाएँ।", "हेलमेट न उतारें, जब तक सवार साँस न ले रहा हो।", "आग या ख़तरा न हो तो सवार को न हिलाएँ। हिलाना पड़े तो सिर और गर्दन को सहारा दें।", "साँस जाँचें। साँस न चल रही हो और आप प्रशिक्षित हों तो छाती दबाना शुरू करें।", "तेज़ ख़ून बहने पर साफ़ कपड़े से ज़ोर से दबाएँ।", "एम्बुलेंस आने तक सवार को गर्म रखें और बात करते रहें।"],
-    l: ["मदद करने पर आप पर कोई दीवानी या आपराधिक मामला नहीं चलेगा।", "पुलिस या अस्पताल को अपना नाम या फ़ोन नंबर देना ज़रूरी नहीं है।", "अस्पताल आपसे पैसे नहीं माँग सकता, न ही आपको रोक सकता है।", "घायल को अस्पताल पहुँचाकर आप जा सकते हैं। गवाह बनना आपकी मर्ज़ी है।"],
-    blood: "ब्लड ग्रुप", cond: "बीमारियाँ" },
-  or: { call: "112 କୁ ଫୋନ କରନ୍ତୁ", patient: "ଆରୋହୀଙ୍କ ଚିକିତ୍ସା ବିବରଣୀ", steps: "ଏବେ କ'ଣ କରିବେ", law: "ଆଇନ ଆପଣଙ୍କୁ ସୁରକ୍ଷା ଦିଏ",
-    s: ["ସ୍ଥାନକୁ ସୁରକ୍ଷିତ କରନ୍ତୁ: ହାଜାର୍ଡ ଲାଇଟ ଜଳାନ୍ତୁ, ଗାଡ଼ି ରୋକନ୍ତୁ, ଭିଡ଼ ହଟାନ୍ତୁ।", "ଆରୋହୀ ନିଶ୍ୱାସ ନେଉଥିଲେ ହେଲମେଟ ଖୋଲନ୍ତୁ ନାହିଁ।", "ନିଆଁ କିମ୍ବା ବିପଦ ନଥିଲେ ଆରୋହୀଙ୍କୁ ଘୁଞ୍ଚାନ୍ତୁ ନାହିଁ।", "ନିଶ୍ୱାସ ଯାଞ୍ଚ କରନ୍ତୁ।", "ଅଧିକ ରକ୍ତସ୍ରାବ ହେଉଥିଲେ ସଫା କପଡ଼ାରେ ଜୋରରେ ଚାପି ଧରନ୍ତୁ।", "ଆମ୍ବୁଲାନ୍ସ ଆସିବା ପର୍ଯ୍ୟନ୍ତ ଆରୋହୀଙ୍କ ସହ କଥା ହେଉଥାନ୍ତୁ।"],
-    l: ["ସାହାଯ୍ୟ କରିବା ପାଇଁ ଆପଣଙ୍କ ବିରୁଦ୍ଧରେ କୌଣସି ମାମଲା ହେବ ନାହିଁ।", "ପୋଲିସ କିମ୍ବା ହସ୍ପିଟାଲକୁ ନାମ ବା ଫୋନ ନମ୍ବର ଦେବା ବାଧ୍ୟତାମୂଳକ ନୁହେଁ।", "ହସ୍ପିଟାଲ ଆପଣଙ୍କଠାରୁ ଟଙ୍କା ମାଗିପାରିବ ନାହିଁ।", "ଆହତଙ୍କୁ ହସ୍ପିଟାଲରେ ପହଞ୍ଚାଇ ଆପଣ ଚାଲିଯାଇପାରିବେ।"],
-    blood: "ରକ୍ତ ଗ୍ରୁପ", cond: "ରୋଗ", note: "Odia text is a draft and needs review by a native speaker and a clinician before use." },
-};
-const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-let prof = null;
-function render(l) {
-  const t = T[l]; $("call").textContent = t.call; $("t_patient").textContent = t.patient; $("t_steps").textContent = t.steps; $("t_law").textContent = t.law;
-  $("steps").innerHTML = t.s.map(x => `<li style="margin-bottom:8px">${x}</li>`).join(""); $("law").innerHTML = t.l.map(x => `<li style="margin-bottom:6px">${x}</li>`).join("");
-  $("odNote").textContent = t.note || "";
-  if (prof) $("pbody").innerHTML = `<div class="big" style="font-size:30px">${esc(prof.name || "")}${prof.age ? ", " + esc(prof.age) : ""}</div><p>${t.blood}: <b>${esc(prof.blood || "?")}</b><br>${t.cond}: ${esc(prof.conditions || "—")}</p>`;
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Help this rider</title><link rel="stylesheet" href="app.css"><meta name="theme-color" content="#121212">
+<style>
+/* Bystander page: one big card at a time, large targets, call bar under the thumb, readable at night. */
+body{font-size:18px;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+main.narrow{padding-top:14px}
+.mute{font-size:15px}
+#offline{display:block;background:var(--yellow);color:#121212;border:2px solid #121212;padding:12px 14px;font-weight:700;margin-bottom:14px}
+#wiz{border-width:2px;padding-top:14px}
+#wiz .top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:6px}
+#stepNo{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--signal-ink)}
+#voice{font-size:13px;padding:10px 12px;min-height:44px;box-shadow:none;text-transform:none;letter-spacing:0}
+#stepTitle{font:800 clamp(24px,7vw,32px)/1.15 var(--sans);margin:4px 0 12px;outline:none}
+#stepBody{padding-left:22px;margin:0 0 12px}#stepBody li{margin-bottom:10px;line-height:1.45}
+#stepQ{font:800 21px/1.3 var(--sans);margin:14px 0 10px}
+.big-btn{width:100%;min-height:62px;font-size:19px;text-transform:none;letter-spacing:0}
+.pair{display:flex;gap:10px}.pair>*{flex:1}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#back{min-height:52px;text-transform:none;letter-spacing:0;font-size:16px}
+#callRow{margin-bottom:8px}#callRow a{min-height:62px;font-size:19px;text-transform:none;letter-spacing:0}
+/* CPR coach */
+#cpr{border:2px solid var(--ink);padding:14px;margin:6px 0 10px;text-align:center;background:var(--paper-2)}
+#beat{width:120px;height:120px;border-radius:50%;margin:4px auto 10px;background:var(--signal);opacity:.35;transition:transform .08s,opacity .08s}
+#beat.on{transform:scale(1.12);opacity:1}
+.cprnums{display:flex;justify-content:space-around;gap:8px}
+.cprnums div{font:700 44px/1 var(--mono)}.cprnums small{display:block;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-top:4px}
+#cprRate{font:600 14px var(--mono);margin:8px 0}
+#cprSwap{font-weight:800;color:var(--signal-ink);min-height:1.4em}
+/* rider, SMS, script */
+#pbody .big{font-size:28px}
+#pbody .bg{font:800 54px/1 var(--mono);display:inline-block;background:var(--yellow);color:#121212;border:2px solid #121212;padding:6px 12px;margin:6px 0}
+#loc{font:600 15px var(--mono)}
+#script{font-size:19px;line-height:1.5;margin:0;padding-left:20px}
+#law li{margin-bottom:12px}.cite{display:block;font-size:12.5px;color:var(--ink-2);margin-top:3px}
+#sources li{font-size:13.5px;word-break:break-word}
+#reviewNote{border-left:4px solid var(--signal);padding:8px 12px;background:var(--paper-2)}
+/* call bar under the thumb */
+#callbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#121212;border-top:3px solid var(--signal)}
+#callbar a{min-height:64px;font-size:21px;text-transform:none;letter-spacing:0;box-shadow:none}
+#callbar #call{flex:2;flex-direction:column;gap:2px}#callbar #call small{font:600 11px var(--sans);opacity:.9}
+#callbar #call108{flex:1;background:#fff;color:#121212;border-color:#fff}
+header select{font-size:16px;min-height:44px}
+@media (prefers-color-scheme:dark){
+  body{--paper:#0d0f13;--paper-2:#1a1e26;--card:#14171e;--ink:#f6f2ea;--ink-2:#d9d3c7;--ink-3:#aaa396;--rule:#f6f2ea;--hair:rgba(246,242,234,.22);--signal-ink:#ff8a4c;background-image:none}
+  header{background:#000;color:#f3efe6}header .brand .mark::after{background:#000}header select{color:#f3efe6}
+  button.ghost,.btn.ghost{color:var(--ink)}
 }
-$("lang").onchange = e => render(e.target.value);
-const id = new URLSearchParams(location.search).get("id");
-if (id) fetch("api/profile/" + encodeURIComponent(id)).then(r => r.ok ? r.json() : null).then(p => { if (p) { prof = p; $("patient").hidden = false; if (p.lang && T[p.lang]) $("lang").value = p.lang; } render($("lang").value); });
-render("en");
-$("helping").onclick = async () => {
-  $("helping").disabled = true;
-  try { const r = await (await fetch(`api/profile/${encodeURIComponent(id)}/helping`, { method: "POST" })).json();
-    $("helpMsg").textContent = r.linked ? `Thank you. ${r.hospitalName} knows help is on scene (ambulance ETA about ${r.etaMin} min).` : "Thank you. Please call 112 — no alert from this rider is active yet."; }
-  catch { $("helpMsg").textContent = "No connection — please call 112."; }
+@media (prefers-reduced-motion:reduce){#beat{transition:none}}
+</style></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx" id="ctx">Bystander help</span><span style="margin-left:auto"></span><select id="lang" aria-label="Language"></select></header>
+<main class="narrow">
+  <div id="offline" role="status" hidden></div>
+
+  <section class="card" id="wiz" aria-live="polite">
+    <div class="top"><span id="stepNo"></span><button class="ghost" id="voice" type="button"></button></div>
+    <h1 id="stepTitle" tabindex="-1"></h1>
+    <ul id="stepBody"></ul>
+    <div id="callRow" class="pair" hidden><a class="btn red" href="tel:112" id="callIn">112</a><a class="btn ghost" href="tel:108" id="call108In">108</a></div>
+    <div id="cpr" hidden>
+      <div id="beat" aria-hidden="true"></div>
+      <div class="cprnums"><div><span id="cprCount">0</span><small id="cprCountL"></small></div><div><span id="cprTime">0:00</span><small id="cprTimeL"></small></div></div>
+      <div id="cprRate"></div><div id="cprSwap" role="status"></div>
+      <button class="red big-btn" id="cprGo" type="button"></button>
+    </div>
+    <div id="stepQ"></div>
+    <div class="pair" id="yn" hidden><button class="green big-btn" id="yes" type="button"></button><button class="big-btn" id="no" type="button"></button></div>
+    <div class="stack" id="actions"></div>
+    <div class="stack"><button class="ghost" id="back" type="button"></button></div>
+  </section>
+
+  <section class="card" id="patient" hidden><h2 data-n="01" id="t_patient"></h2><div id="pbody"></div></section>
+
+  <section class="card" id="smsCard"><h2 data-n="02" id="t_sms"></h2>
+    <p id="loc" class="mute"></p>
+    <div class="stack"><a class="btn red big-btn" id="sms112"></a><a class="btn big-btn" id="smsContact" hidden></a></div>
+    <p class="mute" id="smsNote"></p>
+  </section>
+
+  <section class="card"><h2 data-n="03" id="t_script"></h2><ol id="script"></ol></section>
+
+  <section class="card" id="helpCard"><button class="green big-btn" id="helping" type="button"></button><p class="mute" id="helpMsg" role="status"></p></section>
+
+  <section class="card" style="border-color:var(--green)"><h2 data-n="04" id="t_law"></h2><ul id="law"></ul></section>
+
+  <section class="card"><h2 data-n="05" id="t_src"></h2><p class="mute" id="medNote"></p><p class="mute" id="reviewNote" hidden></p><div id="sources"></div></section>
+</main>
+
+<nav id="callbar" aria-label="Emergency calls"><a class="btn red" href="tel:112" id="call"><span id="callTxt">Call 112</span><small id="callSub"></small></a><a class="btn" href="tel:108" id="call108">108</a></nav>
+
+<script src="lib/firstaid.js"></script>
+<script>
+const F = RRFirstAid, $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+
+// ---------- who is this rider (server profile, or the helmet QR fragment when offline) ----------
+const rawId = new URLSearchParams(location.search).get("id") || "";
+const id = /^[a-z0-9]{6,16}$/.test(rawId) ? rawId : null;
+const qr = F.decodeFragment(location.hash);   // the #fragment is never sent to the server
+let server = null, fetchOk = null, rider = F.riderDetails(null, qr);
+let lang = F.pickLang({ saved: ls.get("rrHelpLang"), riderLang: qr.lang, navLangs: navigator.languages || [navigator.language] });
+const T = (k, v) => F.t(lang, k, v);
+
+// ---------- wizard ----------
+const st = { node: F.START, hist: [], responsive: null, breathing: null, bleeding: null };
+let voiceOn = ls.get("rrHelpVoice") !== "0", pos = null, posErr = false, helpMsg = null;
+
+function speak(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  const v = F.pickVoice(speechSynthesis.getVoices(), lang);
+  if (!v) return;   // no voice for this language on this phone: stay silent rather than read it in the wrong language
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 0.95; speechSynthesis.speak(u); } catch {}
+}
+const hasVoice = () => "speechSynthesis" in window && !!F.pickVoice(speechSynthesis.getVoices(), lang);
+
+function renderStep(say) {
+  const n = F.FLOW[st.node], s = F.step(lang, st.node);
+  $("stepNo").textContent = T("stepOf", { n: st.hist.length + 1 });
+  $("stepTitle").textContent = s.t;
+  $("stepBody").innerHTML = s.b.map(x => `<li>${esc(x)}</li>`).join("");
+  $("stepQ").textContent = s.q || "";
+  $("yn").hidden = n.kind !== "ask";
+  $("callRow").hidden = n.kind !== "call";
+  $("cpr").hidden = n.kind !== "cpr";
+  const acts = [];
+  if (n.next) acts.push(`<button class="big-btn" data-to="${n.next}" type="button">${esc(T("next"))} →</button>`);
+  for (const a of n.alt || []) acts.push(`<button class="${a.to === "helmet" ? "red" : "ghost"} big-btn" data-to="${a.to}" type="button">${esc(T(a.label))}</button>`);
+  if (n.kind === "end") acts.push(`<button class="ghost big-btn" data-restart="1" type="button">${esc(T("restart"))}</button>`);
+  $("actions").innerHTML = acts.join("");
+  $("back").textContent = "← " + T("back"); $("back").hidden = !st.hist.length;
+  paintVoice(); paintCpr();
+  if (say) { speak(F.speech(lang, st.node)); $("stepTitle").focus({ preventScroll: true }); $("wiz").scrollIntoView({ block: "start", behavior: "smooth" }); }
+}
+function go(to, answer) {
+  const n = F.FLOW[st.node];
+  if (n.record && answer != null) st[n.record] = answer;
+  if (to === "cpr" || to === "helmet") st.breathing = false;
+  if (to === "recovery") st.breathing = true;
+  if (st.node === "cpr") cprPause();
+  st.hist.push(st.node); st.node = to; renderStep(true); paintScript();
+}
+$("yes").onclick = () => go(F.FLOW[st.node].yes, true);
+$("no").onclick = () => go(F.FLOW[st.node].no, false);
+$("actions").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.restart) { cprReset(); Object.assign(st, { node: F.START, hist: [], responsive: null, breathing: null, bleeding: null }); renderStep(true); paintScript(); return; }
+  go(b.dataset.to);
 };
+$("back").onclick = () => { if (!st.hist.length) return; if (st.node === "cpr") cprPause(); st.node = st.hist.pop(); renderStep(true); };
+$("voice").onclick = () => { voiceOn = !voiceOn; ls.set("rrHelpVoice", voiceOn ? "1" : "0"); if (!voiceOn && "speechSynthesis" in window) speechSynthesis.cancel(); paintVoice(); if (voiceOn) speak(F.speech(lang, st.node)); };
+function paintVoice() { const b = $("voice"); if (!hasVoice()) { b.textContent = T("noVoice"); b.disabled = true; return; } b.disabled = false; b.textContent = (voiceOn ? "🔊 " : "🔇 ") + T(voiceOn ? "voiceOn" : "voiceOff"); b.setAttribute("aria-pressed", String(voiceOn)); }
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = paintVoice;
+
+// ---------- CPR coach: WebAudio metronome at F.CPR_BPM, counter, timer, 2-minute swap prompt ----------
+let ac = null, cprTimer = null, nextBeat = 0, runMs = 0, runFrom = 0, lastSwap = 0, wake = null;
+const running = () => cprTimer != null;
+function click(at) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = 1050; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.6, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
+  o.connect(g).connect(ac.destination); o.start(at); o.stop(at + 0.07);
+}
+function flash(delayMs) { setTimeout(() => { $("beat").classList.add("on"); setTimeout(() => $("beat").classList.remove("on"), 120); }, Math.max(0, delayMs)); }
+function lockScreen() { try { navigator.wakeLock?.request("screen").then(w => { wake = w; w.addEventListener?.("release", () => { wake = null; }); }).catch(() => {}); } catch {} }
+function cprStart() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { ac = null; }
+  runFrom = performance.now(); lastSwap = Math.floor(runMs / F.SWAP_EVERY_MS);
+  nextBeat = ac ? ac.currentTime + 0.1 : 0; let nextFlash = runFrom;
+  cprTimer = setInterval(() => {
+    if (ac) { const r = F.scheduleBeats(ac.currentTime, ac.currentTime + 0.12, nextBeat); r.beats.forEach(b => { click(b); flash((b - ac.currentTime) * 1000); }); nextBeat = r.next; }
+    else if (performance.now() >= nextFlash) { flash(0); nextFlash += F.beatIntervalMs(); }   // no audio: the circle still keeps the beat
+    paintCpr();
+  }, 25);
+  lockScreen(); speak(T("cprSay")); paintCpr();
+}
+function cprPause() { if (!running()) return; clearInterval(cprTimer); cprTimer = null; runMs += performance.now() - runFrom; try { wake?.release(); } catch {} wake = null; paintCpr(); }
+function cprReset() { cprPause(); runMs = 0; $("cprSwap").textContent = ""; }
+function paintCpr() {
+  const ms = runMs + (running() ? performance.now() - runFrom : 0), sec = Math.floor(ms / 1000);
+  $("cprCount").textContent = Math.floor(ms / F.beatIntervalMs());
+  $("cprTime").textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  $("cprCountL").textContent = T("cprCount"); $("cprTimeL").textContent = T("cprTime"); $("cprRate").textContent = "♩ " + T("cprRate", { n: F.CPR_BPM });
+  $("cprGo").textContent = running() ? "⏸ " + T("cprStop") : "▶ " + T("cprStart");
+  const k = Math.floor(ms / F.SWAP_EVERY_MS);
+  if (running() && k > lastSwap) { lastSwap = k; $("cprSwap").textContent = T("cprSwap"); speak(T("cprSwap")); if (navigator.vibrate) navigator.vibrate(300); }
+}
+$("cprGo").onclick = () => (running() ? cprPause() : cprStart());
+document.addEventListener("visibilitychange", () => { if (!document.hidden && running() && !wake) lockScreen(); });
+
+// ---------- location, SMS fallback, the 112 script ----------
+const locText = () => (pos ? `${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}` : null);
+function paintSms() {
+  $("loc").textContent = pos ? T("locOk", { m: Math.round(pos.acc || 0) }) + " · " + locText() : posErr ? T("locNone") : T("locating");
+  const plat = F.platform(navigator.userAgent, navigator.maxTouchPoints || 0), info = { pos, t: Date.now(), blood: rider.blood, conditions: rider.conditions };
+  $("sms112").href = F.smsHref("112", F.sms112Body(info), plat);
+  $("smsContact").hidden = !rider.contact;
+  if (rider.contact) $("smsContact").href = F.smsHref(rider.contact, F.smsContactBody(info), plat);
+}
+function paintScript() { $("script").innerHTML = F.script(lang, { loc: locText(), responsive: st.responsive, breathing: st.breathing, bleeding: st.bleeding, blood: rider.blood }).map(x => `<li>${esc(x)}</li>`).join(""); }
+["sms112", "smsContact"].forEach(k => $(k).addEventListener("click", paintSms));   // rebuilt at tap time: current time and position
+if (navigator.geolocation) navigator.geolocation.watchPosition(g => { pos = { lat: g.coords.latitude, lon: g.coords.longitude, acc: g.coords.accuracy }; posErr = false; paintSms(); paintScript(); },
+  () => { posErr = true; paintSms(); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+else posErr = true;
+
+// ---------- connectivity ----------
+function paintNet() { const off = F.connectivity({ online: navigator.onLine, fetchOk }) === "offline"; $("offline").hidden = !off; $("offline").textContent = T("offline"); $("smsCard").style.borderWidth = off ? "3px" : ""; }
+window.addEventListener("offline", paintNet);
+window.addEventListener("online", () => { fetchOk = null; paintNet(); if (id && !server) loadProfile(); flushHelp(); });
+
+// ---------- rider details ----------
+function paintRider() {
+  const has = rider.source !== "none" || !!rider.name;
+  $("patient").hidden = !has; if (!has) return;
+  $("pbody").innerHTML = (rider.name ? `<div class="big">${esc(rider.name)}${rider.age ? ", " + esc(rider.age) : ""}</div>` : "")
+    + `<div>${esc(T("blood"))}:<br><span class="bg">${esc(rider.blood || "?")}</span></div>`
+    + `<p>${esc(T("cond"))}: <b>${esc(rider.conditions || "—")}</b></p>`
+    + (rider.source === "qr" ? `<p class="mute">${esc(T("fromQr"))}</p>` : "");
+}
+async function loadProfile() {
+  if (!id) return;
+  if (navigator.onLine === false) { fetchOk = false; paintNet(); return; }
+  const ctl = "AbortController" in window ? new AbortController() : null, timer = setTimeout(() => ctl && ctl.abort(), 8000);
+  try { const r = await fetch("api/profile/" + encodeURIComponent(id), { signal: ctl ? ctl.signal : undefined }); fetchOk = true; if (r.ok) server = await r.json(); }
+  catch { fetchOk = false; }
+  clearTimeout(timer);
+  rider = F.riderDetails(server, qr);
+  // No saved choice, no language in the QR, nothing from the phone: use the rider's profile language.
+  if (!ls.get("rrHelpLang") && !qr.lang && lang === "en" && server && F.LANGS[server.lang]) lang = server.lang;
+  paintAll();
+}
+
+// ---------- "I'm helping": sent now, or queued on this phone and retried when it is back online ----------
+const hq = F.createHelpQueue({ getItem: ls.get, setItem: ls.set });
+async function sendHelping(rid) {
+  const r = await fetch(`api/profile/${encodeURIComponent(rid)}/helping`, { method: "POST" });
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+const resultMsg = (r, pre) => (r && r.linked ? { k: "helpLinked", h: r.hospitalName, m: r.etaMin ?? "?", pre } : { k: "helpNotLinked", pre });
+function paintHelp() {
+  $("helping").textContent = "✋ " + T("helping");
+  $("helpMsg").textContent = helpMsg ? (helpMsg.pre ? T(helpMsg.pre) + " " : "") + T(helpMsg.k, { h: helpMsg.h, m: helpMsg.m }) : "";
+}
+$("helping").onclick = async () => {
+  if (!id) { helpMsg = { k: "helpNoId" }; return paintHelp(); }
+  $("helping").disabled = true;
+  if (navigator.onLine === false) { hq.add(id); helpMsg = { k: "helpQueued" }; return paintHelp(); }
+  try { helpMsg = resultMsg(await sendHelping(id)); fetchOk = true; }
+  catch { hq.add(id); helpMsg = { k: "helpQueued" }; fetchOk = false; }
+  paintHelp(); paintNet();
+};
+async function flushHelp() {
+  if (!hq.list().length || navigator.onLine === false) return;
+  const r = await hq.flush(sendHelping), mine = r.sent.find(x => x.id === id);
+  if (mine) { helpMsg = resultMsg(mine.result, "helpSentLater"); $("helping").disabled = true; paintHelp(); }
+}
+
+// ---------- rights, sources, language ----------
+function paintLaw() {
+  const c = F.LAW_CITES, rights = F.STRINGS[lang].ui.rights;
+  $("law").innerHTML = rights.map((x, i) => `<li>${esc(x)}<span class="cite">${esc(c.rights[i])}</span></li>`).join("")
+    + `<li><b>${esc(T("rahveer"))}</b><span class="cite">${esc(c.rahveer)}</span></li>`
+    + `<li>${esc(T("cashless"))}<span class="cite">${esc(c.cashless)}</span></li>`;
+  $("sources").innerHTML = F.SOURCES.map(g => `<h3 style="font-size:14px;margin:12px 0 4px">${esc(g.group)}</h3><ul>`
+    + g.items.map(s => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.text)}</a>` : esc(s.text)}</li>`).join("") + "</ul>").join("");
+}
+function paintChrome() {
+  document.documentElement.lang = lang; document.title = T("title");
+  $("ctx").textContent = T("ctx"); $("lang").setAttribute("aria-label", T("langLabel")); $("lang").value = lang;
+  $("callTxt").textContent = "📞 " + T("call112"); $("callSub").textContent = T("call112sub"); $("call108").textContent = T("call108");
+  $("callIn").textContent = "📞 " + T("call112"); $("call108In").textContent = T("call108");
+  $("t_patient").textContent = T("patient"); $("t_sms").textContent = T("smsHead");
+  $("sms112").textContent = "✉ " + T("sms112"); $("smsContact").textContent = "✉ " + T("smsContact"); $("smsNote").textContent = T("smsNote");
+  $("t_script").textContent = T("scriptHead"); $("t_law").textContent = T("lawHead"); $("t_src").textContent = T("srcHead"); $("medNote").textContent = T("medNote");
+  const review = F.NEEDS_REVIEW.includes(lang); $("reviewNote").hidden = !review; $("reviewNote").textContent = review ? T("reviewNote") : "";
+  $("yes").textContent = T("yes"); $("no").textContent = T("no");
+}
+function paintAll() { paintChrome(); renderStep(false); paintRider(); paintSms(); paintScript(); paintHelp(); paintLaw(); paintNet(); }
+$("lang").innerHTML = Object.entries(F.LANGS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join("");
+$("lang").onchange = e => { lang = e.target.value; ls.set("rrHelpLang", lang); paintAll(); speak(F.speech(lang, st.node)); };
+
+paintAll(); loadProfile(); flushHelp();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body></html>
