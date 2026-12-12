@@ -484,6 +484,8 @@ $("dsFile").onchange = async e => {
     const label = d.kind === "depthmap" ? `depth map from ${d.source || "a JSON file"}${d.device ? " (" + d.device + ")" : ""}` : `${d.format ? d.format.toUpperCase() : "point cloud"}${d.source ? " from " + d.source : ""}, ${(d.count || d.points.length / 3).toLocaleString()} points`;
     showDepth(r, { label: label + " · " + f.name, synthetic: d.source === "simulated", location: d.location || null, right: d.kind === "depthmap" ? [1, 0, 0] : null });
     if (!d.location) $("dsNote").textContent += " The report will use this phone's current location, so import and report while standing at the pothole.";
+    const pm = d.measurement;   // what the iOS module measured on the phone: the same algorithm should agree
+    if (pm && Number.isFinite(pm.widthCm) && Number.isFinite(pm.volumeL)) $("dsNote").textContent += ` The phone measured ${pm.widthCm} × ${pm.lengthCm} cm, ${pm.maxDepthCm} cm deep, ${pm.volumeL} L; this page re-measured the same points.`;
   } catch (err) { dsStatus("Could not read that scan: " + err.message); }
 };
 
