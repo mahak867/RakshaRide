@@ -163,6 +163,11 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 - **Hospital requests:** the accept / decline protocol runs between the app's own pages only. Desks are not authenticated and no hospital has been onboarded; the hospital list has no verified phone numbers, so the rider app offers directions and 108 / 112 but no call button for the hospital.
 - **Bystander page:** there are rate limits per device and duplicate merging ([`RESPONSIBLE.md`](RESPONSIBLE.md)), but no phone verification, so a determined attacker with many devices could still send fake reports. Hospitals see how each alert arrived.
 
+### Real data so far
+Kept apart from the synthetic table above; the status of each source is in the "Real data" section of [`results/RESULTS.md`](results/RESULTS.md).
+- **Public fall data** (Boubezoul et al., *Data in Brief* 2019, stunt falls with an IMU on a motorcycle): **not obtained yet**. It could not be downloaded from our build machine and its licence is not yet confirmed, so there are no numbers from it. `tools/eval-public.js` runs it through both detectors, unchanged, once the files are in place ([`results/PUBLIC-DATA.md`](results/PUBLIC-DATA.md)).
+- **Our own rides, room tests, crash-unit bench tests and the "missing minutes" drill:** none received yet. `tools/import-results.js` turns the returned files into `results/RIDES.md`, `BENCH.md` and `DRILL.md`, keeping bench and room tests out of the riding km.
+
 ## 7. Demo and pitch
 - **Live demo:** [https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/). Everything runs in your browser; nothing is sent anywhere.
 - **Demo video (2 min, captioned):** [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository.

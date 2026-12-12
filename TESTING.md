@@ -42,10 +42,11 @@ Report what you actually rode, including gaps. A table with 0 rows for rain is m
 1. Flash the unit (see [hardware/README.md](hardware/README.md)), connect USB, open a serial terminal at 115200 baud.
 2. Type `S,40,20.2997,85.8626,0` (pretend the bike moves at 40 km/h), then `D,1` to start logging.
 3. Knock the bench, drop the unit on a cushion, tip it over. Type `D,0` to stop.
-4. Save the output as `data/rides/unit-bench-<date>.csv` (lines starting with `#` are unit messages and are ignored),
-   then run `node tools/replay-rides.js`. On Linux or macOS you can capture straight to a file:
+4. Save the whole Serial Monitor output to a file and run `node tools/import-results.js <file>`: the verdicts go to
+   `results/BENCH.md` and the raw `D,1` rows are kept in `data/bench/` (a bench log is not a ride). On Linux or macOS
+   you can capture straight to a file:
    ```bash
-   stty -F /dev/ttyUSB0 115200 raw && cat /dev/ttyUSB0 > data/rides/unit-bench.csv
+   stty -F /dev/ttyUSB0 115200 raw && cat /dev/ttyUSB0 > data/incoming/unit-bench.txt
    ```
    On a Mac the port is `/dev/cu.usbserial-*` and the flag is `-f` instead of `-F`.
 
