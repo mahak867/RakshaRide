@@ -415,7 +415,9 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 
 **Other research**
 - **Wolverine** (IIT Bombay, COMSNETS 2012) reoriented the phone with the magnetometer, then classified with k-means and an SVM. Per the summary we found, it could not tell potholes from speed breakers.
-- **Mednis et al.** (2011) compared four simple detectors (Z-THRESH, Z-DIFF, STDEV(Z), G-ZERO). Z-THRESH worked best, at 0.4 g ([EDI](https://www.edi.lv/publications/real-time-pothole-detection-using-android-smartphones-with-accelerometers/)).
+- **Mednis et al.** (DCOSS 2011) compared four simple detectors on Android phones in a car: Z-THRESH (0.4 g), Z-DIFF (0.2 g), STDEV(Z) (0.2 g) and G-ZERO (0.8 g), with true-positive rates of 78%, 92%, 81% and 73% ([EDI](https://www.edi.lv/publications/real-time-pothole-detection-using-android-smartphones-with-accelerometers/)). These are threshold rules on one axis, the same family as a "gyro or accelerometer change" detector.
+- **Jain, Singh, Bali and Kaul** (NSDR 2012, "Speed-breaker early warning system") detected speed breakers from phone accelerometers in Indian traffic, over 678 km driven by 22 drivers.
+- **Mukherjee and Majhi** ("Characterisation of road bumps using smartphones", *European Transport Research Review* 8:13, 2016) used quarter-car and half-car models at 100 Hz with a 4 Hz low-pass filter to characterise bumps, and observed two-wheelers crossing a 3.5 m × 0.12 m bump at 15 ± 2 km/h.
 
 **Roughness apps** (these measure ride roughness as an IRI score)
 - **RoadBounce** (Definitics, India) rates roads Good, Fair, Poor or Very Poor. It claims work with a state PWD on more than 90,000 km *(vendor claim)* ([RoadBounce](https://roadbounce.com/); [Highways Today](https://highways.today/2017/02/01/roadbounce-app-measures-road-roughness-driving-comfort-go/)).
@@ -445,17 +447,31 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - Almost every published method was tested in cars. We found no public accuracy study for two-wheelers *(not found)*.
 - National highways now have NHAI's own dashcams. The gap is state, district and city roads.
 
-**What RakshaRide adopts** (the teammate's `lib/bump.js`)
-- From Nericell: virtual reorientation, and the z-sus and z-peak detectors.
-- From Pothole Patrol: the filter chain (speed, high-pass, a z-peak that scales with speed, and an xz-ratio adapted to a single-track vehicle) and clustering by location.
-- Separate classes for speed breakers and rough patches.
-- The same logic mirrored on the ESP32 unit.
+**What RakshaRide adopts** (`lib/bump.js` on the phone, `hardware/crash-unit/bump_logic.h` on the frame unit; the same logic, checked line for line)
+- From Nericell: virtual reorientation from gravity, so the phone can sit at any angle; and speed-dependent detection (a peak above a threshold that grows with speed, plus a sustained-hump detector for gentle, slow features).
+- From Pothole Patrol: the speed gate, high-pass filtering, a z-peak scaled by speed, a ratio of horizontal to vertical acceleration to reject braking and handling, GPS position by interpolation, and confirmation by clustering several riders' reports on the server (`lib/core.js`).
+- From the G-ZERO idea in Mednis et al.: a pothole drops first (the wheel briefly loses support) and then hits.
+- From the quarter-car modelling in Mukherjee and Majhi: the simulator used to test it.
+
+**How it goes beyond a threshold on gyro or accelerometer changes**
+- **It names the defect.** A threshold reports any jolt as a "pothole". `lib/bump.js` separates potholes (drop first, then hit), speed breakers (lift first, smooth over a metre or more) and rough stretches (reported once per stretch, with start, end and length), and rejects road joints, braking, knocks and anything below 12 km/h.
+- **It uses the two-wheeler's geometry.** The rear wheel hits the same defect one wheelbase after the front (about 1.3 m, so wheelbase ÷ speed seconds later). The two hits are one event, and evenly spaced repeats are expansion joints, which Pothole Patrol also found among its false positives.
+- **Its thresholds scale with speed and with how rough the road already is,** so a bad road does not fire on every bump, and severity is normalised by speed.
+- **It puts the report in the right place.** Phone GPS fixes arrive about a second late; at 40 km/h that is 11 m. The detector places each event on the track at the moment of the jolt instead of at the latest fix.
+- **Its reports are evidence, not complaints.** One device's report does not reach the road authority; independent riders must confirm it, and later clean passes over the spot verify a repair (section 2.8).
+- **On simulated rides** (240 rides, 240 km, four mounts, 15–70 km/h; `results/RESULTS.md` section 5), it made 0.53 false reports per km against 2.33 for Z-THRESH at 0.4 g on the acceleration magnitude, with 88% precision and 81% recall for "any defect" against 66% and 89%; and it placed potholes a median 4.2 m from the true spot against 11.3 m at the latest GPS fix. **These numbers are from a model, with thresholds tuned on the same model; they are not field results.**
+
+**Where it is no better, or untested**
+- It is rule-based (v0). Pothole Patrol trained its filters on labelled drives; Wolverine used an SVM. We have no labelled two-wheeler rides yet, so we could not train or test on real data.
+- Severity agrees only weakly with the simulated depth or height (the peak depends as much on a defect's length and the speed).
+- Small potholes crossed fast are often missed, and a gentle hump crossed below about 15 km/h is often not felt.
+- A knock on the phone is rejected partly because a simulated knock is a clean one-sided pulse; a real phone in a holder may ring. Untested.
 
 **What RakshaRide adds**
 - Tuning for two-wheelers. If we label our own rides, that may be the first public labelled two-wheeler set; we found none.
-  - The thresholds are tuned on synthetic rides today, so real labelled rides come first (improvement 4).
+  - The thresholds are tuned on simulated rides today, so real labelled rides come first (improvement 4). `tools/replay-rides.js` already runs the detector over recorded rides and matches it against the rider's pothole and speed-breaker labels.
 - Still to do: a coverage layer showing km ridden per cell, built from the pass data the app already collects. Then the map can say "not ridden" rather than "ridden, no bumps", which answers the Street Bump bias problem.
-- Severity normalised by speed, which a warning to riders needs.
+- Severity normalised by speed, which a warning to riders needs, and a voice warning before hazards other riders have confirmed.
 
 ### 2.8 Pothole reporting and the repair loop
 
@@ -571,7 +587,7 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 
 | System | How it finds hazards | Vehicles | Confirmation | Sent to the road owner | Repair checked | Status |
 |---|---|---|---|---|---|---|
-| **RakshaRide** (with the Dec 2026 hazard loop) | Motion on the phone and frame unit (Pothole Patrol and Nericell methods), camera scan, manual reports | Two-wheelers | 3 independent reporters, or a camera scan plus motion from 2 | Authority desk with deadlines; work-order CSV and GeoJSON | Yes: 5 clean passes by 3 riders; reopens when bumps return | Thresholds tuned on synthetic rides only |
+| **RakshaRide** (with the Dec 2026 hazard loop) | Motion on the phone and frame unit (Pothole Patrol and Nericell methods; pothole, speed breaker and rough road told apart; wheelbase and GPS-lag aware), camera scan, manual reports | Two-wheelers | 3 independent reporters, or a camera scan plus motion from 2 | Authority desk with deadlines; work-order CSV and GeoJSON | Yes: 5 clean passes by 3 riders; reopens when bumps return | Thresholds tuned on simulated rides only |
 | **Rival ESP32 pothole entry** (as described to us) | ESP device reading accelerometer and gyroscope changes | Unknown | Unknown | Users submit locations to government portals | Unknown | Reached the top 20 in an earlier edition |
 | **Pothole Patrol** (MIT 2008) | Accelerometer at 380–400 Hz, a chain of 5 filters | Taxis | Clustering across drives | No (research) | No | Research |
 | **Nericell** (MSR India 2008) | Reoriented phone accelerometer | Phones in vehicles | Not stated | No | No | Research |

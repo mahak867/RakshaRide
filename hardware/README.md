@@ -5,6 +5,7 @@ This is a bike-mounted unit that costs about ₹500. It detects crashes with the
 **Status:**
 - The firmware compiles for ESP32 Arduino core 3.3.10 and 4.0.0, in all three configurations (see `compile-all.sh`).
 - The detection logic passes 8 scenario tests on a laptop, and the compiled C++ gives the same output as the JavaScript simulator line for line.
+- It also reports **potholes, speed breakers and rough road** felt by the frame (`bump_logic.h`, message `P`). Its C++ gives the same output as its JavaScript port (`lib/bump.js`) on simulated rides, line for line; it has been compiled on a laptop with g++ and clang, not yet with `arduino-cli` (CI does that).
 - It has **not yet been run on a real board.** The first bench session should check the thresholds (see "Bench test" below).
 
 ![wiring](wiring.svg)
@@ -22,7 +23,10 @@ This is a bike-mounted unit that costs about ₹500. It detects crashes with the
 |---|---|
 | `crash-unit/crash-unit.ino` | The firmware: sensor, buzzer, BLE, USB serial, and the SMS and Wi-Fi fallbacks |
 | `crash-unit/crash_logic.h` | The detection logic, with no hardware code, so it also compiles on a laptop |
+| `crash-unit/bump_logic.h` | Pothole, speed-breaker and rough-road detection, also hardware-free (about 7.6 KB of RAM) |
 | `test/replay.cpp` | Runs `crash_logic.h` on recorded-style scenarios (used by `tests/unit.test.js`) |
+| `test/bump_replay.cpp` | Runs `bump_logic.h` on the same kind of scenario file (used by `tests/bump.test.js`) |
+| `../lib/bump.js` | The phone's road-bump detector, a line-by-line JavaScript port of `bump_logic.h`, and the simulated rides used to test it |
 | `../lib/unit-sim.js` | A JavaScript port of `crash_logic.h`. It is the "simulated unit" in the rider app |
 | `compile-all.sh` | Compiles the firmware in its three configurations with `arduino-cli` |
 | `wiring.svg` | The wiring diagram |
@@ -89,6 +93,8 @@ Command-line build, the same as CI: `hardware/compile-all.sh` (needs `arduino-cl
 | unit → phone | `X,<reason>` | not a crash or cancelled (`not_moving`, `upright`, `kept_moving`, `cancelled`, `rearmed`, `sms_sent`, `wifi_sent`, …) |
 | unit → phone | `C,<g×10>,<tilt°>,<km/h>` | crash confirmed |
 | unit → phone | `F,<lat>,<lon>` | no phone answered: siren on, the unit sends the SOS itself |
+| unit → phone | `P,<k>,<sev>,<g×10>,<km/h>` | road bump, sent 2.5 s after it: `k` = `p` pothole or `s` speed breaker, `sev` 1 low … 3 high |
+| unit → phone | `P,r,<sev>,<g×10>,<km/h>,<metres>` | a rough stretch of road and its length, sent about 1.5 s after it ends |
 | phone → unit | `S,<km/h>,<lat>,<lon>,<epoch_s>` | speed and location, once a second |
 | phone → unit | `A` | the phone has taken over (countdown and SOS) |
 | phone → unit | `X` | the rider cancelled on the phone |
@@ -110,6 +116,20 @@ Open the Serial Monitor at 115200 baud, line ending "Newline".
    - Type `S,0,20.2997,85.8626,1765000000` and rap the board.
    - Expected: `X,not_moving`, once.
 
+## Road bumps: potholes, speed breakers, rough road
+The unit feels the road through the frame, which makes it a steadier road sensor than a phone in a pocket. `bump_logic.h` runs on the same 100 Hz samples as the crash logic and sends a `P` message for each pothole, speed breaker or rough stretch. The unit has no GPS, so the phone places each one on its own GPS track (correcting for the time the message took) and reports it to `api/hazards` with `source: "unit"`. A hazard reaches the map and the road authority only after independent riders confirm it (see `lib/core.js`).
+
+How it decides (details and sources at the top of `lib/bump.js`):
+- It finds the vertical from gravity, so the box can be mounted at any angle.
+- It ignores everything below 12 km/h, and everything when the phone has not sent a speed in the last 3 s.
+- A two-wheeler is a single track: the rear wheel hits the same defect one wheelbase (about 1.3 m) after the front. The two hits are one event.
+- A pothole drops first and then hits; a speed breaker lifts first and is smooth over a metre or more. Short, symmetric jolts, and jolts repeating at an even spacing, are road joints and are not reported. Mostly sideways or one-sided jolts are braking or a knock.
+- Rough road is judged over 2 s blocks and reported once per stretch, with its length, not as a string of potholes.
+
+It is rule-based (v0) and its thresholds were tuned on simulated rides only. See `results/RESULTS.md` section 5 for the simulated numbers.
+
+**Bench test:** a bench cannot make a real wheel hit, so it only checks the plumbing. With no `S,...` message in the last 3 s, or with `S,0,...`, rapping the board must never give a `P` message (speed gate). Typing `S,40,20.2997,85.8626,1765000000` every second and rapping the board may or may not give a `P`: a single rap is not a wheel pair, but how a real board rings has not been measured yet. The real check is the unit on a bike over a known pothole and speed breaker, with raw logging on (below), replayed with `node tools/replay-rides.js`.
+
 ## Logging raw data (for tuning the thresholds)
 Type `D,1` in the Serial Monitor. The unit streams its accelerometer at 50 samples a second in the same CSV format as the
 rider app's ride recorder (`t_ms,ax,ay,az,speed_ms,lat,lon,event`, acceleration in m/s²). Unit messages such as `K,..`
@@ -126,11 +146,13 @@ and run `node tools/replay-rides.js`. The full protocol is in [TESTING.md](../TE
 | Pothole hit, bike stays upright | `X,upright` |
 | Knock while parked (phone says 0 km/h, or no phone and no vibration) | `X,not_moving`, once |
 | Hard braking, no impact | nothing |
+| Simulated rides with a pothole, a speed breaker, a rough stretch, 8 road joints, a knock and braking (`bump_logic.h`) | `P,p,..`, `P,s,..` and one `P,r,..`; the joints, knock and braking mostly rejected (`results/RESULTS.md` section 5) |
 
-The C++ firmware logic and the JavaScript simulator give identical output on all of these, over three random runs each.
+The C++ firmware logic and the JavaScript simulator give identical output on all of these, over three random runs each (crash logic) and over eight simulated rides on all four mounts (road bumps).
 
 ## Known limits (honest list)
 - **Not field tested.** The thresholds (4 g impact, 50° tilt, 2.5 s still) come from the literature and the app's detector, not from rides on Indian roads. Expect to tune them after the first rides.
+- **Road bumps are tuned on simulated rides only.** The bike and road model is a pair of quarter-cars, not a real scooter on an Indian road. Expect to re-tune the thresholds from recorded rides.
 - **No location without a phone.** The unit has no GPS. A NEO-6M GPS module (about ₹250) would fix this and is the next step.
 - **Engine idling while parked** may count as "moving" when no phone is connected, because the fallback motion check uses vibration.
 - **A bike falling over at very low speed** (below 15 km/h, for example while turning in traffic) is ignored on purpose, to avoid false alarms.
