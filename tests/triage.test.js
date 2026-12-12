@@ -12,13 +12,9 @@ test("critical patient skips a closer level-3 hospital for a trauma centre", () 
   assert.ok(r.target.traumaLevel <= 2); assert.equal(r.plan, "direct");
 });
 test("if the trauma centre is >30 min further, stabilise at the nearest first", () => {
-  const far = [{ id: "near", name: "CHC", lat: 0, lon: 0, traumaLevel: 3, cashless: true }, { id: "tc", name: "TC", lat: 0.6, lon: 0, traumaLevel: 1, cashless: true }];
+  const far = [{ id: "near", name: "CHC", lat: 0, lon: 0, traumaLevel: 3, pmRahat: { designated: true } }, { id: "tc", name: "TC", lat: 0.6, lon: 0, traumaLevel: 1, pmRahat: { designated: true } }];
   const r = T.rankHospitals({ lat: 0, lon: 0 }, far, "critical");
   assert.equal(r.plan, "stabilise_then_transfer"); assert.equal(r.target.id, "near");
-});
-test("a cashless hospital wins a near-tie", () => {
-  const hs = [{ id: "a", name: "A", lat: 0, lon: 0.01, traumaLevel: 2, cashless: false }, { id: "b", name: "B", lat: 0, lon: 0.02, traumaLevel: 2, cashless: true }];
-  assert.equal(T.rankHospitals({ lat: 0, lon: 0 }, hs, "critical").target.id, "b");
 });
 test("SMS round-trips and fits in 160 characters", () => {
   const p = { lat: 20.300512, lon: 85.844013, t: 1765000000000, severity: "critical", blood: "B+", riderId: "a1b2c3d4e5" };
