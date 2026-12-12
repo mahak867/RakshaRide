@@ -27,17 +27,19 @@
   const streams = new Set();
   const deliver = (type, data) => { for (const s of streams) s._emit(type, data); };
   const chan = "BroadcastChannel" in window ? new BroadcastChannel("raksharide-demo") : null;
-  function broadcast(type, data) { deliver(type, data); chan && chan.postMessage({ type, data }); }
+  // The store snapshot travels with the message: in Chromium another tab can receive the message before it
+  // can see the localStorage write, so reading localStorage there would sometimes give stale data.
+  function broadcast(type, data) { deliver(type, data); chan && chan.postMessage({ type, data, db: JSON.stringify(db) }); }
   const random = n => crypto.getRandomValues(new Uint8Array(n));
   const D = window.RR_DEMO_DATA;
   let core = RRCore.createCore({ hospitals: D.hospitals, seedEvents: () => D.seedEvents, db, save, broadcast, randomBytes: random });
   core.purge();
   // Another tab changed the store: reload it, rebuild the risk map, pass the event on to this tab's streams.
-  function reloadFromStorage() {
-    const fresh = read(); for (const k of Object.keys(db)) delete db[k]; Object.assign(db, fresh);
+  function reloadFromStorage(snapshot) {
+    let fresh; try { fresh = snapshot ? Object.assign(empty(), JSON.parse(snapshot)) : read(); } catch { fresh = read(); } for (const k of Object.keys(db)) delete db[k]; Object.assign(db, fresh);
     core = RRCore.createCore({ hospitals: D.hospitals, seedEvents: () => D.seedEvents, db, save, broadcast, randomBytes: random });
   }
-  if (chan) chan.onmessage = e => { reloadFromStorage(); e.data.type !== "reset" && deliver(e.data.type, e.data.data); };
+  if (chan) chan.onmessage = e => { reloadFromStorage(e.data.type === "reset" ? JSON.stringify(empty()) : e.data.db); e.data.type !== "reset" && deliver(e.data.type, e.data.data); };
 
   function call(method, u, body) {
     let b = {};

@@ -3,5 +3,5 @@
 // so each listed spot gets a fixed "listed_blackspot" weight. Replace with iRAD/e-DAR crash records for a pilot.
 const real = require("./odisha-real.json");
 module.exports = function seedEvents() {
-  return real.blackspots.filter(b => b.lat != null).map(b => ({ lat: b.lat, lon: b.lon, kind: "listed_blackspot", source: "official list", place: b.name }));
+  return real.blackspots.filter(b => b.lat != null).map(b => ({ lat: b.lat, lon: b.lon, kind: "listed_blackspot", source: "official list", place: b.name, road: b.road || null }));
 };

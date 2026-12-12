@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RakshaRide · Road authority desk</title><link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+main.wide{max-width:1320px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--rule);box-shadow:4px 4px 0 var(--hair);padding:12px 14px 10px}
+.kpi .k{font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.kpi .v{font:700 34px/1.15 var(--mono);letter-spacing:-.03em}
+.kpi .s{font-size:12px;color:var(--ink-2);line-height:1.35}
+.kpi.alert{border-color:var(--red);box-shadow:4px 4px 0 rgba(215,38,30,.22)}.kpi.alert .v{color:var(--red)}
+.desk{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:16px;align-items:start}
+.desk>.card{min-width:0}
+.mapcard{position:sticky;top:72px}
+@media (max-width:1100px){.desk{grid-template-columns:1fr}.mapcard{position:static;order:-1}}
+#hzmap{height:470px;border:1px solid var(--ink)}
+.filters{align-items:flex-end;margin-bottom:12px}
+.filters label{margin:0;flex:1 1 140px}
+.filters select{margin-top:5px;padding:8px 9px;font-size:14px}
+.filters label.chk{flex:0 0 auto;display:flex;gap:7px;align-items:center;font:600 13px var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);padding-bottom:9px}
+.scroll{overflow-x:auto}
+table.q{min-width:760px}
+table.q td{font-size:13px}
+table.q tr.item{cursor:pointer}
+table.q tr.item:hover>td{background:rgba(245,196,0,.10)}
+table.q tr.sel>td{background:#fff3c4}
+table.q tr.tl>td{background:var(--paper-2);font-size:12.5px;color:var(--ink-2);padding-top:6px}
+table.q tr.tl ol{margin:2px 0;padding-left:18px}table.q tr.tl li{margin:2px 0}
+.prio b{font:700 19px/1 var(--mono);letter-spacing:-.02em}
+.meter{display:block;height:5px;background:var(--paper-2);border-radius:3px;overflow:hidden;margin:5px 0 3px;max-width:110px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.prio .meter i{background:var(--signal)}
+.mono{font:500 12px var(--mono)}
+.thumb{width:64px;height:48px;object-fit:cover;border:1px solid var(--ink);float:left;margin:2px 8px 4px 0;background:var(--paper-2)}
+.chips{clear:left}.chips span{display:inline-block;font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--hair);padding:1px 5px;margin:4px 3px 0 0;color:var(--ink-2);background:#fff}
+.spark{display:block;margin-top:4px;overflow:visible}
+.pill.st{color:var(--ink);background:#fff;border-color:var(--ink);white-space:nowrap}
+.pill.sla{white-space:nowrap}
+.pill.st i,.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px}
+.pill.demo{color:var(--blue);background:#e4ebff}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button.sm{padding:7px 9px;font-size:10.5px;box-shadow:2px 2px 0 var(--signal)}
+button.sm.ghost{box-shadow:none}
+select.sm{width:auto;max-width:150px;padding:6px 7px;font:700 10.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;border-width:1.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center}
+.legend i.dash{border-style:dashed;background:transparent!important}
+ol.rules{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){ol.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* phones: each hazard becomes a card (priority and SLA, hazard, evidence and crowd, then status and actions) */
+@media (max-width:700px){
+  table.q{min-width:0}table.q thead{display:none}
+  table.q,table.q tbody,table.q tr,table.q td{display:block}
+  table.q tr.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:14px 0;border-bottom:1px solid var(--hair)}
+  table.q tr.item>td{padding:0;border:0}
+  table.q tr.item.sel{background:#fff3c4;box-shadow:-8px 0 0 #fff3c4,8px 0 0 #fff3c4}
+  table.q tr.item>td[data-l]::before{content:attr(data-l);display:block;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px}
+  #rows tr.item{grid-template-areas:"p s" "h h" "e c" "t t"}
+  #rows td:nth-child(1){grid-area:p}#rows td:nth-child(2){grid-area:h}#rows td:nth-child(3){grid-area:e}#rows td:nth-child(4){grid-area:c}#rows td:nth-child(5){grid-area:s}#rows td:nth-child(6){grid-area:t}
+  #sbRows tr.item{grid-template-areas:"w w" "c h" "f f" "t t"}
+  #sbRows td:nth-child(1){grid-area:w}#sbRows td:nth-child(2){grid-area:c}#sbRows td:nth-child(3){grid-area:h}#sbRows td:nth-child(4){grid-area:f}#sbRows td:nth-child(5){grid-area:t}
+  table.q tr.tl>td:first-child{display:none}table.q tr.tl>td{border:0}
+}
+@media (max-width:560px){ol.rules{grid-template-columns:1fr}}
+ol.rules li{border-left:3px solid var(--ink);padding:2px 0 2px 12px;margin:0;font-size:13.5px;color:var(--ink-2)}
+ol.rules li b{display:block;font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--signal-ink);margin-bottom:2px}
+details.demo summary{cursor:pointer;font:700 13px var(--sans);letter-spacing:.04em;text-transform:uppercase}
+#toast{position:fixed;right:16px;bottom:16px;z-index:9998;background:var(--ink);color:var(--paper);padding:10px 14px;border-left:4px solid var(--signal);font-size:13px;max-width:380px;box-shadow:4px 4px 0 rgba(0,0,0,.2)}
+.leaflet-popup-content{font-size:13px;line-height:1.45}
+</style></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road authority desk</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="authority.html" class="on">Road desk</a></nav><select id="who" aria-label="Acting as"><option>Municipal ward engineer</option><option>State PWD division</option><option>NH project unit</option><option>Repair contractor</option></select></header>
+<main class="wide">
+  <div class="card"><div class="row">
+    <span id="live" class="pill live">connecting…</span>
+    <span class="mute" style="flex:1 1 380px">Road hazards felt and seen by riders, confirmed by independent reports and ranked by severity × confidence × days open × closeness to blackspots. A repair counts only when riders pass over the spot without a bump.</span>
+    <a class="btn ghost" id="expCsv" href="api/export/hazards.csv">Work orders (CSV)</a>
+    <a class="btn ghost" id="expGeo" href="api/export/hazards.geojson">Map layer (GeoJSON)</a>
+  </div></div>
+
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <div class="desk">
+    <div class="card"><h2 data-n="01">Work queue · highest priority first</h2>
+      <div class="row filters">
+        <label>Status<select id="fStatus">
+          <option value="open">Open (all stages)</option><option value="confirmed,reopened">Needs action</option><option value="reported">Unconfirmed reports</option>
+          <option value="sent,acknowledged">With the authority</option><option value="fixed_claimed">Fix claimed · riders to verify</option>
+          <option value="verified_fixed">Verified fixed</option><option value="rejected">Rejected</option><option value="all">All, including closed</option></select></label>
+        <label>Kind<select id="fKind"><option value="defect">All road defects</option><option value="pothole">Potholes</option><option value="rough_patch">Rough patches</option>
+          <option value="open_manhole">Open manholes</option><option value="waterlogging">Waterlogging</option><option value="debris">Debris</option></select></label>
+        <label>Confidence<select id="fConf"><option value="0">Any</option><option value="0.5">0.50 or more</option><option value="0.75">0.75 or more</option><option value="0.9">0.90 or more</option></select></label>
+        <label class="chk"><input type="checkbox" id="fSla"> SLA breached</label>
+        <label class="chk"><input type="checkbox" id="fView"> In map view</label>
+      </div>
+      <div class="scroll"><table class="q"><thead><tr><th>Priority</th><th>Hazard</th><th>Evidence</th><th>Crowd</th><th>Open · SLA</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="mute" id="empty" hidden>Nothing here. Reports arrive from camera scans (Scan road), from bumps felt by riders' phones and crash units, and from people. Try <b>Demo tools</b> below.</p>
+    </div>
+    <div class="card mapcard"><h2 data-n="02">Map</h2><div id="hzmap" role="img" aria-label="Map of road hazards, coloured by status"></div>
+      <div class="legend" id="legend"></div>
+      <p class="mute" style="font-size:12px;margin:8px 0 0">Size = priority. Positions come from phone GPS (±5–10 m). Map © OpenStreetMap contributors.</p></div>
+  </div>
+
+  <div class="card"><h2 data-n="03">Speed breakers · tracked separately <span id="sbSum" class="mute" style="margin-left:auto;letter-spacing:.06em"></span></h2>
+    <p class="mute" style="margin-top:0">A speed hump is not a defect, but an unmarked or badly built one throws riders. IRC:99-2018 (traffic calming guidelines) expects a standard hump profile, high-visibility markings and an advance warning sign. When riders keep hitting a hump hard at 30 km/h or more, it is flagged <b>unmarked?</b>; a hard jolt even when slow is flagged <b>steep?</b>. These are prompts for an inspection, not a finding that the hump is illegal.</p>
+    <div class="scroll"><table class="q"><thead><tr><th>Where</th><th>Crossings felt</th><th>Hit hard at speed</th><th>Flags</th><th>Status</th></tr></thead><tbody id="sbRows"></tbody></table></div>
+    <p class="mute" id="sbEmpty" hidden>No speed breakers reported yet.</p>
+  </div>
+
+  <div class="card"><h2 data-n="04">From report to verified repair</h2><ol class="rules" id="rules"></ol></div>
+
+  <div class="card"><h2 data-n="05">Demo tools · synthetic data</h2>
+    <details class="demo" id="demo"><summary>Try the full loop with computer-generated reports</summary>
+      <p class="mute">These buttons send computer-generated reports and rider passes through the same API and rules as real ones. Everything they create is marked <span class="pill demo">demo</span> here and <code>synthetic=true</code> in the exports.</p>
+      <div class="row"><button id="dSeed">Load sample hazards</button><button id="dPass" class="green">5 clean rider passes over the selected hazard</button><button id="dHit" class="ghost">2 riders hit the selected hazard</button></div>
+      <p class="mute" id="dNote">Select a hazard in the work queue first (click its row), then send passes or hits to it.</p>
+    </details>
+  </div>
+  <p class="mute"><a href="./">← Back to RakshaRide</a></p>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KIND = { pothole: "Pothole", rough_patch: "Rough patch", speed_breaker: "Speed breaker", open_manhole: "Open manhole", waterlogging: "Waterlogging", debris: "Debris" };
+const ST = { reported: "Reported", confirmed: "Confirmed", sent: "Sent", acknowledged: "Acknowledged", fixed_claimed: "Fix claimed", verified_fixed: "Verified fixed", reopened: "Reopened", rejected: "Rejected" };
+// Four status groups in a colour-vision-safe set (checked with a CVD validator); unconfirmed and rejected are hollow.
+const GROUP = { reported: "unconfirmed", confirmed: "action", reopened: "action", sent: "authority", acknowledged: "authority", fixed_claimed: "claimed", verified_fixed: "verified", rejected: "rejected" };
+const GCOL = { action: "#c2410c", authority: "#1d4ed8", claimed: "#d99a00", verified: "#0b7a4b", unconfirmed: "#8a8479", rejected: "#4a4740" };
+const GLABEL = { action: "Needs action", authority: "With the authority", claimed: "Fix claimed", verified: "Verified fixed", unconfirmed: "Unconfirmed", rejected: "Rejected" };
+const HOLLOW = new Set(["unconfirmed", "rejected"]);
+const ACT = { confirmed: "Confirm", sent: "Send work order", acknowledged: "Acknowledge", fixed_claimed: "Claim fixed", reopened: "Reopen" };
+const ACT_SB = { confirmed: "Confirm", sent: "Send for marking", acknowledged: "Acknowledge", fixed_claimed: "Claim marked", reopened: "Reopen" };
+const REJECT = { defect: ["Duplicate of another report", "Not a road defect", "Outside our jurisdiction"], speed_breaker: ["Legal hump, marked and signed (IRC:99-2018)", "Duplicate of another report", "Not a speed breaker"] };
+let rows = [], breakers = [], kpi = {}, rules = null, sel = decodeURIComponent(location.hash.slice(1)) || null, flashId = null;
+let map = null, layer = null, markers = {}, fitted = false, pending = null;
+
+const fmtDate = t => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const fmtTime = t => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const dur = d => d < 1 / 24 ? "< 1 h" : d < 1 ? Math.round(d * 24) + " h" : (d < 10 ? d.toFixed(1).replace(/\.0$/, "") : Math.round(d)) + " d";
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { el.hidden = true; }, 4200); }
+
+// ---------- data ----------
+function query() {
+  const p = new URLSearchParams({ status: $("fStatus").value, kind: $("fKind").value });
+  if (+$("fConf").value) p.set("minConfidence", $("fConf").value);
+  if ($("fView").checked && map) { const b = map.getBounds(); p.set("bbox", [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(x => x.toFixed(5)).join(",")); }
+  return p;
+}
+async function load() {
+  try {
+    const [a, b] = await Promise.all([fetch("api/hazards/clusters?" + query()).then(r => r.json()), fetch("api/hazards/clusters?kind=speed_breaker&status=all").then(r => r.json())]);
+    if (a.error) throw new Error(a.error);
+    rows = $("fSla").checked ? a.clusters.filter(c => c.sla && c.sla.breached && c.status !== "fixed_claimed") : a.clusters;
+    breakers = b.clusters || []; kpi = a.kpi; rules = a.rules;
+    render();
+  } catch (e) { toast("Could not load hazards: " + e.message); }
+}
+const reload = () => { clearTimeout(pending); pending = setTimeout(load, 120); };
+function syncExports() {
+  const p = query(); p.delete("bbox"); p.set("base", new URL("./", location.href).href);
+  $("expCsv").href = "api/export/hazards.csv?" + p; $("expGeo").href = "api/export/hazards.geojson?" + p;
+}
+
+// ---------- rendering ----------
+function renderKpis() {
+  if (!rules) return;
+  const s = rules.slaDays, tiles = [
+    ["Open work orders", kpi.workOrders, "confirmed hazards not yet verified fixed"],
+    ["SLA breached", kpi.breached, `targets: high ${s.high} d · medium ${s.medium} d · low ${s.low} d`, kpi.breached > 0],
+    ["Unconfirmed", kpi.unconfirmed, `need ${rules.confirmReporters} independent reporters`],
+    ["Riders to verify", kpi.awaitingVerification, `fix claimed; ${rules.passesToVerify} clean passes verify it`],
+    ["Verified fixed", kpi.verified, kpi.medianDaysToFix != null ? `median ${dur(kpi.medianDaysToFix)} from confirmation` : "only riders can verify a repair"],
+    ["Failed repairs", kpi.failedFixes, "bumps felt again after a fix claim", kpi.failedFixes > 0],
+  ];
+  $("kpis").innerHTML = tiles.map(([k, v, sub, alert]) => `<div class="kpi${alert ? " alert" : ""}"><div class="k">${k}</div><div class="v">${v ?? 0}</div><div class="s">${esc(sub)}</div></div>`).join("");
+}
+function dot(status) { const g = GROUP[status]; return `<i style="background:${HOLLOW.has(g) ? "transparent" : GCOL[g]};border-color:${HOLLOW.has(g) ? GCOL[g] : "var(--ink)"}"></i>`; }
+function spark(peaks) {
+  const ps = peaks.filter(p => p.g != null).slice(-12); if (!ps.length) return "";
+  const max = Math.max(2, ...ps.map(p => p.g)), col = { high: "#d7261e", medium: "#b07800", low: "#0b7a4b" };
+  return `<svg class="spark" width="${ps.length * 8}" height="24" viewBox="0 0 ${ps.length * 8} 24" role="img" aria-label="Peak jolt of the last ${ps.length} bumps">${ps.map((p, i) => {
+    const h = Math.max(3, p.g / max * 22);
+    return `<rect x="${i * 8}" y="${24 - h}" width="6" height="${h}" rx="1.5" fill="${col[p.s] || "#4a4740"}"><title>${p.g} g at ${p.v ?? "?"} km/h · ${p.s} · ${p.src === "unit" ? "crash unit" : "phone"} · ${fmtTime(p.t)}</title></rect>`;
+  }).join("")}</svg>`;
+}
+function hazardCell(c) {
+  return `<b>${KIND[c.kind] || esc(c.kind)}</b> <span class="pill ${c.severity}">${c.severity}</span>${c.synthetic ? ' <span class="pill demo" title="Computer-generated demo data">demo</span>' : ""}
+    <div class="mono">${c.id} · <a href="https://maps.google.com/?q=${c.lat},${c.lon}" target="_blank" rel="noopener" title="Open in Google Maps">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</a></div>
+    ${c.road ? `<div>${esc(c.road)}</div>` : ""}${c.near ? `<div class="mute" style="font-size:12px">${c.near.km} km from ${esc(c.near.place)}${c.near.road ? " · " + esc(c.near.road) : ""} (listed blackspot)</div>` : ""}`;
+}
+function evidenceCell(c) {
+  const e = c.evidence, out = [];
+  if (e.photos.length) out.push(`<a href="api/hazards/${e.photos[0]}/photo" target="_blank" title="Open the photo"><img class="thumb" src="api/hazards/${e.photos[0]}/photo" alt="Photo of the ${esc((KIND[c.kind] || "").toLowerCase())}"></a>`);
+  if (e.maxDepthCm != null || e.maxWidthCm != null) out.push(`<div>${e.maxDepthCm != null ? `depth ≈ <b>${e.maxDepthCm} cm</b>` : "size"}${e.maxWidthCm != null && e.maxLengthCm != null ? ` · ${e.maxWidthCm}×${e.maxLengthCm} cm` : ""}</div>`);
+  if (e.motion) out.push(`<div>${plural(e.motion, "bump")}${e.maxPeakG != null ? ` · peak <b>${e.maxPeakG} g</b>` : ""}</div>${spark(e.peaks)}`);
+  const chips = [e.camera && `camera ${e.camera}`, e.phone && `phone ${e.phone}`, e.unit && `crash unit ${e.unit}`, e.person && `people ${e.person}`].filter(Boolean);
+  return out.join("") + `<div class="chips">${chips.map(x => `<span>${x}</span>`).join("")}</div>`;
+}
+function crowdCell(c) {
+  return `<b>${c.reporters}</b> ${c.reporters === 1 ? "reporter" : "reporters"} <span class="mute">· ${plural(c.reports, "report")}</span>
+    <span class="meter" title="Confidence ${c.confidence.toFixed(2)}"><i style="width:${Math.round(c.confidence * 100)}%"></i></span><span class="mono">confidence ${c.confidence.toFixed(2)}</span>
+    ${c.passes.clean ? `<div class="mute" style="font-size:12px">clean passes ${c.passes.clean}/${c.passes.needed} · riders ${c.passes.riders}/${c.passes.ridersNeeded}</div>` : ""}
+    ${c.failedFixes ? `<div style="margin-top:4px"><span class="pill high">${plural(c.failedFixes, "failed repair")}</span></div>` : ""}`;
+}
+function slaBadge(c) {
+  const s = c.sla;
+  if (c.status === "rejected") return `<span class="mute">closed</span>`;
+  if (!s) return `<span class="mute" style="font-size:12px">SLA starts when confirmed</span>`;
+  const tip = `title="SLA ${s.days} days: clock started ${fmtDate(s.startAt)}, due ${fmtDate(s.dueAt)}"`;
+  if (s.met === true) return `<span class="pill sla low" ${tip}>SLA met</span>`;
+  if (s.met === false) return `<span class="pill sla high" ${tip}>fixed ${dur(s.overdueDays)} late</span>`;
+  if (s.breached) return `<span class="pill sla high" ${tip}>overdue ${dur(s.overdueDays)}</span>`;
+  return `<span class="pill sla ${s.leftDays <= 2 ? "medium" : "low"}" ${tip}>due in ${dur(s.leftDays)}</span>`;
+}
+function slaCell(c) {
+  return `<b class="mono" style="font-size:15px">${dur(c.daysOpen)}</b> <span class="mute">open</span><div style="margin-top:4px">${slaBadge(c)}</div><div class="mute" style="font-size:12px;margin-top:2px">first seen ${fmtDate(c.openedAt)}</div>`;
+}
+function actions(c) {
+  const lab = c.category === "speed_breaker" ? ACT_SB : ACT;
+  const btns = c.next.filter(s => s !== "rejected").map(s => {
+    const text = c.status === "fixed_claimed" && s === "acknowledged" ? "Rework" : lab[s];
+    return `<button class="sm${s === "fixed_claimed" ? " green" : s === "sent" || s === "confirmed" ? "" : " ghost"}" data-id="${c.id}" data-to="${s}">${text}</button>`;
+  }).join("");
+  const rej = c.next.includes("rejected") ? `<select class="sm" data-id="${c.id}" data-reject aria-label="Reject with a reason"><option value="">Reject…</option>${REJECT[c.category].map(r => `<option>${esc(r)}</option>`).join("")}</select>` : "";
+  return btns || rej ? `<div class="acts">${btns}${rej}</div>` : c.status === "verified_fixed" ? `<div class="mute" style="font-size:12px;margin-top:6px">verified by riders</div>` : "";
+}
+function statusCell(c) {
+  return `<span class="pill st">${dot(c.status)}${ST[c.status]}</span><div class="mute" style="font-size:12px;margin-top:3px">${fmtTime(c.statusAt)}</div>${actions(c)}`;
+}
+function timelineRow(c, cols) {
+  return `<tr class="tl"><td></td><td colspan="${cols - 1}"><b>Timeline</b><ol>${c.timeline.map(e => `<li><span class="mono">${fmtTime(e.at)}</span> · ${esc(e.what)}${e.by && !["crowd", "riders"].includes(e.by) ? ` · <b>${esc(e.by)}</b>` : ""}${e.note ? ` · “${esc(e.note)}”` : ""}</li>`).join("")}</ol></td></tr>`;
+}
+function render() {
+  syncExports(); renderKpis(); renderRules();
+  const maxP = Math.max(1, ...rows.map(r => r.priority));
+  $("rows").innerHTML = rows.map((c, i) => `<tr class="item${c.id === sel ? " sel" : ""}${c.id === flashId ? " flash" : ""}" id="r-${c.id}" data-id="${c.id}">
+    <td class="prio" data-l="Priority" title="severity ${c.severity} × confidence ${c.confidence.toFixed(2)} × ${dur(c.daysOpen)} open × ${c.riskLevel === "none" ? "no" : c.riskLevel} blackspot risk nearby${c.sla && c.sla.breached ? " × SLA breached" : ""}"><b>${c.priority.toFixed(1)}</b><span class="meter"><i style="width:${Math.round(c.priority / maxP * 100)}%"></i></span><span class="mute" style="font-size:11px">#${i + 1}</span></td>
+    <td>${hazardCell(c)}</td><td data-l="Evidence">${evidenceCell(c)}</td><td data-l="Crowd">${crowdCell(c)}</td><td data-l="Open · SLA">${slaCell(c)}</td><td>${statusCell(c)}</td></tr>${c.id === sel ? timelineRow(c, 6) : ""}`).join("");
+  $("empty").hidden = rows.length > 0;
+  $("sbRows").innerHTML = breakers.map(c => `<tr class="item${c.id === sel ? " sel" : ""}${c.id === flashId ? " flash" : ""}" id="r-${c.id}" data-id="${c.id}">
+    <td>${hazardCell(c)}</td>
+    <td data-l="Crossings felt">${plural(c.evidence.motion, "crossing")} · ${plural(c.reporters, "rider")}${spark(c.evidence.peaks)}</td>
+    <td data-l="Hit hard at speed"><b>${c.evidence.fastHits}</b> of ${c.evidence.motion}<div class="mute" style="font-size:12px">at 30 km/h or more, not gentle</div></td>
+    <td data-l="Flags">${[c.flags.unmarked && '<span class="pill high" title="Riders hit it hard at speed: markings or the advance sign may be missing">unmarked?</span>', c.flags.steep && '<span class="pill medium" title="A hard jolt even at low speed: the profile may be steeper than the IRC:99 hump">steep?</span>'].filter(Boolean).join(" ") || '<span class="mute">none</span>'}</td>
+    <td>${statusCell(c)}</td></tr>${c.id === sel ? timelineRow(c, 5) : ""}`).join("");
+  $("sbEmpty").hidden = breakers.length > 0;
+  $("sbSum").textContent = breakers.length ? `${plural(breakers.length, "hump")} known · ${kpi.unmarkedBreakers} unmarked?` : "";
+  renderMap(); flashId = null;
+}
+function renderRules() {
+  if (!rules || $("rules").childElementCount) return;
+  const r = rules, s = r.slaDays;
+  $("rules").innerHTML = [
+    ["1 · Report", "A camera scan (photo and depth), a bump felt by a phone or the ₹500 crash unit, or a person naming the hazard. No name, no login."],
+    ["2 · Cluster", `Reports within ${r.radiusM} m (rough patches ${r.roughRadiusM} m) of the same kind are one hazard. Each phone counts once; one network address adds at most ${r.netCap}.`],
+    ["3 · Confirm", `${r.confirmReporters} independent reporters, or a camera scan plus a motion bump from 2. Only confirmed hazards reach the risk map, as one point weighted by severity.`],
+    ["4 · Work order", `Send, acknowledge, claim fixed. The SLA clock starts at confirmation: high ${s.high} d, medium ${s.medium} d, low ${s.low} d. Every step is in a public timeline.`],
+    ["5 · Verify", `${r.passesToVerify} clean passes by at least ${r.passRiders} riders (within ${r.passRadiusM} m, above ${r.passMinKmh} km/h, no bump). Nobody at a desk can mark a repair verified.`],
+    ["6 · Reopen", `Bumps from ${r.reopenReporters} riders after a fix claim reopen the hazard and count as a failed repair; the SLA clock keeps running.`],
+  ].map(([b, t]) => `<li><b>${b}</b>${t}</li>`).join("");
+  $("legend").innerHTML = ["action", "authority", "claimed", "verified", "unconfirmed", "rejected"].map(g => `<span><i style="background:${HOLLOW.has(g) ? "transparent" : GCOL[g]};border-color:${HOLLOW.has(g) ? GCOL[g] : "var(--ink)"}"></i>${GLABEL[g]}</span>`).join("") + '<span><i class="dash"></i>Speed breaker</span>';
+}
+function popup(c) {
+  return `<b>${KIND[c.kind]}</b> · ${ST[c.status]}${c.synthetic ? " · demo data" : ""}<br>${c.severity} severity · ${plural(c.reporters, "reporter")} · confidence ${c.confidence.toFixed(2)}<br>open ${dur(c.daysOpen)}${c.sla && c.sla.breached && !c.sla.met ? " · <b>SLA breached</b>" : ""}${c.flags.unmarked ? " · <b>unmarked?</b>" : ""}` +
+    (c.evidence.photos.length ? `<br><img src="api/hazards/${c.evidence.photos[0]}/photo" alt="" style="width:170px;margin-top:6px;border:1px solid #121212">` : "") + `<br><span class="mono">${c.id}</span>`;
+}
+function renderMap() {
+  if (!window.L) return;
+  if (!map) {
+    map = L.map("hzmap", { scrollWheelZoom: false }).setView([20.27, 85.82], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+    map.on("moveend", () => { if ($("fView").checked) reload(); });
+  }
+  layer.clearLayers(); markers = {};
+  const seen = new Set();
+  for (const c of rows.concat(breakers)) {
+    if (seen.has(c.id)) continue; seen.add(c.id);
+    const g = GROUP[c.status], hollow = HOLLOW.has(g);
+    markers[c.id] = L.circleMarker([c.lat, c.lon], { radius: 7 + Math.min(7, c.priority / 3), color: hollow ? GCOL[g] : "#121212", weight: 2, fillColor: GCOL[g], fillOpacity: hollow ? 0.05 : 0.9, dashArray: c.category === "speed_breaker" ? "4 3" : null })
+      .addTo(layer).bindPopup(popup(c)).on("click", () => select(c.id, false));
+  }
+  if (!fitted && seen.size) { map.fitBounds(L.featureGroup(Object.values(markers)).getBounds().pad(0.25), { maxZoom: 15 }); fitted = true; }
+  if (sel && markers[sel] && !map._rrOpened) { markers[sel].openPopup(); map._rrOpened = true; }
+}
+function select(id, pan) {
+  sel = sel === id && pan ? null : id;
+  history.replaceState(null, "", sel ? "#" + sel : location.pathname + location.search);
+  render();
+  const c = rows.concat(breakers).find(x => x.id === id);
+  if (pan && sel && c && map) { map.setView([c.lat, c.lon], Math.max(map.getZoom(), 15)); markers[id] && markers[id].openPopup(); }
+  $("dNote").textContent = sel ? `Selected: ${c ? KIND[c.kind] + " " : ""}${sel}.` : "Select a hazard in the work queue first (click its row), then send passes or hits to it.";
+}
+
+// ---------- actions ----------
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j;
+}
+async function change(id, to, note) {
+  try { const c = await post(`api/hazards/clusters/${id}/status`, { status: to, by: $("who").value, note }); flashId = c.id; toast(`${c.id}: ${ST[c.status]}`); load(); }
+  catch (e) { toast(e.message); load(); }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-to]");
+  if (b) { change(b.dataset.id, b.dataset.to); return; }
+  const tr = e.target.closest("tr.item");
+  if (tr && !e.target.closest("a,select,button,input")) select(tr.dataset.id, true);
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest("select[data-reject]");
+  if (s && s.value) change(s.dataset.id, "rejected", s.value);
+});
+["fStatus", "fKind", "fConf", "fSla", "fView"].forEach(id => $(id).addEventListener("change", reload));
+
+// ---------- demo tools: computer-generated reports, clearly labelled ----------
+const rid = () => "demo-" + Math.random().toString(36).slice(2, 10);
+const DAY = 864e5;
+function near(lat, lon, m = 4) { return { lat: +(lat + (Math.random() - 0.5) * 2 * m / 110574).toFixed(6), lon: +(lon + (Math.random() - 0.5) * 2 * m / 104300).toFixed(6) }; }
+function samplePhoto() {   // a drawn stand-in for a scan photo, labelled as such on the image
+  const c = document.createElement("canvas"); c.width = 320; c.height = 240; const x = c.getContext("2d"), img = x.createImageData(320, 240);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 92 + Math.random() * 38; img.data.set([v, v * 0.98, v * 0.94, 255], i); }
+  x.putImageData(img, 0, 0);
+  x.fillStyle = "#2a2622"; x.beginPath(); x.ellipse(160, 118, 82, 46, -0.12, 0, Math.PI * 2); x.fill();
+  x.fillStyle = "#4b5157"; x.beginPath(); x.ellipse(168, 126, 48, 22, -0.1, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = "rgba(46,204,113,.85)"; x.lineWidth = 1;
+  for (let k = 0; k < 7; k++) { x.beginPath(); x.moveTo(20 + k * 47, 40); x.lineTo(k * 53 - 20, 210); x.stroke(); x.beginPath(); x.moveTo(0, 50 + k * 26); x.lineTo(320, 50 + k * 26); x.stroke(); }
+  x.fillStyle = "rgba(18,18,18,.75)"; x.fillRect(0, 214, 320, 26); x.fillStyle = "#fff"; x.font = "600 11px monospace"; x.fillText("COMPUTER-GENERATED SAMPLE", 8, 231);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+// Places near listed Odisha blackspots; every report and photo here is made up for the demo.
+const SCENES = [
+  { at: [20.29915, 85.86305], kind: "pothole", hits: [[12.2, "high", 2.8, 41], [11.1, "high", 3.1, 44], [10.3, "medium", 2.2, 35], [9.4, "high", 2.9, 39, "unit"]], scan: [9.0, "high", 9, 70, 95] },
+  { at: [20.29528, 85.83010], kind: "pothole", scan: [4.1, "medium", 5, 45, 60], hits: [[3.2, "medium", 1.9, 33]], then: ["sent"] },
+  { at: [20.08935, 85.82395], kind: "pothole", hits: [[21, "medium", 2.0, 52], [20.5, "medium", 2.3, 48], [20.1, "medium", 1.9, 55]], then: ["sent", "acknowledged", "fixed_claimed"] },
+  { at: [20.24428, 85.77335], kind: "rough_patch", hits: [[1.2, "low", 1.4, 28]] },
+  { at: [20.26652, 85.78385], kind: "open_manhole", people: [2.3, 2.1, 1.6] },
+  { at: [20.30048, 85.86522], kind: "speed_breaker", hits: [[6.0, "high", 2.6, 38], [5.2, "medium", 2.1, 34], [2.4, "high", 2.7, 37]] },
+  { at: [20.24985, 85.78362], kind: "speed_breaker", hits: [[8, "low", 0.6, 17], [6, "low", 0.5, 15], [3, "low", 0.7, 19]] },
+];
+$("dSeed").onclick = async () => {
+  const now = Date.now(); let n = 0;
+  try {
+    for (const s of SCENES) {
+      let last = null;
+      for (const [d, severity, peakG, speedKmh, src] of s.hits || []) { last = await post("api/hazards", { ...near(...s.at), kind: s.kind, severity, peakG, speedKmh, mode: "motion", source: src || "phone", t: now - d * DAY, deviceId: rid(), demo: true }); n++; }
+      if (s.scan) { const [d, severity, depthCm, widthCm, lengthCm] = s.scan; last = await post("api/hazards", { ...near(...s.at, 2), kind: s.kind, severity, depthCm, widthCm, lengthCm, mode: "depth-model", photo: samplePhoto(), t: now - d * DAY, deviceId: rid(), demo: true }); n++; }
+      for (const d of s.people || []) { last = await post("api/hazards", { ...near(...s.at), kind: s.kind, mode: "manual", t: now - d * DAY, deviceId: rid(), demo: true }); n++; }
+      for (const to of s.then || []) await post(`api/hazards/clusters/${last.cluster.id}/status`, { status: to, by: to === "fixed_claimed" ? "Repair contractor (demo)" : "Ward engineer (demo)" });
+    }
+    toast(`Loaded ${n} computer-generated reports.`); fitted = false; load();
+  } catch (e) { toast("Demo data: " + e.message); }
+};
+function target() { const c = rows.concat(breakers).find(x => x.id === sel) || rows[0]; if (!c) toast("No hazard to send it to yet: load the sample hazards first."); return c; }
+$("dPass").onclick = async () => {
+  const c = target(); if (!c) return;
+  let res = null;
+  try {
+    for (let i = 0; i < 5; i++) {
+      const lane = (i - 2) * 1.2 / 104300;   // riders in slightly different lines across the lane
+      res = await post("api/hazards/passes", { deviceId: rid(), points: [{ lat: c.lat - 0.00025, lon: c.lon + lane, speedKmh: 28 + i * 3 }, { lat: c.lat + 0.00025, lon: c.lon + lane, speedKmh: 30 + i * 3 }] });
+    }
+    toast(res.verified.length ? `${c.id}: verified fixed by 5 clean passes.` : `${c.id}: 5 clean passes recorded.`); load();
+  } catch (e) { toast(e.message); }
+};
+$("dHit").onclick = async () => {
+  const c = target(); if (!c) return;
+  try {
+    let r; for (let i = 0; i < 2; i++) r = await post("api/hazards", { ...near(c.lat, c.lon, 3), kind: c.kind, severity: "high", peakG: 2.5, speedKmh: 36, mode: "motion", source: "phone", t: Date.now(), deviceId: rid(), demo: true });
+    toast(`${c.id}: ${ST[r.cluster.status]}.`); load();
+  } catch (e) { toast(e.message); }
+};
+
+// ---------- live ----------
+const es = new EventSource("api/stream");
+es.onopen = () => { $("live").textContent = "live"; };
+es.onerror = () => { $("live").textContent = "reconnecting…"; };
+es.addEventListener("hazard", ev => { try { flashId = JSON.parse(ev.data).id; } catch {} reload(); });
+setInterval(load, 60000);   // days open and SLA clocks move on their own
+load();
+</script>
+</body></html>

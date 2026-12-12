@@ -1,26 +1,61 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RakshaRide · Risk map</title><link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);margin-right:6px}
+.legend i.dash{border-style:dashed;background:transparent}
+</style></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Blackspots · NH-16</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html" class="on">Risk map</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Blackspots · NH-16</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html" class="on">Risk map</a><a href="authority.html">Road desk</a></nav></header>
 <main>
   <div class="card"><div id="map"></div>
+  <div class="legend" id="legend"></div>
   <p class="mute" id="note"></p></div>
   <div class="card"><h2 data-n="01">Top risk cells (~550 m)</h2>
   <table><thead><tr><th>Cell</th><th>Band</th><th>Score</th><th>Events</th><th>Advisory speed</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="card"><h2 data-n="02">Road hazards · crowd-verified</h2>
+  <p class="mute" id="hzNote" style="margin-top:0">Loading…</p>
+  <a class="btn ghost" href="authority.html">Open the road authority desk</a></div>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const COL = { high: "#ff4d4f", medium: "#ffb020", low: "#2ecc71" }, ADV = { high: 40, medium: 50 };
+// Road hazards by status group (same colours as the road authority desk; unconfirmed and rejected are hollow).
+const KIND = { pothole: "Pothole", rough_patch: "Rough patch", speed_breaker: "Speed breaker", open_manhole: "Open manhole", waterlogging: "Waterlogging", debris: "Debris" };
+const ST = { reported: "Reported (unconfirmed)", confirmed: "Confirmed", sent: "Sent to the authority", acknowledged: "Acknowledged", fixed_claimed: "Fix claimed, riders to verify", verified_fixed: "Verified fixed", reopened: "Reopened", rejected: "Rejected" };
+const GROUP = { reported: "unconfirmed", confirmed: "action", reopened: "action", sent: "authority", acknowledged: "authority", fixed_claimed: "claimed", verified_fixed: "verified", rejected: "rejected" };
+const GCOL = { action: "#c2410c", authority: "#1d4ed8", claimed: "#d99a00", verified: "#0b7a4b", unconfirmed: "#8a8479", rejected: "#4a4740" };
+const GLABEL = { action: "Needs action", authority: "With the authority", claimed: "Fix claimed", verified: "Verified fixed", unconfirmed: "Unconfirmed", rejected: "Rejected" };
+const HOLLOW = new Set(["unconfirmed", "rejected"]);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dur = d => d < 1 ? Math.max(1, Math.round(d * 24)) + " h" : Math.round(d) + " d";
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 fetch("api/blackspots").then(r => r.json()).then(d => {
-  document.getElementById("note").textContent = d.note + " Officially listed blackspots (state/NHAI lists in the press) score 20 each; live app crashes 4, near-misses 0.25, scanned potholes 0.5.";
+  document.getElementById("note").textContent = d.note + " Officially listed blackspots (state/NHAI lists in the press) score 20 each; live app crashes 4, near-misses 0.25; a crowd-confirmed road hazard 0.5, 1 or 2 by severity (a single unconfirmed report adds nothing).";
   document.getElementById("rows").innerHTML = d.cells.slice(0, 12).map(c => `<tr><td>${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</td><td><span class="pill ${c.band}">${c.band}</span></td><td>${c.score.toFixed(1)}</td><td>${Object.entries(c.counts).map(([k, v]) => k + " " + v).join(", ")}</td><td>${ADV[c.band] ? ADV[c.band] + " km/h" : "–"}</td></tr>`).join("");
   if (!window.L) return;
   const map = L.map("map").setView([20.25, 85.8], 10);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
-  d.cells.forEach(c => L.circle([c.lat, c.lon], { radius: 250 + c.score * 15, color: COL[c.band], fillOpacity: 0.35 }).addTo(map).bindPopup(`Score ${c.score.toFixed(1)}<br>${Object.entries(c.counts).map(([k, v]) => k + ": " + v).join("<br>")}`));
-  fetch("api/hospitals").then(r => r.json()).then(h => h.hospitals.forEach(x => L.marker([x.lat, x.lon]).addTo(map).bindPopup(`${x.name}<br>Trauma level ${x.traumaLevel}${x.cashless ? " · cashless" : ""}`)));
+  const risk = L.layerGroup().addTo(map), hosp = L.layerGroup().addTo(map), hz = L.layerGroup().addTo(map);
+  d.cells.forEach(c => L.circle([c.lat, c.lon], { radius: 250 + c.score * 15, color: COL[c.band], fillOpacity: 0.35 }).addTo(risk).bindPopup(`Score ${c.score.toFixed(1)}<br>${Object.entries(c.counts).map(([k, v]) => k + ": " + v).join("<br>")}`));
+  fetch("api/hospitals").then(r => r.json()).then(h => h.hospitals.forEach(x => L.marker([x.lat, x.lon]).addTo(hosp).bindPopup(`${x.name}<br>Trauma level ${x.traumaLevel}${x.cashless ? " · cashless" : ""}`)));
+  L.control.layers(null, { "Risk cells": risk, "Hospitals": hosp, "Road hazards": hz }, { collapsed: false }).addTo(map);
+  fetch("api/hazards/clusters?status=all&limit=2000").then(r => r.json()).then(h => {
+    for (const c of h.clusters.slice().reverse()) {   // highest priority drawn last, on top
+      const g = GROUP[c.status], hollow = HOLLOW.has(g);
+      L.circleMarker([c.lat, c.lon], { radius: 6 + Math.min(6, c.priority / 3), color: hollow ? GCOL[g] : "#121212", weight: 2, fillColor: GCOL[g], fillOpacity: hollow ? 0.05 : 0.9, dashArray: c.category === "speed_breaker" ? "4 3" : null })
+        .addTo(hz).bindPopup(`<b>${KIND[c.kind] || esc(c.kind)}</b> · ${c.severity}${c.synthetic ? " · demo data" : ""}<br>${ST[c.status]}<br>${c.reporters} reporter${c.reporters === 1 ? "" : "s"} · confidence ${c.confidence.toFixed(2)} · open ${dur(c.daysOpen)}` +
+          `${c.sla && c.sla.breached && !c.sla.met ? "<br><b>SLA breached</b>" : ""}${c.flags.unmarked ? "<br><b>Unmarked?</b> Hit hard at speed" : ""}<br><a href="authority.html#${encodeURIComponent(c.id)}">${c.id} on the road desk</a>`);
+    }
+    const k = h.kpi;
+    document.getElementById("hzNote").textContent = h.total
+      ? `${plural(k.workOrders, "open work order")} (${k.breached} past the SLA), ${plural(k.unconfirmed, "unconfirmed hazard")}, ${plural(k.awaitingVerification, "repair")} waiting for riders to verify, ${k.verified} verified fixed. A hazard reaches the risk map only once independent reporters confirm it.`
+      : "No road hazards reported yet. Camera scans, bumps felt by riders' phones and crash units, and reports by people appear here once confirmed.";
+  }).catch(() => { document.getElementById("hzNote").textContent = "Road hazards could not be loaded."; });
+  document.getElementById("legend").innerHTML = '<span><b style="margin-right:8px">Road hazards</b></span>' + ["action", "authority", "claimed", "verified", "unconfirmed", "rejected"].map(g => `<span><i style="background:${HOLLOW.has(g) ? "transparent" : GCOL[g]};border-color:${HOLLOW.has(g) ? GCOL[g] : "var(--ink)"}"></i>${GLABEL[g]}</span>`).join("") + '<span><i class="dash"></i>Speed breaker</span>';
 });
 </script>
 </body></html>

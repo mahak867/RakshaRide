@@ -2,20 +2,20 @@
 // End-to-end check of the GitHub Pages build: serves _site/ under /raksharide/ from a plain static host (no API),
 // drives it in Chromium and fails on any page error. Usage: node tools/build-static.js && node tools/test-pages.js
 const http = require("http"), fs = require("fs"), path = require("path"), { chromium } = require("playwright");
-const SITE = path.resolve(__dirname, "..", "_site"), T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".pdf": "application/pdf" };
+const SITE = path.resolve(process.env.PAGES_SITE || path.join(__dirname, "..", "_site")), PORT = Number(process.env.PAGES_PORT) || 8099, T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".pdf": "application/pdf" };
 const srv = http.createServer((q, s) => {   // a dumb static host like GitHub Pages: no /api at all
   let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
   if (!p.startsWith("/raksharide/")) { s.writeHead(404); return s.end(); }
   p = p.slice("/raksharide".length); if (p.endsWith("/")) p += "index.html";
   const f = path.join(SITE, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("404"); }
   s.writeHead(200, { "Content-Type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(s);
-}).listen(8099);
+}).listen(PORT);
 const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; } else console.log("ok  ", m); };
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ geolocation: { latitude: 20.2961, longitude: 85.8245 }, permissions: ["geolocation"], acceptDownloads: true });
   const errs = []; ctx.on("page", p => { p.on("pageerror", e => errs.push(p.url() + " " + e.message)); p.on("console", m => m.type() === "error" && errs.push(p.url() + " console " + m.text())); });
   ctx.on("response", r => r.status() === 404 && errs.push("404 " + r.url())); ctx.on("requestfailed", r => /\/api\//.test(r.url()) && errs.push("network api " + r.url()));
-  const B = "http://localhost:8099/raksharide/";
+  const B = `http://localhost:${PORT}/raksharide/`;
   const hosp = await ctx.newPage(); await hosp.goto(B + "hospital.html"); await hosp.waitForTimeout(500);
   const rider = await ctx.newPage(); await rider.goto(B); await rider.waitForTimeout(800);
   ok(await rider.locator("#rr-demo-banner").isVisible(), "demo banner shown");
@@ -37,6 +37,22 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await rider.click("#simBtn"); await rider.waitForTimeout(1500); ok(/connected|simulat|ready|armed/i.test(await rider.locator("#unitState").innerText()), "simulated crash unit connects: " + (await rider.locator("#unitState").innerText()).slice(0, 60));
   const map = await ctx.newPage(); await map.goto(B + "map.html"); await map.waitForTimeout(2500);
   ok(await map.locator(".leaflet-interactive").count() > 3, "risk map draws blackspots");
+  // road authority desk: 3 phones confirm a pothole, a status change reaches a second desk tab, the GeoJSON layer downloads
+  const desk = await ctx.newPage(); await desk.goto(B + "authority.html"); await desk.waitForTimeout(600);
+  const desk2 = await ctx.newPage(); await desk2.goto(B + "authority.html"); await desk2.waitForTimeout(600);
+  const hz = await rider.evaluate(async () => { let j; for (const deviceId of ["pages-test-a", "pages-test-b", "pages-test-c"]) j = await fetch("api/hazards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2702, lon: 85.8105, kind: "pothole", severity: "high", peakG: 2.6, speedKmh: 38, mode: "motion", source: "phone", deviceId, t: Date.now() }) }).then(x => x.json()); return j.cluster; });
+  ok(hz && hz.status === "confirmed" && hz.reporters === 3, "3 phones confirm a pothole in-browser: " + (hz ? hz.id + " " + hz.status : "none"));
+  const row = "#r-" + (hz && hz.id), stOf = pg => pg.locator(row + " .st").first().innerText().catch(() => "");
+  await desk.waitForSelector(row, { timeout: 5000 }).catch(() => {});
+  ok(/confirmed/i.test(await stOf(desk)), "road desk lists it live, confirmed");
+  await desk.click(row + " button[data-to='sent']");
+  await desk2.waitForFunction(s => /sent/i.test((document.querySelector(s + " .st") || {}).textContent || ""), row, { timeout: 5000 }).catch(() => {});
+  ok(/sent/i.test(await stOf(desk2)), "status change reaches the other desk tab live: " + (await stOf(desk2)).trim());
+  const [gj] = await Promise.all([desk.waitForEvent("download", { timeout: 3000 }), desk.click("#expGeo")]);
+  const fc = JSON.parse(fs.readFileSync(await gj.path(), "utf8"));
+  ok(fc.type === "FeatureCollection" && fc.features.some(f => f.id === hz.id && f.properties.status === "sent"), "GeoJSON work-order layer downloads (" + gj.suggestedFilename() + ")");
+  await map.reload(); await map.waitForTimeout(1500);
+  ok(/^1 open work order\b/.test(await map.locator("#hzNote").innerText()), "risk map shows the hazard layer: " + (await map.locator("#hzNote").innerText()).slice(0, 60));
   for (const p of ["scan.html", "report.html", "help.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));

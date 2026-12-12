@@ -62,3 +62,32 @@ test("API: profile → SOS → hospital accept → SMS fallback → risk", async
     assert.match(csv.split("\n")[0], /^source_id,datetime_ist,latitude/); assert.ok(csv.includes(sos.body.incident.id));
   } finally { srv.close(); }
 });
+
+test("API: crowd-verified hazards over HTTP (clusters, status, passes, live event, exports)", async () => {
+  const srv = createServer().listen(0); const base = `http://127.0.0.1:${srv.address().port}`;
+  const j = (p, body) => fetch(base + p, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(async r => ({ status: r.status, body: await r.json() }));
+  const ctl = new AbortController();
+  try {
+    // a desk listening on the live stream
+    const stream = await fetch(base + "/api/stream", { signal: ctl.signal }), reader = stream.body.getReader();
+    const heard = (async () => { let s = ""; while (!s.includes("event: hazard")) { const { value, done } = await reader.read(); if (done) break; s += Buffer.from(value).toString(); } return s; })();
+    const at = { lat: 20.2601, lon: 85.8228 };
+    let r;
+    for (const d of ["srv-dev-01", "srv-dev-02", "srv-dev-03"]) r = await j("/api/hazards", { ...at, kind: "pothole", severity: "high", peakG: 2.4, speedKmh: 35, mode: "motion", source: "unit", deviceId: d, t: Date.now() });
+    assert.equal(r.status, 201); assert.equal(r.body.source, "unit"); assert.equal(r.body.cluster.status, "confirmed"); assert.equal(r.body.cluster.reporters, 3);
+    assert.match(await heard, /event: hazard\ndata: \{"id":"HZ-/);
+    const id = r.body.cluster.id;
+    const list = await j("/api/hazards/clusters?status=confirmed&kind=pothole&minConfidence=0.5&bbox=85.8,20.2,85.9,20.3");
+    assert.equal(list.status, 200); assert.ok(list.body.clusters.some(c => c.id === id)); assert.equal(list.body.rules.radiusM, 15);
+    assert.equal((await j("/api/hazards/clusters?bbox=oops")).status, 400);
+    assert.equal((await j(`/api/hazards/clusters/${id}/status`, { status: "sent", by: "PWD division" })).body.status, "sent");
+    assert.equal((await j(`/api/hazards/clusters/${id}/status`, { status: "verified_fixed" })).status, 409);
+    const ps = await j("/api/hazards/passes", { deviceId: "srv-pass-01", points: [{ lat: at.lat - 0.0002, lon: at.lon, speedKmh: 30 }, { lat: at.lat + 0.0002, lon: at.lon, speedKmh: 30 }] });
+    assert.equal(ps.status, 200); assert.equal(ps.body.ok, true);
+    const gj = await fetch(base + "/api/export/hazards.geojson");
+    assert.equal(gj.headers.get("content-type"), "application/geo+json"); assert.match(gj.headers.get("content-disposition"), /attachment/);
+    assert.ok(JSON.parse(await gj.text()).features.some(f => f.id === id && f.properties.status === "sent"));
+    const csv = await fetch(base + "/api/export/hazards.csv?status=open");
+    assert.equal(csv.headers.get("content-type"), "text/csv"); assert.match((await csv.text()).split("\n")[0], /^id,status,kind/);
+  } finally { ctl.abort(); srv.close(); }
+});

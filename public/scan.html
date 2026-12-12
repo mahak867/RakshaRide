@@ -49,6 +49,16 @@ input[type=range]{padding:0}
     <div class="row"><button id="send" class="green">Submit with report</button><button id="redo" class="ghost">Scan again</button></div>
     <p id="sent" class="mute"></p>
   </div>
+
+  <div class="card">
+    <h2 data-n="03">Other road hazard (no photo needed)</h2>
+    <p class="mute" style="margin-top:0">Stand where it is and tap what you see. A hazard goes to the road authority once independent people or riders confirm it; your phone counts once.</p>
+    <div class="row" id="quick">
+      <button class="ghost" data-kind="open_manhole">Open manhole / drain</button><button class="ghost" data-kind="speed_breaker" data-sev="medium">Unmarked speed breaker</button>
+      <button class="ghost" data-kind="waterlogging">Waterlogging</button><button class="ghost" data-kind="debris">Debris on road</button><button class="ghost" data-kind="rough_patch" data-sev="medium">Broken stretch</button>
+    </div>
+    <p id="quickSent" class="mute"></p>
+  </div>
 </main>
 
 <script src="lib/scan.js"></script>
@@ -210,6 +220,21 @@ $("result").onpointermove = e => { if (!dragging) return; const b = toImg(e); if
 $("result").onpointerup = e => { if (dragging && !dragging.moved && lastDisp) { manualBox = null; rerun(dragging.a); } dragging = null; };
 
 // ---------- submit ----------
+// Anonymous random id kept on this phone, so its scans and bumps count as one reporter. The server keeps only a
+// salted hash per hazard, never the id itself.
+const deviceId = () => (localStorage.ghcDeviceId ||= "d" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, "0")).join(""));
+const confirmNote = (j, demoLoc) => `Submitted (ref ${j.id}${demoLoc ? ", demo location" : ""}). ` + (j.cluster && j.cluster.status !== "reported"
+  ? "Independent reports confirm it: it is on the risk map and in the road authority's work queue."
+  : `It is hazard ${j.cluster ? j.cluster.id : "?"}: it goes on the risk map and to the road authority once ${j.cluster && j.cluster.reporters > 1 ? "one more independent report confirms" : "independent riders or people confirm"} it.`);
+document.querySelectorAll("#quick button").forEach(b => b.onclick = async () => {
+  const p = pos || { lat: 20.2997, lon: 85.8626 };
+  try {
+    const res = await fetch("api/hazards", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: b.dataset.kind, severity: b.dataset.sev, mode: "manual", lat: p.lat, lon: p.lon, deviceId: deviceId() }) });
+    const j = await res.json(); if (!res.ok) throw new Error(j.error);
+    $("quickSent").textContent = b.textContent + ": " + confirmNote(j, !pos);
+  } catch (e) { $("quickSent").textContent = "Could not submit: " + e.message; }
+});
 $("send").onclick = async () => {
   if (!current) return;
   const r = $("result"), k = Math.min(1, 900 / r.width), c = document.createElement("canvas");
@@ -217,9 +242,9 @@ $("send").onclick = async () => {
   const p = pos || { lat: 20.2997, lon: 85.8626 };
   try {
     const res = await fetch("api/hazards", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: "pothole", lat: p.lat, lon: p.lon, widthCm: current.widthCm, lengthCm: current.lengthCm, depthCm: current.maxDepthCm, severity: current.severity, mode: current.mode, photo: c.toDataURL("image/jpeg", 0.6) }) });
+      body: JSON.stringify({ kind: "pothole", lat: p.lat, lon: p.lon, widthCm: current.widthCm, lengthCm: current.lengthCm, depthCm: current.maxDepthCm, severity: current.severity, mode: current.mode, photo: c.toDataURL("image/jpeg", 0.6), deviceId: deviceId() }) });
     const j = await res.json(); if (!res.ok) throw new Error(j.error);
-    $("sent").textContent = `Submitted (ref ${j.id}${pos ? "" : ", demo location"}). It is on the risk map and in the export for the road authority.`;
+    $("sent").textContent = confirmNote(j, !pos);
     $("send").disabled = true; setTimeout(() => $("send").disabled = false, 3000);
   } catch (e) { $("sent").textContent = "Could not submit: " + e.message; }
 };
