@@ -2,12 +2,13 @@
  * RakshaRide: bike crash unit (ESP32 + MPU6050, about Rs 625)
  *
  * Mounted on the bike frame, it detects a crash more reliably than a phone in a pocket,
- * and still raises the alarm if the phone is thrown or broken in the crash.
+ * and still raises the alarm if the phone is thrown or broken in the crash. It also reports
+ * potholes, speed breakers and rough patches ("P" messages) for the phone to put on the hazard map.
  * The detection logic lives in crash_logic.h (tested on a laptop: hardware/test/).
  *
  * Talks to the rider app over BLE (Web Bluetooth):
  *   service  6e1a0001-7c3a-4b8e-9a51-6f2d0c0ffee1
- *   notify   6e1a0002-...  device -> phone   (H, K, X, C, F messages; see crash_logic.h)
+ *   notify   6e1a0002-...  device -> phone   (H, K, X, C, F, P messages; see crash_logic.h)
  *   write    6e1a0003-...  phone -> device   (S, A, X)
  * The same messages also work over USB serial at 115200 baud, so you can bench-test with
  * the Arduino Serial Monitor and no phone: type  S,40,20.2997,85.8626,0  then knock and tip the board.
@@ -71,6 +72,7 @@ void emit(const char* msg, void*) {
   Serial.print("# "); Serial.println(msg);    // keep the CSV parseable
   if (msg[0] == 'C') strcpy(logEvent, "det:crash"); else if (msg[0] == 'K') strcpy(logEvent, "det:candidate");
   else if (msg[0] == 'X' && msg[2] != 'w') strcpy(logEvent, "det:rejected");
+  else if (msg[0] == 'P') strcpy(logEvent, msg[2] == 's' ? "det:speed_breaker" : msg[2] == 'r' ? "det:rough_patch" : "det:pothole");
 }
 rr::CrashLogic logic(emit, nullptr);
 

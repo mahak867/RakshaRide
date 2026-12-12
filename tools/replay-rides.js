@@ -1,6 +1,7 @@
-// Replays recorded rides (CSV from the rider app's "Field test" card) through the crash detector.
+// Replays recorded rides (CSV from the rider app's "Field test" card) through the crash detector and the
+// road-bump detector (lib/bump.js).
 // Usage: node tools/replay-rides.js [files...]     (default: data/rides/*.csv)
-// Writes results/RIDES.md: per ride km, minutes, false alarms, and how labelled bumps were handled.
+// Writes results/RIDES.md: per ride km, minutes, false alarms, how labelled bumps were handled, and bumps found.
 const fs = require("fs"), path = require("path");
 const L = require("../lib/ride-log.js");
 
@@ -18,6 +19,12 @@ const km = sum("km"), fa = sum("falseAlarms"), min = sum("durationMin");
 const labels = {};
 for (const r of rides) for (const [k, v] of Object.entries(r.labels)) { const t = (labels[k] = labels[k] || { n: 0, flaggedAsCrash: 0, sawImpact: 0 }); t.n += v.n; t.flaggedAsCrash += v.flaggedAsCrash; t.sawImpact += v.sawImpact; }
 const synthetic = rides.some(r => /synthetic/i.test(r.file + JSON.stringify(r.meta)));
+const bl = {}, bk = {};
+for (const r of rides) {
+  for (const [k, v] of Object.entries(r.bumps.labels)) { const t = (bl[k] = bl[k] || { n: 0, found: 0, foundAsKind: 0 }); t.n += v.n; t.found += v.found; t.foundAsKind += v.foundAsKind; }
+  for (const [k, v] of Object.entries(r.bumps.byKind)) bk[k] = (bk[k] || 0) + v;
+}
+const unl = rides.reduce((a, r) => a + r.bumps.unlabelled, 0), pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : "–";
 
 const md = `# Recorded rides
 
@@ -35,10 +42,17 @@ Every crash the detector raises on a normal ride is a false alarm, unless the ri
 |---|---|---|---|
 ${Object.entries(labels).map(([k, v]) => `| ${k} | ${v.n} | ${v.sawImpact} | ${v.flaggedAsCrash} |`).join("\n") || "| (no labels) | | | |"}
 
+## Road bumps (lib/bump.js)
+Found: ${Object.entries(bk).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ") || "none"}. Detections with no pothole / speed breaker / rough patch / bump label within 10 s before the label: **${unl}**${km > 0 ? ` (${(unl / km).toFixed(2)} per km)` : ""}. They are false detections only if the rider labelled every bump they felt (TESTING.md).
+
+| Label | Count | Found (any kind) | Found as that kind |
+|---|---|---|---|
+${Object.entries(bl).map(([k, v]) => `| ${k} | ${v.n} | ${v.found} (${pct(v.found, v.n)}) | ${v.foundAsKind} (${pct(v.foundAsKind, v.n)}) |`).join("\n") || "| (no pothole / speed breaker labels) | | | |"}
+
 ## Per ride
-| File | Mount | km | Min | Max km/h | Sample rate | Impacts (stage 1) | Crash alarms | False alarms at (s) | Hard brakes |
-|---|---|---|---|---|---|---|---|---|---|
-${rides.map(r => `| ${r.file} | ${r.meta.mount || "?"} | ${r.km} | ${r.durationMin} | ${r.maxKmh} | ${r.sampleHz} Hz | ${r.candidates} | ${r.crashes} | ${r.falseAlarmTimes.join(", ") || "–"} | ${r.hardBrakes} |`).join("\n")}
+| File | Mount | km | Min | Max km/h | Sample rate | Impacts (stage 1) | Crash alarms | False alarms at (s) | Hard brakes | Bumps found | Unlabelled bumps |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+${rides.map(r => `| ${r.file} | ${r.meta.mount || "?"} | ${r.km} | ${r.durationMin} | ${r.maxKmh} | ${r.sampleHz} Hz | ${r.candidates} | ${r.crashes} | ${r.falseAlarmTimes.join(", ") || "–"} | ${r.hardBrakes} | ${r.bumps.detected} | ${r.bumps.unlabelled} |`).join("\n")}
 `;
 fs.mkdirSync(path.join(__dirname, "../results"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "../results/RIDES.md"), md);

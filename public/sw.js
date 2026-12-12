@@ -1,5 +1,5 @@
 /* Offline shell: the rider app, detector and hospital list keep working with no data connection. */
-const V = "ghc-v4", CORE = ["./", "index.html", "help.html", "app.css", "lib/detector.js", "lib/triage.js", "manifest.webmanifest", "icon.svg", "track.html", "report.html", "scan.html", "lib/scan.js", "lib/unit-sim.js", "lib/ride-log.js"];
+const V = "ghc-v5", CORE = ["./", "index.html", "help.html", "app.css", "lib/detector.js", "lib/triage.js", "manifest.webmanifest", "icon.svg", "track.html", "report.html", "scan.html", "lib/scan.js", "lib/bump.js", "lib/unit-sim.js", "lib/ride-log.js"];
 const BASE = new URL("./", self.registration.scope).pathname;   // "/" on the Node server, "/raksharide/" on GitHub Pages
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

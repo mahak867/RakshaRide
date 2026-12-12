@@ -3,10 +3,12 @@
 //                  p <ms> <message>                           phone -> unit message (S,..  A  X)
 //                  r <prefix> <reply>                         auto-reply: when the unit sends a message starting
 //                                                             with <prefix>, the phone answers <reply> at once
-// Output lines:    <ms> <message>         every message the unit sends
+// Output lines:    <ms> <message>         every message the unit sends (H, K, X, C, F, and P for road bumps)
 //                  <ms> BUZZ on|off       buzzer changes
 //                  <ms> SOS <lat>,<lon> <severity>   the unit sends the SOS itself (SMS / Wi-Fi)
-// Build: g++ -std=c++17 -O2 -I../crash-unit replay.cpp -o replay
+// Build: g++ -std=c++17 -O2 -ffp-contract=off -I../crash-unit replay.cpp -o replay
+// Scenarios: lib/unit-sim.js scenario() (crashes, knocks) and roadScenario() (SYNTHETIC frame-mounted rides with
+// potholes, speed breakers, rough patches) build them; tests/unit.test.js runs them here and through the JS port.
 #include "crash_logic.h"
 #include <cstdio>
 #include <iostream>
