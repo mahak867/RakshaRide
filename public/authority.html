@@ -255,7 +255,7 @@ function renderRules() {
   if (!rules || $("rules").childElementCount) return;
   const r = rules, s = r.slaDays;
   $("rules").innerHTML = [
-    ["1 · Report", "A camera scan (photo and depth), a bump felt by a phone or the ₹500 crash unit, or a person naming the hazard. No name, no login."],
+    ["1 · Report", "A camera scan (photo and depth), a bump felt by a phone or the ₹625 crash unit, or a person naming the hazard. No name, no login."],
     ["2 · Cluster", `Reports within ${r.radiusM} m (rough patches ${r.roughRadiusM} m) of the same kind are one hazard. Each phone counts once; one network address adds at most ${r.netCap}.`],
     ["3 · Confirm", `${r.confirmReporters} independent reporters, or a camera scan plus a motion bump from 2. Only confirmed hazards reach the risk map, as one point weighted by severity.`],
     ["4 · Work order", `Send, acknowledge, claim fixed. The SLA clock starts at confirmation: high ${s.high} d, medium ${s.medium} d, low ${s.low} d. Every step is in a public timeline.`],
