@@ -121,7 +121,7 @@ function showHospital() {
   const r = GHTriage.rankHospitals(here, hospitals, "critical"), h = r.target;
   if (!h) { $("hName").textContent = "No hospital on our list"; return; }
   $("hName").textContent = h.name;
-  $("hMeta").textContent = `${h.km} km · about ${h.etaMin} min by ambulance (straight-line estimate) · trauma level ${h.traumaLevel}${h.traumaLevelBasis && h.traumaLevelBasis !== "sourced" ? " (assumed from hospital type, not verified)" : ""}`;
+  $("hMeta").textContent = `${h.km} km · about ${h.etaMin} min by ambulance (straight-line estimate) · trauma level ${h.traumaLevel}${h.traumaLevelStatus === "assumed" || (!h.traumaLevelStatus && h.traumaLevelBasis !== "sourced") ? " (assumed from hospital type, not verified)" : h.traumaLevelStatus === "reported" ? " (from a news report, not an official list)" : ""}${GHTriage.rahatText ? " · " + (GHTriage.rahatOf(h) === true ? GHTriage.RAHAT.freeLine : GHTriage.rahatText(h)) : ""}`;
   $("hDir").hidden = false; $("hDir").href = `https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}`;
   const ph = telOf(h.phone);
   $("hCall").hidden = !ph; if (ph) $("hCall").href = "tel:" + ph;

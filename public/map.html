@@ -41,7 +41,7 @@ fetch("api/blackspots").then(r => r.json()).then(d => {
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
   const risk = L.layerGroup().addTo(map), hosp = L.layerGroup().addTo(map), hz = L.layerGroup().addTo(map);
   d.cells.forEach(c => L.circle([c.lat, c.lon], { radius: 250 + c.score * 15, color: COL[c.band], fillOpacity: 0.35 }).addTo(risk).bindPopup(`Score ${c.score.toFixed(1)}<br>${Object.entries(c.counts).map(([k, v]) => k + ": " + v).join("<br>")}`));
-  fetch("api/hospitals").then(r => r.json()).then(h => h.hospitals.forEach(x => L.marker([x.lat, x.lon]).addTo(hosp).bindPopup(`${x.name}<br>Trauma level ${x.traumaLevel}${x.cashless ? " · cashless" : ""}`)));
+  fetch("api/hospitals").then(r => r.json()).then(h => h.hospitals.forEach(x => L.marker([x.lat, x.lon]).addTo(hosp).bindPopup(`${x.name}<br>Trauma level ${x.traumaLevel}${x.traumaLevelStatus === "assumed" ? " (assumed)" : ""} · ${x.pmRahat && x.pmRahat.designated === true ? "PM-RAHAT designated" : x.pmRahat && x.pmRahat.designated === false ? "not PM-RAHAT designated" : "PM-RAHAT: unverified"}`)));
   L.control.layers(null, { "Risk cells": risk, "Hospitals": hosp, "Road hazards": hz }, { collapsed: false }).addTo(map);
   fetch("api/hazards/clusters?status=all&limit=2000").then(r => r.json()).then(h => {
     for (const c of h.clusters.slice().reverse()) {   // highest priority drawn last, on top

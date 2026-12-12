@@ -1,5 +1,5 @@
 {
- "_note": "Real hospitals in Odisha (names and locations from Wikipedia/Wikidata and OpenStreetMap Nominatim; see data/odisha-real.json for sources). traumaLevel is sourced only for SCB Cuttack and MKCG Berhampur; others are assumed from hospital type. Cashless-scheme empanelment is NOT verified for any hospital: check the Odisha list before a pilot. Phone numbers deliberately left empty.",
+ "_note": "Real hospitals in Odisha (names and locations from Wikipedia/Wikidata and OpenStreetMap Nominatim; see data/odisha-real.json). traumaLevelStatus: official = a government document names this hospital's level; reported = a news report of a state list; assumed = from hospital type, with traumaLevelSource pointing at the list we checked. pmRahat.designated: true only with a cited source; null = unverified (official empanelment lists could not be reached from here, see pmRahat.tried). See docs/hospitals.md. Phone numbers deliberately left empty.",
  "hospitals": [
   {
    "id": "aiims-bhubaneswar",
@@ -7,9 +7,23 @@
    "lat": 20.2311,
    "lon": 85.7751,
    "traumaLevel": 1,
-   "traumaLevelBasis": "assumed from hospital type",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed from hospital type (AIIMS). It has a trauma centre (86-89 general beds, 19 ICU beds) opened in Feb 2024, but no source read names its trauma level; it is not in MoHFW's trauma-care facility annexures.",
+   "traumaLevelSource": "https://medicaldialogues.in/news/health/hospital-diagnostics/union-health-minister-unveils-trauma-centre-at-aiims-bhubaneswar-124008",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": true,
+    "status": "hospital-own-page",
+    "basis": "AB PM-JAY empanelled hospitals are deemed designated (MoRTH guidelines S.O. 2489(E), clause 3.1). AIIMS Bhubaneswar's own pages describe its Ayushman Bharat counter with pre-authorisation on the AB PM-JAY portal (page last updated 2026-05-20) and say the PMJAY-GJAY scheme has run there since April 2025. Not yet confirmed on the NHA list, which could not be reached from here.",
+    "source": "https://aiimsbhubaneswar.nic.in/schemes/ayushman-bharat-pm-jay/",
+    "sourceAlt": "https://aiimsbhubaneswar.nic.in/schemes/gopabandhu-swasthya-kalyan-yojana-bsky/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
   },
@@ -19,9 +33,22 @@
    "lat": 20.4739,
    "lon": 85.8915,
    "traumaLevel": 1,
-   "traumaLevelBasis": "sourced",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "official",
+   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"SCB Medical College, Cuttack\" Level I. ETV Bharat (10 Dec 2024) also names SCB as a Level 1 centre.",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
   },
@@ -30,10 +57,23 @@
    "name": "MKCG Medical College and Hospital, Berhampur",
    "lat": 19.3077,
    "lon": 84.811,
-   "traumaLevel": 1,
-   "traumaLevelBasis": "sourced",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevel": 2,
+   "traumaLevelStatus": "official",
+   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"MKCG Medical College, Behrampur\" Level II. ETV Bharat (10 Dec 2024) reports MKCG as a Level 1 centre now; we keep the official Level II until a state order is read.",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
   },
@@ -43,9 +83,22 @@
    "lat": 20.2601,
    "lon": 85.8228,
    "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed from hospital type. ETV Bharat (10 Dec 2024) says Capital Hospital \"will also house\" a Level 1 trauma care centre (planned, not yet confirmed as running); not in MoHFW's annexures.",
+   "traumaLevelSource": "https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
   },
@@ -55,9 +108,22 @@
    "lat": 21.5209,
    "lon": 86.8855,
    "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed. MoHFW's Annexure-2 lists \"District Hospital, Balasore\" as Level II; we found no source that this medical college hospital is that facility.",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
   },
@@ -66,10 +132,24 @@
    "name": "IMS and SUM Hospital, Bhubaneswar",
    "lat": 20.283,
    "lon": 85.7696,
-   "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevel": 1,
+   "traumaLevelStatus": "reported",
+   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"IMS & SUM Hospital, Bhubaneswar\" among private hospitals approved by the Odisha government for 48-hour free trauma treatment and says all of them have a Level I trauma care facility. News report; the state order itself was not read.",
+   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ],
+    "lead": "Unofficial lead only: publicservicesmap.in, a third-party copy of NHA hospital registry data, lists it as PM-JAY empanelled (2025) (https://www.publicservicesmap.in/hospitals/centre/ims-sum-hospital-khordha-odisha-hosp21p110552). Confirm on https://hospitals.pmjay.gov.in/ before relying on it."
+   },
    "phone": null,
    "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
   },
@@ -78,10 +158,23 @@
    "name": "Hi-Tech Medical College and Hospital, Bhubaneswar",
    "lat": 20.2998,
    "lon": 85.8654,
-   "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevel": 1,
+   "traumaLevelStatus": "reported",
+   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"Hi-Tech Medical College & Hospital, Bhubaneswar\" in the state's free trauma treatment list, all with a Level I trauma care facility. News report; the state order itself was not read.",
+   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
   },
@@ -90,10 +183,24 @@
    "name": "KIMS Bhubaneswar",
    "lat": 20.3533,
    "lon": 85.8145,
-   "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevel": 1,
+   "traumaLevelStatus": "reported",
+   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"KIMS, Bhubaneswar\" in the state's free trauma treatment list, all with a Level I trauma care facility. News report; the state order itself was not read.",
+   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ],
+    "lead": "Unofficial lead only: publicservicesmap.in, a third-party copy of NHA hospital registry data, lists it as PM-JAY empanelled (2025) (https://www.publicservicesmap.in/hospitals/centre/kalinga-institute-of-medical-sciences-khordha-odisha-hosp21p110558). Confirm on https://hospitals.pmjay.gov.in/ before relying on it."
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'KIMS' -> Kalinga Institute of Medical Sciences (KIMS) Blood Bank, KIIT Road, North Zone, Bhubaneswa"
   },
@@ -103,9 +210,22 @@
    "lat": 20.3056,
    "lon": 85.8316,
    "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed from hospital type (large private multi-speciality). Not in the 2022 state free trauma treatment list as reported by OdishaBytes; no source names its level.",
+   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'Apollo Hospitals Bhubaneswar, Odisha' -> Apollo Hospitals, Sachivalaya Marg, Acharya Vihar Square, Ward 12, North Zone, Bhubaneswar"
   },
@@ -114,10 +234,23 @@
    "name": "AMRI Hospitals Bhubaneswar",
    "lat": 20.2881,
    "lon": 85.8467,
-   "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevel": 1,
+   "traumaLevelStatus": "reported",
+   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"AMRI Hospitals, Bhubaneswar\" in the state's free trauma treatment list, all with a Level I trauma care facility. News report; the state order itself was not read.",
+   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'AMRI Hospital Bhubaneswar, Odisha' -> Amri Hospitals, Rupali street, Ward 30, South East Zone, Bhubaneswar Municipal Corporation"
   },
@@ -127,9 +260,22 @@
    "lat": 20.2601,
    "lon": 85.7775,
    "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed from hospital type (large private multi-speciality). Not in the 2022 state free trauma treatment list as reported by OdishaBytes; no source names its level.",
+   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'Manipal Hospital Bhubaneswar, Odisha' -> Manipal Hospital Bhubaneswar, Krishna Vihar Road, Krishna Vihar, Ward 49, South West Zone,"
   },
@@ -139,9 +285,22 @@
    "lat": 20.4738,
    "lon": 85.8494,
    "traumaLevel": 2,
-   "traumaLevelBasis": "assumed from hospital type (medical college / large private multi-speciality = 2)",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed from hospital type. OdishaBytes (4 Nov 2022) lists \"Ashwini Trauma Centre, Cuttack\" with a Level I facility, but we have not confirmed that it is this hospital or at these coordinates (Ashwini Hospital, Ring Road).",
+   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'Ashwini Hospital Cuttack, Odisha' -> Ashwini Hospital, Ring Road, Barabati Killa, Cuttack, Cuttack (M.Corp.) P.S, Cuttack, Odis"
   },
@@ -151,9 +310,22 @@
    "lat": 20.1889,
    "lon": 85.6065,
    "traumaLevel": 3,
-   "traumaLevelBasis": "assumed from hospital type",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "official",
+   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"District Hospital, Khurda\" Level III.",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'hospital, Khordha' -> Hospital Colony, Bhalibadi, Khurdha Municipality Boundary, Khordha, Odisha, 752055, India"
   },
@@ -163,9 +335,22 @@
    "lat": 19.8143,
    "lon": 85.83,
    "traumaLevel": 3,
-   "traumaLevelBasis": "assumed from hospital type",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "official",
+   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-3 (12th Plan): \"District Hospital, Puri\" L-III.",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'Puri District Hospital, Odisha' -> District Headquarter Hospital ,Puri, Grand Road, Puri, Swargadwara, Puri, Puri (M), Puri, "
   },
@@ -175,9 +360,22 @@
    "lat": 20.8495,
    "lon": 86.329,
    "traumaLevel": 3,
-   "traumaLevelBasis": "assumed from hospital type",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed from hospital type (district headquarters hospital); not in MoHFW's 11th/12th Plan annexures for Odisha.",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'District Headquarters Hospital Jajpur, Odisha' -> District Headquarters Hospital, Jajpur, NH20, Jajpur, Jajapur, Jajpur, Odisha, 755001, Ind"
   },
@@ -187,9 +385,22 @@
    "lat": 21.0655,
    "lon": 86.5026,
    "traumaLevel": 3,
-   "traumaLevelBasis": "assumed from hospital type",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "official",
+   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"District Hospital, Bhadrak\" Level III.",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'Bhadrak hospital, Odisha' -> Bhadrak District Hospital, State Highway, Bhadrak, Bhadrak Rural, Bhadrak, Odisha, 756101,"
   },
@@ -199,9 +410,22 @@
    "lat": 19.3646,
    "lon": 84.9797,
    "traumaLevel": 3,
-   "traumaLevelBasis": "assumed from hospital type",
-   "cashless": false,
-   "cashlessVerified": false,
+   "traumaLevelStatus": "assumed",
+   "traumaLevelBasis": "Assumed from hospital type (district headquarters hospital, Chhatrapur); not in MoHFW's 11th/12th Plan annexures for Odisha. The coordinates are approximate (see coordsSource).",
+   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+   "traumaLevelChecked": "2026-12-12",
+   "pmRahat": {
+    "designated": null,
+    "status": "unverified",
+    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+    "source": "https://hospitals.pmjay.gov.in/",
+    "checked": "2026-12-12",
+    "tried": [
+     "https://hospitals.pmjay.gov.in/",
+     "https://bsky.odisha.gov.in/",
+     "https://gjaydashboard.odisha.gov.in/About"
+    ]
+   },
    "phone": null,
    "coordsSource": "Nominatim: 'hospital, Chhatrapur' -> Old Hospital, Way to Jai guru Satsan Assram, New Police line, Chhatrapur, Ganjam, Odisha, "
   }
