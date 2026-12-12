@@ -1,8 +1,29 @@
-// Replays recorded rides (CSV from the rider app's "Field test" card) through the crash detector.
+// Replays recorded rides (CSV from the rider app's "Field test" card) through the crash detector
+// and the road-bump detector (lib/bump.js: potholes, speed breakers, rough road).
 // Usage: node tools/replay-rides.js [files...]     (default: data/rides/*.csv)
 // Writes results/RIDES.md: per ride km, minutes, false alarms, and how labelled bumps were handled.
 const fs = require("fs"), path = require("path");
 const L = require("../lib/ride-log.js");
+const BUMP = require("../lib/bump.js");
+
+// Road bumps: run lib/bump.js over a ride log. Riders tap a label when they have stopped, so a label comes some
+// time after the bump: a detection of the same kind in the 90 s before a label (or 5 s after) counts as a match.
+function bumps(ride) {
+  const d = new BUMP.BumpDetector(), ev = [];
+  for (const r of ride.rows) if (r.ax != null) ev.push(...d.push({ t: r.t, ax: r.ax, ay: r.ay, az: r.az, speed: r.speed, lat: r.lat, lon: r.lon }));
+  ev.push(...d.flush());
+  const labels = [];
+  for (const r of ride.rows) for (const e of (r.event || "").split(";")) if (e === "label:pothole" || e === "label:speed_breaker") labels.push({ t: r.t, kind: e.slice(6) });
+  const used = new Set(), res = { pothole: { labels: 0, sameKind: 0, anyKind: 0 }, speed_breaker: { labels: 0, sameKind: 0, anyKind: 0 } };
+  for (const l of labels) {
+    const win = e => !used.has(e) && e.t >= l.t - 90e3 && e.t <= l.t + 5e3;
+    const same = ev.filter(e => win(e) && e.kind === l.kind).pop(), any = same || ev.filter(win).pop();
+    res[l.kind].labels++; if (same) res[l.kind].sameKind++; if (any) { res[l.kind].anyKind++; used.add(any); }
+  }
+  const count = k => ev.filter(e => e.kind === k).length;
+  return { reports: ev.length, pothole: count("pothole"), speed_breaker: count("speed_breaker"), rough_patch: count("rough_patch"),
+    roughM: ev.filter(e => e.kind === "rough_patch").reduce((a, e) => a + (e.lengthM || 0), 0), unlabelled: ev.filter(e => !used.has(e)).length, byLabel: res };
+}
 
 let files = process.argv.slice(2);
 const dir = path.join(__dirname, "../data/rides");
@@ -12,12 +33,15 @@ if (!files.length) {
   process.exit(0);
 }
 
-const rides = files.map(f => ({ file: path.basename(f), ...L.analyze(L.parseCSV(fs.readFileSync(f, "utf8"))) }));
+const rides = files.map(f => { const log = L.parseCSV(fs.readFileSync(f, "utf8")); return { file: path.basename(f), ...L.analyze(log), bump: bumps(log) }; });
 const sum = k => rides.reduce((a, r) => a + r[k], 0);
 const km = sum("km"), fa = sum("falseAlarms"), min = sum("durationMin");
 const labels = {};
 for (const r of rides) for (const [k, v] of Object.entries(r.labels)) { const t = (labels[k] = labels[k] || { n: 0, flaggedAsCrash: 0, sawImpact: 0 }); t.n += v.n; t.flaggedAsCrash += v.flaggedAsCrash; t.sawImpact += v.sawImpact; }
-const synthetic = rides.some(r => /synthetic/i.test(r.file + JSON.stringify(r.meta)));
+const synthetic = rides.some(r => /synthetic|simulated/i.test(r.file + JSON.stringify(r.meta)));
+const bl = { pothole: { labels: 0, sameKind: 0, anyKind: 0 }, speed_breaker: { labels: 0, sameKind: 0, anyKind: 0 } };
+for (const r of rides) for (const k of Object.keys(bl)) for (const f of Object.keys(bl[k])) bl[k][f] += r.bump.byLabel[k][f];
+const bsum = k => rides.reduce((a, r) => a + r.bump[k], 0);
 
 const md = `# Recorded rides
 
@@ -35,10 +59,20 @@ Every crash the detector raises on a normal ride is a false alarm, unless the ri
 |---|---|---|---|
 ${Object.entries(labels).map(([k, v]) => `| ${k} | ${v.n} | ${v.sawImpact} | ${v.flaggedAsCrash} |`).join("\n") || "| (no labels) | | | |"}
 
+## Road bumps (lib/bump.js, rule-based v0)
+Each ride is also run through the road-bump detector. Riders label a pothole or speed breaker when they have stopped, so a label is matched to a report of the same kind in the 90 s before it. Unlabelled reports are not necessarily false: riders do not label every bump. Check them by hand before counting them either way.
+
+| Label | Labelled | Report of the same kind | Report of any kind |
+|---|---|---|---|
+| pothole | ${bl.pothole.labels} | ${bl.pothole.sameKind} | ${bl.pothole.anyKind} |
+| speed_breaker | ${bl.speed_breaker.labels} | ${bl.speed_breaker.sameKind} | ${bl.speed_breaker.anyKind} |
+
+Reports: ${bsum("pothole")} pothole, ${bsum("speed_breaker")} speed breaker, ${bsum("rough_patch")} rough stretch (${Math.round(bsum("roughM"))} m); ${bsum("unlabelled")} with no label nearby${km > 0 ? ` (${(bsum("unlabelled") / km).toFixed(2)} per km)` : ""}.
+
 ## Per ride
-| File | Mount | km | Min | Max km/h | Sample rate | Impacts (stage 1) | Crash alarms | False alarms at (s) | Hard brakes |
-|---|---|---|---|---|---|---|---|---|---|
-${rides.map(r => `| ${r.file} | ${r.meta.mount || "?"} | ${r.km} | ${r.durationMin} | ${r.maxKmh} | ${r.sampleHz} Hz | ${r.candidates} | ${r.crashes} | ${r.falseAlarmTimes.join(", ") || "–"} | ${r.hardBrakes} |`).join("\n")}
+| File | Mount | km | Min | Max km/h | Sample rate | Impacts (stage 1) | Crash alarms | False alarms at (s) | Hard brakes | Road reports (P / S / R) |
+|---|---|---|---|---|---|---|---|---|---|---|
+${rides.map(r => `| ${r.file} | ${r.meta.mount || "?"} | ${r.km} | ${r.durationMin} | ${r.maxKmh} | ${r.sampleHz} Hz | ${r.candidates} | ${r.crashes} | ${r.falseAlarmTimes.join(", ") || "–"} | ${r.hardBrakes} | ${r.bump.pothole} / ${r.bump.speed_breaker} / ${r.bump.rough_patch} |`).join("\n")}
 `;
 fs.mkdirSync(path.join(__dirname, "../results"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "../results/RIDES.md"), md);

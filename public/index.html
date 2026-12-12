@@ -25,6 +25,11 @@
       <button id="stopBtn" class="ghost" disabled>Stop</button>
     </div>
     <p class="mute">Keep the phone in a pocket or a mount. Crash detection arms only above 15 km/h, so parking, walking and dropped phones never trigger it. It also warns you before high-risk stretches.</p>
+    <div class="row">
+      <label class="row" style="margin:0"><input type="checkbox" id="bumpReport" style="width:auto"> report potholes, speed breakers and rough road felt on the ride</label>
+      <label class="row" style="margin:0"><input type="checkbox" id="bumpVoice" style="width:auto"> voice warning before confirmed road hazards</label>
+    </div>
+    <p class="mute" style="margin-top:6px">Road reports carry the place, the kind, the jolt and your speed, with a random ID for this phone (no name or number). A hazard goes on the map and to the road authority only after independent riders confirm it; riding over a fixed spot without a jolt counts towards verifying the repair. Bump detection is rule-based (v0) and tested so far only on simulated rides.</p>
   </div>
 
   <div class="card">
@@ -43,6 +48,13 @@
       <button class="ghost" data-trace="brake">Hard brake</button>
       <label class="row" style="margin:0"><input type="checkbox" id="offline" style="width:auto"> force offline (SMS)</label>
     </div>
+    <div class="row" style="margin-top:10px">
+      <span class="mute">Road-bump demo (SIMULATED rides, 40 km/h):</span>
+      <button class="ghost" data-ride="pothole">Pothole</button>
+      <button class="ghost" data-ride="breaker">Speed breaker</button>
+      <button class="ghost" data-ride="rough">Rough stretch</button>
+      <button class="ghost" data-ride="clean">Look-alikes: joints, knock, brake</button>
+    </div>
     <div id="log" class="log" style="margin-top:10px"></div>
   </div>
 
@@ -57,6 +69,7 @@
     <div class="row" id="simControls" hidden style="margin-top:10px">
       <button class="red" data-unit="crash">Unit: crash</button>
       <button class="ghost" data-unit="pothole">Unit: pothole</button>
+      <button class="ghost" data-unit="breaker">Unit: speed breaker</button>
       <button class="ghost" data-unit="drop">Unit: knock while parked</button>
       <button class="ghost" id="unitPress">Press unit button</button>
       <label class="row" style="margin:0"><input type="checkbox" id="phoneBroken" style="width:auto"> phone broken in the crash</label>
@@ -104,7 +117,7 @@
 <div>Then SOS goes to 112, the nearest trauma hospital and your emergency contact.</div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -129,10 +142,10 @@ $("saveProfile").onclick = async () => {
 // ---------- detector events ----------
 function onEvent(e) {
   if (!e) return;
-  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; }
-  if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; }
+  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; impactCheck(true); }
+  if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; impactCheck(false); }
   if (e.type === "hard_brake") { log(`hard brake ${e.decelG} g — logged as near-miss`); reportNearMiss(); }
-  if (e.type === "crash") { log(`CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  if (e.type === "crash") { impactCheck("crash"); log(`CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
 }
 
 // ---------- countdown + SOS ----------
@@ -216,12 +229,16 @@ function onMotion(ev) {
   const e = det.push({ t, ax: a.x, ay: a.y, az: a.z, speed: lastGpsSpeed });
   if (rec && e) rec.event("det:" + e.type);
   onEvent(e);
+  if (bump) for (const b of bump.push({ t, ax: a.x, ay: a.y, az: a.z, speed: bumpSpeed })) onBump(b, { source: "phone" });
 }
 $("startBtn").onclick = async () => {
   if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) { try { await DeviceMotionEvent.requestPermission(); } catch {} }
   window.addEventListener("devicemotion", onMotion);
+  startBumps();
   watchId = navigator.geolocation?.watchPosition(g => {
+    const prev = pos;
     pos = { lat: g.coords.latitude, lon: g.coords.longitude };
+    bumpFix(prev, g.coords);
     lastGpsSpeed = g.coords.speed; if (rec) rec.gps(pos.lat, pos.lon, g.coords.speed); lastSpeedKmh = (g.coords.speed || 0) * 3.6;
     $("speed").textContent = Math.round(lastSpeedKmh); checkRisk();
     if (activeToken) fetch(`api/track/${activeToken}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {});
@@ -231,6 +248,7 @@ $("startBtn").onclick = async () => {
 };
 $("stopBtn").onclick = () => {
   window.removeEventListener("devicemotion", onMotion); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null;
+  stopBumps();
   $("status").textContent = "Not riding"; $("startBtn").disabled = false; $("stopBtn").disabled = true;
   if (rec) stopRecording();
 };
@@ -271,6 +289,141 @@ document.querySelectorAll("[data-trace]").forEach(b => b.onclick = () => {
   step();
 });
 
+// ---------- road bumps: potholes, speed breakers, rough road (lib/bump.js) ----------
+// The phone runs the bump detector on the same motion stream as the crash detector. GPS fixes are about a second
+// late on most phones, so each bump is placed by interpolating the track at the moment of the jolt (lib/bump.js).
+// Reports go to api/hazards (queued on the phone when offline); the GPS track goes to api/hazards/passes every 30 s
+// so that riding cleanly over a reported spot counts towards verifying its repair.
+const deviceId = () => (localStorage.ghcDeviceId ||= "d" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, "0")).join(""));
+const epochOffset = () => Date.now() - performance.now();   // sensor clock (performance.now) -> epoch ms
+let bump = null, bumpSpeed = null, bumpTrack = [], bumpPassTimer = null, bumpNear = [], bumpNearAt = 0, bumpNearFrom = null;
+const bumpSpoken = new Set();
+$("bumpReport").checked = localStorage.rrBumpReport !== "0"; $("bumpVoice").checked = localStorage.rrBumpVoice !== "0";
+$("bumpReport").onchange = e => { localStorage.rrBumpReport = e.target.checked ? "1" : "0"; };
+$("bumpVoice").onchange = e => { localStorage.rrBumpVoice = e.target.checked ? "1" : "0"; };
+const KIND_TEXT = { pothole: "pothole", speed_breaker: "speed breaker", rough_patch: "rough road" };
+
+function startBumps() { bump = new RRBump.BumpDetector(); bumpTrack = []; bumpNearFrom = null; clearInterval(bumpPassTimer); bumpPassTimer = setInterval(sendPasses, 30000); }
+function stopBumps() {
+  if (bump) for (const b of bump.flush()) onBump(b, { source: "phone" });
+  bump = null; clearInterval(bumpPassTimer); sendPasses();
+}
+function bumpFix(prev, c) {   // one GPS fix during a real ride
+  const t = performance.now();
+  bumpSpeed = c.speed != null && isFinite(c.speed) ? c.speed : null;
+  if (bumpSpeed == null && prev && bumpFix.t) {   // some phones give no speed: use the distance between fixes
+    const dt = (t - bumpFix.t) / 1000, d = GHTriage.haversineKm(prev, pos) * 1000;
+    if (dt > 0.3 && dt < 5) bumpSpeed = d / dt;
+  }
+  bumpFix.t = t;
+  let heading = c.heading != null && isFinite(c.heading) && (bumpSpeed || 0) > 1 ? c.heading : null;
+  if (heading == null && prev && GHTriage.haversineKm(prev, pos) > 0.003) heading = bearingDeg(prev, pos);   // no compass heading: direction of travel
+  if (bump) bump.fix(t, pos.lat, pos.lon, bumpSpeed, heading);
+  if ((bumpSpeed || 0) > 0 || bumpTrack.length) bumpTrack.push({ lat: +pos.lat.toFixed(6), lon: +pos.lon.toFixed(6), speedKmh: Math.round((bumpSpeed || 0) * 3.6), t: Date.now(), heading });
+  if (bumpTrack.length > 600) bumpTrack.splice(0, bumpTrack.length - 600);
+  warnAhead(heading, (bumpSpeed || 0) * 3.6);
+}
+function bearingDeg(a, b) {
+  const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r);
+  const x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
+  return (Math.atan2(y, x) / r + 360) % 360;
+}
+async function sendPasses() {
+  if (!bumpTrack.length || $("offline").checked || !navigator.onLine || !$("bumpReport").checked) return;
+  const points = bumpTrack.splice(0, 600);
+  try { const r = await fetch("api/hazards/passes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: deviceId(), points }) });
+    if (r.ok) { const j = await r.json(); const n = (j.passed || []).length; if (n) log(`road check: passed ${n} reported hazard${n > 1 ? "s" : ""} without a jolt`); }
+    else if (r.status >= 500 || r.status === 429) bumpTrack.unshift(...points.slice(-300)); }
+  catch { bumpTrack.unshift(...points.slice(-300)); }
+}
+
+// A crash impact must not become a pothole report: while an impact is being checked, road reports wait; if it was
+// a crash, the reports from around it are dropped.
+let impactOpen = false, crashAtT = -Infinity, heldBumps = [];
+function impactCheck(state) {
+  clearTimeout(impactCheck.timer);
+  if (state === true) { impactOpen = true; impactCheck.timer = setTimeout(() => impactCheck(false), 30000); return; }
+  impactOpen = false;
+  if (state === "crash") { crashAtT = performance.now(); if (heldBumps.length) log(`${heldBumps.length} road report(s) around the crash dropped`); heldBumps = []; return; }
+  const h = heldBumps; heldBumps = []; for (const [ev, o] of h) onBump(ev, o);
+}
+// One detection (from the phone, the crash unit or a SIMULATED replay): log it and report it.
+function onBump(ev, { source = "phone", demo = false, offset = epochOffset(), replay = false } = {}) {
+  if (!replay && impactOpen) { heldBumps.push([ev, { source, demo, offset }]); return; }
+  if (!replay && Math.abs(ev.t - crashAtT) < 20000) return;   // replays run on their own clock
+  const what = KIND_TEXT[ev.kind] || ev.kind;
+  const extra = ev.kind === "rough_patch" && ev.lengthM ? `, ${ev.lengthM} m long` : "";
+  const where = ev.lat != null ? ` at ${ev.lat.toFixed(5)}, ${ev.lon.toFixed(5)}` : " (no GPS fix yet)";
+  log(`${demo ? "[simulated] " : ""}${source === "unit" ? "crash unit felt" : "felt"} a ${what}: ${ev.severity}, ${ev.peakG} g at ${ev.speedKmh} km/h${extra}${where}`);
+  if (ev.lat == null || !$("bumpReport").checked) return;
+  sendHazard(RRBump.toReport(ev, { source, deviceId: deviceId(), epochOffsetMs: offset, demo }));
+}
+function hazardQueue(b) { const q = JSON.parse(localStorage.rrHazardQueue || "[]"); q.push(b); localStorage.rrHazardQueue = JSON.stringify(q.slice(-200)); }
+async function sendHazard(body) {
+  if ($("offline").checked || !navigator.onLine) { hazardQueue(body); log("no data connection — road report kept on this phone, sent when back online"); return; }
+  try {
+    const r = await fetch("api/hazards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.status >= 500 || r.status === 429) { hazardQueue(body); return; }
+    if (!r.ok) return;
+    const j = await r.json(), c = j.cluster;
+    log(j.duplicate ? "road report: already counted for this spot" : c && c.status !== "reported"
+      ? `road report added to hazard ${c.id} (${c.status})` : `road report sent: hazard ${c ? c.id : "?"}, needs independent riders to confirm`);
+  } catch { hazardQueue(body); }
+}
+window.addEventListener("online", async () => {
+  const q = JSON.parse(localStorage.rrHazardQueue || "[]"); localStorage.rrHazardQueue = "[]";
+  for (const b of q) await sendHazard(b);
+  sendPasses();
+});
+
+// Voice warning: confirmed hazards (not mere reports) within ~8 s ahead along the heading, once each.
+async function warnAhead(heading, kmh) {
+  if (!$("bumpVoice").checked || !pos || kmh < 15 || heading == null) return;
+  const km = GHTriage.haversineKm;
+  if (!bumpNearFrom || km(bumpNearFrom, pos) > 0.5 || Date.now() - bumpNearAt > 60000) {
+    bumpNearFrom = pos; bumpNearAt = Date.now();
+    const d = 0.015, bbox = [pos.lon - d, pos.lat - d, pos.lon + d, pos.lat + d].map(x => x.toFixed(5)).join(",");
+    try { bumpNear = ((await (await fetch(`api/hazards/clusters?status=open&bbox=${bbox}`)).json()).clusters || []).filter(c => c.status !== "reported" && KIND_TEXT[c.kind]); }
+    catch { /* keep the last list */ }
+  }
+  const ahead = Math.min(250, Math.max(60, kmh / 3.6 * 8));
+  for (const c of bumpNear) {
+    if (bumpSpoken.has(c.id)) continue;
+    const dm = km(pos, c) * 1000; if (dm > ahead) continue;
+    const off = Math.abs(((bearingDeg(pos, c) - heading) % 360 + 540) % 360 - 180);
+    if (off > 35) continue;
+    bumpSpoken.add(c.id); log(`warning: ${KIND_TEXT[c.kind]} ahead in about ${Math.round(dm / 10) * 10} m (confirmed by other riders)`);
+    speak(`${KIND_TEXT[c.kind]} ahead. Slow down.`);
+  }
+}
+
+// SIMULATED ride replays (lib/bump.js quarter-car model): the same detector the ride uses, reports marked demo.
+let replayTimer = null;
+document.querySelectorAll("[data-ride]").forEach(b => b.onclick = () => {
+  clearTimeout(replayTimer);
+  const [lat, lon] = $("demoLoc").value.split(",").map(Number), kind = b.dataset.ride;
+  const events = { pothole: [{ type: "pothole", x: 90, depthCm: 8, lengthCm: 70 }],
+    breaker: [{ type: "breaker", x: 90, heightCm: 10, widthM: 1.0, crossKmh: 18 }],
+    rough: [{ type: "rough", x: 70, lengthM: 70, level: 2 }],
+    clean: [{ type: "joint", x: 40, n: 8, spacingM: 5, depthCm: 1.5, gapCm: 4 }, { type: "knock", x: 120 }, { type: "brake", x: 150, decelG: 0.5 }] }[kind];
+  const ride = RRBump.syntheticRide({ seed: Math.floor(Math.random() * 1e9), speedKmh: 40, lengthM: 200, mount: "holder", startLat: lat, startLon: lon, events });
+  const d = new RRBump.BumpDetector(), S = ride.samples, offset = Date.now() - S[S.length - 1].t;
+  let i = 0, found = 0;
+  log(`[simulated] replaying a ${ride.meta.lengthM} m ride at 40 km/h with ${kind === "clean" ? "8 road joints, a knock on the phone and hard braking" : { pothole: "one pothole", breaker: "one speed breaker", rough: "one rough stretch" }[kind]} (${S.length} samples, phone in a holder)`);
+  const step = () => {
+    for (let k = 0; k < 100 && i < S.length; k++, i++) {
+      const s = S[i]; if (s.lat != null) { pos = { lat: s.lat, lon: s.lon }; $("speed").textContent = Math.round((s.speed || 0) * 3.6); }
+      for (const e of d.push(s)) { found++; onBump(e, { source: "phone", demo: true, offset, replay: true }); }
+    }
+    if (i < S.length) replayTimer = setTimeout(step, 400);   // ~5x real time
+    else {
+      for (const e of d.flush()) { found++; onBump(e, { source: "phone", demo: true, offset, replay: true }); }
+      log(kind === "clean" ? `[simulated] ride done: it had no road defect, so ${found ? "the report above is a false alarm" : "correctly nothing was reported"}` : found ? "[simulated] ride done" : "[simulated] ride done: the detector missed it");
+    }
+  };
+  step();
+});
+
 // ---------- ESP32 crash unit (hardware/crash-unit): real over Web Bluetooth, or simulated ----------
 const SVC = "6e1a0001-7c3a-4b8e-9a51-6f2d0c0ffee1", TXC = "6e1a0002-7c3a-4b8e-9a51-6f2d0c0ffee1", RXC = "6e1a0003-7c3a-4b8e-9a51-6f2d0c0ffee1";
 let unitRx = null, unitFeed = null, lastBeat = 0, sim = null, simKmh = 45, simTimers = [];
@@ -280,15 +433,27 @@ async function unitWrite(msg) {
   try { if (unitRx) await unitRx.writeValueWithoutResponse(new TextEncoder().encode(msg)); } catch {}
 }
 const unitState = t => { $("unitState").textContent = t; };
+// With a unit but no phone-side ride running, unit P messages are placed on a track of the phone's GPS (or the demo spot).
+let unitBumpDet = null;
+function unitBump() { if (!unitBumpDet) unitBumpDet = new RRBump.BumpDetector(); return unitBumpDet; }
+function unitBumpPos() {   // simulated unit demo: a short straight track through the demo spot at 45 km/h
+  unitBumpDet = null; const d = unitBump(), t = performance.now(), v = 12.5, h = 40;
+  for (let k = -12; k <= 4; k++) { const m = v * k, dl = m * Math.cos(h * Math.PI / 180) / 111320, dn = m * Math.sin(h * Math.PI / 180) / (111320 * Math.cos(pos.lat * Math.PI / 180));
+    d.fix(t + k * 1000 + d.o.gpsLatencyMs, pos.lat + dl, pos.lon + dn, v, h); }
+}
 function onUnitMessage(msg) {
   const [k, ...f] = msg.split(",");
   if (k === "H") { lastBeat = Date.now(); unitState(sim ? "simulated unit connected ✓" : "unit connected ✓"); return; }
-  if (k === "K") log(`crash unit: impact ${f[0] / 10} g — checking…`);
-  if (k === "X") log(`crash unit: ${f[0].replace(/_/g, " ")}`);
+  if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); }
+  if (k === "X") { log(`crash unit: ${f[0].replace(/_/g, " ")}`); impactCheck(false); }
   if (k === "F") log(`crash unit: no phone answered — siren on, unit sends the SOS itself from ${f[0]}, ${f[1]}`);
+  if (k === "P") {   // road bump felt by the unit on the frame (hardware/crash-unit/bump_logic.h)
+    const t = performance.now(), ev = (bump || unitBump()).unitEvent(msg, t);
+    if (ev) { if (ev.lat == null && pos) Object.assign(ev, { lat: pos.lat, lon: pos.lon }); onBump(ev, { source: "unit", demo: !!sim }); }
+  }
   if (k === "C") {
     const peakG = f[0] / 10, tiltDeg = +f[1], speedBeforeKmh = +f[2];
-    log(`CRASH confirmed by crash unit: ${peakG} g, tilt ${tiltDeg}°, ${speedBeforeKmh} km/h`);
+    log(`CRASH confirmed by crash unit: ${peakG} g, tilt ${tiltDeg}°, ${speedBeforeKmh} km/h`); impactCheck("crash");
     unitWrite("A");
     if (!pending) startCountdown({ type: "crash", source: "device", peakG, tiltDeg, speedBeforeKmh, score: 0.9, severity: peakG >= 8 || speedBeforeKmh >= 60 ? "critical" : "serious" });
   }
@@ -336,6 +501,7 @@ document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => {
   const kind = b.dataset.unit, later = (ms, kmh) => simTimers.push(setTimeout(() => { simKmh = kmh; }, ms));
   simTimers.forEach(clearTimeout); simTimers = []; simKmh = 45;
   if (kind === "drop") { simKmh = 0; later(10000, 45); }   // parked
+  if (kind === "pothole" || kind === "breaker") unitBumpPos();
   unitWrite(`S,${simKmh},${pos.lat.toFixed(5)},${pos.lon.toFixed(5)},${Math.floor(Date.now() / 1000)}`);   // current speed before the motion
   if (kind === "crash") { later(800, 0); later(70000, 45); }   // GPS speed drops to 0 after the fall
   sim.inject(kind, 45); log(`simulated unit: "${kind}" motion`);
