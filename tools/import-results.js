@@ -405,6 +405,8 @@ ${rows.map(r => `| ${r.run} | ${r.arm} | ${fmt(r.seconds)} | ${r.errorM == null 
     out.drill = st;
   }
   out.flaggedFixtures = flagged;
+  fs.writeFileSync(path.join(resDir, "imported-results.json"), JSON.stringify({ generated: date, fixture: fixtures || undefined, ...out }, null, 2) + "\n");
+  require("./real-data-summary.js").update(resDir);
   return out;
 }
 

@@ -1,0 +1,12 @@
+{
+  "generated": "2026-12-12T14:53:23.293Z",
+  "dataset": {
+    "citation": "Boubezoul A, Dufour F, Bouaziz S, Larnaudie B, Espié S. Dataset on powered two wheelers fall and critical events detection. Data in Brief, 2019, article 103828. doi:10.1016/j.dib.2019.103828 (PMC6660605, PMID 31372464). Corrigendum: Data in Brief 30 (2020) 105577.",
+    "doi": "10.1016/j.dib.2019.103828",
+    "licence": "Not confirmed. Data in Brief is an open-access journal and normally publishes under CC BY 4.0, but we could not read this article's licence line (see the access record). Until it is confirmed, no data from it is stored in this repository."
+  },
+  "tuned": false,
+  "status": "not_obtained",
+  "reason": "The dataset files are not in data/public/ptw-fall-2019/raw/: they could not be downloaded from the build machine, and the licence could not be confirmed.",
+  "trials": []
+}

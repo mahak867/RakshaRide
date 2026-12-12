@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy to config.json and fill in after `node tools/eval-public.js --inspect`. Every value below that is not from the article is a placeholder: check it against the files. Column numbers start at 0.",
+  "licence": "fill in the licence shown on the publisher's page, e.g. CC BY 4.0",
+  "rateHz": 1000,
+  "skipLines": 0,
+  "delimiter": "auto",
+  "timeColumn": 0,
+  "timeUnit": "ms",
+  "accelColumns": [1, 2, 3],
+  "accelUnit": "g",
+  "accelRangeG": 1.8,
+  "speedColumn": null,
+  "speedUnit": "km/h",
+  "trials": [
+    { "file": "FILL-IN", "kind": "fall", "scenario": "slippery straight road", "impactMs": 40132, "assumedSpeedKmh": null },
+    { "file": "FILL-IN", "kind": "fall", "scenario": "leaning", "impactMs": 34288, "assumedSpeedKmh": null },
+    { "file": "FILL-IN", "kind": "fall", "scenario": "roundabout", "impactMs": 35876, "assumedSpeedKmh": null },
+    { "file": "FILL-IN", "kind": "fall", "scenario": "curve", "impactMs": 43486, "assumedSpeedKmh": null },
+    { "file": "FILL-IN", "kind": "near_fall", "scenario": "extreme braking", "impactMs": null, "assumedSpeedKmh": null }
+  ]
+}
