@@ -131,9 +131,9 @@ PORT=8099 WORK=/tmp/v PIPER_VOICE=/path/en_GB-alba-medium.onnx node tools/make-d
 **Data**
 | Data | Source | Status |
 |---|---|---|
-| 17 Odisha hospitals | Public hospital information (found through web search; spot-checks still needed). Coordinates from Wikidata and OpenStreetMap Nominatim (`tools/geocode.py`) | Real names and places. **Trauma level is sourced only for SCB Cuttack and MKCG Berhampur**; the others are assumed from hospital type. **Cashless status is not verified** (all set to "no"). GMCH Puri has no coordinates yet. |
+| 17 Odisha hospitals | Public hospital information (found through web search; spot-checks still needed). Coordinates from Wikidata and OpenStreetMap Nominatim (`tools/geocode.py`) | Real names and places. **Trauma level is sourced only for SCB Cuttack and MKCG Berhampur**; the others are assumed from hospital type. **PM-RAHAT (cashless) designation is not verified** (all set to "no"). GMCH Puri has no coordinates yet. |
 | 16 listed Odisha blackspots | Odisha State Transport Authority accident-prone spots around Bhubaneswar and Khordha, as reported by Sambad English (data from about 2019–20) | 13 placed on the map at **approximate place centres**, not exact junctions; 3 not yet located. The list needs refreshing from iRAD. |
-| Sensor traces | `syntheticTrace()` in `lib/detector.js` | **Synthetic.** No real crash recordings yet. |
+| Sensor traces | `syntheticTrace()` in `lib/detector.js` | **Synthetic (simulated).** No real crash recordings yet. |
 | Pothole sample scenes | Computer-generated, labelled as such on the image | **Not real photos.** |
 | Depth model | Depth Anything V2 Small (Apache-2.0), loaded via transformers.js | Third-party model. |
 
@@ -166,7 +166,7 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 - **Rural:**
   - The SMS path has not been tested with a live gateway.
   - ETA is straight-line × 1.35, which underestimates on winding roads.
-  - Hospital trauma and cashless data are mostly unverified.
+  - Hospital trauma levels and PM-RAHAT designation are mostly unverified.
 - **Hardware:** the unit has not yet been run on a board. It has no GPS of its own: it sends the last position the phone gave it (the phone streams one every second), so it can still alert from where the phone last was if the phone dies in the crash, but has no position if no phone was ever connected. A NEO-6M GPS module (about ₹250) is the next step. Only the SMS version (about ₹1,100) can alert with no phone and no Wi-Fi.
 - **Wearables:** the heart-rate reader is tested in Node with spec-built packets, not yet with a real strap or watch; the Apple Watch companion is written but has never been built ([`docs/wearables.md`](docs/wearables.md)).
 - **Navigation feeds:** the GPX and KML files have not yet been imported on a phone, and the Waze feed has not been validated by Waze, which needs a partner account ([`docs/navigation-addon.md`](docs/navigation-addon.md)).
