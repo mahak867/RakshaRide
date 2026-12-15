@@ -9,6 +9,15 @@ const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
 const STORE = process.env.GHC_STORE || path.join(ROOT, "data", "store.json");
 const HOSPITALS = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "hospitals.json"), "utf8")).hospitals;
+// Road travel times from tools/osrm-matrix.js. The file is optional: without it every ETA is the straight-line
+// estimate, as before. A file that does not parse is reported once and ignored (lib/eta.js also checks its shape).
+const ETA_FILE = process.env.RR_ETA_MATRIX || path.join(ROOT, "data", "eta-matrix.json");
+function loadEtaMatrix() {
+  if (!fs.existsSync(ETA_FILE)) return null;
+  try { return JSON.parse(fs.readFileSync(ETA_FILE, "utf8")); }
+  catch (e) { console.warn(`ignoring ${ETA_FILE}: ${e.message}; ETAs stay straight-line estimates`); return null; }
+}
+const ETA_MATRIX = loadEtaMatrix();
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 function load() {
@@ -22,7 +31,7 @@ const clients = new Set();
 function broadcast(type, data) { const msg = `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`; for (const c of clients) c.write(msg); }
 
 // All API rules live in lib/core.js, shared with the in-browser demo backend (GitHub Pages).
-const core = createCore({ hospitals: HOSPITALS, seedEvents, db, save, broadcast, randomBytes: n => crypto.randomBytes(n) });
+const core = createCore({ hospitals: HOSPITALS, seedEvents, db, save, broadcast, randomBytes: n => crypto.randomBytes(n), etaMatrix: ETA_MATRIX });
 const purgeTimer = setInterval(core.purge, 3600e3); purgeTimer.unref(); core.purge();
 // Hospital request deadlines (lib/requests.js): expire unanswered requests and escalate to the next hospitals.
 const tickTimer = setInterval(core.tick, 2000); tickTimer.unref();
@@ -89,6 +98,9 @@ function createServer() {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 8080;
-  createServer().listen(port, () => console.log(`RakshaRide on http://localhost:${port}  (rider app /, hospital /hospital.html, map /map.html)`));
+  createServer().listen(port, () => {
+    console.log(`RakshaRide on http://localhost:${port}  (rider app /, hospital /hospital.html, map /map.html)`);
+    console.log(ETA_MATRIX ? `ETAs: road times from ${path.relative(ROOT, ETA_FILE)} where a crash is on the corridor, estimates elsewhere` : "ETAs: straight-line estimates (no data/eta-matrix.json; see tools/osrm-matrix.js)");
+  });
 }
 module.exports = { createServer, db, core };

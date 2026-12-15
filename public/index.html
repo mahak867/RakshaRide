@@ -302,7 +302,7 @@ async function sendSos() {
   const to = [profile.contact].filter(Boolean).join(",");
   log("no data connection — SMS fallback: " + sms);
   queue(p);
-  showResult({ incident: { hospitalName: local.target?.name, etaMin: local.target?.etaMin, reason: local.reason, via: "sms" } }, p, `sms:${to}?body=${encodeURIComponent(sms)}`);
+  showResult({ incident: { hospitalName: local.target?.name, etaMin: local.target?.etaMin, etaSource: local.target?.etaSource, reason: local.reason, via: "sms" } }, p, `sms:${to}?body=${encodeURIComponent(sms)}`);
 }
 function queue(p) { const q = JSON.parse(localStorage.ghcQueue || "[]"); q.push(p); localStorage.ghcQueue = JSON.stringify(q); }
 window.addEventListener("online", async () => {
@@ -321,7 +321,7 @@ function showResult(r, p, smsHref) {
   $("okCard").hidden = true;
   $("result").hidden = false; $("status").textContent = "SOS sent";
   $("resultBody").innerHTML = `
-    <p id="resDest"><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min. <span class="mute">${i.reason || ""}</span></p>
+    <p id="resDest"><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : " (estimate)") : ""}. <span class="mute">${i.reason || ""}</span></p>
     <p class="mute">Sent via ${i.via === "sms" ? "SMS (offline)" : "data"} · location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
     <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>
     <button class="ghost" onclick="speak(window.operatorScript)">🔊 Speak details to operator</button>
@@ -352,7 +352,7 @@ function pollRequests(token) {
     try {
       const r = await fetch(`api/track/${token}`); if (!r.ok) return clearInterval(reqPoll);
       const j = await r.json(), v = j.requests;
-      $("resDest").innerHTML = `<b>${escHtml(j.hospitalName || "Nearest hospital")}</b> — about ${j.etaMin ?? "?"} min.`;
+      $("resDest").innerHTML = `<b>${escHtml(j.hospitalName || "Nearest hospital")}</b> — about ${j.etaMin ?? "?"} min${j.etaMin != null ? (j.etaSource === "road" ? " by road" : " (estimate)") : ""}.`;
       showRequests(v);
       if (!v || v.state === "confirmed" || v.state === "ended" || v.state === "merged") clearInterval(reqPoll);
     } catch {}
