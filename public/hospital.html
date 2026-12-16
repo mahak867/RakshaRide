@@ -177,6 +177,7 @@ function card(i) {
       <button class="ghost" data-say="${i.id}">Read aloud</button><span class="team">${team}</span></div>
     <p class="shorttxt">${esc(h.short)}</p>
     <p class="mute" style="margin:6px 0 0">Handover ready ${i.handover && i.handover.readyAt ? "at " + fmt(i.handover.readyAt) : "(built on this page)"}; short version ${h.short.length}/300 characters, for SMS.</p>
+    ${h.sbar ? `<details style="margin-top:8px"><summary>SBAR handover (C-ABCDE order, as in WHO's community first-aid and Basic Emergency Care handover)</summary><p class="shorttxt" style="white-space:pre-line">${esc(h.sbar.text)}</p></details>` : ""}
   </div>`;
 }
 
