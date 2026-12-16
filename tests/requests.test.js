@@ -42,7 +42,7 @@ test("requests: the first accept wins, others are told covered elsewhere and can
   assert.equal(inc.etaMin, RT.etaMin(RT.haversineKm(SITE, h)));
   assert.deepEqual(inc.requests[1].resources, { traumaBay: true, icuBed: true, blood: null });
   assert.match(inc.timeline.at(-2).what, new RegExp(`^accepted by ${h.name} \\(ED registrar\\): trauma bay ready, ICU bed; OT 2 ready; .+ told: covered elsewhere$`));
-  assert.equal(inc.timeline.at(-1).what, `destination changed from ${primaryName} to ${h.name}, about ${inc.etaMin} min`);
+  assert.equal(inc.timeline.at(-1).what, `destination changed from ${primaryName} to ${h.name}, about ${inc.etaMin} min (estimate)`);
   assert.equal(inc.handover.eta.hospitalName, h.name, "the handover follows the new destination");
   assert.deepEqual(inc.acks.map(x => x.hospitalId), [b1]);
   assert.deepEqual(events.map(e => e.type), ["update"]);

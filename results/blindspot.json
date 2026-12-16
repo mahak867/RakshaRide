@@ -1,0 +1,236 @@
+{
+  "simulated": true,
+  "seeds": [
+    101,
+    300
+  ],
+  "tunedOnSeeds": [
+    1,
+    40
+  ],
+  "nodes": [
+    {
+      "name": "LF",
+      "zone": "L",
+      "enter": -71,
+      "exit": -76,
+      "depth": 0
+    },
+    {
+      "name": "LM",
+      "zone": "L",
+      "enter": -71,
+      "exit": -76,
+      "depth": 300
+    },
+    {
+      "name": "LR",
+      "zone": "L",
+      "enter": -71,
+      "exit": -76,
+      "depth": 0
+    },
+    {
+      "name": "RF",
+      "zone": "R",
+      "enter": -71,
+      "exit": -76,
+      "depth": 0
+    },
+    {
+      "name": "RR",
+      "zone": "R",
+      "enter": -71,
+      "exit": -76,
+      "depth": 0
+    },
+    {
+      "name": "F",
+      "zone": "F",
+      "enter": -68,
+      "exit": -75,
+      "depth": 200
+    },
+    {
+      "name": "B",
+      "zone": "B",
+      "enter": -70,
+      "exit": -77,
+      "depth": 300
+    }
+  ],
+  "config": {
+    "tickMs": 100,
+    "staleMs": 1200,
+    "alpha": 0.35,
+    "marginDb": 4,
+    "switchDb": 6,
+    "mOfN": 3,
+    "exitTicks": 3,
+    "parkedKmh": 3,
+    "parkedTruckKmh": 15,
+    "sonarMinCm": 20,
+    "sonarFreshMs": 500,
+    "sonarHoldMs": 600,
+    "sensorMaxKmh": 30,
+    "movingOffKmh": 5,
+    "frontMaxKmh": 15,
+    "rearMaxKmh": 10
+  },
+  "rows": [
+    {
+      "name": "left_filter_turn",
+      "expect": "L",
+      "passes": 200,
+      "inZoneTicks": 15600,
+      "caughtTicks": 13152,
+      "warnedPasses": 200,
+      "wrongZoneTicks": 296,
+      "totalTicks": 24200,
+      "passesWithWrongWarning": 86,
+      "medianDelayMs": 1300,
+      "indicatorTicks": 11699,
+      "level2Ticks": 11620
+    },
+    {
+      "name": "left_alongside",
+      "expect": "L",
+      "passes": 200,
+      "inZoneTicks": 20200,
+      "caughtTicks": 19759,
+      "warnedPasses": 200,
+      "wrongZoneTicks": 1,
+      "totalTicks": 20200,
+      "passesWithWrongWarning": 1,
+      "medianDelayMs": 200,
+      "indicatorTicks": 14000,
+      "level2Ticks": 14000
+    },
+    {
+      "name": "right_overtake",
+      "expect": "R",
+      "passes": 200,
+      "inZoneTicks": 13000,
+      "caughtTicks": 9261,
+      "warnedPasses": 200,
+      "wrongZoneTicks": 536,
+      "totalTicks": 20200,
+      "passesWithWrongWarning": 122,
+      "medianDelayMs": 1100,
+      "indicatorTicks": 8000,
+      "level2Ticks": 6516
+    },
+    {
+      "name": "next_lane",
+      "expect": "L",
+      "passes": 200,
+      "inZoneTicks": 24029,
+      "caughtTicks": 11087,
+      "warnedPasses": 189,
+      "wrongZoneTicks": 0,
+      "totalTicks": 24200,
+      "passesWithWrongWarning": 0,
+      "medianDelayMs": 3800,
+      "indicatorTicks": 8000,
+      "level2Ticks": 5404
+    },
+    {
+      "name": "behind_crawl",
+      "expect": "B",
+      "passes": 200,
+      "inZoneTicks": 20200,
+      "caughtTicks": 17231,
+      "warnedPasses": 200,
+      "wrongZoneTicks": 0,
+      "totalTicks": 20200,
+      "passesWithWrongWarning": 0,
+      "medianDelayMs": 600,
+      "indicatorTicks": 0,
+      "level2Ticks": 0
+    },
+    {
+      "name": "front_moving_off",
+      "expect": "F",
+      "passes": 200,
+      "inZoneTicks": 20200,
+      "caughtTicks": 20102,
+      "warnedPasses": 200,
+      "wrongZoneTicks": 733,
+      "totalTicks": 20200,
+      "passesWithWrongWarning": 28,
+      "medianDelayMs": 0,
+      "indicatorTicks": 0,
+      "level2Ticks": 0
+    },
+    {
+      "name": "no_beacon_left",
+      "expect": "L",
+      "passes": 200,
+      "inZoneTicks": 20200,
+      "caughtTicks": 4117,
+      "warnedPasses": 198,
+      "wrongZoneTicks": 2,
+      "totalTicks": 20200,
+      "passesWithWrongWarning": 1,
+      "medianDelayMs": 8000,
+      "indicatorTicks": 10000,
+      "level2Ticks": 3930
+    },
+    {
+      "name": "far_lane",
+      "expect": null,
+      "passes": 200,
+      "inZoneTicks": 0,
+      "caughtTicks": 0,
+      "warnedPasses": 0,
+      "wrongZoneTicks": 320,
+      "totalTicks": 24200,
+      "passesWithWrongWarning": 18,
+      "medianDelayMs": null,
+      "indicatorTicks": 0,
+      "level2Ticks": 0
+    },
+    {
+      "name": "wrong_side",
+      "expect": "R",
+      "passes": 200,
+      "inZoneTicks": 16238,
+      "caughtTicks": 12194,
+      "warnedPasses": 200,
+      "wrongZoneTicks": 65,
+      "totalTicks": 20200,
+      "passesWithWrongWarning": 13,
+      "medianDelayMs": 1300,
+      "indicatorTicks": 0,
+      "level2Ticks": 0
+    },
+    {
+      "name": "parked_kerb",
+      "expect": null,
+      "passes": 200,
+      "inZoneTicks": 3178,
+      "caughtTicks": 0,
+      "warnedPasses": 0,
+      "wrongZoneTicks": 0,
+      "totalTicks": 14200,
+      "passesWithWrongWarning": 0,
+      "medianDelayMs": null,
+      "indicatorTicks": 0,
+      "level2Ticks": 0
+    },
+    {
+      "name": "pole",
+      "expect": null,
+      "passes": 200,
+      "inZoneTicks": 3739,
+      "caughtTicks": 0,
+      "warnedPasses": 0,
+      "wrongZoneTicks": 0,
+      "totalTicks": 10200,
+      "passesWithWrongWarning": 0,
+      "medianDelayMs": null,
+      "indicatorTicks": 0,
+      "level2Ticks": 0
+    }
+  ]
+}

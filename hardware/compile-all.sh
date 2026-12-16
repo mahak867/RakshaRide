@@ -17,4 +17,20 @@ for cfg in "0 0 default" "1 0 default" "0 1 huge_app"; do
     echo "$out" | grep -E "error|crash-unit" | head -30; fail=1
   fi
 done
+# SideSight truck unit (core 3.x BLEDevice API only for now): main unit and a receiver node
+major=$(arduino-cli core list 2>/dev/null | awk '$1=="esp32:esp32"{print $2}' | cut -d. -f1)
+if [ "${major:-3}" -ge 4 ]; then
+  echo "== truck-unit: skipped on ESP32 core 4.x (written for the core 3.x Bluetooth API)"
+else
+  for role in ROLE_MAIN ROLE_NODE; do
+    rm -rf "$work/truck-unit"; cp -r "$here/truck-unit" "$work/truck-unit"
+    sed -i "s/#define ROLE ROLE_MAIN /#define ROLE $role /" "$work/truck-unit/truck-unit.ino"
+    echo "== truck-unit $role (partition: huge_app)"
+    if out=$(arduino-cli compile -b "$fqbn:PartitionScheme=huge_app" --warnings all "$work/truck-unit" 2>&1); then
+      echo "$out" | grep -E "Sketch uses|Global variables"
+    else
+      echo "$out" | grep -E "error|truck-unit" | head -30; fail=1
+    fi
+  done
+fi
 exit $fail

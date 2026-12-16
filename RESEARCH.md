@@ -166,3 +166,11 @@ Status: **checked** means the linked page was re-read on 12 Dec 2026 (a stored c
 | 59% of Good Samaritans detained by police (Round 2 only) | SaveLIFE (assumed) | **Unverified:** not in the GRSP summary of the survey; not used in the submission |
 | Other Round 2 figures: the 40- and 30-minute waits, a BBMP complaint reopened 15 times, Mumbai's 64% resolved, Odisha's ₹89.7 crore, 1,366 ambulances, 69 NH-16 blackspots | News and forum search summaries | **Unverified;** background only, not used in the submission |
 | Every detector, unit, depth and road-bump result | [results/RESULTS.md](results/RESULTS.md), [research/prior-art.md](research/prior-art.md) section 2.11 | **Simulated data only.** Real rides and bench logs are being collected ([TESTING.md](TESTING.md)); no real-data results yet |
+
+---
+
+# Round 7: public standards, guidelines and open projects (16 Dec 2026)
+
+Full table, ranking and credits: [research/public-resources.md](research/public-resources.md).
+- **Built:** a NEMSIS v3.5 export (`/api/export/nemsis.json`): NEMSIS, the US national EMS data standard, has an "ACN" group for automatic crash notifications, so our alerts now line up with ambulance records element by element ([docs/irad.md](docs/irad.md#nemsis-v35-us-national-ems-data-standard)). And an SBAR handover in the C-ABCDE order that WHO teaches community first-aid responders (CFAR) and first-contact health workers (Basic Emergency Care, CC BY-NC-SA 3.0 IGO), shown on the hospital desk beside ATMIST.
+- **Next:** a payload proposal for 112's ERSS 2.0 push APIs (the January 2026 MHA guidelines ask for push APIs but define no fields); direction of travel and a "voice possible" flag, as in eCall and its two-wheeler variant; a clinician's review of the bystander flow against WHO CFAR (catastrophic bleeding first).

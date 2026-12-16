@@ -68,7 +68,7 @@ test("handover: short text stays within 300 characters, speech has no symbols", 
   assert.match(h.speak, /Blood group AB negative\./); assert.ok(!/[+]/.test(h.speak));
   assert.match(h.speak, /^Trauma pre-alert\. Suggested: Full trauma team\./);
   const plain = H.build(rider(), { now: T0 });
-  assert.ok(plain.short.length <= 300); assert.match(plain.short, /Hx:asthma ETA ~14m AIIMS Bhubaneswar$/);
+  assert.ok(plain.short.length <= 300); assert.match(plain.short, /Hx:asthma ETA ~14m\(est\) AIIMS Bhubaneswar$/);
 });
 
 test("activation: each tier and the reasons that fired it", () => {
@@ -123,7 +123,7 @@ test("activation: recomputed when bystander information arrives", () => {
   i.scene = { injured: 1, conscious: false, bleeding: false, reports: 1 };
   const a = H.activate(i);
   assert.equal(a.tier, "full"); assert.equal(a.dataLimited, false);
-  assert.equal(H.build(i, { now: T0, eta: { min: 6, from: "last tracked position" } }).eta.text, "about 6 min from last tracked position (drive-time estimate, excludes time on scene)");
+  assert.equal(H.build(i, { now: T0, eta: { min: 6, from: "last tracked position" } }).eta.text, "about 6 min from last tracked position (estimate: straight-line distance × 1.35 at 45 km/h; excludes time on scene)");
 });
 
 test("metrics: no data gives nulls, never placeholders", () => {

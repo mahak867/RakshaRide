@@ -1,6 +1,8 @@
 # RakshaRide: idea submission
 
-Ready to paste into the registration form (Unstop). Each heading matches a field the organisers ask for.
+Ready to paste into the registration form (Unstop). Each heading matches a field the organisers ask for. The submission checklist and what changed since the last version are at the end, after the form fields.
+
+*Name check:* not related to github.com/NKD9344493209/RakshaRide (Smart India Hackathon 2026) or github.com/Prathameshdahe/Raksharider (RoadWatch.AI).
 
 **Theme**
 Theme 03: Emergency Care that Saves Crash Victims. It also protects two-wheeler riders, the focus of Theme 02.
@@ -21,13 +23,16 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **SOS screen:** one page with Call 112, Call 108, call my contact, share my location and the nearest trauma hospital. It works offline and opens from the app icon on Android.
 - **Bike unit (optional):** an ESP32 unit on the frame, ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module. If no phone answers after a crash it sounds a siren and sends the SOS itself, with the last position the phone gave it; only the SMS version can do this with no phone and no Wi-Fi. It keeps watching when the phone's screen is off. It has not yet been run on a real board.
 - **Bystander report:** anyone at the scene can report a crash in three taps from a web link or a QR code, with no app and no name. They get a code to read out to 112, plus their Good Samaritan protection.
-- **Hospital desk:** shows a golden-hour clock and the Accept, Arrived and Close steps.
+- **Hospital desk:** shows a golden-hour clock and the Accept, Arrived and Close steps, and which ambulance a simulated 108 fleet would send (labelled SIMULATED; not Odisha's real fleet).
+- **Phone goes silent after impact:** the server side can hold a small impact record sent at the first sign of a crash, delete it if the rider taps "I'm OK", and raise the alert itself if the phone stops sending heartbeats for 30 seconds. Built and tested on the server; the rider app does not send these records yet.
+- **Six languages:** the crash countdown reads and speaks in English, Hindi, Odia, Tamil, Telugu or Bengali. The non-English text was machine-drafted and is waiting for review by native speakers.
 - **Hospital confirmation:** each alert goes to the best-placed trauma-capable hospital and two backups, which accept or decline (with a reason) within 90 seconds. The first to accept gets the patient; no answer or all declining moves on to the next hospitals, and if none confirms the rider and family are told to call 108 / 112. This is a demo protocol: a real deployment needs each hospital onboarded with a verified contact channel.
 - **Crash black box:** the SOS carries the last 15 seconds of g-force and speed from the phone, shown to the hospital as a chart with the impact marked.
 - **Wearable heart rate (optional):** a Bluetooth heart-rate strap, or a watch that broadcasts heart rate, connects in Chrome on Android; the SOS carries the last 2 minutes, shown to the hospital as the rider's own device reading, not clinically verified, and it never changes the trauma-team suggestion. Tested in software only; the Apple Watch companion is written but has never been built.
 - **Road hazards:** the same motion sensors report potholes, speed breakers and rough road (tested on simulated rides only), and a phone with a depth sensor (LiDAR) can measure a pothole's size, depth and volume (simulated scans only; the iPhone module is not yet built). A hazard goes to the road authority only after 3 independent riders confirm it, and counts as fixed only after 5 clean passes by 3 riders.
-- **Data for the state:** every alert and near-miss is exported in an iRAD-style CSV for Odisha's IIT Madras road-safety dashboard (not yet loaded into it); road hazards export as a GeoJSON and CSV work order.
+- **Data for the state:** every alert and near-miss is exported in an iRAD-style CSV for Odisha's IIT Madras road-safety dashboard (not yet loaded into it). The export pre-fills reporting time, number injured, suggested severity, mode of transport and hospitalization delay, each mapped to its iRAD User Manual field, and the alert carries what Europe's eCall minimum set of data (EN 15722) treats as the minimum; we are not an eCall system. Road hazards export as a GeoJSON and CSV work order.
 - **Hazards in other navigation apps:** confirmed potholes and speed breakers download as GPX for OsmAnd and Organic Maps and KML for Google My Maps; a road authority that joins Waze for Cities can submit the Waze feed; speed breakers go to OpenStreetMap only through a person's review. We found no way for a third party to add hazards to Google Maps itself: that would need a partnership with Google.
+- **Optional add-on, SideSight (truck blind spots):** Theme 03 stays our headline. As one piece of prevention on the same crash unit, receivers on a truck hear the rider unit's Bluetooth beacon (plus ultrasonic sensors for riders without a unit) and warn both the driver (truck cab page) and the rider (a banner in the app). Every SideSight number is simulated (results/BLINDSPOT.md); nothing has been measured on a truck.
 
 **Novelty**
 We do not claim crash detection as new: crash detectors, including two-wheeler fall detection, already won Smart India Hackathon 2019, the CoERS ADAS hackathon 2023 and IIT Madras Hackcidents 2023. What is new is what happens after detection.
@@ -45,6 +50,7 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
   - the share of critical cases sent to trauma level 1 or 2;
   - false alarms per 1,000 rides;
   - the number of bystander-initiated reports.
+- **What a model suggests (not an outcome):** a simulation of 20,000 critical crashes on NH-16 Cuttack–Khordha, with every input an assumption (results/IMPACT.md), puts the median time to trauma care at 75.3 min today and 43.2 min with the phone alert, crash unit and bystander report, and the share reaching trauma care within 60 minutes at 41.0% and 72.9%. Most of that gap rests on the assumed share of victims who need a transfer today; with that share at zero the median gain of the phone alert falls from 26.4 to 5 minutes. The pilot is what would show the real figure.
 
 **Evidence**
 - **Crashes are deadlier:** severity rose from 21.6 to 36.3 deaths per 100 accidents (2005 to 2024, MoRTH).
@@ -71,8 +77,32 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
   - SMS costs about ₹0.15 per SOS;
   - the optional bike unit is ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module.
 - **Pilot:** 90 days on NH-16 Cuttack–Khordha, with 500 riders recruited through delivery fleets and two-wheeler dealers.
-- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 184 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md); those rides are being recorded now. Not yet done: real crashes (never staged), a live SMS gateway, the crash unit on a real board, Ride mode on a real phone, the wearable heart-rate reader with a real strap, the Apple Watch companion and the iPhone depth-sensor module (both written, never built), and importing the navigation feeds on a phone or into Waze. The hospital request protocol runs between the app's own pages; no hospital is onboarded.
-- **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md).
+- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 224 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md); those rides are being recorded now. Not yet done: real crashes (never staged), a live SMS gateway, the crash unit on a real board, Ride mode on a real phone, the wearable heart-rate reader with a real strap, the Apple Watch companion and the iPhone depth-sensor module (both written, never built), importing the navigation feeds on a phone or into Waze, sending impact records and signed alerts from the rider app, switching on desk links, native-speaker review of the translations, an OSRM road-time matrix (every ETA is still the straight-line estimate), and SideSight on a real truck. The hospital request protocol runs between the app's own pages; no hospital is onboarded; the 108 fleet on the desk is simulated.
+- **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md). Desk links per hospital and device-signed alerts (HMAC-SHA256) are built and tested, but not yet switched on.
 
 **Team**
-Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan.
+Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan (member, role to be confirmed).
+
+---
+
+## What is new since the last version
+- **Theme 03 is still the headline.** SideSight (truck blind-spot zones from the rider unit's Bluetooth beacon plus ultrasonic sensors; truck cab page `/truck.html`; a banner in the rider app) is an optional add-on, and every number for it is simulated (results/BLINDSPOT.md).
+- **Server side:** a provisional impact record (sent at impact, withdrawn on "I'm OK", turned into an alert if the phone goes silent for 30 s), desk links per hospital and device-signed alerts. All tested; the rider app does not use them yet and the live demo keeps desks open.
+- **Interface in 6 languages** for the crash countdown (non-English machine-drafted, pending native review).
+- **Simulated 108 fleet** on the hospital desk, labelled SIMULATED.
+- **OSRM road times** where a road-time matrix is present; none is generated yet, so ETAs are still labelled straight-line estimates.
+- **iRAD export fields** mapped to the iRAD User Manual, and the alert aligned with the eCall minimum set of data (docs/irad.md).
+- **Impact model** with sensitivity tables (results/IMPACT.md): a model, not outcome data.
+- **Counts:** 224 automated tests (`npm test`, all passing); demo video 1 min 53 s; deck 10 slides.
+- **Credits and licences** for every third-party source, standard, model and font are in the README.
+
+## Submission checklist
+Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . **Due 20 Dec 2026; shortlist 28 Dec 2026.**
+
+| Item | Required | Status |
+|---|---|---|
+| Idea (this text, pasted into Unstop) | Yes | Ready |
+| Repository with the proof of concept | Yes | github.com/mahak867/RakshaRide; live demo https://mahak867.github.io/RakshaRide/ |
+| Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (1 min 53 s) is in the repo; hosted link to be added |
+| Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/RakshaRide-deck.pdf (10 slides) |
+| Team roles in the README | Yes | Roshini Ramkrishnan's role to be confirmed |

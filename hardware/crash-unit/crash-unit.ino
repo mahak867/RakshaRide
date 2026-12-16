@@ -38,6 +38,14 @@
 #endif
 #include "crash_logic.h"
 #include "bump_logic.h"
+#if ESP_ARDUINO_VERSION_MAJOR < 4
+#include <BLEScan.h>
+#include <BLEAdvertisedDevice.h>
+#include "blindspot_logic.h"     // copy of hardware/truck-unit/blindspot_logic.h (tests check they match)
+#define USE_SIDESIGHT 1   // rider beacon + truck warnings (core 3.x only for now)
+#else
+#define USE_SIDESIGHT 0
+#endif
 
 // ---------------- settings ----------------
 #define USE_SIM800 0                         // 1 if a SIM800L is fitted
@@ -98,6 +106,12 @@ bool dequeue(char* out) {
 }
 void enqueueBytes(const uint8_t* d, size_t n) { char buf[40]; if (n > 39) n = 39; memcpy(buf, d, n); buf[n] = 0; enqueue(buf); }
 
+// forward declarations for SideSight (defined after the BLE section)
+#if USE_SIDESIGHT
+void sideSightSetup();
+bool sideSightStep(uint32_t now, float kmh, bool sos);
+#endif
+
 // ---------------- BLE, for either core API ----------------
 #if ESP_ARDUINO_VERSION_MAJOR >= 4
 static const BLEUUID SVC(SVC_UUID), TXU(TX_UUID), RXU(RX_UUID);
@@ -134,6 +148,58 @@ void bleSetup() {
   rx->setCallbacks(new RxCB());
   svc->start();
   BLEAdvertising* adv = BLEDevice::getAdvertising(); adv->addServiceUUID(SVC_UUID); adv->start();
+#if USE_SIDESIGHT
+  sideSightSetup();
+#endif
+}
+#endif
+
+
+#if USE_SIDESIGHT
+// ---------------- SideSight: tell trucks we are here, and hear their blind-spot warnings ----------------
+// The advert carries a rider beacon (lib/blindspot.js beaconPayload): a random ID that changes every 10 minutes, the
+// speed the phone reports and an SOS flag. Truck units that hear it work out which blind spot we are in and broadcast
+// a warning with our ID; we buzz and tell the phone "B,<zone>,<level>" (B,-,0 when it ends).
+static uint32_t ssId = 0, ssIdAt = 0, ssBeaconAt = 0, ssWarnAt = 0; static int ssZone = -1, ssLevel = 0, ssSentZone = -2, ssSentLevel = -1;
+static volatile uint32_t ssHeardId = 0; static volatile char ssHeardZone = 0; static volatile int ssHeardLevel = 0; static volatile uint32_t ssHeardAt = 0;
+class WarnCB : public BLEAdvertisedDeviceCallbacks {
+  void onResult(BLEAdvertisedDevice d) override {
+    if (!d.haveManufacturerData()) return;
+    auto md = d.getManufacturerData(); if (md.length() != 9) return;
+    uint8_t b[9]; for (int i = 0; i < 9; i++) b[i] = (uint8_t)md[i];
+    uint32_t id; char zone; int level;
+    if (bs::parseWarning(b, 9, id, zone, level) && id == ssId) { ssHeardZone = zone; ssHeardLevel = level; ssHeardAt = millis(); ssHeardId = id; }
+  }
+};
+void ssAdvertise(float kmh, bool sos) {
+  uint8_t p[8]; bs::beaconPayload(p, ssId, kmh, sos);
+  String m; for (int i = 0; i < 8; i++) m += (char)p[i];
+  BLEAdvertisementData d; d.setFlags(0x06); d.setCompleteServices(BLEUUID(SVC_UUID)); d.setManufacturerData(m);
+  BLEAdvertising* adv = BLEDevice::getAdvertising();
+  adv->stop(); adv->setAdvertisementData(d); adv->start();
+}
+void sideSightSetup() {
+  ssId = esp_random(); ssIdAt = millis();
+  BLEAdvertising* adv = BLEDevice::getAdvertising();
+  BLEAdvertisementData sr; sr.setName("RakshaRide-Unit"); adv->setScanResponseData(sr); adv->setScanResponse(true);
+  adv->setMinInterval(160); adv->setMaxInterval(160);   // 100 ms
+  ssAdvertise(-1, false);
+  BLEScan* scan = BLEDevice::getScan();
+  scan->setAdvertisedDeviceCallbacks(new WarnCB(), true);
+  scan->setActiveScan(false); scan->setInterval(160); scan->setWindow(48);   // 30% duty: saves battery
+  scan->start(0, nullptr, false);
+}
+// every 10 ms from loop(): returns true while the buzzer should sound for a level-2 warning
+bool sideSightStep(uint32_t now, float kmh, bool sos) {
+  if (now - ssIdAt > 600000UL) { ssId = esp_random(); ssIdAt = now; ssBeaconAt = 0; }
+  if (now - ssBeaconAt > 1000) { ssBeaconAt = now; ssAdvertise(kmh, sos); }
+  bool fresh = ssHeardAt && now - ssHeardAt < 1500 && ssHeardId == ssId;
+  ssZone = fresh ? bs::zoneIndex(ssHeardZone) : -1; ssLevel = fresh ? ssHeardLevel : 0;
+  if (ssZone != ssSentZone || ssLevel != ssSentLevel) {
+    char m[12]; snprintf(m, sizeof m, "B,%c,%d", ssZone >= 0 ? bs::ZONES[ssZone] : '-', ssLevel); bleSend(m); Serial.println(m);
+    ssSentZone = ssZone; ssSentLevel = ssLevel;
+  }
+  return ssLevel >= 2 && (now / 200) % 2;
 }
 #endif
 
@@ -238,7 +304,11 @@ void loop() {
   next += 10;                                  // 100 Hz
   uint32_t now = millis();
   float a[3]; if (!readAccel(a)) return;
-  buzz(logic.step(now, a[0], a[1], a[2], digitalRead(PIN_BUTTON) == LOW));
+  bool b = logic.step(now, a[0], a[1], a[2], digitalRead(PIN_BUTTON) == LOW);
+#if USE_SIDESIGHT
+  if (sideSightStep(now, bumpSpeed.kmh(now), false)) b = true;
+#endif
+  buzz(b);
   bump.step(now, a[0], a[1], a[2], bumpSpeed.kmh(now));
   if (logging && (logN++ % 2 == 0 || logEvent[0])) logRow(now, a);
   if (logic.takeSos()) { sendSms(now); postIncident(now); next = millis(); }

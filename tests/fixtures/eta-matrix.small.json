@@ -1,0 +1,23 @@
+{
+ "_note": "TEST FIXTURE for tests/eta.test.js and tests/ambulance.test.js. The minutes are MADE UP to exercise the code (one route is deliberately slow, one is missing); they are not OSRM output and must never be copied to data/eta-matrix.json. Point coordinates are three NH-16 blackspot place centres from data/odisha-real.json.",
+ "generated": "2026-12-15T00:00:00Z",
+ "source": "test fixture (made-up minutes)",
+ "attribution": "none: not real routing data",
+ "corridor": { "name": "fixture: three points on NH-16 near Bhubaneswar" },
+ "points": [
+  { "lat": 20.197, "lon": 85.6559, "km": 0, "label": "Pitapali Chhak" },
+  { "lat": 20.2541, "lon": 85.7833, "km": 14, "label": "Kolathia Chhak" },
+  { "lat": 20.3002, "lon": 85.8648, "km": 24, "label": "Palasuni Chhak" }
+ ],
+ "hospitals": ["dhh-khordha", "aiims-bhubaneswar", "manipal-bhubaneswar", "ims-sum-bhubaneswar", "capital-hospital-bhubaneswar", "scb-cuttack"],
+ "minutes": [
+  [12, 45, 30, 33, 36, null],
+  [30, 9, 6, 10, 12, 45],
+  [40, 20, 22, 21, 15, 35]
+ ],
+ "minutesFrom": [
+  [11, 46, 31, 34, 40, null],
+  [18, 9, 6, 10, 25, 44],
+  [41, 21, 22, 22, 16, 34]
+ ]
+}

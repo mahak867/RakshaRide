@@ -45,7 +45,7 @@ test("PM-RAHAT: a designated trauma centre wins when it is at most 5 min further
   const r = pick([at("near", 10, 1, null), at("des", 14, 2, true)]);
   assert.equal(r.target.id, "des"); assert.equal(r.plan, "direct"); assert.equal(r.choice, "nearest_designated_trauma");
   assert.match(r.reason, /nearest PM-RAHAT-designated trauma centre/);
-  assert.match(r.reason, /NEAR is about 10 min but its PM-RAHAT status is unverified/);
+  assert.match(r.reason, /NEAR is about 10 min \(estimate\) but its PM-RAHAT status is unverified/);
 });
 
 test("PM-RAHAT: payment never sends a critical patient more than 5 min further", () => {
