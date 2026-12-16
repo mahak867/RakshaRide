@@ -141,6 +141,7 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   await step("SideSight truck cab display", async () => {
     const p = await ctx.newPage(); await p.setViewportSize(DESK);
     await p.goto(B + "truck.html?scenario=left_filter_turn&seed=101&autoplay=1"); await wait(8500);
+    await shot(card(p, "#cv"), "26-sidesight-3d-view.png");
     await shot(p, "23-sidesight-truck-cab.png", { fullPage: true });
     await p.goto(B + "truck.html?scenario=no_beacon_left&seed=101&autoplay=1"); await wait(9000);
     await shot(p, "24-sidesight-no-unit-rider.png", { fullPage: true }); await p.close();
