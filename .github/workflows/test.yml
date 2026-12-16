@@ -12,6 +12,7 @@ jobs:
 
   live-demo:
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +27,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screens, path: screens/, if-no-files-found: warn }
+      # The same screenshots (and the deck as PDF) on the "screens" branch, readable without an artifact download.
+      - name: Publish screenshots to the screens branch
+        if: github.event_name == 'push'
+        run: |
+          node tools/make-deck-pdf.js && cp pitch/RakshaRide-deck.pdf screens/ || true
+          cd screens && git init -q -b screens && git config user.name mahak867 && git config user.email mahak867@users.noreply.github.com
+          git add -A && git commit -qm "Screenshots for ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" screens:screens-${GITHUB_REF_NAME}
 
   firmware:
     runs-on: ubuntu-latest
