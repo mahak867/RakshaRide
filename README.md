@@ -61,6 +61,7 @@ Also included: the same motion sensors (phone and frame unit) report **potholes,
 - **Simulated 108 fleet:** the hospital desk shows which ambulance would go, from 6 made-up units based at listed hospitals, always labelled SIMULATED (`lib/ambulance.js`). It is not Odisha's 108 fleet.
 - **Road travel times:** where an OSRM road-time matrix is present (`data/eta-matrix.json`), ETAs follow real roads and say so; otherwise they stay the labelled straight-line estimate (`lib/eta.js`). No matrix is committed yet, so every ETA today is the estimate.
 - **iRAD and eCall:** the iRAD-style export now pre-fills reporting time, number injured, suggested severity, mode of transport and hospitalization delay, and the alert is mapped against Europe's eCall minimum set of data ([`docs/irad.md`](docs/irad.md)).
+- **NEMSIS export and SBAR handover:** desks can export alerts under the US ambulance data standard's crash-notification fields (`GET /api/export/nemsis.json`, codes marked as suggestions, `lib/nemsis.js`), and the hospital desk shows a WHO Basic Emergency Care style SBAR handover where anything not checked reads "not assessed" (`lib/handover.js`). Sources and licences: `research/public-resources.md`.
 
 **Optional add-on: SideSight (truck blind spots).** Theme 03 stays the headline; SideSight is the one piece of prevention, built on the same crash unit. Receivers on a truck hear the rider unit's Bluetooth beacon and compare signal strength to pick a blind-spot zone; ultrasonic sensors see riders who carry nothing. The driver gets a light, and a buzzer when indicating or moving towards the rider; the rider's unit buzzes and the rider app shows a banner ("You are in a truck's blind spot"). The truck cab page is `/truck.html`. **Every SideSight number is SIMULATED** ([`results/BLINDSPOT.md`](results/BLINDSPOT.md)); nothing has been measured on a truck. Design, costs and bench test: [`docs/blindspot.md`](docs/blindspot.md).
 
@@ -118,7 +119,7 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 218 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), provisional impact records, desk links and device signatures, road travel times, the simulated 108 fleet, the impact model, interface languages, pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), and the C++/JS match for the crash unit and the SideSight zone logic (those two need `g++`).
+`npm test` runs 224 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), provisional impact records, desk links and device signatures, road travel times, the simulated 108 fleet, the impact model, interface languages, pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), and the C++/JS match for the crash unit and the SideSight zone logic (those two need `g++`).
 ```bash
 node tools/sim-impact.js
 node tools/eval-blindspot.js
