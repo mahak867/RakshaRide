@@ -118,7 +118,7 @@ function render(flashId) {
     <td class="actcell">${a ? `<span class="pill ${tier}">${esc(a.label)}</span>${i.team ? `<br><span class="mute">${i.team.status === "activated" ? "Team activated" : "Stood down"} · ${esc(i.team.by)} ${fmt(i.team.at)}</span>` : ""}` : `<span class="mute">not available</span>`}
       <br><button class="ghost" style="margin-top:6px;padding:7px 10px" data-toggle="${i.id}" aria-expanded="${isOpen}">ATMIST ${isOpen ? "▴" : "▾"}</button></td>
     <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span>${hrPill(i)}${i.linkedTo ? `<br><span class="mute">probably the same crash as alert ${esc(i.linkedTo)}</span>` : ""}</td>
-    <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : ` <span class="mute" title="straight-line distance × 1.35 at 45 km/h; no road matrix for this place">(estimate)</span>`) : ""}${dispatchText(i)}<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span><br>${rahatLine(i)}</td>
+    <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : ` <span class="mute" title="straight-line distance × 1.35 at 45 km/h; no road matrix for this place">(estimate)</span>`) : ""}${dispatchText(i)}${ambText(i)}<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span><br>${rahatLine(i)}</td>
     <td>${clock(i)}<br>${clock24(i)}<br><span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span></td><td>${esc(i.status)}${i.riderOk ? `<br><span class="pill low" title="Sent from the rider's tracking link; call back before standing down">rider says OK ${fmt(i.riderOk.at)}</span>` : ""}</td>
     <td>${actions(i)}</td></tr>
     ${isOpen ? `<tr><td colspan="8">${card(i)}</td></tr>` : ""}
@@ -126,6 +126,12 @@ function render(flashId) {
   }).join("");
   drawBlackboxes(); drawHr();
   renderInbox();
+}
+// The SIMULATED 108 ambulance (lib/ambulance.js on the server): demo units, never real 108 data, and labelled so.
+function ambText(i) {
+  const a = i.ambulance; if (!a || !a.simulated) return "";
+  if (!a.unitId) return `<br><span class="pill" title="${esc(a.note)}">SIMULATED 108: ${esc(a.reason || "no unit")}</span>`;
+  return `<br><span class="pill" title="${esc(a.note)}">SIMULATED 108</span> <span class="mute">${esc(a.unitId)} from ${esc(a.baseName)}${a.releasedAt ? " (released: same crash as another alert)" : `, leaves ${fmt(a.dispatchedAt)}, at scene ~${fmt(a.atSceneAt)} (${a.etaSource === "road" ? "road time" : "estimate"})`}</span>`;
 }
 function dispatchText(i) {
   const d = i.dispatch; if (!d || !Array.isArray(i.requests)) return "";
@@ -163,6 +169,7 @@ function card(i) {
     </dl>
     <div class="extra"><div><small>Blood group</small>${esc(h.blood)}</div><div><small>Known conditions (rider's profile)</small>${esc(h.conditions)}</div>
       <div><small>ETA · destination</small>${esc(h.eta.text)}${h.eta.hospitalName ? ` · ${esc(h.eta.hospitalName)}` : ""}${h.eta.plan ? ` · ${esc(h.eta.plan)}` : ""}</div>
+      ${h.ambulance ? `<div><small>Ambulance (SIMULATED)</small>${esc(h.ambulance.text)}</div>` : ""}
       <div class="rahatbox"><small>PM-RAHAT</small>${rahatLine(i)}<br>${clock24(i)}${TR ? `<p>${esc(rahatPoliceNote)}</p>` : ""}</div></div>
     ${i.linkedReports && i.linkedReports.length ? `<p class="mute">Bystander report${i.linkedReports.length > 1 ? "s" : ""} linked to this alert: ${i.linkedReports.map(esc).join(", ")} (matched by place and time, so the match may be wrong).</p>` : ""}
     <div class="row" style="margin-top:14px"><button class="red" data-act="activate" data-decision="activate" data-id="${i.id}">Activate trauma team</button>

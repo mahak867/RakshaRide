@@ -7,7 +7,7 @@
  *  - <img src="api/..."> and <a href="api/..."> (photos, iRAD CSV export) are served from the same store
  * Nothing leaves the device. "Reset demo" in the banner clears it.
  * Loaded by tools/build-static.js after demo-data.js, lib/triage.js, lib/wearable.js, lib/handover.js, lib/requests.js, lib/blackbox.js,
- * lib/feeds.js, lib/eta.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
+ * lib/feeds.js, lib/eta.js, lib/ambulance.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
  */
 (function () {
   const KEY = "raksharide-demo-db-v1";
