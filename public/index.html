@@ -21,6 +21,7 @@
       <div class="stat"><div class="k">Road risk here</div><div id="risk" class="big" style="font-size:30px;padding-top:12px">–</div></div>
       <div class="stat"><div class="k">Status</div><div id="status" style="font:700 20px var(--sans);padding-top:16px">Not riding</div></div>
     </div>
+    <div id="bsBanner" class="banner warn" role="alert" hidden></div>
     <div id="rideHint" class="banner warn">Tap <b>Start ride</b> to begin: the browser needs one tap before it can use the motion sensor and keep the screen on.</div>
     <div class="row" style="margin-top:14px">
       <button id="startBtn">Start ride</button>
@@ -622,8 +623,18 @@ function unitBumpPos() {   // simulated unit demo: a short straight track throug
   for (let k = -12; k <= 4; k++) { const m = v * k, dl = m * Math.cos(h * Math.PI / 180) / 111320, dn = m * Math.sin(h * Math.PI / 180) / (111320 * Math.cos(pos.lat * Math.PI / 180));
     d.fix(t + k * 1000 + d.o.gpsLatencyMs, pos.lat + dl, pos.lon + dn, v, h); }
 }
+// SideSight (lib/blindspot.js riderText): the crash unit heard a truck's warning with this rider's ID.
+const BS_TEXT = { L: "left side", R: "right side", F: "just in front", B: "right behind" };
+function blindSpotBanner(zone, level) {
+  const el = $("bsBanner"); if (!el) return;
+  if (!BS_TEXT[zone] || !level) { el.hidden = true; return; }
+  el.textContent = level >= 2 ? `Truck turning or moving: you are in its blind spot (${BS_TEXT[zone]}). Drop back.` : `You are in a truck's blind spot (${BS_TEXT[zone]}). The driver may not see you.`;
+  el.className = "banner on warn"; el.style.background = level >= 2 ? "var(--signal)" : ""; el.style.color = level >= 2 ? "#fff" : ""; el.hidden = false;
+  if (level >= 2 && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
 function onUnitMessage(msg) {
   const [k, ...f] = msg.split(",");
+  if (k === "B") { blindSpotBanner(f[0], +f[1] || 0); return; }   // SideSight: a truck says we are in its blind spot
   if (k === "H") { lastBeat = Date.now(); unitState(sim ? "simulated unit connected ✓" : "unit connected ✓"); return; }
   if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); wearImpact(); }
   if (k === "X") { log(`crash unit: ${f[0].replace(/_/g, " ")}`); impactCheck(false); }

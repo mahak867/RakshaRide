@@ -65,3 +65,9 @@ test("C++ blind-spot logic and the JS port print the same thing", { skip: !gxx &
   }
   assert.ok(n >= 30);
 });
+
+test("the crash unit's copy of blindspot_logic.h matches the truck unit's", () => {
+  const a = fs.readFileSync(path.join(__dirname, "../hardware/truck-unit/blindspot_logic.h"), "utf8");
+  const b = fs.readFileSync(path.join(__dirname, "../hardware/crash-unit/blindspot_logic.h"), "utf8");
+  assert.equal(b, a, "copy hardware/truck-unit/blindspot_logic.h to hardware/crash-unit/");
+});

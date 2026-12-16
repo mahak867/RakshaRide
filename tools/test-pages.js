@@ -66,6 +66,13 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await map.reload(); await map.waitForTimeout(1500);
   ok(/^1 open work order\b/.test(await map.locator("#hzNote").innerText()), "risk map shows the hazard layer: " + (await map.locator("#hzNote").innerText()).slice(0, 60));
   for (const p of ["nav.html", "scan.html", "report.html", "help.html", "sos.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
+  // SideSight: a simulated left-side rider lights the left zone, a parked bike lights nothing
+  const truck = await ctx.newPage(); await truck.goto(B + "truck.html?scenario=left_alongside&seed=101&autoplay=1");
+  await truck.waitForFunction(() => /\bl[12]\b/.test(document.getElementById("zL").className), null, { timeout: 8000 }).catch(() => {});
+  ok(/\bl[12]\b/.test(await truck.locator("#zL").getAttribute("class")), "truck cab display flags the simulated rider on the left: " + (await truck.locator("#zL").innerText()).replace(/\s+/g, " "));
+  ok(/blind spot/.test(await truck.locator("#riderMsg").innerText()), "rider's phone preview shows the blind-spot warning");
+  await truck.goto(B + "truck.html?scenario=parked_kerb&seed=101&autoplay=1"); await truck.waitForTimeout(7500);
+  ok((await truck.locator(".zone.l1, .zone.l2").count()) === 0, "truck cab display ignores a parked bike on the kerb");
   const help = await ctx.newPage(); await help.goto(B + "help.html?id=x#rr1&b=O%2B&l=hi"); await help.waitForTimeout(500);
   ok((await help.locator("#stepTitle").innerText()).trim().length > 0 && (await help.locator("#lang").inputValue()) === "hi", "bystander page opens in the QR's language");
   ok((await help.locator("#sms112").getAttribute("href") || "").startsWith("sms:112"), "one-tap SMS to 112 is ready");

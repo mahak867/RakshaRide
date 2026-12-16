@@ -138,6 +138,19 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(p, "19-navigation-addon.png", { fullPage: true }); await p.close();
   });
 
+  await step("SideSight truck cab display", async () => {
+    const p = await ctx.newPage(); await p.setViewportSize(DESK);
+    await p.goto(B + "truck.html?scenario=left_filter_turn&seed=101&autoplay=1"); await wait(8500);
+    await shot(p, "23-sidesight-truck-cab.png", { fullPage: true });
+    await p.goto(B + "truck.html?scenario=no_beacon_left&seed=101&autoplay=1"); await wait(9000);
+    await shot(p, "24-sidesight-no-unit-rider.png", { fullPage: true }); await p.close();
+  });
+  await step("SideSight rider warning", async () => {
+    const p = await ctx.newPage(); await p.goto(B); await wait(800);
+    await p.evaluate(() => onUnitMessage("B,L,2")); await wait(300);
+    await shot(card(p, "#bsBanner"), "25-sidesight-rider-banner.png"); await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {
