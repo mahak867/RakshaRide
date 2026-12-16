@@ -175,7 +175,7 @@
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -242,9 +242,10 @@ function tone(kind) {   // about 0.9 s of sound
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9); o.start(t0); o.stop(t0 + 0.92);
   } catch {}
 }
+const L = (k, v) => (typeof RRI18n !== "undefined" ? RRI18n.t(profile.lang || "en", k, v) : k);
 function cue(left, total, manual) {
   const c = RRRideMode.countdownCue(left, total);
-  if (c.speak) speak(manual ? `Sending SOS in ${left} seconds. Tap I'm OK to cancel.` : left === total ? "Crash detected. Tap I'm OK to cancel." : `Sending SOS in ${left} seconds. Tap I'm OK to cancel.`);
+  if (c.speak) speak(!manual && left === total ? L("cd.sayStart") : L("cd.sayLeft", { n: left }));
   tone(c.tone);
   if (c.vibrate && navigator.vibrate) navigator.vibrate(c.vibrate);
 }
@@ -252,12 +253,15 @@ function startCountdown(e, seconds = COUNTDOWN) {
   if (pending) return;
   pending = e; bbox.freeze(); let n = seconds; const manual = e.source === "manual";
   unlockAudio(); $("count").textContent = n; $("overlay").classList.add("on");
-  $("ovTitle").textContent = manual ? "SOS" : e.bench ? "Crash detected (BENCH TEST)" : "Crash detected";
+  // The countdown speaks and reads in the rider's profile language (lib/i18n.js; non-English text is machine-drafted, NEEDS_REVIEW).
+  $("ovTitle").textContent = manual ? L("cd.titleSos") : e.bench ? L("cd.title") + " (BENCH TEST)" : L("cd.title");
+  $("ovText").textContent = L("cd.text"); $("okBtn").textContent = L("cd.ok"); $("nowBtn").textContent = L("cd.now");
+  document.getElementById("overlay").lang = RRI18n.code(profile.lang);
   // Drop guard (lib/ridemode.js): a free fall just before the impact. A rider thrown off falls too, so this never stops
   // the SOS; it only tells someone whose phone fell on its own why it went off.
   const fall = !manual && dropGuard ? dropGuard.fallBefore(performance.now()) : null;
   $("ovNote").hidden = !fall;
-  if (fall) $("ovNote").textContent = `Your phone fell freely for ${(fall.fallMs / 1000).toFixed(1)} s just before the impact. If only the phone fell and you are fine, tap I'm OK.`;
+  if (fall) $("ovNote").textContent = L("cd.fall", { s: (fall.fallMs / 1000).toFixed(1) });
   cue(n, seconds, manual);
   timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); else cue(n, seconds, manual); }, 1000);
 }
