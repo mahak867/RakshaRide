@@ -443,8 +443,9 @@ test("desk: metrics route and the iRAD export use stored incidents only", () => 
   assert.equal(core.handle("GET", "/api/desk/metrics", { hospital: "no-such-hospital" }).json.incidents, 0);
   assert.equal(core.handle("GET", "/api/desk/metrics", { hospital: inc.hospitalId }).json.incidents, 1);
   const rows = parseCsv(core.handle("GET", "/api/export/irad.csv").text);
-  assert.deepEqual(rows[0].slice(-3), ["activation_tier_suggested", "trauma_team_decision", "handover_ready_ist"]);
-  assert.deepEqual(rows[1].slice(-3), ["full", "", "2027-01-15T13:30:00.000+05:30"]);
+  assert.deepEqual(rows[0].slice(13, 16), ["activation_tier_suggested", "trauma_team_decision", "handover_ready_ist"]);
+  assert.deepEqual(rows[1].slice(13, 16), ["full", "", "2027-01-15T13:30:00.000+05:30"]);
+  assert.deepEqual(rows[0].slice(16), ["reporting_datetime_ist", "injured_reported", "severity_of_injury_suggested", "mode_of_transport", "hospitalization_delay_min"]);
   assert.ok(rows.every(r => r.length === rows[0].length));
 });
 
@@ -453,7 +454,7 @@ test("desk: incidents stored before the handover existed still work (suggestion 
     injured: 1, notes: "unconscious", status: "alerted", acks: [], timeline: [], track: [{ lat: 20.3, lon: 85.84, at: clock.t }], hospitalId: "x" }] };
   const core = createCore({ hospitals, db, randomBytes: n => crypto.randomBytes(n), now: () => clock.t });
   assert.equal(core.handle("GET", "/api/desk/metrics").json.tiers.full, 1);
-  assert.match(core.handle("GET", "/api/export/irad.csv").text.split("\n")[1], /,alerted,full,,$/);
+  assert.match(core.handle("GET", "/api/export/irad.csv").text.split("\n")[1], /,alerted,full,,,/);
   core.handle("POST", "/api/incidents/old00001/ack", {}, { by: "ED" });
   assert.equal(db.incidents[0].activation.tier, "full"); assert.equal(db.incidents[0].handover.format, "ATMIST");
 });
@@ -471,4 +472,15 @@ test("core: rider 'I'm OK' after an alert is recorded once, never closes the ale
   assert.ok(core.handle("GET", `/api/track/${inc.token}`).json.riderOk, "the tracking page sees it");
   clock.t += 7 * 3600e3;
   assert.equal(core.handle("POST", `/api/track/${inc.token}/ok`).status, 404, "expired with the tracking link");
+});
+
+test("iRAD export: hospitalization delay and reporting time come from the alert", () => {
+  const clock = { t: 1.8e12 }, { core } = make(clock);
+  const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, severity: "serious", injured: 2 }).json.incident;
+  clock.t += 25 * 60e3; core.handle("POST", `/api/incidents/${inc.id}/arrived`, {}, {});
+  const csv = core.handle("GET", "/api/export/irad.csv").text.trim().split("\n"), head = csv[0].split(","), row = csv[1].split(",");
+  const col = k => row[head.indexOf(k)];
+  assert.equal(col("hospitalization_delay_min"), "25.0");
+  assert.equal(col("severity_of_injury_suggested"), "grievous (suggested)");
+  assert.equal(col("reporting_datetime_ist"), new Date(1.8e12 + 19800e3).toISOString().replace("Z", "+05:30"));
 });
