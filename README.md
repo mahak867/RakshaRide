@@ -4,12 +4,14 @@
 
 Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency Care that Saves Crash Victims.** It mainly protects **two-wheeler riders**, who are also the focus of Theme 02.
 
+*Name check:* this project is not related to [NKD9344493209/RakshaRide](https://github.com/NKD9344493209/RakshaRide) (a Smart India Hackathon 2026 app) or [Prathameshdahe/Raksharider](https://github.com/Prathameshdahe/Raksharider) (RoadWatch.AI).
+
 | | |
 |---|---|
 | **Live demo (try it, no install)** | **[https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/RakshaRide/hospital.html) in a second tab to watch alerts arrive. |
-| Demo video (2 min) | [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) · captions [`.srt`](pitch/RakshaRide-demo.srt) |
+| Demo video (2 min) | Hosted link to be added · file in the repo: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) · captions [`.srt`](pitch/RakshaRide-demo.srt) |
 | Pitch deck | [`pitch/deck.html`](pitch/deck.html) (open in a browser; arrow keys) · [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf) |
-| Results (simulated) | [`results/RESULTS.md`](results/RESULTS.md) |
+| Results (simulated) | [`results/RESULTS.md`](results/RESULTS.md) · impact model [`results/IMPACT.md`](results/IMPACT.md) · SideSight add-on [`results/BLINDSPOT.md`](results/BLINDSPOT.md) |
 | Real-world testing (in progress) | [`TESTING.md`](TESTING.md): real rides and bench logs are being collected; no real-data results yet |
 | Responsible design (privacy, misuse) | [`RESPONSIBLE.md`](RESPONSIBLE.md) |
 | Research and evidence | [`RESEARCH.md`](RESEARCH.md) · prior art and past winners [`research/prior-art.md`](research/prior-art.md) |
@@ -52,6 +54,16 @@ RakshaRide is a phone web app (no install, it works offline) plus an optional bi
 
 Also included: the same motion sensors (phone and frame unit) report **potholes, speed breakers and rough road** (`lib/bump.js`), tuned and tested on simulated rides only; a hazard reaches the map and the road authority only after 3 independent riders confirm it, and counts as fixed only after 5 clean passes by 3 riders. A camera **pothole scan** (`/scan.html`) gives approximate depth with a 25 cm ground grid, using a depth model that runs in the browser. It is a minor hazard layer, not the core of the project. On phones with real depth it measures in metres instead: size, depth and volume from a LiDAR iPhone Pro / iPad Pro (a small iOS module in `ios/RakshaRideDepth`, or a PLY/OBJ export from a scanner app), or live through WebXR depth in Chrome on ARCore Android phones ([prior-art 2.11](research/prior-art.md#211-depth-sensor-lidar--time-of-flight-pothole-measurement)). The iOS module has not been compiled and the WebXR mode has not been run on a phone; depth results so far are simulated.
 
+**Added in the latest round** (details and status in section 3):
+- **Provisional impact record:** at the first sign of an impact the phone can send a small record (place, time, peak g, speed, nothing personal). The server holds it and shows it to nobody; "I'm OK" withdraws it and it is deleted; the finished countdown's SOS replaces it. If the phone goes silent (no heartbeat for 30 s) the server raises the alert itself, marked "phone went silent after impact". Built and tested in `lib/core.js`; the rider app does not send these records yet.
+- **Desk links and signed alerts:** hospital and road-authority desks can be limited to their own alerts by a secret desk link (only its SHA-256 hash is stored), and a registered phone can sign its alerts with HMAC-SHA256 (`lib/sign.js`). Built and tested; not yet switched on in `server/server.js` or the live demo, where desks stay open.
+- **Six languages:** the crash countdown in the rider app reads and speaks in English, Hindi, Odia, Tamil, Telugu or Bengali (`lib/i18n.js`). Every language other than English was machine-drafted and is waiting for review by a native speaker.
+- **Simulated 108 fleet:** the hospital desk shows which ambulance would go, from 6 made-up units based at listed hospitals, always labelled SIMULATED (`lib/ambulance.js`). It is not Odisha's 108 fleet.
+- **Road travel times:** where an OSRM road-time matrix is present (`data/eta-matrix.json`), ETAs follow real roads and say so; otherwise they stay the labelled straight-line estimate (`lib/eta.js`). No matrix is committed yet, so every ETA today is the estimate.
+- **iRAD and eCall:** the iRAD-style export now pre-fills reporting time, number injured, suggested severity, mode of transport and hospitalization delay, and the alert is mapped against Europe's eCall minimum set of data ([`docs/irad.md`](docs/irad.md)).
+
+**Optional add-on: SideSight (truck blind spots).** Theme 03 stays the headline; SideSight is the one piece of prevention, built on the same crash unit. Receivers on a truck hear the rider unit's Bluetooth beacon and compare signal strength to pick a blind-spot zone; ultrasonic sensors see riders who carry nothing. The driver gets a light, and a buzzer when indicating or moving towards the rider; the rider's unit buzzes and the rider app shows a banner ("You are in a truck's blind spot"). The truck cab page is `/truck.html`. **Every SideSight number is SIMULATED** ([`results/BLINDSPOT.md`](results/BLINDSPOT.md)); nothing has been measured on a truck. Design, costs and bench test: [`docs/blindspot.md`](docs/blindspot.md).
+
 **What is new compared with today.** Crash detection itself is not new, and we do not claim it. Crash detectors, including two-wheeler fall detection, have already won hackathons: a bike crash detector at Smart India Hackathon 2019, two-wheeler IMU fall detection at the CoERS ADAS hackathon 2023, and a collision-shock sensor that sends location to hospitals, police and family at IIT Madras Hackcidents 2023 ([prior-art section 4](research/prior-art.md#4-what-winners-did)). What is new is what happens after detection.
 - **Today:** Apple and Pixel phones call emergency services with the location after a car crash, on premium phones (Pixel has done so in India since October 2023) ([Apple](https://support.apple.com/en-mk/104959); [Google Store](https://store.google.com/magazine/car-crash-detection); [9to5Google](https://9to5google.com/2023/10/31/google-pixel-car-crash-detection-new-countries/)). Indian two-wheeler and helmet crash alerts text family contacts ([prior-art 2.2](research/prior-art.md#22-crash-detection-on-the-two-wheeler-bike-helmet-maker-features)).
 - **None of the products we surveyed** picks a hospital that can treat the injury and warns that hospital ahead, works from a low-cost retrofit unit when the phone is smashed, or lets a passer-by without the app raise the same alert. RakshaRide does all of these (as a prototype):
@@ -89,6 +101,13 @@ Also included: the same motion sensors (phone and frame unit) report **potholes,
 | Offline | `public/sw.js` | A service worker keeps the app, the detector and the hospital list working with no data. |
 | Pothole scan | `lib/scan.js`, `public/scan.html` | Depth Anything V2 (transformers.js) gives relative depth. It is fitted to the road plane worked out from the phone's tilt and holding height, which gives centimetres on a true-scale grid. |
 | Depth-sensor scan | `lib/pointcloud.js`, `public/scan.html`, `ios/RakshaRideDepth/` | Metric depth (ARKit LiDAR, WebXR / ARCore depth, or an imported PLY/OBJ): seeded RANSAC road plane, depth below it, segmentation, then width, length, depth, volume and a cold-mix quantity for the authority's work order. The iOS module and the live Android mode are not yet run on a device. |
+| Provisional impact record | `lib/core.js` (`/api/provisional`), `tests/provisional.test.js` | Sent at the detector's stage 1 (impact while moving), with a heartbeat every 5 s during the check and countdown. Withdrawn and deleted on "I'm OK"; replaced by the SOS when the countdown ends. No heartbeat for 30 s, or neither SOS nor cancel 90 s after impact: the server raises the alert itself ("phone went silent after impact", severity treated as serious). A later SOS for the same crash is merged into it; a late "I'm OK" is shown to the desk but never closes the alert. Server side only so far: the rider app does not send these records yet. |
+| Desk links, device signatures | `lib/core.js`, `lib/sign.js`, `tests/sign.test.js` | Desk links: a secret token per hospital, per control room ("every hospital") or for the road authority, sent as a bearer header, cookie or (for the live stream) query; only SHA-256 hashes are kept, and a hospital desk sees only alerts it is involved in. Device signatures: HMAC-SHA256 over method, path, time, nonce and raw body, refused if more than 5 min off or replayed. Both are optional and off by default; `server/server.js` and the live demo do not turn them on yet. |
+| Interface languages | `lib/i18n.js`, `tests/i18n.test.js` | English, Hindi, Odia, Tamil, Telugu, Bengali, the same list as the first-aid guide. Used now by the rider app's crash countdown (text and speech); strings for the SOS screen and bystander page are drafted but those pages do not load them yet. **Non-English text is machine-drafted and pending native review.** |
+| Simulated 108 fleet | `lib/ambulance.js`, `public/hospital.html` | **SIMULATED.** Six made-up units at listed hospitals; the nearest free unit by travel time is assigned and shown on the desk. Turn off with `RR_SIM_FLEET=0`. A real deployment would use the 108 operator's own dispatch feed instead. |
+| Road travel times | `lib/eta.js`, `tests/eta.test.js` | Reads an OSRM table (car profile, OpenStreetMap roads) from `data/eta-matrix.json` for sample points along NH-16 Cuttack–Khordha. A crash within 1.5 km of a sample point gets a road time, labelled "OSRM car travel time, no traffic"; anything else gets the straight-line estimate, labelled as such. The matrix and the script that builds it (`tools/osrm-matrix.js`, named in the code) are not in the repository yet. |
+| iRAD export, eCall alignment | `lib/core.js` (`/api/export/irad.csv`), [`docs/irad.md`](docs/irad.md) | One row per alert with crash and reporting time, location, injured count, suggested severity (never "fatal"), vehicle type, mode of transport and hospitalization delay, each mapped to the iRAD User Manual field it helps a police data collector fill. The alert also carries what eCall's minimum set of data (EN 15722, RFC 8147 over IP) treats as the minimum; RakshaRide is not an eCall system and is not certified. Nothing is uploaded to iRAD automatically. |
+| SideSight (optional add-on) | `lib/blindspot.js`, `hardware/truck-unit/`, `public/truck.html`, `tests/blindspot.test.js` | Zone logic in one C++ header with a line-by-line JS port; the test compiles a replay and checks both give identical output on 33 simulated passes. Zones are picked by comparing receivers, never by turning signal strength into metres. Ultrasonic echoes alone give only a caution, at 30 km/h or less. **Simulated only** ([`results/BLINDSPOT.md`](results/BLINDSPOT.md)). |
 
 ## 4. Setup and run
 **Software** (Node 18+, no `npm install` needed):
@@ -99,7 +118,12 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 184 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), and the crash-unit C++/JS match (the last one needs `g++`).
+`npm test` runs 218 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), provisional impact records, desk links and device signatures, road travel times, the simulated 108 fleet, the impact model, interface languages, pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), and the C++/JS match for the crash unit and the SideSight zone logic (those two need `g++`).
+```bash
+node tools/sim-impact.js
+node tools/eval-blindspot.js
+```
+These regenerate `results/IMPACT.md` (impact model) and `results/BLINDSPOT.md` (SideSight, simulated).
 ```bash
 node tools/evaluate.js
 ```
@@ -114,7 +138,7 @@ This regenerates `results/RESULTS.md`.
 - `/hospital.html` is the hospital pre-alert desk. Open it in a second window.
 - `/report.html` is the bystander report (English and Hindi).
 - `/help.html?id=…` is the helmet QR page (English, Hindi, Odia).
-- `/map.html` is the risk map. `/nav.html` is the navigation add-on (hazard feeds for other apps). `/scan.html` is the pothole scan. `/track.html?t=…` is the live tracking page.
+- `/map.html` is the risk map. `/nav.html` is the navigation add-on (hazard feeds for other apps). `/scan.html` is the pothole scan. `/track.html?t=…` is the live tracking page. `/truck.html` is the SideSight truck cab display (optional add-on; plays simulated passes, or connects to a truck unit over Web Bluetooth).
 - Card **06 Field test** in the rider app records a ride log for [`TESTING.md`](TESTING.md).
 
 **Live demo build.** `node tools/build-static.js` writes `_site/`, a static copy that needs no server. `node tools/test-pages.js` checks it in Chromium. The `pages` workflow publishes it on every push to `main` (one-time setup: Settings → Pages → Source: GitHub Actions). On a real deployment behind a proxy, set `RR_TRUST_PROXY=1` so rate limits see the rider's address.
@@ -136,10 +160,16 @@ PORT=8099 WORK=/tmp/v PIPER_VOICE=/path/en_GB-alba-medium.onnx node tools/make-d
 | Sensor traces | `syntheticTrace()` in `lib/detector.js` | **Synthetic (simulated).** No real crash recordings yet. |
 | Pothole sample scenes | Computer-generated, labelled as such on the image | **Not real photos.** |
 | Depth model | Depth Anything V2 Small (Apache-2.0), loaded via transformers.js | Third-party model. |
+| 108 ambulance fleet | `SIM_UNITS` in `lib/ambulance.js` | **Simulated.** Six made-up units at listed hospitals; not Odisha's 108 fleet. |
+| Road travel times | OSRM table on OpenStreetMap roads (`data/eta-matrix.json`) | **Not generated yet;** until then every ETA is the labelled straight-line estimate. |
+| Impact model inputs | `tools/sim-impact.js`, each input with its source or "no source" in [`results/IMPACT.md`](results/IMPACT.md) | **Assumptions.** A model, not outcome data. |
+| SideSight radio and ultrasonic signals | `syntheticPass()` in `lib/blindspot.js` | **Simulated.** Nothing measured on a truck. |
 
-Fonts are Inter and JetBrains Mono (OFL). Maps use Leaflet with © OpenStreetMap contributors. Nothing else is third-party, and there are no npm dependencies.
+Third-party sources, standards and their licences are listed in [Credits and licences](#credits-and-licences). There are no npm dependencies.
 
 **Components (crash unit, optional).** **₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module.** Base unit: ESP32 DevKit ₹350, MPU6050 ₹120, buzzer ₹20, push button ₹5, buck converter ₹80, enclosure ₹50. A SIM800L SMS module with its own supply adds about ₹450; only that version can send an alert with no phone and no Wi-Fi. The full list is in [`hardware/README.md`](hardware/README.md#parts).
+
+**SideSight truck kit (optional add-on).** About ₹4,400 per truck (7 ESP32 receivers, 3 JSN-SR04T ultrasonic sensors, buzzer, LEDs and boxes), rough retail estimates not checked against a seller; ₹0 extra on the rider side, because the crash unit already has the radio. A bench prototype needs 2–3 ESP32s ([`docs/blindspot.md`](docs/blindspot.md)).
 
 **Running cost.** The server runs on a ₹500/month VPS. An SMS gateway costs about ₹0.15 per SOS. Riders and bystanders pay nothing.
 
@@ -157,6 +187,35 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 | Road bumps from motion (240 simulated rides, 239.8 km) | Any defect: precision 88%, recall 81%; 0.53 false reports per km against 2.33 for a 0.4 g threshold. Thresholds tuned on the same simulation. |
 | Crash → hospital alert (simulated) | About 23 s (3 s to confirm, plus the 20 s rider countdown) plus network time. |
 
+**Impact model: minutes from crash to trauma care on NH-16 Cuttack–Khordha.** From [`results/IMPACT.md`](results/IMPACT.md) (`node tools/sim-impact.js`, 20,000 simulated critical crashes, seed 20261215). **This is a model, not an outcome measurement:** no patient data went into it, every input is an assumption listed with its source or "no source", travel times use straight line × 1.35, and for each crash the fastest available pathway wins, which is optimistic for B–D. It does not show that anyone would survive.
+
+| Arm (each adds to the one before) | Median, min | 90th percentile, min | Reach trauma care within 60 min |
+|---|---|---|---|
+| A. Today (witness, voice call, nearest facility, transfer) | 75.3 | 205 | 41.0% |
+| B. + RakshaRide phone alert | 48.9 | 154.6 | 61.7% |
+| C. + ESP32 crash unit | 44.6 | 118 | 70.6% |
+| D. + bystander web report | 43.2 | 109.5 | 72.9% |
+
+Most of the gap rests on one assumption: that half of critical victims today first reach a facility that cannot treat them and need a transfer. With that share set to 0, B's median gain over A falls from 26.4 to 5 min. At 20% rider adoption, C reaches 46.8% within 60 min and D 52.3%. One-way sensitivity tables for every input are in `results/IMPACT.md`.
+
+**SideSight (optional add-on): truck blind-spot zones, SIMULATED.** From [`results/BLINDSPOT.md`](results/BLINDSPOT.md) (`node tools/eval-blindspot.js`): 200 simulated passes per scenario on seeds 101–300, which the thresholds (tuned on seeds 1–40) never saw. **Every number is from a radio model, not a truck.**
+
+| Scenario | Rider should be | Ticks in zone caught | Passes warned | Passes with a wrong-zone warning |
+|---|---|---|---|---|
+| `left_filter_turn` | left | 84.3% | 200/200 | 86/200 |
+| `left_alongside` | left | 97.8% | 200/200 | 1/200 |
+| `right_overtake` | right | 71.2% | 200/200 | 122/200 |
+| `next_lane` | left | 46.1% | 189/200 | 0/200 |
+| `behind_crawl` | behind | 85.3% | 200/200 | 0/200 |
+| `front_moving_off` | front | 99.5% | 200/200 | 28/200 |
+| `no_beacon_left` (rider carries no unit) | left | 20.4% | 198/200 | 1/200 |
+| `wrong_side` | right | 75.1% | 200/200 | 13/200 |
+| `far_lane` (two lanes over) | no warning | – | – | 18/200 |
+| `parked_kerb` | no warning | – | – | 0/200 |
+| `pole` | no warning | – | – | 0/200 |
+
+While the driver indicated towards a rider in that zone, the zone was at level 2 (light and buzzer) for 80.2% of those ticks. "Wrong zone" includes the 0.3 s a zone stays lit after a rider leaves it, by design. A bench protocol with a parked truck and tape-measured positions ([`docs/blindspot.md`](docs/blindspot.md)) has to be run before anyone trusts these numbers.
+
 **Real-world testing (in progress).** We are collecting real ride logs and crash-unit bench logs with the protocol in [`TESTING.md`](TESTING.md). There are no real-data results yet; they will go in `results/RIDES.md` next to the simulated tables.
 
 **Where it fails, or is not yet shown:**
@@ -165,12 +224,16 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 - **Night:** crash detection is unaffected, because it uses no camera. The pothole scan needs daylight and fails on water-filled potholes.
 - **Rural:**
   - The SMS path has not been tested with a live gateway.
-  - ETA is straight-line × 1.35, which underestimates on winding roads.
+  - ETA is straight-line × 1.35, which underestimates on winding roads. OSRM road times are supported (`lib/eta.js`) but no matrix has been generated yet.
   - Hospital trauma levels and PM-RAHAT designation are mostly unverified.
 - **Hardware:** the unit has not yet been run on a board. It has no GPS of its own: it sends the last position the phone gave it (the phone streams one every second), so it can still alert from where the phone last was if the phone dies in the crash, but has no position if no phone was ever connected. A NEO-6M GPS module (about ₹250) is the next step. Only the SMS version (about ₹1,100) can alert with no phone and no Wi-Fi.
 - **Wearables:** the heart-rate reader is tested in Node with spec-built packets, not yet with a real strap or watch; the Apple Watch companion is written but has never been built ([`docs/wearables.md`](docs/wearables.md)).
 - **Navigation feeds:** the GPX and KML files have not yet been imported on a phone, and the Waze feed has not been validated by Waze, which needs a partner account ([`docs/navigation-addon.md`](docs/navigation-addon.md)).
-- **Hospital requests:** the accept / decline protocol runs between the app's own pages only. Desks are not authenticated and no hospital has been onboarded; the hospital list has no verified phone numbers, so the rider app offers directions and 108 / 112 but no call button for the hospital.
+- **Hospital requests:** the accept / decline protocol runs between the app's own pages only. Desk links (`lib/core.js`) are built but not switched on, so desks are open in the demo, and no hospital has been onboarded; the hospital list has no verified phone numbers, so the rider app offers directions and 108 / 112 but no call button for the hospital.
+- **Provisional impact record and signed alerts:** built and tested on the server side only; the rider app does not yet send impact records or sign its alerts.
+- **Languages:** the Hindi, Odia, Tamil, Telugu and Bengali text was machine-drafted and has not been checked by native speakers.
+- **Impact model:** every input is an assumption; the biggest gain rests on the assumed share of transfers today, and the travel-time rule is the same straight-line estimate ([`results/IMPACT.md`](results/IMPACT.md), "What would make this model wrong").
+- **SideSight (add-on):** simulated only. Signal strength cannot reliably tell the next lane from two lanes over, a rider with no unit is seen only where an ultrasonic beam points, and the radio part needs both truck and rider fitted ([`docs/blindspot.md`](docs/blindspot.md)).
 - **Bystander page:** there are rate limits per device and duplicate merging ([`RESPONSIBLE.md`](RESPONSIBLE.md)), but no phone verification, so a determined attacker with many devices could still send fake reports. Hospitals see how each alert arrived.
 
 ### Real data so far
@@ -180,17 +243,49 @@ Kept apart from the synthetic table above; the status of each source is in the "
 
 ## 7. Demo and pitch
 - **Live demo:** [https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/). Everything runs in your browser; nothing is sent anywhere.
-- **Demo video (2 min, captioned):** [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository.
-- **Pitch deck:** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf)).
+- **Demo video: link to be added.** The video file is already in the repository: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) (1 min 53 s, captions in [`pitch/RakshaRide-demo.srt`](pitch/RakshaRide-demo.srt)). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository. It does not show SideSight.
+- **Pitch deck (10 slides):** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf)).
 - **Idea submission text:** [`SUBMISSION.md`](SUBMISSION.md).
 
 ## 8. Team
 | Name | Role | Built |
 |---|---|---|
 | Mahak Fahad Koradan ([@mahak867](https://github.com/mahak867)) | Team leader | App, server, detector, crash unit firmware |
-| Roshini Ramkrishnan | Member | *(to be filled in)* |
+| Roshini Ramkrishnan | Member (role to be confirmed) | *(to be confirmed)* |
 
 Team name on Unstop: **RakshaRide** (2 members).
 
+## Credits and licences
+What the repository uses or follows, with the source and the licence or terms as stated at the source. "Checked" means the licence file in this repository or the source page was read on 16 Dec 2026; "licence not checked" means we could not confirm it. Standards and reports are followed or quoted, not copied into the repository.
+
+**Standards, manuals and reports**
+| Item | How we use it | Source | Licence or terms |
+|---|---|---|---|
+| iRAD User Manual (draft; file named v2.0), submitted to MoRTH by NICSI; iRAD built with IIT Madras (RBG Labs) and run with MoRTH and NIC | Field names for the iRAD-style export ([`docs/irad.md`](docs/irad.md)) | https://gisnic.tn.nic.in/irad/downloads/iRAD_User_Manual_V_2.0_draft.pdf · https://ed.iitm.ac.in/~vb/rbg/Research/PublicPolicy/iRAD.html | No copyright, licence or terms stated in the manual (checked). IIT Madras project page: licence not checked |
+| MoRTH, *Road Accidents in India* (2022, 2023, 2024 editions) | Figures quoted in section 1, [`docs/blindspot.md`](docs/blindspot.md) and [`results/IMPACT.md`](results/IMPACT.md), mostly through the news reports cited there | https://morth.nic.in/road-accident-in-india | Licence not checked (the page we fetched showed no reports and no terms) |
+| AIS-186, Blind Spot Information System for the Detection of Bicycles (ARAI for AISC / MoRTH, April 2024) | Warning stages for SideSight | https://hmr.araiindia.com/api/AISFiles/AIS_186_F_b3979ca0-0803-4815-8b68-144d254e141d.pdf | No copyright or reproduction terms stated in the document (checked) |
+| UN Regulation No. 151, Blind Spot Information System for the Detection of Bicycles | Warning stages for SideSight | https://eur-lex.europa.eu/eli/reg/2020/1596/oj/eng (EU Official Journal copy) | No reuse statement on that page (checked); EUR-Lex's general reuse terms and UNECE's own copy: licence not checked |
+| eCall minimum set of data, EN 15722 | Field mapping in [`docs/irad.md`](docs/irad.md); not implemented or certified | CEN standard (not read; named through RFC 8147) | Licence not checked |
+| RFC 8147, Next-Generation Pan-European eCall (IETF, May 2017) | How the MSD is carried over IP | https://www.rfc-editor.org/info/rfc8147/ | © 2017 IETF Trust and the authors, under BCP 78 and the IETF Trust Legal Provisions; code components under the Simplified BSD licence (checked) |
+
+**Data and services**
+| Item | How we use it | Source | Licence or terms |
+|---|---|---|---|
+| OpenStreetMap data and standard map tiles | Map tiles on the risk map and authority desk; geocoding; the road network behind OSRM | https://www.openstreetmap.org/copyright · tile policy https://operations.osmfoundation.org/policies/tiles/ | Data: Open Database License (ODbL), credit "© OpenStreetMap contributors" (checked). Tiles: OSMF tile usage policy, attribution required, no bulk downloading (checked) |
+| Nominatim (OpenStreetMap geocoder) | Hospital coordinates, `tools/geocode.py` | https://operations.osmfoundation.org/policies/nominatim/ | Usage policy: at most 1 request a second, attribution, results under ODbL (checked) |
+| Wikidata | Hospital coordinates | https://www.wikidata.org/wiki/Wikidata:Licensing | Structured data under CC0 (checked) |
+| OSRM (Open Source Routing Machine) | Road travel-time matrix read by `lib/eta.js`; no matrix generated yet | https://github.com/Project-OSRM/osrm-backend | BSD 2-Clause, © Project OSRM contributors (checked). The public demo server's own usage policy (https://map.project-osrm.org/about.html): not re-checked |
+| Boubezoul et al. 2019, powered two-wheeler fall dataset (Data in Brief, doi:10.1016/j.dib.2019.103828) | Target of `tools/eval-public.js`; **not obtained**, no data from it in the repository | https://pmc.ncbi.nlm.nih.gov/articles/PMC6660605/ | Article: CC BY 4.0, © 2019 The Authors (checked). No separate licence stated for the data files |
+
+**Software, models and fonts**
+| Item | How we use it | Source | Licence |
+|---|---|---|---|
+| Leaflet 1.9.4 (from unpkg) | Maps | https://github.com/Leaflet/Leaflet | BSD 2-Clause (checked) |
+| transformers.js (from jsDelivr) | Runs the depth model in the browser | https://github.com/huggingface/transformers.js | Apache-2.0 (checked) |
+| Depth Anything V2 Small | Relative depth for the pothole scan | https://huggingface.co/depth-anything/Depth-Anything-V2-Small | Apache-2.0 (checked) |
+| Inter | Interface font, `public/fonts/Inter.woff2` | https://github.com/rsms/inter | SIL Open Font License 1.1, © 2020 The Inter Project Authors (checked: `public/fonts/OFL-Inter.txt`) |
+| JetBrains Mono | Code font, `public/fonts/JetBrainsMono.woff2` | https://github.com/JetBrains/JetBrainsMono | SIL Open Font License 1.1, © 2020 The JetBrains Mono Project Authors (checked: `public/fonts/OFL-JetBrainsMono.txt`) |
+| Piper TTS and a Piper voice (set by `PIPER_VOICE`; the example above is `en_GB-alba-medium`) | Narration of the demo video (build step only, not shipped in the app) | https://github.com/rhasspy/piper | Licence not checked (engine or voice) |
+
 ## License
-MIT for our code. Third-party parts keep their own licences: Depth Anything V2 (Apache-2.0), Inter and JetBrains Mono (OFL), Leaflet (BSD-2), OpenStreetMap data (ODbL).
+MIT for our code ([`LICENSE`](LICENSE)). Third-party parts keep their own licences, listed above.
