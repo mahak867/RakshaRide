@@ -165,7 +165,10 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await p.click("#dieBtn");
     await p.waitForFunction(() => /received alert/.test(document.getElementById("dieLive").textContent), null, { timeout: 30000 });
     await wait(1200);
-    await p.frameLocator("#hospFrame").locator("#rows").scrollIntoViewIfNeeded().catch(() => {});   // the desk frame at its incoming alerts
+    await p.evaluate(() => {   // the desk frame scrolled down (never sideways) to the server-raised alert's row
+      const w = document.getElementById("hospFrame").contentWindow, r = [...w.document.querySelectorAll("#rows tr")].find(t => /phone went silent after impact/.test(t.textContent));
+      if (r) w.scrollTo(0, r.getBoundingClientRect().top + w.scrollY - 70);
+    });
     await p.evaluate(() => {   // page at the top (both frames in view), the guide scrolled to the live status line
       window.scrollTo(0, 0); const g = document.querySelector(".guide"), l = document.getElementById("dieLive");
       g.scrollTop += Math.max(0, l.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom + 16);
