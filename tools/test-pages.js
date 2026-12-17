@@ -78,6 +78,11 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok((await help.locator("#sms112").getAttribute("href") || "").startsWith("sms:112"), "one-tap SMS to 112 is ready");
   const first = await help.locator("#stepTitle").innerText(); await help.click("#yes"); await help.waitForTimeout(200);
   ok((await help.locator("#stepTitle").innerText()) !== first, "first aid steps advance on Yes");
+  // judge demo: the rider app and the hospital desk side by side in two frames, with the 5-step guide
+  const demo = await ctx.newPage(); const demoResp = await demo.goto(B + "demo.html"); await demo.waitForTimeout(1500);
+  ok(demoResp.status() === 200 && (await demo.locator("#riderFrame").getAttribute("src")) === "index.html" && (await demo.locator("#hospFrame").getAttribute("src")) === "hospital.html", "judge demo loads with both frames");
+  ok(await demo.frameLocator("#riderFrame").locator('button[data-trace="crash"]').count() === 1 && await demo.frameLocator("#hospFrame").locator("#rows").count() === 1, "judge demo frames show the rider app and the hospital desk");
+  ok(await demo.locator("#guide > li").count() === 5 && /SIMULATED/.test(await demo.locator(".sim-note").innerText()), "judge demo shows the 5-step guide and the SIMULATED note");
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));
