@@ -7,7 +7,7 @@
  *  - <img src="api/..."> and <a href="api/..."> (photos, iRAD CSV export) are served from the same store
  * Nothing leaves the device. "Reset demo" in the banner clears it.
  * Loaded by tools/build-static.js after demo-data.js, lib/triage.js, lib/wearable.js, lib/handover.js, lib/requests.js, lib/blackbox.js,
- * lib/feeds.js, lib/eta.js, lib/ambulance.js, lib/nemsis.js, lib/sign.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
+ * lib/feeds.js, lib/eta.js, lib/ambulance.js, lib/nemsis.js, lib/sign.js, lib/helpers.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
  */
 (function () {
   const KEY = "raksharide-demo-db-v1";
@@ -61,7 +61,9 @@
     const path = "/" + u.pathname.slice(BASE.length), r = core.handle(method, path, Object.fromEntries(u.searchParams), b, null);
     // Impact records (POST /api/provisional, heartbeats, withdraw) change the store without an event. The tab that
     // runs the deadlines (tick, below) may be another one, so it must see each record and each heartbeat at once.
-    if (method === "POST" && path.startsWith("/api/provisional") && r.status < 300) { save(); chan && chan.postMessage({ type: "sync", db: JSON.stringify(db) }); }
+    // Nearby-helper opt-ins (POST /api/helpers, renew, withdraw) are the same: no event, but the tab that raises the next
+    // alert must know them. Reading the inbox changes nothing, so it is not synced.
+    if (method === "POST" && (path.startsWith("/api/provisional") || (path.startsWith("/api/helpers") && !path.endsWith("/inbox"))) && r.status < 300) { save(); chan && chan.postMessage({ type: "sync", db: JSON.stringify(db) }); }
     return r;
   }
   const toResponse = r => r.dataUrl ? fetchNative(r.dataUrl).then(x => x.blob()).then(bl => new Response(bl, { status: r.status, headers: { "Content-Type": "image/jpeg" } }))

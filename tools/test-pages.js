@@ -65,7 +65,7 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(cifs.incidents.some(i => i.id === "RR-" + hz.id && i.subtype === "HAZARD_ON_ROAD_POT_HOLE"), "Waze CIFS feed downloads with the pothole (" + cifsDl.suggestedFilename() + ")");
   await map.reload(); await map.waitForTimeout(1500);
   ok(/^1 open work order\b/.test(await map.locator("#hzNote").innerText()), "risk map shows the hazard layer: " + (await map.locator("#hzNote").innerText()).slice(0, 60));
-  for (const p of ["nav.html", "scan.html", "report.html", "help.html", "sos.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
+  for (const p of ["nav.html", "scan.html", "report.html", "help.html", "helper.html", "sos.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
   // SideSight: a simulated left-side rider lights the left zone, a parked bike lights nothing
   const truck = await ctx.newPage(); await truck.goto(B + "truck.html?scenario=left_alongside&seed=101&autoplay=1");
   await truck.waitForFunction(() => /\bl[12]\b/.test(document.getElementById("zL").className), null, { timeout: 8000 }).catch(() => {});
@@ -83,6 +83,27 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(demoResp.status() === 200 && (await demo.locator("#riderFrame").getAttribute("src")) === "index.html" && (await demo.locator("#hospFrame").getAttribute("src")) === "hospital.html", "judge demo loads with both frames");
   ok(await demo.frameLocator("#riderFrame").locator('button[data-trace="crash"]').count() === 1 && await demo.frameLocator("#hospFrame").locator("#rows").count() === 1, "judge demo frames show the rider app and the hospital desk");
   ok(await demo.locator("#guide > li").count() === 5 && /SIMULATED/.test(await demo.locator(".sim-note").innerText()), "judge demo shows the 5-step guide and the SIMULATED note");
+  // Nearby helpers, SIMULATED: the demo control opts in 4 helpers around the demo location (3 within 2 km); an SOS there
+  // notifies those 3 with the distance only; "I'm going" gives one of them the place; the desk sees only the counts.
+  await demo.click("#helpAdd");
+  await demo.waitForFunction(() => /SIMULATED helpers opted in/.test(document.getElementById("helpLive").textContent), null, { timeout: 8000 }).catch(() => {});
+  ok(/^4 SIMULATED helpers opted in/.test(await demo.locator("#helpLive").innerText()), "judge demo opts in 4 SIMULATED helpers: " + (await demo.locator("#helpLive").innerText()).slice(0, 60));
+  const spot = await demo.evaluate(() => document.getElementById("riderFrame").contentDocument.getElementById("demoLoc").value.split(",").map(Number));
+  const hsos = await demo.evaluate(([lat, lon]) => document.getElementById("hospFrame").contentWindow.fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat, lon, severity: "serious", t: Date.now() }) }).then(r => r.json()), spot);
+  const hh = hsos.incident && hsos.incident.helpers;
+  ok(hh && hh.notified === 3 && hh.simulated === 3 && hh.going === 0, "an SOS at the demo location notifies the 3 SIMULATED helpers within 2 km: " + JSON.stringify(hh));
+  await demo.frameLocator("#hospFrame").locator("#rows").getByText(/Nearby helpers: notified 3, going 0/).first().waitFor({ timeout: 5000 }).catch(() => {});
+  ok(/Nearby helpers: notified 3, going 0/.test(await demo.frameLocator("#hospFrame").locator("#rows").innerText()), "hospital desk shows how many helpers were notified");
+  await demo.click("#helpGo");
+  await demo.waitForFunction(() => /tapped I'm going/.test(document.getElementById("helpLive").textContent), null, { timeout: 8000 }).catch(() => {});
+  await demo.frameLocator("#hospFrame").locator("#rows").getByText(/going 1/).first().waitFor({ timeout: 5000 }).catch(() => {});
+  ok(/Nearby helpers: notified 3, going 1/.test(await demo.frameLocator("#hospFrame").locator("#rows").innerText()), "the desk count moves to going 1 after the simulated helper taps I'm going");
+  await demo.click("#helpView");
+  await demo.frameLocator("#riderFrame").locator(".notice").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const helperText = await demo.frameLocator("#riderFrame").locator("main").innerText().catch(() => "");
+  ok(/SIMULATED helper/.test(helperText) && /km from you/.test(helperText) && await demo.frameLocator("#riderFrame").locator('.notice a[href^="https://www.google.com/maps/dir/"]').count() >= 1, "helper's screen (SIMULATED) shows the distance and, after I'm going, the directions link");
+  ok(!helperText.includes(hsos.incident.id) && !helperText.includes(hsos.incident.token), "helper's screen shows neither the alert id nor the tracking token");
+  await demo.click('button[data-left="index.html"]'); await demo.waitForTimeout(1500);
   // "Phone dies after impact": the rider frame sends its impact record and goes dark; the server (here the in-browser
   // backend) raises the alert itself after the demo's 5 s silence window, and the desk frame shows it.
   await demo.click("#dieBtn");
@@ -105,6 +126,21 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(/the phone went silent after the impact/.test(recText) && /ATMIST/.test(recText) && /DEMO timing: 5 s/.test(recText), "crash record names the server as the sender, the ATMIST handover and the demo timing");
   ok((await demo.locator("#recBtn").getAttribute("aria-expanded")) === "true" && (await demo.locator("#dieLive").getAttribute("aria-live")) === "polite", "demo controls are accessible (aria-expanded, aria-live)");
   await demo.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {});
+  // A real opt-in on the helper page (this browser's location), then an SOS 1 km away from another tab
+  const hp = await ctx.newPage(); await hp.goto(B + "helper.html"); await hp.waitForTimeout(500);
+  await hp.click("#optIn");
+  await hp.waitForFunction(() => /until/.test(document.getElementById("state").textContent), null, { timeout: 8000 }).catch(() => {});
+  ok(/You are a nearby helper until/.test(await hp.locator("#state").innerText()), "helper page opts in: " + (await hp.locator("#state").innerText()));
+  await rider.evaluate(() => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2961 + 1000 / 110574, lon: 85.8245, severity: "critical", t: Date.now() }) }));
+  await hp.waitForSelector(".notice [data-go]", { timeout: 20000 }).catch(() => {});
+  ok(/Road crash about \d\.\d km from you/.test(await hp.locator("#notices").innerText()) && await hp.locator('.notice a[href^="https://www.google.com/maps/dir/"]').count() === 0, "the notice reaches the helper's tab with the distance and no place yet");
+  await hp.click(".notice [data-go]");
+  await hp.waitForSelector('.notice a[href^="https://www.google.com/maps/dir/"]', { timeout: 8000 }).catch(() => {});
+  ok(await hp.locator('.notice a[href^="https://www.google.com/maps/dir/"]').count() === 1 && /134A/.test(await hp.locator(".notice .law").first().innerText()), "I'm going gives the directions link; the Good Samaritan note (s.134A) is on the notice");
+  await hp.selectOption("#lang", "hi"); await hp.waitForTimeout(200);
+  ok((await hp.locator("h1").innerText()).trim() === "पास के मददगार बनें", "helper page switches language");
+  await hp.click("#optOut"); await hp.waitForTimeout(400);
+  ok(await hp.locator("#optIn").isVisible(), "helper page stops alerts on Stop");
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));

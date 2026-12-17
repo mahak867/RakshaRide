@@ -86,11 +86,12 @@ header select{font-size:16px;min-height:44px}
   <section class="card" style="border-color:var(--green)"><h2 data-n="04" id="t_law"></h2><ul id="law"></ul></section>
 
   <section class="card"><h2 data-n="05" id="t_src"></h2><p class="mute" id="medNote"></p><p class="mute" id="reviewNote" hidden></p><div id="sources"></div></section>
+  <p style="text-align:center;margin:4px 0 18px"><a href="helper.html" id="helperLink">Trained in first aid? Get alerts for crashes near you</a></p>
 </main>
 
 <nav id="callbar" aria-label="Emergency calls"><a class="btn red" href="tel:112" id="call"><span id="callTxt">Call 112</span><small id="callSub"></small></a><a class="btn" href="tel:108" id="call108">108</a></nav>
 
-<script src="lib/firstaid.js"></script><script src="lib/triage.js"></script>
+<script src="lib/firstaid.js"></script><script src="lib/triage.js"></script><script src="lib/i18n.js"></script>
 <script>
 const F = RRFirstAid, $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -290,6 +291,7 @@ function paintChrome() {
   $("t_script").textContent = T("scriptHead"); $("t_law").textContent = T("lawHead"); $("t_src").textContent = T("srcHead"); $("medNote").textContent = T("medNote");
   const review = F.NEEDS_REVIEW.includes(lang); $("reviewNote").hidden = !review; $("reviewNote").textContent = review ? T("reviewNote") : "";
   $("yes").textContent = T("yes"); $("no").textContent = T("no");
+  if (window.RRI18n) $("helperLink").textContent = RRI18n.t(lang, "helper.cta");   // nearby helper opt-in (public/helper.html)
 }
 function paintAll() { paintChrome(); renderStep(false); paintRider(); paintSms(); paintScript(); paintHelp(); paintLaw(); paintNet(); }
 $("lang").innerHTML = Object.entries(F.LANGS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join("");

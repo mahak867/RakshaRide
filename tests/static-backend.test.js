@@ -4,7 +4,7 @@
 // the same endpoints and deadlines as the Node server, and the demo-only 5 s silence window.
 const test = require("node:test"), assert = require("node:assert"), vm = require("vm"), fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
-const LIBS = ["triage", "wearable", "handover", "requests", "blackbox", "feeds", "eta", "ambulance", "nemsis", "sign", "core"].map(n => path.join(ROOT, "lib", n + ".js"));
+const LIBS = ["triage", "wearable", "handover", "requests", "blackbox", "feeds", "eta", "ambulance", "nemsis", "sign", "helpers", "core"].map(n => path.join(ROOT, "lib", n + ".js"));
 const DEMO = { hospitals: require("../data/hospitals.json").hospitals, seedEvents: require("../data/seed.js")() };
 
 function browser() {
@@ -84,4 +84,21 @@ test("live demo backend: the countdown's SOS replaces the record across tabs (no
   assert.equal(desk.db().provisional.length, 0);
   B.clock.t += 120e3; desk.tick(); await B.settle();
   assert.equal(desk.db().incidents.length, 1);
+});
+
+test("live demo backend: a helper who opted in in one tab gets a distance-only notice of the rider tab's SOS", async () => {
+  const B = browser(), rider = B.tab("rider"), helper = B.tab("helper");
+  const h = await helper.api("helpers", { lat: HERE.lat + 0.008, lon: HERE.lon, simulated: true });
+  assert.equal(h.status, 201); assert.equal(h.json.simulated, true);
+  await B.settle();
+  const sos = await rider.api("incidents", { ...HERE, severity: "serious" });
+  assert.equal(sos.json.incident.helpers.notified, 1); assert.equal(sos.json.incident.helpers.simulated, 1);
+  await B.settle();
+  const box = await helper.api(`helpers/${h.json.id}/inbox`, { key: h.json.key });
+  assert.equal(box.json.notices.length, 1); assert.equal(box.json.notices[0].lat, undefined, "no place before I'm going");
+  const go = await helper.api(`helpers/${h.json.id}/going`, { key: h.json.key, notice: box.json.notices[0].id });
+  assert.equal(go.json.state, "going"); assert.equal(go.json.lat, HERE.lat);
+  await B.settle();
+  assert.equal(rider.db().incidents[0].helpers.going, 1, "the rider tab's store has the count (never the helper's place)");
+  assert.ok(!JSON.stringify(rider.db().incidents).includes(String(h.json.approx.lat)));
 });
