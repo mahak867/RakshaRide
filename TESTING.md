@@ -91,7 +91,7 @@ The public fall dataset is run with `node tools/eval-public.js` (see [data/publi
 
 ## Automated checks
 ```bash
-npm test                                                  # 231 unit, API, detector, importer and firmware-parity tests
+npm test                                                  # 236 unit, API, detector, importer and firmware-parity tests
 node tools/evaluate.js                                    # regenerates results/RESULTS.md (simulation)
 node tools/latency.js                                     # regenerates results/LATENCY.md (SOS → desk → accept → rider, localhost)
 node tools/build-static.js && node tools/test-pages.js    # builds and checks the GitHub Pages live demo in Chromium
