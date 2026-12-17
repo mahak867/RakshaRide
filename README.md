@@ -130,7 +130,7 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 260 tests: the detector and its synthetic hard cases, triage, server and API rules (rate limits, retention, input cleaning), provisional impact records (server, rider-app client and the live-demo backend in two simulated tabs), desk links and device signatures, road travel times, the simulated 108 fleet, the impact model, interface languages, pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), the 3D truck cab view, alert latency, and the C++/JS match for the crash unit and the SideSight zone logic (those two need `g++`).
+`npm test` runs 271 tests: the detector and its synthetic hard cases, triage, server and API rules (rate limits, retention, input cleaning), provisional impact records (server, rider-app client and the live-demo backend in two simulated tabs), desk links and device signatures, road travel times, the simulated 108 fleet, the impact model and its no-signal coverage sensitivity, interface languages, pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), the 3D truck cab view, alert latency, and the C++/JS match for the crash unit and the SideSight zone logic (those two need `g++`).
 ```bash
 node tools/sim-impact.js
 node tools/eval-blindspot.js
@@ -221,6 +221,8 @@ The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these 
 | D. + bystander web report | 43.2 | 109.5 | 72.9% |
 
 Most of the gap rests on one assumption: that half of critical victims today first reach a facility that cannot treat them and need a transfer. With that share set to 0, B's median gain over A falls from 26.4 to 5 min. At 20% rider adoption, C reaches 46.8% within 60 min and D 52.3%. One-way sensitivity tables for every input are in `results/IMPACT.md`.
+
+**No mobile signal (SIMULATED, no coverage measured):** a section of `results/IMPACT.md` (`tools/sim-coverage.js`) makes signal a property of the crash site, shared by the phone, the crash unit, the witness and the web page, and varies the share of sites without data, the share with no voice/SMS at all, and passing traffic. Every coverage input is an assumption with no source. At its defaults (10% of sites with no signal) D reaches trauma care within 60 min in 68.8% of crashes against 72.9% in the published model; with 35% dead zones, 59.7%. In a dead zone no RakshaRide path can send. A Bluetooth store-and-forward relay through passing phones is on the roadmap (prior art; not built).
 
 **SideSight (optional add-on): truck blind-spot zones, SIMULATED.** From [`results/BLINDSPOT.md`](results/BLINDSPOT.md) (`node tools/eval-blindspot.js`): 200 simulated passes per scenario on seeds 101–300, which the thresholds (tuned on seeds 1–40) never saw. **Every number is from a radio model, not a truck.**
 

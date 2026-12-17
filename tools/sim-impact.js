@@ -139,15 +139,36 @@ function drawCrashes(n, seed) {
   }
   return out;
 }
+// Coverage draws for tools/sim-coverage.js come from a SEPARATE stream (seed XOR 0xC0FE), so adding them leaves every
+// draw above, and so every published number, unchanged.
+const COV_KEYS = ["site", "tap", "g2", "pass", "reach"];
+function drawCoverage(n, seed) {
+  const r = rng((seed ^ 0xC0FE) >>> 0), out = new Array(n);
+  for (let i = 0; i < n; i++) { const k = {}; for (const key of COV_KEYS) k[key] = r(); out[i] = k; }
+  return out;
+}
+// Site state from one uniform: "dead" (no voice/SMS) with probability noVoice; otherwise "voice" (voice/SMS, no usable
+// data) with probability noDataWhereVoice; otherwise "full". Raising either input only ever makes a site worse.
+function siteState(x, P) {
+  if (x < P.noVoice) return "dead";
+  return (x - P.noVoice) / (1 - P.noVoice) < P.noDataWhereVoice ? "voice" : "full";
+}
 const ln = (p, z) => p.median * Math.exp(Math.log(p.p90 / p.median) / 1.2816 * z);
 const uni = (range, u) => range[0] + (range[1] - range[0]) * u;
 
-/** Minutes from crash to arrival at a trauma-capable hospital, per arm, for one crash. */
-function evaluate(c, P, lat) {
+/** Minutes from crash to arrival at a trauma-capable hospital, per arm, for one crash.
+ *  k: optional coverage draws (drawCoverage) for the no-signal model in tools/sim-coverage.js. Without k this is the
+ *  published model, unchanged: phone, unit and witness each have their own independent signal draw. */
+function evaluate(c, P, lat, k) {
   const g = geoFor(c.u.site), u = c.u, z = c.z;
   const night = u.night < P.nightShare;
   const witnessed = u.witnessed >= (night ? P.unwitnessedNight : P.unwitnessedDay);
-  const disc = witnessed ? ln(P.discoverWitnessed, z.discW) : ln(P.discoverUnwitnessed, z.discU);
+  const site = k ? siteState(k.site, P) : null;
+  // With a passing-traffic rate, an unwitnessed crash waits for the first passer-by who stops (exponential wait).
+  const disc = witnessed ? ln(P.discoverWitnessed, z.discW)
+    : k && P.passersPerHour ? -Math.log(1 - k.pass) / P.passersPerHour * 60 : ln(P.discoverUnwitnessed, z.discU);
+  // In a dead zone the witness (or the passer-by) must first get to a place with signal before a voice call.
+  const callAt = disc + (site === "dead" ? uni(P.reachSignal, k.reach) : 0);
   // today's destination: the nearest facility; if it cannot treat a critical patient (geography, or with probability
   // firstNotCapable a facility not on our list), a transfer follows.
   const transfer = !g.nearestCapable || u.notCapable < P.firstNotCapable;
@@ -158,7 +179,7 @@ function evaluate(c, P, lat) {
 
   // Arm A
   const A = isPrivate ? disc + privateLoad + toCareToday
-    : disc + ln(P.locateVoice, z.locate) + ln(P.ambulanceResponse, z.resp) + onScene + toCareToday;
+    : callAt + ln(P.locateVoice, z.locate) + ln(P.ambulanceResponse, z.resp) + onScene + toCareToday;
 
   // A GPS-pinned device alert at time t: verify (sometimes), dispatch, respond, go straight to the trauma hospital
   // lib/triage.js chose (or its backup if it declines). "stabilise_then_transfer" plans keep their transfer.
@@ -173,24 +194,38 @@ function evaluate(c, P, lat) {
   const adopted = u.adopt < P.adoption;
 
   // Arm B: phone alert
-  const phoneAlert = adopted && u.phoneOk < P.phoneSurvives && u.phoneDet < P.phoneDetects;
-  const send = u.data < P.dataCoverage ? 0.1 : uni(P.smsDelay, u.sms);
+  const phoneOn = adopted && u.phoneOk < P.phoneSurvives && u.phoneDet < P.phoneDetects;
+  let phoneAlert = phoneOn, send;
+  if (!k) send = u.data < P.dataCoverage ? 0.1 : uni(P.smsDelay, u.sms);
+  // No-signal model: data sends at once; with voice/SMS only, the app opens an sms: link that someone has to tap
+  // (public/index.html); in a dead zone nothing leaves the phone.
+  else if (site === "full") send = 0.1;
+  else if (site === "voice" && k.tap < P.smsTapped) send = uni(P.smsDelay, u.sms);
+  else phoneAlert = false;
   const phoneT = lat.phoneMs / 60000 + 20 / 60 + send;   // confirm + 20 s countdown + network or SMS
   const B = Math.min(A, phoneAlert ? pinned(phoneT) : Infinity);
 
   // Arm C: crash unit when the phone could not alert (its SMS module; the unit reuses the phone's last position)
-  const unitAlert = adopted && !phoneAlert && u.unitDet < P.unitDetects && u.gsm < P.gsmCoverage;
-  const unitT = lat.unitMs / 60000 + 15 / 60 + uni(P.smsDelay, u.sms);   // confirm + 15 s siren window + SMS
+  // No-signal model: the unit's SIM800L needs a 2G network at the site, and, as the firmware is built
+  // (hardware/crash-unit/crash_logic.h), it stays silent once a live phone has answered "A", even if that phone then
+  // has no data. unitBackupNoData models the proposed change (not built): the phone hands the SOS back to the unit.
+  const unitSignal = k ? site !== "dead" && k.g2 < P.unit2g : u.gsm < P.gsmCoverage;
+  const unitFree = k ? !phoneOn || (P.unitBackupNoData && !phoneAlert) : !phoneAlert;
+  const unitAlert = adopted && unitFree && u.unitDet < P.unitDetects && unitSignal;
+  const unitT = lat.unitMs / 60000 + 15 / 60 + uni(P.smsDelay, u.sms) + (k && phoneOn ? 20 / 60 : 0);   // confirm + 15 s siren window + SMS (+ the phone's 20 s countdown when it hands back)
   const C = Math.min(B, unitAlert ? pinned(unitT) : Infinity);
 
   // Arm D: a witness uses the web report (GPS pin from their phone, trauma hospital shown). Open to any witness.
-  let D = C;
-  if (witnessed && u.page < P.bystanderUsesPage) {
-    const rep = disc + uni(P.reportTime, u.report);
+  let D = C, rep = null;
+  if (witnessed && u.page < P.bystanderUsesPage && (!k || site === "full")) {   // the page needs mobile data
+    rep = disc + uni(P.reportTime, u.report);
     D = Math.min(D, pinned(rep));
     if (isPrivate && u.follow < P.followsTraumaAdvice) D = Math.min(D, rep + privateLoad + g.capableEta);
   }
-  return { A, B, C, D, night, witnessed, isPrivate, transfer };
+  const r = { A, B, C, D, night, witnessed, isPrivate, transfer };
+  // Minutes until an alert LEAVES THE SITE on each path (null: that path sends nothing from the site).
+  if (k) Object.assign(r, { site, out: { phone: phoneAlert ? phoneT : null, unit: unitAlert ? unitT : null, page: rep, call: isPrivate ? null : callAt } });
+  return r;
 }
 
 const ARMS = ["A", "B", "C", "D"];
@@ -309,13 +344,15 @@ function report(base, sens, { n, seed }) {
   return L.join("\n") + "\n";
 }
 
+module.exports = { simulate, sensitivity, drawCrashes, evaluate, defaults, DEFAULTS, SOURCES, ROUTE, routeKm: () => ROUTE_KM, geoFor, LN, ARMS, summarise, detectorLatencies, drawCoverage, siteState };
+
 if (require.main === module) {
   const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? Number(process.argv[i + 1]) : null; };
   const n = arg("--n") || 20000, seed = arg("--seed") || 20261215;
   const base = simulate({}, { n, seed }), sens = sensitivity({ n, seed });
+  const C = require("./sim-coverage.js"), coverage = C.coverageRun({ n, seed });
   const dir = path.join(ROOT, "results");
-  fs.writeFileSync(path.join(dir, "impact.json"), JSON.stringify({ note: "model, not an outcome measurement; all inputs are assumptions (see IMPACT.md)", n, seed, route: { km: +ROUTE_KM.toFixed(1), points: ROUTE }, defaults: DEFAULTS, sources: SOURCES, base, sensitivity: sens }, null, 1) + "\n");
-  fs.writeFileSync(path.join(dir, "IMPACT.md"), report(base, sens, { n, seed }));
+  fs.writeFileSync(path.join(dir, "impact.json"), JSON.stringify({ note: "model, not an outcome measurement; all inputs are assumptions (see IMPACT.md)", n, seed, route: { km: +ROUTE_KM.toFixed(1), points: ROUTE }, defaults: DEFAULTS, sources: SOURCES, base, sensitivity: sens, coverage }, null, 1) + "\n");
+  fs.writeFileSync(path.join(dir, "IMPACT.md"), report(base, sens, { n, seed }) + "\n" + C.coverageSection(coverage));
   for (const a of ARMS) console.log(ARM_NAME[a].padEnd(60), JSON.stringify(base.arms[a]));
 }
-module.exports = { simulate, sensitivity, drawCrashes, evaluate, defaults, DEFAULTS, SOURCES, ROUTE, routeKm: () => ROUTE_KM, geoFor, LN };
