@@ -190,6 +190,20 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(p, "31-report-helmet-question.png", { fullPage: true }); await p.close();
   });
 
+  // Nearby helper: a SIMULATED helper (labelled so on the screen) about 1 km from an SOS, after tapping I'm going.
+  await step("nearby helper (simulated)", async () => {
+    const p = await ctx.newPage(); await p.goto(B + "index.html"); await wait(800);
+    const P = { lat: 20.2961, lon: 85.8245 };
+    const h = await p.evaluate(at => fetch("api/helpers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...at, trained: true, simulated: true }) }).then(r => r.json()), P);
+    await p.evaluate(h => localStorage.setItem("rrSimHelpers", JSON.stringify([{ id: h.id, key: h.key, expiresAt: h.expiresAt }])), h);
+    await p.evaluate(at => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: at.lat + 1100 / 110574, lon: at.lon, severity: "critical", t: Date.now() }) }), P);
+    await p.goto(B + "helper.html?sim=1"); await p.waitForSelector(".notice [data-go]", { timeout: 10000 });
+    await p.locator(".notice [data-go]").first().click();
+    await p.waitForSelector('.notice a[href^="https://www.google.com/maps/dir/"]', { timeout: 8000 }); await wait(500);
+    await p.addStyleTag({ content: "header{position:static!important}" });   // a sticky header would show mid-picture in a full-page shot
+    await shot(p, "32-nearby-helper.png", { fullPage: true }); await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {

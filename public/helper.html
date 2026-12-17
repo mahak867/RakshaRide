@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Be a nearby helper</title><link rel="stylesheet" href="app.css"><meta name="theme-color" content="#121212">
+<style>
+/* Nearby helper opt-in: one-way crash notices for people within 2 km. Large targets, readable at night. */
+body{font-size:17px}
+main.narrow{padding-top:14px}
+.big-btn{width:100%;min-height:58px;font-size:18px;text-transform:none;letter-spacing:0}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#state{font-weight:700;margin:8px 0 0}
+#privacy{border-left:4px solid var(--green);padding:8px 12px;background:var(--paper-2);font-size:15px}
+#untested{border:2px dashed var(--ink-3);padding:8px 10px;font-size:15px}
+#sim{display:block;background:var(--yellow);color:#121212;border:2px solid #121212;padding:8px 12px;font-weight:700;margin-bottom:12px}
+.notice{border:2px solid var(--ink);padding:12px;margin:10px 0;background:var(--card)}
+.notice.closed{opacity:.6;border-style:dashed}
+.notice h3{font:800 21px/1.25 var(--sans);margin:0 0 4px}
+.notice .meta{font:600 13px var(--mono);color:var(--ink-2)}
+.notice .law{font-size:14px;margin:10px 0 0}.notice .law .cite{display:block;font-size:12px;color:var(--ink-2);margin-top:2px}
+.tag{display:inline-block;font:700 10px var(--mono);letter-spacing:.1em;background:var(--yellow);color:#121212;border:1px solid #121212;padding:1px 5px;margin-left:6px;vertical-align:2px}
+label.inline{display:flex;gap:10px;align-items:center;font-size:17px;margin:6px 0}
+label.inline input{width:24px;height:24px}
+header select{font-size:16px;min-height:44px}
+@media (prefers-color-scheme:dark){
+  body{--paper:#0d0f13;--paper-2:#1a1e26;--card:#14171e;--ink:#f6f2ea;--ink-2:#d9d3c7;--ink-3:#aaa396;--rule:#f6f2ea;--hair:rgba(246,242,234,.22);background-image:none}
+  header{background:#000;color:#f3efe6}header .brand .mark::after{background:#000}header select{color:#f3efe6}
+  button.ghost,.btn.ghost{color:var(--ink)}
+}
+</style>
+<script src="lib/i18n.js"></script><script src="lib/firstaid.js"></script></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx" data-i18n="helper.title">Be a nearby helper</span><span style="margin-left:auto"></span><select id="lang" aria-label="Language"></select></header>
+<main class="narrow">
+  <span id="sim" role="note" hidden data-i18n="helper.sim">SIMULATED helper (judge demo)</span>
+  <h1 style="font-size:34px;margin:0 0 6px" data-i18n="helper.title">Be a nearby helper</h1>
+  <p data-i18n="helper.lead"></p>
+  <p id="untested" data-i18n="helper.untested"></p>
+
+  <section class="card" id="optCard"><h2 data-n="01" data-i18n="helper.title"></h2>
+    <label class="inline" id="trainedRow"><input type="checkbox" id="trained"> <span data-i18n="helper.trained"></span></label>
+    <div class="stack">
+      <button class="green big-btn" id="optIn" type="button" data-i18n="helper.optIn"></button>
+      <button class="big-btn" id="renew" type="button" data-i18n="helper.renew" hidden></button>
+      <button class="ghost big-btn" id="optOut" type="button" data-i18n="helper.optOut" hidden></button>
+    </div>
+    <p id="state" role="status" aria-live="polite"></p>
+    <p id="privacy" data-i18n="helper.privacy"></p>
+  </section>
+
+  <section class="card" id="inboxCard"><h2 data-n="02" data-i18n="helper.inbox"></h2>
+    <div id="notices" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+const I = RRI18n, F = window.RRFirstAid || null, $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
+// ?sim=1 (judge demo only): show the first SIMULATED helper that demo.html opted in, never this device's own opt-in.
+const SIM = new URLSearchParams(location.search).get("sim") === "1", KEY = "rrHelper";
+const ui = I.init(document, { select: $("lang"), storage: localStorage, navLangs: navigator.languages || [navigator.language], onChange: () => paint() });
+const T = (k, v) => ui.t(k, v);
+let me = null, notices = [], msg = "", going = {}, loaded = false;
+
+function load() {
+  if (SIM) { try { const s = JSON.parse(ls.get("rrSimHelpers") || "[]"); return s[0] || null; } catch { return null; } }
+  try { return JSON.parse(ls.get(KEY) || "null"); } catch { return null; }
+}
+me = load();
+const post = (p, b) => fetch(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async r => ({ ok: r.ok, status: r.status, json: await r.json().catch(() => ({})) }));
+const where = () => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(g => res({ lat: g.coords.latitude, lon: g.coords.longitude }), rej, { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 }) : rej(new Error("no geolocation")));
+const hhmm = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+function lawHtml() {
+  if (!F) return "";
+  const lang = ui.lang, rights = (F.STRINGS[lang] || F.STRINGS.en).ui.rights;
+  return `<p class="law"><b>${esc(F.t(lang, "lawHead"))}</b>: ${esc(rights[0])} ${esc(rights[1])}<span class="cite">${esc(F.LAW_CITES.rights[0])}; ${esc(F.LAW_CITES.rights[1])}</span></p>`;
+}
+function noticeHtml(n) {
+  const km = (n.distanceM / 1000).toFixed(1), closed = n.state === "closed";
+  const acts = n.state === "going"
+    ? `<p>${esc(T("helper.goingSent"))}</p><a class="btn red big-btn" href="${esc(n.directions)}" target="_blank" rel="noopener">${esc(T("helper.dir"))}</a>`
+    : closed ? `<p class="mute">${esc(T("helper.closed"))}</p>`
+    : `<button class="red big-btn" type="button" data-go="${esc(n.id)}"${going[n.id] ? " disabled" : ""}>${esc(T("helper.going"))}</button>`;
+  return `<article class="notice${closed ? " closed" : ""}" id="n-${esc(n.id)}">
+    <h3>${esc(T("helper.notice", { km }))}${n.simulated ? `<span class="tag">SIMULATED</span>` : ""}</h3>
+    <div class="meta">${esc(T("helper.kind." + n.kind))} · ${esc(hhmm(n.at))}</div>
+    <p style="margin:8px 0">${esc(T("helper.call"))}</p>
+    <div class="stack">${acts}<a class="btn ghost big-btn" href="${esc(n.firstAid || "help.html")}" target="_blank" rel="noopener">${esc(T("helper.firstAid"))}</a></div>
+    ${lawHtml()}</article>`;
+}
+function paint() {
+  $("sim").hidden = !SIM;
+  const on = !!me && me.expiresAt > Date.now();
+  $("optIn").hidden = on || SIM; $("trainedRow").hidden = on || SIM; $("renew").hidden = !on || SIM; $("optOut").hidden = !on || SIM;
+  $("state").textContent = msg || (on ? T("helper.on", { time: hhmm(me.expiresAt) }) : T("helper.off"));
+  $("notices").innerHTML = notices.length ? notices.map(noticeHtml).join("") : `<p class="mute">${esc(T("helper.none"))}</p>`;
+}
+async function refresh() {
+  if (!me) { notices = []; return paint(); }
+  try {
+    const r = await post(`api/helpers/${me.id}/inbox`, { key: me.key });
+    if (r.status === 404) { if (!SIM) ls.del(KEY); me = null; notices = []; }
+    else if (r.ok) {
+      const before = new Set(notices.map(n => n.id)); notices = r.json.notices || []; me.expiresAt = r.json.expiresAt;
+      if (loaded && notices.some(n => !before.has(n.id) && n.state === "open") && navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      loaded = true;
+    }
+  } catch (e) { msg = T("helper.error", { e: e.message }); }
+  paint();
+}
+async function optIn(renew) {
+  msg = T("helper.locating"); paint();
+  let at; try { at = await where(); } catch { msg = T("helper.needLoc"); return paint(); }
+  try {
+    const r = renew ? await post(`api/helpers/${me.id}`, { key: me.key, ...at, hours: 12 }) : await post("api/helpers", { ...at, trained: $("trained").checked });
+    if (!r.ok) throw new Error(r.json.error || r.status);
+    me = renew ? { ...me, expiresAt: r.json.expiresAt } : { id: r.json.id, key: r.json.key, expiresAt: r.json.expiresAt };
+    ls.set(KEY, JSON.stringify(me)); msg = "";
+  } catch (e) { msg = T("helper.error", { e: e.message }); }
+  refresh();
+}
+$("optIn").onclick = () => optIn(false);
+$("renew").onclick = () => optIn(true);
+$("optOut").onclick = async () => {
+  if (me) await post(`api/helpers/${me.id}/withdraw`, { key: me.key }).catch(() => {});
+  ls.del(KEY); me = null; notices = []; msg = T("helper.withdrawn"); paint();
+};
+$("notices").addEventListener("click", async e => {
+  const b = e.target.closest("[data-go]"); if (!b || !me) return;
+  going[b.dataset.go] = true; b.disabled = true;
+  try { const r = await post(`api/helpers/${me.id}/going`, { key: me.key, notice: b.dataset.go }); if (!r.ok) msg = r.json.error || ""; } catch (err) { msg = T("helper.error", { e: err.message }); }
+  refresh();
+});
+// The server's "helpers" event carries no data: it only says "check your notices now". A poll covers a lost stream.
+try { new EventSource("api/stream").addEventListener("helpers", () => refresh()); } catch {}
+setInterval(refresh, 15000);
+paint(); refresh();
+</script>
+</body></html>

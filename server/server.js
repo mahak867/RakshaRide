@@ -32,7 +32,8 @@ function broadcast(type, data) { const msg = `event: ${type}\ndata: ${JSON.strin
 
 // All API rules live in lib/core.js, shared with the in-browser demo backend (GitHub Pages).
 const core = createCore({ hospitals: HOSPITALS, seedEvents, db, save, broadcast, randomBytes: n => crypto.randomBytes(n), etaMatrix: ETA_MATRIX,
-  simulatedFleet: process.env.RR_SIM_FLEET !== "0" });   // the SIMULATED 108 fleet (lib/ambulance.js); RR_SIM_FLEET=0 turns it off
+  simulatedFleet: process.env.RR_SIM_FLEET !== "0",    // the SIMULATED 108 fleet (lib/ambulance.js); RR_SIM_FLEET=0 turns it off
+  simulatedHelpers: process.env.RR_SIM_HELPERS !== "0" });   // judge-demo helpers, labelled SIMULATED (lib/helpers.js); RR_SIM_HELPERS=0 refuses them
 const purgeTimer = setInterval(core.purge, 3600e3); purgeTimer.unref(); core.purge();
 // Hospital request deadlines (lib/requests.js): expire unanswered requests and escalate to the next hospitals.
 const tickTimer = setInterval(core.tick, 2000); tickTimer.unref();

@@ -60,11 +60,15 @@
           <br><button type="button" class="ghost" data-left="report.html">Report crash page</button><button type="button" class="ghost" data-left="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid page</button></li>
       </ol>
       <div class="checks" aria-labelledby="checksH">
-        <h3 id="checksH">Two more checks</h3>
-        <p class="mute" style="margin:0;font-size:13px">What if the phone breaks in the crash? And what exactly does the hospital get?</p>
+        <h3 id="checksH">Three more checks</h3>
+        <p class="mute" style="margin:0;font-size:13px">What if the phone breaks in the crash? What exactly does the hospital get? And who nearby can help before the ambulance?</p>
         <button type="button" class="red" id="dieBtn" aria-describedby="dieNote">Phone dies after impact</button><button type="button" class="ghost" id="recBtn" aria-expanded="false" aria-controls="crashRecord">Show crash record</button>
         <p class="mute" id="dieNote" style="margin:6px 0 0;font-size:12.5px">Replays the crash; the phone sends its impact record, then goes dark: no heartbeat, no countdown, no SOS. The server raises the alert itself when the heartbeats stop: after 30 s in the real system, <span class="demo-tag">demo: 5 s instead of 30 s</span> on the live demo, so you need not wait (a Node server keeps the real 30 s).</p>
         <p class="live" id="dieLive" role="status" aria-live="polite"></p>
+        <p style="margin:10px 0 0;font-size:13px"><b>Nearby helpers</b> <span class="demo-tag">SIMULATED</span></p>
+        <button type="button" class="ghost" id="helpAdd" aria-describedby="helpNote">Add simulated helpers</button><button type="button" class="ghost" id="helpGo" disabled>Simulated helper: I'm going</button><button type="button" class="ghost" id="helpView" disabled>Helper's screen</button>
+        <p class="mute" id="helpNote" style="margin:6px 0 0;font-size:12.5px">Opts in 4 SIMULATED helpers (not real people) about 0.4, 1.1, 1.7 and 3.5 km from the rider's demo location; then run steps 1–2. Helpers within 2 km get a notice with the distance only; the desk sees only how many were notified and how many are going.</p>
+        <p class="live" id="helpLive" role="status" aria-live="polite"></p>
       </div>
       <div class="row" style="margin-top:12px;gap:6px">
         <button type="button" class="ghost" data-left="index.html" style="padding:8px 10px;font-size:11px;box-shadow:none">Back to rider app</button>
@@ -181,6 +185,7 @@
       ["Wearable heart rate", v ? hrText(v) : null],
       ["Rider details", p ? [p.name, p.age ? "age " + p.age : null, p.blood ? "blood " + p.blood : null, p.conditions].filter(Boolean).join(", ") + " (from the rider's saved profile)" : i.blood ? `blood ${i.blood}` : (s ? "none: the impact record carries nothing personal" : "none: no profile saved")],
       ["Phone went silent", s ? `impact ${fmt(s.impactAt)}, last heartbeat ${fmt(s.lastBeatAt)} (${s.beats} heartbeat${s.beats === 1 ? "" : "s"}), alert raised ${Math.round((i.receivedAt - s.lastBeatAt) / 1000)} s after it${s.demoSilentSec ? ` · DEMO timing: ${s.demoSilentSec} s silence window instead of 30 s` : ""}${s.mergedAt ? ` · the rider's own SOS joined it at ${fmt(s.mergedAt)}` : ""}` : null],
+      ["Nearby helpers", i.helpers ? `notified ${i.helpers.notified}, going ${i.helpers.going}${i.helpers.simulated ? ` (${i.helpers.simulated} SIMULATED)` : ""}; the desk gets these counts only, never who or where the helpers are` : null],
       ["Rider says OK", i.riderOk ? `${fmt(i.riderOk.at)}${i.riderOk.late ? " (arrived after the alert was raised; the desk calls back before standing down)" : ""}` : null],
       ["Notes", i.notes],
     ].map(([k, val]) => `<dt>${esc(k)}</dt><dd${val == null || val === "" ? ' class="none"' : ""}>${esc(val == null || val === "" ? no : val)}</dd>`).join("");
@@ -198,6 +203,31 @@
       <h3 style="margin:12px 0 0;font-size:15px">Timeline the desk sees</h3><ol class="tl">${(cur.timeline || []).map(e => `<li>${esc(fmt(e.at))} ${esc(e.what)}</li>`).join("")}</ol>
       <details style="margin-top:10px"><summary>Raw alert as the desk receives it (JSON)</summary><pre>${esc(JSON.stringify(cur, null, 2))}</pre></details>`;
   }
+  // ---- Nearby helpers, SIMULATED: opted in through the desk frame's own API (the same endpoints a real helper's phone
+  // uses) and labelled SIMULATED on the helper's screen, on the desk and in the crash record ----
+  const SIM_KEY = "rrSimHelpers";
+  const sims = () => { try { return JSON.parse(localStorage.getItem(SIM_KEY) || "[]"); } catch { return []; } };
+  const apiPost = (path, b) => { let w = null; try { w = $("hospFrame").contentWindow; } catch {} return (w && w.fetch ? w.fetch.bind(w) : fetch)(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json()); };
+  const sayH = t => { $("helpLive").textContent = t; };
+  const demoSpot = () => { let v = null; try { v = rider.contentWindow.document.getElementById("demoLoc").value; } catch {} const [lat, lon] = String(v || "20.2997,85.8626").split(",").map(Number); return { lat, lon }; };
+  const syncHelp = () => { const on = sims().length > 0; $("helpGo").disabled = !on; $("helpView").disabled = !on; };
+  $("helpAdd").onclick = async () => {
+    const c = demoSpot(), out = [];
+    try { for (const m of [400, 1100, 1700, 3500]) { const r = await apiPost("api/helpers", { lat: c.lat + m / 110574, lon: c.lon, trained: m === 400, simulated: true }); if (r.id) out.push({ id: r.id, key: r.key, expiresAt: r.expiresAt }); } }
+    catch (e) { return sayH("Could not add helpers: " + e.message + "."); }
+    localStorage.setItem(SIM_KEY, JSON.stringify(out)); syncHelp();
+    sayH(out.length ? `${out.length} SIMULATED helpers opted in. Now run steps 1–2: the desk row shows "Nearby helpers: notified 3" (the one 3.5 km away is outside the 2 km radius).` : "Could not add helpers (simulated helpers may be off on this server).");
+  };
+  $("helpGo").onclick = async () => {
+    const h = sims()[0]; if (!h) return;
+    const box = await apiPost(`api/helpers/${h.id}/inbox`, { key: h.key }).catch(() => ({}));
+    const n = (box.notices || []).find(n => n.state === "open");
+    if (!n) return sayH("The nearest SIMULATED helper has no open notice yet: run steps 1–2 first, at the same demo location.");
+    const g = await apiPost(`api/helpers/${h.id}/going`, { key: h.key, notice: n.id }).catch(e => ({ error: e.message }));
+    sayH(g.state === "going" ? `The nearest SIMULATED helper (about ${(n.distanceM / 1000).toFixed(1)} km away) tapped I'm going and got the exact place and a directions link; the desk row now shows "going 1".` : "Could not: " + (g.error || "unknown error") + ".");
+  };
+  $("helpView").onclick = () => left("helper.html?sim=1");
+  syncHelp();
   $("recPick").onchange = e => { picked = e.target.value; showRecord(); };
   $("recRefresh").onclick = () => showRecord();
   $("recBtn").onclick = () => {
@@ -207,7 +237,7 @@
   };
   $("resetDemo").onclick = () => {
     if (!confirm("Clear all demo data in this browser?")) return;
-    localStorage.removeItem("raksharide-demo-db-v1"); localStorage.removeItem("rrActiveSos");
+    localStorage.removeItem("raksharide-demo-db-v1"); localStorage.removeItem("rrActiveSos"); localStorage.removeItem("rrSimHelpers");
     try { new BroadcastChannel("raksharide-demo").postMessage({ type: "reset" }); } catch {}
     location.reload();
   };
