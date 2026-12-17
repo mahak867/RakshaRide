@@ -48,5 +48,5 @@ jobs:
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@${{ matrix.core }}
-      - name: Compile crash unit (plain, SIM800L, Wi-Fi)
+      - name: Compile crash unit (plain, SIM800L, Wi-Fi, no Bluetooth carry-out)
         run: hardware/compile-all.sh
