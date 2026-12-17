@@ -108,11 +108,14 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   // Helmet use: one tap on the rider app before the ride goes with the SOS into the ATMIST handover; a bystander's
   // answer on the report page goes in too; the iRAD-style export carries both, with who reported it.
   const hp = await ctx.newPage(); await hp.goto(B); await hp.waitForTimeout(800);
+  await hp.selectOption("#demoLoc", "20.0890,85.8236");   // away from the judge demo's silent alert above, which an SOS nearby would join
   await hp.click("#helmetNo");
   ok((await hp.locator("#helmetNo").getAttribute("aria-pressed")) === "true" && (await hp.locator("#helmetYes").getAttribute("aria-pressed")) === "false", "rider app: one tap answers \"Helmet on for this ride?\"");
   await hp.click('button[data-trace="crash"]'); await hp.waitForSelector("#overlay.on", { timeout: 15000 }).catch(() => {});
-  await hp.click("#nowBtn").catch(() => {}); await hp.waitForTimeout(1500);
-  const hInc = await hp.evaluate(() => fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.via === "app" && i.helmet === false && i.helmetBy === "rider")));
+  await hp.click("#nowBtn").catch(() => {});
+  await hp.waitForSelector("#resultBody a[href*='track.html?t=']", { timeout: 8000 }).catch(() => {});
+  const hTok = await hp.evaluate(() => { const a = document.querySelector("#resultBody a[href*='track.html?t=']"); return a ? new URL(a.href).searchParams.get("t") : null; });
+  const hInc = await hp.evaluate(t => fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.token === t)), hTok);
   ok(hInc && /no helmet \(per rider\)/.test(hInc.handover.mechanism.text) && /no helmet\(rider\)/.test(hInc.handover.short), "the SOS carries the rider's helmet answer into the ATMIST handover: " + (hInc ? hInc.handover.short.slice(0, 90) : "none"));
   const rp = await ctx.newPage(); await rp.goto(B + "report.html"); await rp.waitForTimeout(800);
   ok(/helmet/i.test(await rp.locator('h2[data-k="rep.helmet"]').innerText()) && /tell/i.test(await rp.locator('.choice[data-q="helmet"] button[data-v=""]').innerText()), "report page asks whether the rider wears a helmet, with Can't tell");
