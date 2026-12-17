@@ -11,8 +11,8 @@ Theme 03: Emergency Care that Saves Crash Victims. It also protects two-wheeler 
 When a two-wheeler rider crashes on a highway or rural road, the minutes that decide survival are lost before any treatment starts. Often nobody raises the alarm, or the control room cannot locate the crash: in one highway drill, a 112 control room took 37 minutes to locate the caller. When help does come, the victim is often taken to the nearest hospital rather than one with trauma care, while strangers nearby hesitate to get involved.
 
 **Road users and place**
-- **Who:** two-wheeler riders aged 18 to 45, who are 46.2% of road deaths (2024).
-- **Where:** national highways and rural roads, which have 70.8% of deaths. Our pilot area is NH-16 between Cuttack and Khordha in Odisha, where 6,483 people died on the roads in 2025.
+- **Who:** two-wheeler riders, who were 46.2% of India's road deaths in 2024 (MoRTH 2024, as reported by ThePrint).
+- **Where:** national highways and rural roads, far from trauma care. Our pilot area is NH-16 between Cuttack and Khordha in Odisha.
 - **When:** at night and on empty stretches, where there is no witness and often no mobile data.
 
 **Proposed solution**
@@ -55,8 +55,8 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
 - **What a model suggests (not an outcome):** a simulation of 20,000 critical crashes on NH-16 Cuttack–Khordha, with every input an assumption (results/IMPACT.md), puts the median time to trauma care at 75.3 min today and 43.2 min with the phone alert, crash unit and bystander report, and the share reaching trauma care within 60 minutes at 41.0% and 72.9%. Most of that gap rests on the assumed share of victims who need a transfer today; with that share at zero the median gain of the phone alert falls from 26.4 to 5 minutes. The pilot is what would show the real figure.
 
 **Evidence**
-- **Crashes are deadlier:** severity rose from 21.6 to 36.3 deaths per 100 accidents (2005 to 2024, MoRTH).
-- **Victims reach hospital late:** only about 21% reached hospital within the golden hour in a 2025 hospital study, and most arrive by taxi, auto or police vehicle (BMJ Global Health 2019).
+- **Crashes are deadlier:** severity rose from 21.6 to 36.3 deaths per 100 accidents (2005 to 2024; the organiser's Theme 03 brief, citing MoRTH).
+- **Victims reach the right hospital late:** in a Mumbai study of 1,181 major-trauma patients with no organised prehospital care, 70% were transferred from another facility and reached tertiary care a median 5.10 hours after injury, against 1.52 hours for those brought directly (Dharap et al., J Postgrad Med 2017).
 - **Bystanders hold back:** 74% were unlikely to help (SaveLIFE Foundation), and 84% did not know the law protects them (2018 survey).
 - **Policy support:**
   - the Supreme Court's order of 26 May 2026 to merge 108 and other helplines into 112, with ambulance GPS linked to 112;
@@ -101,6 +101,7 @@ Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan
 - **Helmet use recorded, not improved:** Theme 03 includes how well vehicles protect the people inside them; RakshaRide does not make the bike or the helmet safer. It records helmet use (the rider's one tap before the ride, or a bystander's Yes / No / Can't tell, with who said it) in the hospital handover and the iRAD-style export (columns helmet_use and helmet_reported_by; field names not checked against the iRAD schema).
 - **No-signal sensitivity (SIMULATED)** in results/IMPACT.md: coverage shared by the crash site; for each path (phone app, crash unit, bystander report, voice call) the time until an alert leaves the site and the share reaching trauma care within 60 min, as dead zones, no-data sites and passing traffic vary. All coverage inputs are assumptions with no source. It also shows two gaps in what we built: the phone's no-data SMS needs a tap, and the crash unit stays silent once a live phone has taken over. Roadmap, not built: a Bluetooth store-and-forward relay through passing phones (prior art).
 - **Counts:** 290 automated tests (`npm test`, all passing); demo video 1 min 53 s; deck 10 slides.
+- **Statistics checked:** three figures that our own source check (RESEARCH.md, Round 6) marks unverified were removed: a 70.8% rural share of deaths, the age band "18 to 45" attached to the 46.2% two-wheeler share, and "about 21% reach hospital within the golden hour" (with the unlinked BMJ Global Health 2019 line). The Odisha figure of 6,483 deaths in 2025, which has no source link in the repository, was also removed. The golden-hour line is replaced by the Dharap et al. 2017 transfer-delay figures already cited in results/IMPACT.md.
 - **Credits and licences** for every third-party source, standard, model and font are in the README.
 
 ## Submission checklist
