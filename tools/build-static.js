@@ -23,7 +23,7 @@ if (fs.existsSync(etaFile)) data.etaMatrix = JSON.parse(fs.readFileSync(etaFile,
 fs.mkdirSync(path.join(OUT, "hardware"), { recursive: true }); fs.copyFileSync(path.join(ROOT, "hardware", "wiring.svg"), path.join(OUT, "hardware", "wiring.svg"));
 fs.writeFileSync(path.join(OUT, "demo-data.js"), "window.RR_DEMO_DATA = " + JSON.stringify(data) + ";\n");
 
-const inject = '<script src="demo-data.js"></script><script src="lib/triage.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/feeds.js"></script><script src="lib/eta.js"></script><script src="lib/ambulance.js"></script><script src="lib/nemsis.js"></script><script src="lib/sign.js"></script><script src="lib/helpers.js"></script><script src="lib/core.js"></script><script src="static-backend.js"></script>\n';
+const inject = '<script src="demo-data.js"></script><script src="lib/triage.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/feeds.js"></script><script src="lib/eta.js"></script><script src="lib/ambulance.js"></script><script src="lib/nemsis.js"></script><script src="lib/edar.js"></script><script src="lib/sign.js"></script><script src="lib/helpers.js"></script><script src="lib/core.js"></script><script src="static-backend.js"></script>\n';
 let pages = 0;
 // demo.html (the judge demo) only frames the other pages, which load the backend themselves; a second copy in the
 // outer page would only add another tab's worth of work and its banner over the guide.
@@ -35,6 +35,6 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith(".html") && !FRAME_ON
 }
 // The service worker must also cache the demo backend, or the app would not work offline on Pages.
 const sw = path.join(OUT, "sw.js");
-fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace('"lib/i18n.js"]', '"lib/i18n.js", "lib/eta.js", "lib/ambulance.js", "lib/sign.js", "lib/helpers.js", "lib/core.js", "demo-data.js", "static-backend.js"]').replace(/const V = "([^"]+)"/, 'const V = "$1-pages"'));
+fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace('"lib/i18n.js"]', '"lib/i18n.js", "lib/eta.js", "lib/ambulance.js", "lib/sign.js", "lib/helpers.js", "lib/edar.js", "lib/core.js", "demo-data.js", "static-backend.js"]').replace(/const V = "([^"]+)"/, 'const V = "$1-pages"'));
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 console.log(`built ${OUT}: ${pages} pages, ${data.hospitals.length} hospitals, ${data.seedEvents.length} blackspots, ETAs: ${data.etaMatrix ? "road matrix" : "estimates only"}`);

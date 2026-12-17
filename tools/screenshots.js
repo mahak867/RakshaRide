@@ -204,6 +204,20 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(p, "32-nearby-helper.png", { fullPage: true }); await p.close();
   });
 
+  // 112 fallback with no data: the SOS went into an SMS, and the result offers Call 112, a location SMS to 112 and to the
+  // emergency contact (a sample number, set only for this picture), and the script to read out. Nothing is dialled.
+  await step("112 fallback on the no-data SOS result", async () => {
+    const p = await ctx.newPage(); await p.goto(B); await wait(500);
+    const saved = await p.evaluate(() => { const old = localStorage.ghcProfile || null; localStorage.ghcProfile = JSON.stringify({ ...JSON.parse(old || "{}"), blood: "B+", contact: "+91 90000 00000" }); return old; });
+    await p.reload(); await wait(800);
+    await p.check("#offline"); await p.locator('button[data-trace="crash"]').click();
+    await p.waitForSelector("#overlay.on", { timeout: 15000 }); await p.locator("#nowBtn").click();
+    await p.waitForSelector("#fb112", { timeout: 8000 }); await p.locator("#result").scrollIntoViewIfNeeded(); await wait(400);
+    await shot(p.locator("#result"), "34-call-112.png");
+    await p.evaluate(old => { localStorage.ghcQueue = "[]"; if (old) localStorage.ghcProfile = old; else localStorage.removeItem("ghcProfile"); }, saved);
+    await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {

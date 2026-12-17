@@ -4,7 +4,8 @@
 <meta name="theme-color" content="#0f1115">
 <style>canvas.wear-chart{display:block;width:100%;height:90px;margin-top:10px;border:1px solid var(--hair);background:var(--paper)}.wear-live .stat .big{font-variant-numeric:tabular-nums}
 #helmetQ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}#helmetQ>b{font:700 15px var(--sans);margin-right:4px}
-#helmetQ button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--signal)}#helmetNote{flex-basis:100%;margin:2px 0 0}</style></head>
+#helmetQ button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--signal)}#helmetNote{flex-basis:100%;margin:2px 0 0}
+#fb112{border:3px solid var(--red);padding:12px 14px;margin:12px 0;background:var(--paper)}#fb112 h3{margin:0 0 10px}#fb112 .say{font:600 18px/1.35 var(--sans);margin:4px 0 8px;padding:8px 10px;background:var(--yellow);border:2px solid var(--ink)}#fb112 .big112{font-size:20px;padding:16px 22px}</style></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="sos.html" class="sosnav" title="Emergency call screen: 112, 108, your contact, nearest trauma hospital">SOS</a><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav></header>
 <main>
@@ -192,7 +193,7 @@
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/impact-record.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -315,7 +316,7 @@ function cue(left, total, manual) {
 }
 // ---------- helmet: one tap before or at ride start, kept for this ride ----------
 // Sent with the SOS and the impact record so the hospital handover says "helmet worn (per rider)" instead of "helmet
-// unknown", and the iRAD-style export carries helmet use. Not answered = nothing is sent (the desk sees "unknown").
+// unknown", and the eDAR (formerly iRAD) export carries helmet use. Not answered = nothing is sent (the desk sees "unknown").
 // Cleared when the ride stops, so the next ride asks again. Text: lib/i18n.js (non-English machine-drafted, NEEDS_REVIEW).
 let rideHelmet = null;
 function paintHelmet() {
@@ -365,7 +366,9 @@ async function sendSos() {
     impact.done(false);
     $("result").hidden = false; $("status").textContent = "No location yet";
     $("resultBody").innerHTML = `<p><b>No GPS location yet, so no alert could be sent.</b> Call now and say where you are.</p>
-      <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
+      ${fallback112Html(null, null)}
+      <div class="row"><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
+    wireFallback112(null, null);
     $("result").scrollIntoView({ behavior: "smooth" }); speak("No location yet. Call 112."); bbox.unfreeze(); return;
   }
   const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot(), vitals: wearSnapshot() || undefined, helmet: typeof rideHelmet === "boolean" ? rideHelmet : undefined };
@@ -399,6 +402,33 @@ window.addEventListener("online", async () => {
   for (const p of q) await fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).catch(() => queue(p));
 });
 
+// 112 fallback (lib/call112.js): one-tap Call 112, pre-filled SMS with the location to 112 and to the emergency contact,
+// and a script to read out. Never dials or sends by itself: every link needs a tap, then the phone's own Send.
+// Text: lib/i18n.js f112.* (non-English machine-drafted, NEEDS_REVIEW).
+function fallback112Html(p, hospitalName) {
+  const C = window.RRCall112, lang = profile.lang || "en";
+  if (!C) return `<div class="row"><a class="btn red" href="tel:112">Call 112</a></div>`;
+  const at = p ? { lat: p.lat, lon: p.lon } : null, ln = C.links({ pos: at, blood: profile.blood, contact: profile.contact, hospitalName });
+  return `<div id="fb112" lang="${esc(RRI18n.code(lang))}"><h3>${esc(L("f112.title"))}</h3>
+    <div class="row"><a class="btn red big112" id="fbCall" href="${ln.call}">📞 ${esc(L("call112"))}</a>
+    ${ln.sms112 ? `<a class="btn" id="fbSms112" href="${esc(ln.sms112)}">✉ ${esc(L("f112.sms112"))}</a>` : ""}
+    ${ln.smsContact ? `<a class="btn" id="fbSmsContact" href="${esc(ln.smsContact)}">✉ ${esc(L("f112.smsContact"))}</a>` : ""}</div>
+    <div class="mute">${esc(L("f112.readOut"))}</div>
+    <p class="say" id="fbScript">${esc(C.script(lang, { pos: at, hospitalName, blood: profile.blood }).join(" "))}</p>
+    <p class="mute" id="fbNote" style="margin:0">${esc(L("f112.note"))}</p></div>`;
+}
+// The SMS links are rebuilt at tap time, so they carry the latest GPS fix and the current time.
+function wireFallback112(p, hospitalName) {
+  const C = window.RRCall112; if (!C) return;
+  const plat = RRFirstAid.platform(navigator.userAgent, navigator.maxTouchPoints || 0);
+  const fresh = () => { const at = pos || p; return C.links({ pos: at ? { lat: at.lat, lon: at.lon } : null, blood: profile.blood, contact: profile.contact, hospitalName, plat }); };
+  for (const [id, k] of [["fbSms112", "sms112"], ["fbSmsContact", "smsContact"]]) {
+    const a = document.getElementById(id); if (!a) continue;
+    const l = fresh(); if (l[k]) a.href = l[k];
+    a.addEventListener("click", () => { const v = fresh()[k]; if (v) a.href = v; });
+  }
+}
+
 function showResult(r, p, smsHref) {
   const i = r.incident;
   activeToken = i.token || null;
@@ -412,7 +442,8 @@ function showResult(r, p, smsHref) {
   $("resultBody").innerHTML = `
     <p id="resDest"><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : " (estimate)") : ""}. <span class="mute">${i.reason || ""}</span></p>
     <p class="mute">Sent via ${i.via === "sms" ? "SMS (offline)" : "data"} · location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
-    <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>
+    ${fallback112Html(p, i.hospitalName)}
+    <div class="row"><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>
     <button class="ghost" onclick="speak(window.operatorScript)">🔊 Speak details to operator</button>
     ${trackUrl ? `<a class="btn" target="_blank" href="${trackUrl}">Live tracking link</a><a class="btn ghost" href="https://wa.me/${(profile.contact || "").replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}">Share on WhatsApp</a>` : ""}
     ${smsHref ? `<a class="btn" href="${smsHref}">Send SOS SMS</a>` : ""}
@@ -420,6 +451,7 @@ function showResult(r, p, smsHref) {
     <div class="row" style="margin-top:10px"><button class="green" id="imOk">I'm OK — tell the hospital</button><span class="mute" id="imOkNote">${i.token ? "Adds \"rider says OK\" to the alert. The desk still calls back before standing down." : "Sent by SMS: no data link to the hospital desk from here. Use the buttons to tell your family."}</span></div>
     <h3 style="margin:16px 0 4px">Hospitals contacted</h3><div id="reqPanel"></div>`;
   $("imOk").onclick = () => riderOk(i);
+  wireFallback112(p, i.hospitalName);
   showRequests(RRRequests.publicView(i), i.via === "sms");
   $("result").scrollIntoView({ behavior: "smooth" });
   speak("Help has been alerted.");
