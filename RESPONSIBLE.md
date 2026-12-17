@@ -38,6 +38,11 @@ These are the rules built into the code, and where each one lives.
 
 ## Privacy
 - **No account, no login.** A rider profile is optional and stored under a random id.
+- **Helmet use is optional.** The rider's one-tap "Helmet on?" answer and a bystander's answer are stored with the alert,
+  with who gave them, for the trauma team and the iRAD-style export. Not answering sends nothing ("helmet unknown");
+  nobody checks the answer, and a disagreement between rider and bystander is shown, not resolved. A bystander's answer
+  also appears in the alert's timeline line for that report, which the tracking link shows. It is crash data for care
+  and statistics, not checked evidence.
 - **The helmet QR page is public, so it shows only what helps a medic** (name, age, blood group, conditions, language).
   The server never returns the phone number.
 - **The helmet QR link also carries a small #fragment** (`help.html?id=…#rr1&b=…&c=…&l=…`) so the bystander page can show

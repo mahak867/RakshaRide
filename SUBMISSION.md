@@ -23,6 +23,7 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 - **SOS screen:** one page with Call 112, Call 108, call my contact, share my location and the nearest trauma hospital. It works offline and opens from the app icon on Android.
 - **Bike unit (optional):** an ESP32 unit on the frame, ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module. If no phone answers after a crash it sounds a siren and sends the SOS itself, with the last position the phone gave it; only the SMS version can do this with no phone and no Wi-Fi. It keeps watching when the phone's screen is off. It has not yet been run on a real board.
 - **Bystander report:** anyone at the scene can report a crash in three taps from a web link or a QR code, with no app and no name. They get a code to read out to 112, plus their Good Samaritan protection.
+- **Helmet use for the trauma team:** the rider taps "Helmet on?" once before the ride and a bystander can answer the same question; the hospital handover and the iRAD-style export say helmet worn, not worn or unknown, and who said it. We do not make the vehicle or the helmet safer.
 - **Hospital desk:** shows a golden-hour clock and the Accept, Arrived and Close steps, and which ambulance a simulated 108 fleet would send (labelled SIMULATED; not Odisha's real fleet).
 - **Phone goes silent after impact:** the server side can hold a small impact record sent at the first sign of a crash, delete it if the rider taps "I'm OK", and raise the alert itself if the phone stops sending heartbeats for 30 seconds. The rider app sends the record and its heartbeats; the judge demo's "Phone dies after impact" shows the server raising the alert (with the silence window cut to 5 s for the demo and labelled so; the real setting is 30 s). Tested in Node and in the live demo, not yet on a real phone in a real crash.
 - **Six languages:** the crash countdown reads and speaks in English, Hindi, Odia, Tamil, Telugu or Bengali. The non-English text was machine-drafted and is waiting for review by native speakers.
@@ -96,7 +97,8 @@ Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan
 - **OSRM road times** where a road-time matrix is present; none is generated yet, so ETAs are still labelled straight-line estimates.
 - **iRAD export fields** mapped to the iRAD User Manual, and the alert aligned with the eCall minimum set of data (docs/irad.md).
 - **Impact model** with sensitivity tables (results/IMPACT.md): a model, not outcome data.
-- **Counts:** 260 automated tests (`npm test`, all passing); demo video 1 min 53 s; deck 10 slides.
+- **Helmet use recorded, not improved:** Theme 03 includes how well vehicles protect the people inside them; RakshaRide does not make the bike or the helmet safer. It records helmet use (the rider's one tap before the ride, or a bystander's Yes / No / Can't tell, with who said it) in the hospital handover and the iRAD-style export (columns helmet_use and helmet_reported_by; field names not checked against the iRAD schema).
+- **Counts:** 268 automated tests (`npm test`, all passing); demo video 1 min 53 s; deck 10 slides.
 - **Credits and licences** for every third-party source, standard, model and font are in the README.
 
 ## Submission checklist

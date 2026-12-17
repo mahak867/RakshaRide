@@ -17,7 +17,8 @@
     <div class="card"><h2 data-n="02" data-t="howmany"></h2><div class="choice" data-q="injured"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3+</button></div></div>
     <div class="card"><h2 data-n="03" data-t="conscious"></h2><div class="choice" data-q="conscious"><button data-v="true" data-t="yes"></button><button data-v="false" data-t="no"></button><button data-v="" data-t="dk"></button></div></div>
     <div class="card"><h2 data-n="04" data-t="bleeding"></h2><div class="choice" data-q="bleeding"><button data-v="true" data-t="yes"></button><button data-v="false" data-t="no"></button></div></div>
-    <div class="card"><h2 data-n="05" data-t="photo"></h2><input type="file" accept="image/*" capture="environment" id="photo"><img id="prev" style="max-width:100%;margin-top:8px;border-radius:8px" hidden></div>
+    <div class="card"><h2 data-n="05" data-k="rep.helmet"></h2><div class="choice" data-q="helmet"><button data-v="true" data-t="yes"></button><button data-v="false" data-t="no"></button><button data-v="" data-k="rep.helmetDk"></button></div></div>
+    <div class="card"><h2 data-n="06" data-t="photo"></h2><input type="file" accept="image/*" capture="environment" id="photo"><img id="prev" style="max-width:100%;margin-top:8px;border-radius:8px" hidden></div>
     <button class="red" id="send" disabled data-t="send"></button>
     <p class="mute" id="err"></p>
   </div>
@@ -26,11 +27,12 @@
     <div class="card" style="text-align:center"><div class="mute" data-t="yourcode"></div><div class="code" id="code"></div>
       <a class="btn red" href="tel:112" style="font-size:22px;width:100%;margin-top:12px" data-t="call"></a>
       <p id="script" style="font-size:18px"></p></div>
-    <div class="card"><h2 data-n="06" id="hospline"></h2><a class="btn" id="track" target="_blank" data-t="track"></a> <a class="btn ghost" href="help.html" target="_blank" data-t="firstaid"></a></div>
+    <div class="card"><h2 data-n="07" id="hospline"></h2><a class="btn" id="track" target="_blank" data-t="track"></a> <a class="btn ghost" href="help.html" target="_blank" data-t="firstaid"></a></div>
   </div>
 
-  <div class="card"><h2 data-n="07" data-t="lawh"></h2><p data-t="law"></p></div>
+  <div class="card"><h2 data-n="08" data-t="lawh"></h2><p data-t="law"></p></div>
 </main>
+<script src="lib/i18n.js"></script>
 <script>
 const T = {
   en: { safe: "Stay safe first: stand away from traffic. You will NOT be asked your name.", where: "Your location", locating: "Finding your location…", nogps: "Location blocked. Allow location, or tell 112 the nearest landmark.",
@@ -47,9 +49,12 @@ const T = {
     script: (c, lat, lon) => `"सड़क दुर्घटना। रक्षाराइड कोड ${c}। लोकेशन ${lat}, ${lon}।"`, hosp: (h, m) => `${h} को सूचना दे दी गई है (लगभग ${m} मिनट दूर)।` },
 };
 const $ = id => document.getElementById(id);
-let L = T.en, pos = null, photo = null, ans = { injured: "1", conscious: "", bleeding: "false" }, result = null;
+// helmet: "" = can't tell (sent as null, the hospital sees "helmet unknown"). Its text is in lib/i18n.js (rep.helmet*).
+let L = T.en, pos = null, photo = null, ans = { injured: "1", conscious: "", bleeding: "false", helmet: "" }, result = null;
+const K = k => (typeof RRI18n !== "undefined" ? RRI18n.t($("lang").value, k) : k);
 function paint() {
   document.querySelectorAll("[data-t]").forEach(e => { if (typeof L[e.dataset.t] === "string") e.textContent = L[e.dataset.t]; });
+  document.querySelectorAll("[data-k]").forEach(e => { e.textContent = K(e.dataset.k); });
   $("gps").textContent = pos ? `${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} (±${Math.round(pos.acc)} m)` : (gpsErr ? L.nogps : L.locating);
   document.querySelectorAll(".choice").forEach(c => c.querySelectorAll("button").forEach(b => b.classList.toggle("on", ans[c.dataset.q] === b.dataset.v)));
   if (result) { $("code").textContent = result.code; $("script").textContent = L.script(result.code, pos.lat.toFixed(5), pos.lon.toFixed(5)); $("hospline").textContent = L.hosp(result.hospitalName, result.etaMin); }
@@ -72,7 +77,7 @@ $("photo").onchange = e => {
 
 $("send").onclick = async () => {
   $("send").disabled = true; $("send").textContent = L.sending; $("err").textContent = "";
-  const body = { lat: pos.lat, lon: pos.lon, injured: ans.injured === "3" ? 3 : +ans.injured, conscious: ans.conscious === "" ? null : ans.conscious === "true", bleeding: ans.bleeding === "true", photo };
+  const body = { lat: pos.lat, lon: pos.lon, injured: ans.injured === "3" ? 3 : +ans.injured, conscious: ans.conscious === "" ? null : ans.conscious === "true", bleeding: ans.bleeding === "true", helmet: ans.helmet === "" ? null : ans.helmet === "true", photo };
   try {
     const r = await fetch("api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error((await r.json()).error);

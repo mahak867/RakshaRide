@@ -170,6 +170,7 @@
       ["Peak g", d.peakG != null ? `${d.peakG} g` : null],
       ["Speed before impact", d.speedBeforeKmh != null ? `${d.speedBeforeKmh} km/h${d.speedSource === "blackbox" ? " (from the black box)" : ""}` : null],
       ["Tilt after impact", d.tiltDeg != null ? `${d.tiltDeg}°` : null],
+      ["Helmet", h && h.mechanism && h.mechanism.helmetText ? h.mechanism.helmetText : typeof i.helmet === "boolean" ? (i.helmet ? "helmet worn" : "no helmet") : "unknown: nobody said"],
       ["Severity", i.severity + (s ? " (assumed: the phone went silent, so the real severity is unknown)" : "")],
       ["Suggested trauma-team response", a ? `${a.label}${a.reasons && a.reasons.length ? ": " + a.reasons.map(r => r.text).join("; ") : ""}` : null],
       ["Hospital and ETA", i.hospitalName ? `${i.hospitalName} · ${i.etaMin ?? "?"} min ${i.etaSource === "road" ? "by road" : "(straight-line estimate)"} · ${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"}` : null],

@@ -2,7 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RakshaRide · Rider</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1115">
-<style>canvas.wear-chart{display:block;width:100%;height:90px;margin-top:10px;border:1px solid var(--hair);background:var(--paper)}.wear-live .stat .big{font-variant-numeric:tabular-nums}</style></head>
+<style>canvas.wear-chart{display:block;width:100%;height:90px;margin-top:10px;border:1px solid var(--hair);background:var(--paper)}.wear-live .stat .big{font-variant-numeric:tabular-nums}
+#helmetQ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}#helmetQ>b{font:700 15px var(--sans);margin-right:4px}
+#helmetQ button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--signal)}#helmetNote{flex-basis:100%;margin:2px 0 0}</style></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="sos.html" class="sosnav" title="Emergency call screen: 112, 108, your contact, nearest trauma hospital">SOS</a><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav></header>
 <main>
@@ -23,6 +25,12 @@
     </div>
     <div id="bsBanner" class="banner warn" role="alert" hidden></div>
     <div id="rideHint" class="banner warn">Tap <b>Start ride</b> to begin: the browser needs one tap before it can use the motion sensor and keep the screen on.</div>
+    <div id="helmetQ" role="group" aria-labelledby="helmetQText">
+      <b id="helmetQText">Helmet on for this ride?</b>
+      <button type="button" class="ghost" id="helmetYes" aria-pressed="false">Helmet on</button>
+      <button type="button" class="ghost" id="helmetNo" aria-pressed="false">No helmet</button>
+      <p class="mute" id="helmetNote">Sent with an SOS so the trauma team knows. Asked again on your next ride; tap again to change it.</p>
+    </div>
     <div class="row" style="margin-top:14px">
       <button id="startBtn">Start ride</button>
       <button id="pocketBtn" class="ghost" hidden>Pocket screen</button>
@@ -222,6 +230,7 @@ $("saveProfile").onclick = async () => {
   PF.forEach(k => profile[k] = $("p_" + k).value.trim());
   profile.qrContact = $("p_qrContact").checked;
   localStorage.ghcProfile = JSON.stringify(profile);
+  paintHelmet();   // the helmet question follows the profile language
   try { const r = await (await fetch("api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(PF.reduce((o, k) => (o[k] = profile[k], o), { id: profile.id })) })).json();
     profile.id = r.id; localStorage.ghcProfile = JSON.stringify(profile); showQr(); log("profile saved"); }
   catch { log("saved on this phone; will sync when online"); }
@@ -229,7 +238,7 @@ $("saveProfile").onclick = async () => {
 
 // ---------- provisional impact record (lib/impact-record.js; server side: /api/provisional in lib/core.js) ----------
 // At the detector's stage 1 (an impact while moving) the phone sends a small record: place, time, peak g, speed,
-// nothing personal. A heartbeat every 5 s follows while the impact is checked and the countdown runs. "I'm OK" or
+// the "helmet on?" answer if given, nothing that identifies the rider. A heartbeat every 5 s follows while the impact is checked and the countdown runs. "I'm OK" or
 // "not a crash" withdraws it (the server deletes it); the countdown's SOS replaces it. If the heartbeats stop for
 // 30 s (the phone broke in the crash, or lost its signal) the server raises the alert itself: "phone went silent
 // after impact". Never sent with "force offline", and never in the way of the countdown, the SOS or the SMS.
@@ -243,7 +252,7 @@ function recordImpact(peakG, speedKmh) {
   let at = pos || lastFixStored();
   if (!at && benchRide) { const [lat, lon] = $("demoLoc").value.split(",").map(Number); at = { lat, lon }; }
   if (!at) { log("impact record not sent: no GPS fix yet"); if (dying) phoneDies(null); return; }
-  impact.open({ lat: at.lat, lon: at.lon, t: Date.now(), peakG, speedKmh, demo: benchRide || undefined, demoSilentSec: dying ? phoneDead.silentSec : undefined }).then(r => {
+  impact.open({ lat: at.lat, lon: at.lon, t: Date.now(), peakG, speedKmh, helmet: typeof rideHelmet === "boolean" ? rideHelmet : undefined, demo: benchRide || undefined, demoSilentSec: dying ? phoneDead.silentSec : undefined }).then(r => {
     if (r) log(`impact record sent to the server (held, shown to nobody): ${r.id}, heartbeat every ${r.beatEverySec} s`);
     if (dying) phoneDies(r);
   });
@@ -304,6 +313,22 @@ function cue(left, total, manual) {
   tone(c.tone);
   if (c.vibrate && navigator.vibrate) navigator.vibrate(c.vibrate);
 }
+// ---------- helmet: one tap before or at ride start, kept for this ride ----------
+// Sent with the SOS and the impact record so the hospital handover says "helmet worn (per rider)" instead of "helmet
+// unknown", and the iRAD-style export carries helmet use. Not answered = nothing is sent (the desk sees "unknown").
+// Cleared when the ride stops, so the next ride asks again. Text: lib/i18n.js (non-English machine-drafted, NEEDS_REVIEW).
+let rideHelmet = null;
+function paintHelmet() {
+  $("helmetQ").lang = RRI18n.code(profile.lang);
+  $("helmetQText").textContent = L("ride.helmetQ"); $("helmetYes").textContent = L("ride.helmetYes"); $("helmetNo").textContent = L("ride.helmetNo"); $("helmetNote").textContent = L("ride.helmetNote");
+  $("helmetYes").setAttribute("aria-pressed", String(rideHelmet === true)); $("helmetNo").setAttribute("aria-pressed", String(rideHelmet === false));
+}
+const setHelmet = v => { rideHelmet = v; paintHelmet(); log(v ? "helmet on for this ride (sent with an SOS)" : "no helmet on this ride (sent with an SOS)"); };
+$("helmetYes").onclick = () => setHelmet(true);
+$("helmetNo").onclick = () => setHelmet(false);
+paintHelmet();
+window.rrHelmet = () => rideHelmet;
+
 function startCountdown(e, seconds = COUNTDOWN) {
   if (pending || (phoneDead && !phoneDead.armed)) return;
   if (e.source !== "manual") recordImpact(e.peakG ?? null, e.speedBeforeKmh ?? null);   // e.g. the crash unit's crash with no impact message first
@@ -343,7 +368,7 @@ async function sendSos() {
       <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
     $("result").scrollIntoView({ behavior: "smooth" }); speak("No location yet. Call 112."); bbox.unfreeze(); return;
   }
-  const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot(), vitals: wearSnapshot() || undefined };
+  const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot(), vitals: wearSnapshot() || undefined, helmet: typeof rideHelmet === "boolean" ? rideHelmet : undefined };
   if (e.bench) Object.assign(p, { demo: true, notes: "TEST: phone bench mode, not a real crash" });   // the desk shows it as TEST
   bbox.unfreeze();
   const offline = $("offline").checked || !navigator.onLine;
@@ -459,6 +484,7 @@ $("startBtn").onclick = async () => {
   if (riding) return;
   benchRide = $("benchMode").checked; $("benchMode").disabled = true;
   if (benchRide) log(`[BENCH TEST] the crash detector is told you are moving at ${BENCH_KMH} km/h: shake the phone hard, then lay it flat and still`);
+  if (rideHelmet == null) log("helmet not answered for this ride: an alert will say \"helmet unknown\" (tap Helmet on / No helmet any time)");
   // Everything that needs the rider's tap is asked here, first: motion permission (iOS), audio for the alarm,
   // the screen wake lock and (once) notifications for the "screen turned off" warning.
   if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) {
@@ -487,6 +513,7 @@ $("stopBtn").onclick = () => {
   if (rec) stopRecording();
   stopRideMode();
   benchRide = false; $("benchMode").disabled = false;
+  rideHelmet = null; paintHelmet();   // asked again on the next ride
 };
 
 // ---------- field test: ride recorder (lib/ride-log.js) ----------

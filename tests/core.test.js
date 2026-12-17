@@ -445,7 +445,8 @@ test("desk: metrics route and the iRAD export use stored incidents only", () => 
   const rows = parseCsv(core.handle("GET", "/api/export/irad.csv").text);
   assert.deepEqual(rows[0].slice(13, 16), ["activation_tier_suggested", "trauma_team_decision", "handover_ready_ist"]);
   assert.deepEqual(rows[1].slice(13, 16), ["full", "", "2027-01-15T13:30:00.000+05:30"]);
-  assert.deepEqual(rows[0].slice(16), ["reporting_datetime_ist", "injured_reported", "severity_of_injury_suggested", "mode_of_transport", "hospitalization_delay_min"]);
+  assert.deepEqual(rows[0].slice(16), ["reporting_datetime_ist", "injured_reported", "severity_of_injury_suggested", "mode_of_transport", "hospitalization_delay_min", "helmet_use", "helmet_reported_by"]);
+  assert.deepEqual(rows[1].slice(21), ["unknown", ""], "no helmet answer: unknown, never guessed");
   assert.ok(rows.every(r => r.length === rows[0].length));
 });
 

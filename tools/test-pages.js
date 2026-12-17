@@ -105,6 +105,26 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(/the phone went silent after the impact/.test(recText) && /ATMIST/.test(recText) && /DEMO timing: 5 s/.test(recText), "crash record names the server as the sender, the ATMIST handover and the demo timing");
   ok((await demo.locator("#recBtn").getAttribute("aria-expanded")) === "true" && (await demo.locator("#dieLive").getAttribute("aria-live")) === "polite", "demo controls are accessible (aria-expanded, aria-live)");
   await demo.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {});
+  // Helmet use: one tap on the rider app before the ride goes with the SOS into the ATMIST handover; a bystander's
+  // answer on the report page goes in too; the iRAD-style export carries both, with who reported it.
+  const hp = await ctx.newPage(); await hp.goto(B); await hp.waitForTimeout(800);
+  await hp.click("#helmetNo");
+  ok((await hp.locator("#helmetNo").getAttribute("aria-pressed")) === "true" && (await hp.locator("#helmetYes").getAttribute("aria-pressed")) === "false", "rider app: one tap answers \"Helmet on for this ride?\"");
+  await hp.click('button[data-trace="crash"]'); await hp.waitForSelector("#overlay.on", { timeout: 15000 }).catch(() => {});
+  await hp.click("#nowBtn").catch(() => {}); await hp.waitForTimeout(1500);
+  const hInc = await hp.evaluate(() => fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.via === "app" && i.helmet === false && i.helmetBy === "rider")));
+  ok(hInc && /no helmet \(per rider\)/.test(hInc.handover.mechanism.text) && /no helmet\(rider\)/.test(hInc.handover.short), "the SOS carries the rider's helmet answer into the ATMIST handover: " + (hInc ? hInc.handover.short.slice(0, 90) : "none"));
+  const rp = await ctx.newPage(); await rp.goto(B + "report.html"); await rp.waitForTimeout(800);
+  ok(/helmet/i.test(await rp.locator('h2[data-k="rep.helmet"]').innerText()) && /tell/i.test(await rp.locator('.choice[data-q="helmet"] button[data-v=""]').innerText()), "report page asks whether the rider wears a helmet, with Can't tell");
+  await rp.click('.choice[data-q="helmet"] button[data-v="true"]');
+  await rp.waitForFunction(() => !document.getElementById("send").disabled, null, { timeout: 5000 }).catch(() => {});
+  await rp.click("#send"); await rp.waitForSelector("#done:not([hidden])", { timeout: 5000 }).catch(() => {});
+  const rTok = await rp.evaluate(() => (document.getElementById("track").getAttribute("href") || "").split("t=")[1] || null);
+  const rInc = await rp.evaluate(t => fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.token === t)), rTok);
+  ok(rInc && rInc.helmet === true && rInc.helmetBy === "bystander" && /helmet worn \(per bystander\)/.test(rInc.handover.mechanism.text), "a bystander's helmet answer reaches the handover: " + (rInc ? rInc.handover.mechanism.text.slice(-60) : "none"));
+  const hCsv = (await rp.evaluate(() => fetch("api/export/irad.csv").then(r => r.text()))).trim().split("\n"), hHead = hCsv[0].split(",");
+  const hCol = (id, k) => { const row = hCsv.find(l => l.startsWith(id + ",")); return row ? row.split(",").at(hHead.indexOf(k) - hHead.length) : null; };   // counted from the end: earlier cells may hold quoted commas
+  ok(hInc && rInc && hCol(hInc.id, "helmet_use") === "not_worn" && hCol(hInc.id, "helmet_reported_by") === "rider" && hCol(rInc.id, "helmet_use") === "worn" && hCol(rInc.id, "helmet_reported_by") === "bystander", "iRAD-style export carries helmet use and who reported it");
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));

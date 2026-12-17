@@ -52,6 +52,12 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await rider.locator('button[data-ride="pothole"]').click(); await wait(4000);
     await shot(card(rider, 'button[data-ride="pothole"]'), "02-road-bump-detection.png");
   });
+  // Helmet question: one tap before the ride; the SOS below carries "helmet worn (per rider)" into the handover.
+  await step("helmet question on the rider app", async () => {
+    await rider.locator("#helmetYes").click(); await wait(300);
+    await rider.locator("#helmetQ").scrollIntoViewIfNeeded();
+    await shot(card(rider, "#helmetQ"), "30-helmet-question.png");
+  });
   await step("crash countdown", async () => {
     await rider.locator('button[data-trace="crash"]').click();
     await rider.waitForSelector("#overlay.on", { timeout: 15000 }); await wait(1200);
@@ -175,6 +181,13 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     });
     await shot(p, "29-phone-silent-alert.png");
     await p.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {}); await p.close();
+  });
+
+  // Bystander report page with the helmet question answered (not sent: a picture of the form only).
+  await step("bystander report: helmet question", async () => {
+    const p = await ctx.newPage(); await p.goto(B + "report.html"); await wait(1200);
+    await p.locator('.choice[data-q="helmet"] button[data-v="false"]').click(); await wait(200);
+    await shot(p, "31-report-helmet-question.png", { fullPage: true }); await p.close();
   });
 
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,

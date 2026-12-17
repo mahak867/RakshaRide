@@ -20,6 +20,7 @@ Sources: https://ed.iitm.ac.in/~vb/rbg/Research/PublicPolicy/iRAD.html , https:/
 | `mode_of_transport` | Mode of Transport | Filled only when an ambulance was assigned (simulated in the demo) |
 | `hospitalization_delay_min` | Hospitalization Delay | Minutes from crash to "patient arrived" on the hospital desk |
 | `hospital` | (health record) | Receiving trauma hospital |
+| `helmet_use`, `helmet_reported_by` | Safety device / helmet use (**field name not checked against the iRAD schema**) | `worn`, `not_worn`, `disputed` (rider and bystander disagree) or `unknown`; who said it: `rider` (one tap before the ride), `bystander`, or both. Nobody checks it; police confirm it in iRAD |
 
 The option lists for iRAD's severity, collision type and injury type are in the manual's screenshots, not its text, so the export uses plain words and marks every judgement as suggested. Police still confirm every field in iRAD; nothing is uploaded automatically.
 
