@@ -36,7 +36,8 @@
     .guide{position:static;max-height:none}
     .pane iframe{height:80vh;min-height:520px}
   }
-</style></head>
+</style>
+<script src="lib/wearable.js"></script></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Judge demo · 3 minutes</span><nav><a href="./">Ride</a><a href="hospital.html">Hospital desk</a><a href="track.html" id="navTrack" hidden>Family tracking</a><a href="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid</a><a href="demo.html" class="on">Judge demo</a></nav></header>
 <main class="wide">
@@ -146,6 +147,18 @@
     }, 1000);
   };
   const VIA = { app: "the rider's phone (SOS after the countdown)", sms: "SMS from the rider's phone (no data)", device: "the crash unit on the bike", bystander: "a bystander's report", provisional: "the server itself: the phone went silent after the impact" };
+  // The latest reading and the range of the readings around it (lib/wearable.js liveView, the same as the desk): the
+  // range always includes the latest reading. The SOS's own 60 s figures are named as such: live readings after the
+  // SOS change the latest value but not them.
+  function hrText(v) {
+    const W = window.RRWearable, who = v.source === "simulated" ? "SIMULATED band (demo data)" : (v.device || "band");
+    if (!W) return `${who}: latest ${v.hrNow ?? "?"} bpm`;
+    const lv = W.liveView(v, Date.now());
+    if (lv.hr == null) return `${who}: no reading`;
+    return [`${who}: latest ${lv.hr} bpm at ${fmt(lv.at)}`,
+      lv.recentN ? `last 60 s of readings ${lv.recentMin}–${lv.recentMax} bpm` : null,
+      lv.hrMin != null ? `60 s before the SOS ${lv.hrMin}–${lv.hrMax} bpm` : null].filter(Boolean).join("; ");
+  }
   function rows(i) {
     const d = i.detector || {}, b = i.blackbox, v = i.vitals, s = i.silent, a = i.activation, h = i.handover, p = i.patient;
     const no = "not sent";
@@ -164,7 +177,7 @@
       ["108 ambulance", i.ambulance && i.ambulance.unitId ? `SIMULATED unit ${i.ambulance.unitId} from ${i.ambulance.baseName}` : null],
       ["ATMIST handover (short, for SMS)", h && h.short ? h.short : null],
       ["Black box", b && Array.isArray(b.s) ? `last ${Math.round(-b.s[0][0] / 1000)} s of phone g-force and speed, ${b.hz} readings/s${b.peakG != null ? `, peak ${b.peakG} g` : ""}${b.speedBeforeKmh != null ? `, ${b.speedBeforeKmh} km/h just before` : ""}${b.impactDt != null ? `, impact at ${(b.impactDt / 1000).toFixed(1)} s` : ""}` : (s ? "none: only the phone's own SOS carries it, and this phone went silent" : null)],
-      ["Wearable heart rate", v ? `${v.source === "simulated" ? "SIMULATED band" : (v.device || "band")}: now ${v.hrNow ?? "?"} bpm, range ${v.hrMin ?? "?"}–${v.hrMax ?? "?"} bpm` : null],
+      ["Wearable heart rate", v ? hrText(v) : null],
       ["Rider details", p ? [p.name, p.age ? "age " + p.age : null, p.blood ? "blood " + p.blood : null, p.conditions].filter(Boolean).join(", ") + " (from the rider's saved profile)" : i.blood ? `blood ${i.blood}` : (s ? "none: the impact record carries nothing personal" : "none: no profile saved")],
       ["Phone went silent", s ? `impact ${fmt(s.impactAt)}, last heartbeat ${fmt(s.lastBeatAt)} (${s.beats} heartbeat${s.beats === 1 ? "" : "s"}), alert raised ${Math.round((i.receivedAt - s.lastBeatAt) / 1000)} s after it${s.demoSilentSec ? ` · DEMO timing: ${s.demoSilentSec} s silence window instead of 30 s` : ""}${s.mergedAt ? ` · the rider's own SOS joined it at ${fmt(s.mergedAt)}` : ""}` : null],
       ["Rider says OK", i.riderOk ? `${fmt(i.riderOk.at)}${i.riderOk.late ? " (arrived after the alert was raised; the desk calls back before standing down)" : ""}` : null],

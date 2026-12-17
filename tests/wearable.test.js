@@ -247,3 +247,42 @@ test("handover: an SOS from the Apple Watch companion names Apple Watch fall det
   assert.match(h.short, /M:2W crash speed\? watch /);
   assert.equal(H.activate(i).tier, "routine", "a fall alert alone is not a field-triage criterion here");
 });
+
+// The judge demo's crash record once read "now 129 bpm, range 70-111": the SOS's own 60 s min / max next to a latest
+// value that live updates had moved on since. The range shown next to the latest reading must contain it.
+test("wearable: the range shown with the latest reading always contains it (SOS snapshot, then live updates)", () => {
+  const fs = require("fs"), path = require("path");
+  const t0 = T0 - 200e3, clock = { t: t0 }, band = new W.SimulatedBand({ seed: 11 }), vit = new W.Vitals({ now: () => clock.t });
+  for (let s = 1; s <= 90; s++) {   // rest, ride, impact at 80 s, then the SOS at 90 s (countdown shortened)
+    if (s === 20) band.setPhase("ride");
+    if (s === 80) { band.setPhase("impact"); vit.markImpact(clock.t + 1000); }
+    clock.t += 1000; vit.push(band.next(1), clock.t);
+    const snap = vit.snapshot({ source: "simulated", device: "Simulated band" });
+    assert.ok(snap.hrMin <= snap.hrNow && snap.hrNow <= snap.hrMax, `snapshot at ${s} s: ${snap.hrNow} in ${snap.hrMin}-${snap.hrMax}`);
+  }
+  const { core } = make(clock);
+  const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, vitals: vit.snapshot({ source: "simulated", device: "Simulated band" }) }).json.incident;
+  assert.ok(inc.vitals, "vitals stored");
+  const sosMax = inc.vitals.hrMax;
+  // live updates after the SOS: the rate keeps rising past the SOS's own maximum (as the simulated band does after a crash)
+  for (let k = 1; k <= 12; k++) {
+    clock.t += 5000;
+    const r = core.handle("POST", `/api/track/${inc.token}`, {}, { lat: 20.3, lon: 85.84, hr: sosMax + 2 * k, t: clock.t });
+    assert.ok(r.status === 200 || (r.json && r.json.ok !== false), "live update accepted");
+  }
+  const lv = W.liveView(inc.vitals, clock.t);
+  assert.equal(lv.hr, sosMax + 24, "the latest reading is the last live update");
+  assert.ok(lv.hr > lv.hrMax, "the SOS's own 60 s maximum is older than the latest reading (so it must not be shown as its range)");
+  assert.ok(lv.recentN > 0 && lv.recentMin <= lv.hr && lv.hr <= lv.recentMax, `latest ${lv.hr} in ${lv.recentMin}-${lv.recentMax}`);
+  assert.equal(lv.recentMax, lv.hr);
+  // a live-only record (no wearable at SOS time) gets the same guarantee
+  const late = W.fromLive({ source: "simulated" }, T0); W.addLive(late, { t: T0 + 1000, hr: 90 }); W.addLive(late, { t: T0 + 6000, hr: 131 });
+  const lv2 = W.liveView(late, T0 + 7000);
+  assert.deepEqual([lv2.hr, lv2.recentMin, lv2.recentMax, lv2.recentN, lv2.hrMin], [131, 90, 131, 2, null]);
+  assert.equal(W.liveView(W.fromLive({}, T0), T0).recentN, 0);
+  // the judge demo's crash record uses that range, and never pairs the latest value with the SOS's min / max
+  const demo = fs.readFileSync(path.join(__dirname, "..", "public", "demo.html"), "utf8");
+  assert.ok(!/now \$\{v\.hrNow[^`]*range \$\{v\.hrMin/.test(demo), "demo.html must not show 'now hrNow, range hrMin-hrMax'");
+  assert.match(demo, /<script src="lib\/wearable\.js"><\/script>/);
+  assert.match(demo, /lv\.recentMin/);
+});

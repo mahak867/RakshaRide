@@ -6,8 +6,8 @@ const { PROVISIONAL_RULES } = require("../lib/core.js");
 const read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const scripts = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 
-test("rider app and judge demo: inline scripts parse", () => {
-  for (const f of ["public/index.html", "public/demo.html"]) for (const s of scripts(read(f))) assert.doesNotThrow(() => new Function(s), f);
+test("rider app, judge demo and hospital desk: inline scripts parse", () => {
+  for (const f of ["public/index.html", "public/demo.html", "public/hospital.html"]) for (const s of scripts(read(f))) assert.doesNotThrow(() => new Function(s), f);
 });
 
 test("rider app sends the impact record at stage 1, withdraws it on I'm OK, and the SOS replaces it", () => {
@@ -43,4 +43,19 @@ test("the real silence window stays 30 s; demo timing is off unless a backend tu
   assert.equal(PROVISIONAL_RULES.silentMs, 30e3); assert.equal(PROVISIONAL_RULES.maxHoldMs, 90e3); assert.equal(PROVISIONAL_RULES.beatEverySec, 5);
   assert.doesNotMatch(read("server/server.js"), /demoTiming/, "the Node server never shortens it");
   assert.match(read("public/static-backend.js"), /demoTiming: true/, "only the in-browser live demo may");
+});
+
+// The desk's Decline once sent no reason at all (a dangling else bound to the wrong if), so every decline was refused
+// by the server ("a decline needs a reason"). Run the page's own respond() against a stub fetch.
+test("hospital desk: Decline sends the picked reason, Accept sends only the ticked resources", async () => {
+  const html = read("public/hospital.html"), m = html.match(/async function respond\(id, decision\) \{[\s\S]*?\n\}/);
+  assert.ok(m, "respond() found in hospital.html");
+  const sent = [], form = { a1: { reason: "no_icu_bed", note: "", traumaBay: true, icuBed: false, blood: true } };
+  const fetch = async (url, o) => { sent.push({ url, body: JSON.parse(o.body) }); return { ok: true }; };
+  const respond = new Function("$", "form", "by", "fetch", "alert", m[0] + "; return respond;")(() => ({ value: "h1" }), form, () => "Dr A", fetch, () => {});
+  await respond("a1", "decline");
+  assert.deepEqual(sent[0].body, { hospitalId: "h1", decision: "decline", note: "", by: "Dr A", reason: "no_icu_bed" });
+  await respond("a1", "accept");
+  assert.deepEqual(sent[1].body, { hospitalId: "h1", decision: "accept", note: "", by: "Dr A", traumaBay: true, blood: true });
+  assert.equal(sent[1].url, "api/incidents/a1/respond");
 });

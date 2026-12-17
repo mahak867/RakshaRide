@@ -93,6 +93,9 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(await demo.frameLocator("#riderFrame").locator("#deadPhone").isVisible() && /demo: 5 s instead of 30 s/.test(deadNote), "rider frame shows the SIMULATED dead phone and labels the demo timing: " + deadNote.slice(0, 90));
   await demo.frameLocator("#hospFrame").locator("#rows").getByText("phone went silent after impact").first().waitFor({ timeout: 5000 }).catch(() => {});
   ok(/phone went silent after impact/.test(await demo.frameLocator("#hospFrame").locator("#rows").innerText()), "hospital desk frame lists the alert as 'phone went silent after impact'");
+  // the desk in its demo frame fits the frame: nothing cut off on the right (the alert table stacks at narrow widths)
+  const deskFit = await demo.evaluate(() => { const d = document.getElementById("hospFrame").contentDocument.documentElement, r = d.querySelector("#rows > tr[id]"); return { sw: d.scrollWidth, cw: d.clientWidth, right: r ? Math.round(r.getBoundingClientRect().right) : null }; });
+  ok(deskFit.sw <= deskFit.cw + 1 && deskFit.right != null && deskFit.right <= deskFit.cw + 1, `hospital desk fits its demo frame: content ${deskFit.sw} px, frame ${deskFit.cw} px, alert row ends at ${deskFit.right} px`);
   // "Show crash record": what the desk received for that alert, read from the desk's own feed
   await demo.click("#recBtn");
   await demo.waitForSelector("#recBody dl", { timeout: 5000 }).catch(() => {});

@@ -44,6 +44,26 @@
   .rahat{display:inline-block;margin-top:4px;font:600 12.5px/1.35 var(--sans);padding:2px 6px;border:1.5px solid currentColor}
   .rahat.ok{color:var(--green);background:var(--green-2)}.rahat.unv{color:var(--ink-2);border-style:dashed}
   .rahatbox p{margin:4px 0 0;font:500 13px/1.45 var(--sans);color:var(--ink-2)}
+  /* Narrow screens (a phone, or the hospital frame of the judge demo): each incoming alert becomes a stacked block
+     with its column names as labels, instead of an 8-column table wider than the screen. Desktop width is unchanged. */
+  @media (max-width:960px){
+    table.inc,table.inc>tbody{display:block}
+    table.inc>thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+    #rows>tr{display:block}
+    #rows>tr[id]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;border-top:1.5px solid var(--ink);padding-top:4px}
+    #rows>tr>td{display:block;padding:6px 0;min-width:0;overflow-wrap:anywhere}
+    #rows>tr[id]>td{border-bottom:0}
+    #rows>tr[id]>td:nth-child(n+3):nth-child(-n+5),#rows>tr[id]>td:nth-child(8){grid-column:1/-1}
+    #rows>tr[id]>td:nth-child(-n+7)::before{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px}
+    #rows>tr[id]>td:nth-child(1)::before{content:"When"}
+    #rows>tr[id]>td:nth-child(2)::before{content:"Severity"}
+    #rows>tr[id]>td:nth-child(3)::before{content:"Suggested response"}
+    #rows>tr[id]>td:nth-child(4)::before{content:"Patient"}
+    #rows>tr[id]>td:nth-child(5)::before{content:"Hospital · ETA"}
+    #rows>tr[id]>td:nth-child(6)::before{content:"Golden hour · PM-RAHAT 24 h"}
+    #rows>tr[id]>td:nth-child(7)::before{content:"Status"}
+    #rows>tr>td:empty{display:none}
+  }
   @media (max-width:760px){.atmist dd{font-size:18px}.atmist dt{font-size:30px}.atmist dl{grid-template-columns:46px 1fr}.extra{font-size:17px}}
 </style>
 <script src="lib/triage.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script>
@@ -68,7 +88,7 @@
   <div id="hstatus"></div><div id="inbox"></div>
   <p class="mute" id="reqNote" style="margin:8px 0 0">Each new alert is sent to the best-placed hospital and two backups. The first to accept gets the patient; the others are told it is covered. No answer in time, or every hospital declines: the next hospitals on the list are asked. Demo protocol: in a real deployment each desk is onboarded and reached over a verified channel.</p></div>
   <div class="card"><h2 data-n="02">Incoming</h2>
-  <table><thead><tr><th>When</th><th>Severity</th><th>Suggested response</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour · PM-RAHAT 24 h</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <table class="inc"><thead><tr><th>When</th><th>Severity</th><th>Suggested response</th><th>Patient</th><th>Hospital · ETA</th><th>Golden hour · PM-RAHAT 24 h</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   <p class="mute" id="empty">No incidents yet. Use "Simulate crash" in the rider app.</p></div>
   <div class="card"><h2 data-n="03">Desk metrics</h2>
   <div class="grid" id="metrics"><p class="mute">Loading…</p></div>
@@ -200,10 +220,11 @@ function hrBlock(i) {
   const v = WR.liveView(i.vitals, Date.now());
   const src = `${v.simulated ? `<span class="sim">SIMULATED demo data</span> ` : ""}${esc(v.sourceText)}${v.device ? " · " + esc(v.device) : ""}`;
   const pre = v.preImpactHr != null || v.postImpactHr != null ? ` Before the impact (30 s mean): ${v.preImpactHr ?? "–"} bpm; after: ${v.postImpactHr ?? "–"} bpm.` : "";
+  const recent = v.recentN ? ` Last 60 s of readings, up to the one shown: ${v.recentMin}–${v.recentMax} bpm, mean ${v.recentMean}.` : "";
   const range = v.hrMin != null ? ` 60 s before the SOS: ${v.hrMin}–${v.hrMax} bpm, mean ${v.hrMean}.` : "";
   return `<div class="hrnow" data-hrnow="${esc(i.id)}"><span class="src">Heart rate · rider's wearable</span><b>${v.hr ?? "–"}</b><span>bpm${v.at != null ? ` at ${clockOf(v.at)}` : ""}</span><span class="src">${src}</span></div>
     <canvas class="hr" data-hr="${esc(i.id)}" role="img" aria-label="Heart rate from the rider's wearable over time"></canvas>
-    <div class="bbcap">Readings from the rider's own consumer device, not clinically verified: check pulse and blood pressure yourself.${range}${pre} Dashed lines: 60 and 100 bpm, the usual adult resting range (American Heart Association). ${v.points} readings; live updates while the alert is open.</div>
+    <div class="bbcap">Readings from the rider's own consumer device, not clinically verified: check pulse and blood pressure yourself.${recent}${range}${pre} Dashed lines: 60 and 100 bpm, the usual adult resting range (American Heart Association). ${v.points} readings; live updates while the alert is open.</div>
     ${v.flags.length ? `<ul class="hrflags">${v.flags.map(f => `<li>${esc(f.text)}</li>`).join("")}</ul>` : ""}`;
 }
 function drawHr() {
@@ -360,7 +381,7 @@ async function saveStatus(mode) {
 async function respond(id, decision) {
   const h = $("hosp").value, f = form[id] || {}, body = { hospitalId: h, decision, note: f.note || "", by: by() };
   // an unticked box means "not stated", not "no"
-  if (decision === "accept") for (const k of ["traumaBay", "icuBed", "blood"]) if (f[k]) body[k] = true;
+  if (decision === "accept") { for (const k of ["traumaBay", "icuBed", "blood"]) if (f[k]) body[k] = true; }
   else body.reason = f.reason;
   const r = await fetch(`api/incidents/${id}/respond`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.error === "covered elsewhere" ? `Covered elsewhere${j.confirmed ? ": " + j.confirmed + " accepted" : ""}.` : j.error || "Could not send"); }
