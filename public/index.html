@@ -164,6 +164,14 @@
 <div id="ovNote" hidden></div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
+<!-- Judge demo only ("Phone dies after impact" on demo.html): what a phone broken in the crash would show, i.e. nothing. -->
+<div id="deadPhone" role="status" aria-live="assertive" hidden style="position:fixed;inset:0;z-index:10;background:#050608;color:#c9ced8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font:600 15px/1.45 var(--sans)">
+  <b style="font:700 13px var(--mono);letter-spacing:.14em;color:#ffb45e">SIMULATED · PHONE DEAD AFTER THE IMPACT</b>
+  <span>This phone sent its impact record, then "died": no heartbeat, no countdown, no SOS from it. The server raises the alert on its own when the heartbeats stop.</span>
+  <span id="deadNote" class="mute" style="color:#8f97a8"></span>
+  <button class="ghost" id="deadRevive" style="color:#e8ebf2;border-color:#4a536b">Revive phone (end this demo)</button>
+</div>
+
 <!-- Ride mode pocket screen: near-black for OLED, big type, stray touches ignored (every control needs a hold). -->
 <div id="pocket" hidden aria-live="polite">
   <div class="pk-top"><span id="pkDet" class="pk-det">Starting…</span><span id="pkClock" class="pk-clock">0:00</span></div>
@@ -176,7 +184,7 @@
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/impact-record.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -219,11 +227,57 @@ $("saveProfile").onclick = async () => {
   catch { log("saved on this phone; will sync when online"); }
 };
 
+// ---------- provisional impact record (lib/impact-record.js; server side: /api/provisional in lib/core.js) ----------
+// At the detector's stage 1 (an impact while moving) the phone sends a small record: place, time, peak g, speed,
+// nothing personal. A heartbeat every 5 s follows while the impact is checked and the countdown runs. "I'm OK" or
+// "not a crash" withdraws it (the server deletes it); the countdown's SOS replaces it. If the heartbeats stop for
+// 30 s (the phone broke in the crash, or lost its signal) the server raises the alert itself: "phone went silent
+// after impact". Never sent with "force offline", and never in the way of the countdown, the SOS or the SMS.
+const impact = new RRImpactRecord.ImpactRecord({ fetch: (u, o) => fetch(u, o), getPos: () => pos || lastFixStored(),
+  onPromoted: j => log(`the phone's heartbeats were late, so the server already raised alert ${j.incidentId} from the impact record; the SOS will join it`) });
+let phoneDead = null;   // judge demo only: { silentSec } while the simulated phone is "dead"
+function recordImpact(peakG, speedKmh) {
+  if (impact.isOpen) return;
+  const dying = phoneDead && phoneDead.armed;
+  if ($("offline").checked || !navigator.onLine) { if (dying) phoneDies(null); return; }
+  let at = pos || lastFixStored();
+  if (!at && benchRide) { const [lat, lon] = $("demoLoc").value.split(",").map(Number); at = { lat, lon }; }
+  if (!at) { log("impact record not sent: no GPS fix yet"); if (dying) phoneDies(null); return; }
+  impact.open({ lat: at.lat, lon: at.lon, t: Date.now(), peakG, speedKmh, demo: benchRide || undefined, demoSilentSec: dying ? phoneDead.silentSec : undefined }).then(r => {
+    if (r) log(`impact record sent to the server (held, shown to nobody): ${r.id}, heartbeat every ${r.beatEverySec} s`);
+    if (dying) phoneDies(r);
+  });
+}
+async function withdrawImpact(why) {
+  if (impact.state === "none" || impact.state === "silent") return;
+  const r = await impact.withdraw(Date.now());
+  if (r.state === "withdrawn") log(`impact record withdrawn (${why}): deleted on the server`);
+  else if (r.state === "promoted") log(`the server had already raised alert ${r.incidentId} because the phone went silent; the desk now sees "rider tapped I'm OK" and will call you to confirm`);
+}
+// Judge demo (demo.html, "Phone dies after impact"): the next impact record goes out, then this phone goes dark.
+function phoneDies(r) {
+  const d = phoneDead; phoneDead = { silentSec: d.silentSec, armed: false, record: r };
+  impact.silence(); stopAlarm(); $("overlay").classList.remove("on"); pending = null;
+  $("deadNote").textContent = r ? `Impact record ${r.id} sent at ${new Date().toLocaleTimeString()}. The server raises the alert after ${r.silentAfterSec} s without a heartbeat${r.demoTiming ? ` (demo: ${r.silentAfterSec} s instead of ${r.realSilentAfterSec} s)` : ""}.` : "The impact record could not be sent (offline?), so the server cannot raise an alert.";
+  $("deadPhone").hidden = false; log(`[simulated] phone dead after the impact: no heartbeat, no countdown, no SOS`);
+  d.resolve(r ? { id: r.id, at: Date.now(), silentAfterSec: r.silentAfterSec, demoTiming: !!r.demoTiming, realSilentAfterSec: r.realSilentAfterSec || r.silentAfterSec } : null);
+}
+$("deadRevive").onclick = () => { phoneDead = null; impact.done(false); $("deadPhone").hidden = true; detChecking = false; $("status").textContent = watchId ? "Riding" : "Not riding"; log("[simulated] phone revived: demo over"); };
+window.rrDemo = {
+  // Replays the crash trace with a phone that dies right after sending its impact record. Resolves with the record
+  // ({ id, at, silentAfterSec, demoTiming, realSilentAfterSec }) or null if it could not be sent.
+  phoneDiesAfterImpact({ silentSec = 5 } = {}) {
+    if (pending || phoneDead || impact.isOpen) return Promise.reject(new Error("finish or cancel the current alert first"));
+    return new Promise(resolve => { phoneDead = { silentSec, armed: true, resolve }; document.querySelector('[data-trace="crash"]').click(); });
+  },
+  impactState: () => impact.state,
+};
+
 // ---------- detector events ----------
 function onEvent(e) {
-  if (!e) return;
-  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); wearImpact(); }
-  if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; detChecking = false; impactCheck(false); }
+  if (!e || (phoneDead && !phoneDead.armed)) return;   // a dead phone (judge demo) runs nothing
+  if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); wearImpact(); recordImpact(e.peakG, Math.round(e.speedBefore * 3.6)); }
+  if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; detChecking = false; impactCheck(false); withdrawImpact("not a crash"); }
   if (e.type === "hard_brake") { log(`hard brake ${e.decelG} g — logged as near-miss`); reportNearMiss(); }
   if (e.type === "crash") { if (benchRide) e.bench = true; detChecking = false; impactCheck("crash"); wearImpact(true); log(`${e.bench ? "[BENCH TEST] " : ""}CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
 }
@@ -251,7 +305,8 @@ function cue(left, total, manual) {
   if (c.vibrate && navigator.vibrate) navigator.vibrate(c.vibrate);
 }
 function startCountdown(e, seconds = COUNTDOWN) {
-  if (pending) return;
+  if (pending || (phoneDead && !phoneDead.armed)) return;
+  if (e.source !== "manual") recordImpact(e.peakG ?? null, e.speedBeforeKmh ?? null);   // e.g. the crash unit's crash with no impact message first
   pending = e; bbox.freeze(); let n = seconds; const manual = e.source === "manual";
   unlockAudio(); $("count").textContent = n; $("overlay").classList.add("on");
   // The countdown speaks and reads in the rider's profile language (lib/i18n.js; non-English text is machine-drafted, NEEDS_REVIEW).
@@ -269,7 +324,7 @@ function startCountdown(e, seconds = COUNTDOWN) {
 function stopAlarm() { clearInterval(timer); if (navigator.vibrate) navigator.vibrate(0); try { speechSynthesis.cancel(); } catch {} }
 $("okBtn").onclick = () => {
   unitWrite("X"); stopAlarm(); $("overlay").classList.remove("on"); log("cancelled by rider");
-  bbox.unfreeze();
+  bbox.unfreeze(); withdrawImpact("I'm OK");
   const e = pending; pending = null;
   if (e && e.source !== "manual") { exitPocket(); showOkCard("cancelled"); }   // a fall the rider walked away from: offer to tell family
 };
@@ -282,6 +337,7 @@ async function sendSos() {
   let at = pos || lastFixStored();
   if (!at && e.bench) { const [lat, lon] = $("demoLoc").value.split(",").map(Number); at = { lat, lon }; log("[BENCH TEST] no GPS fix indoors: the TEST alert uses the demo location"); }
   if (!at) {   // no GPS fix at all yet: the alert cannot say where, so lead with the phone call
+    impact.done(false);
     $("result").hidden = false; $("status").textContent = "No location yet";
     $("resultBody").innerHTML = `<p><b>No GPS location yet, so no alert could be sent.</b> Call now and say where you are.</p>
       <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
@@ -291,7 +347,9 @@ async function sendSos() {
   if (e.bench) Object.assign(p, { demo: true, notes: "TEST: phone bench mode, not a real crash" });   // the desk shows it as TEST
   bbox.unfreeze();
   const offline = $("offline").checked || !navigator.onLine;
+  const ref = await impact.ref(); if (ref) p.provisional = ref;   // the server replaces the held impact record with this SOS
   if (e.bench && offline) {   // a test must never reach a contact or the SMS gateway
+    impact.done(false);
     $("result").hidden = false; $("status").textContent = "Bench test: nothing sent";
     $("resultBody").innerHTML = `<p><b>BENCH TEST.</b> No data connection, so nothing was sent. A bench test never sends an SMS or queues an alert.</p>`;
     log("[BENCH TEST] offline: no alert sent, no SMS"); return;
@@ -300,6 +358,7 @@ async function sendSos() {
   if (!offline) {
     try { const r = await fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }); if (r.ok) res = await r.json(); } catch {}
   }
+  impact.done(!!res);   // no SOS reached the server: with no more heartbeats the server raises the alert from the record
   if (res) { showResult(res, p); if (e.bench) { $("status").textContent = "TEST alert sent (bench)"; $("resultBody").insertAdjacentHTML("afterbegin", `<p class="banner warn on" style="margin:0 0 10px">BENCH TEST: this alert is marked TEST on the hospital desk.</p>`); } return; }
   // Offline: rank hospitals on the phone and open an SMS with the compact code to the gateway + contact.
   const local = GHTriage.rankHospitals(p, window.HOSPITALS || [], p.severity);
@@ -636,8 +695,8 @@ function onUnitMessage(msg) {
   const [k, ...f] = msg.split(",");
   if (k === "B") { blindSpotBanner(f[0], +f[1] || 0); return; }   // SideSight: a truck says we are in its blind spot
   if (k === "H") { lastBeat = Date.now(); unitState(sim ? "simulated unit connected ✓" : "unit connected ✓"); return; }
-  if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); wearImpact(); }
-  if (k === "X") { log(`crash unit: ${f[0].replace(/_/g, " ")}`); impactCheck(false); }
+  if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); wearImpact(); recordImpact(f[0] / 10, Math.round(sim && !watchId ? simKmh : lastSpeedKmh)); }
+  if (k === "X") { log(`crash unit: ${f[0].replace(/_/g, " ")}`); impactCheck(false); if (!pending) withdrawImpact("not a crash"); }
   if (k === "F") log(`crash unit: no phone answered — siren on, unit sends the SOS itself from ${f[0]}, ${f[1]}`);
   if (k === "P") {   // road bump felt by the unit on the frame (hardware/crash-unit/bump_logic.h)
     const t = performance.now(), ev = (bump || unitBump()).unitEvent(msg, t);
