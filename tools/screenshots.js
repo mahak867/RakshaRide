@@ -187,6 +187,7 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await p.goto(B + "helper.html?sim=1"); await p.waitForSelector(".notice [data-go]", { timeout: 10000 });
     await p.locator(".notice [data-go]").first().click();
     await p.waitForSelector('.notice a[href^="https://www.google.com/maps/dir/"]', { timeout: 8000 }); await wait(500);
+    await p.addStyleTag({ content: "header{position:static!important}" });   // a sticky header would show mid-picture in a full-page shot
     await shot(p, "30-nearby-helper.png", { fullPage: true }); await p.close();
   });
 
