@@ -19,10 +19,11 @@ Evidence: [simulated detector results](results/RESULTS.md) · [impact model of m
 | | |
 |---|---|
 | **Live demo (try it, no install)** | **[https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/RakshaRide/hospital.html) in a second tab to watch alerts arrive. |
-| Demo video (2 min) | Hosted link to be added · file in the repo: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) · captions [`.srt`](pitch/RakshaRide-demo.srt) |
+| Source code | [github.com/mahak867/RakshaRide](https://github.com/mahak867/RakshaRide) (the ZIP on Google Drive is a copy of this repository) |
+| Demo video (2 min) | Google Drive link added at submission · file in the repo: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) · captions [`.srt`](pitch/RakshaRide-demo.srt) |
 | Pitch deck | [`pitch/deck.html`](pitch/deck.html) (open in a browser; arrow keys) · [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf) |
 | Results (simulated) | [`results/RESULTS.md`](results/RESULTS.md) · impact model [`results/IMPACT.md`](results/IMPACT.md) · SideSight add-on [`results/BLINDSPOT.md`](results/BLINDSPOT.md) · alert latency and burst capacity, measured on localhost [`results/LATENCY.md`](results/LATENCY.md) · hard cases where the crash detector misses or false-alarms (slides, rear-end hits, dropped phones) [`results/STRESS.md`](results/STRESS.md) |
-| Real-world testing (in progress) | [`TESTING.md`](TESTING.md): real rides and bench logs are being collected; no real-data results yet |
+| Real-world testing (not started) | [`TESTING.md`](TESTING.md): protocol and tools are ready; no real rides or bench logs yet (the crash unit is not built) |
 | Responsible design (privacy, misuse) | [`RESPONSIBLE.md`](RESPONSIBLE.md) |
 | Research and evidence | [`RESEARCH.md`](RESEARCH.md) · prior art and past winners [`research/prior-art.md`](research/prior-art.md) |
 | Hardware (ESP32 crash unit) | [`hardware/README.md`](hardware/README.md) |
@@ -184,12 +185,24 @@ Third-party sources, standards and their licences are listed in [Credits and lic
 
 **Running cost.** The server runs on a ₹500/month VPS. An SMS gateway costs about ₹0.15 per SOS. Riders and bystanders pay nothing.
 
+**Build photos.** None yet: the crash unit has not been assembled. Photos of the real build will be added after the bench test in [`hardware/README.md`](hardware/README.md).
+
+**Who runs it after the pilot (our proposal; no agency has committed to it).**
+| Who | What they would run | What it takes |
+|---|---|---|
+| Odisha's ERSS-112 / 108 control room | The hospital-desk view for every hospital, and the escalation when no hospital confirms | A login for the desk (desk links are built, not switched on), and a link to the 108 operator's own dispatch feed in place of the simulated fleet |
+| Trauma hospitals (for example SCB Cuttack, AIIMS Bhubaneswar) | Their own desk: accept or decline within 90 s, set "diverting" | Each hospital onboarded with a verified contact, and its trauma level and PM-RAHAT status confirmed |
+| State transport or health department (or a body it names) | The server and the SMS gateway | About ₹500 a month for the server and about ₹0.15 per SMS SOS, plus someone to keep the hospital and blackspot lists current |
+| CoERS / iRAD team | The iRAD-style export and the risk map | Agreeing the export fields; nothing is uploaded to iRAD automatically today |
+| Riders, fleets and two-wheeler dealers | The free web app, and the optional ₹625–₹1,100 bike unit | No install; dealers or fleets could fit the unit |
+
 ## 6. Results
 The full tables are in [`results/RESULTS.md`](results/RESULTS.md). All of these results are on **simulated (synthetic) data**, not real rides or real crashes:
 
 | Test | Result |
 |---|---|
-| Phone detector, 800 simulated traces at 20–80 km/h | 200/200 simulated crashes caught. 0/600 false alarms on potholes, drops and hard braking. Impact → confirmed in 3.2 s. |
+| Phone detector, 800 simulated traces at 20–80 km/h | 200/200 simulated crashes caught. 0/600 false alarms on potholes, drops and hard braking. Impact → confirmed in 3.2 s. These are clean textbook traces; the hard cases in the next row are where it breaks. |
+| Phone detector, hard cases (3,300 synthetic runs at 20, 40, 60 km/h, [`results/STRESS.md`](results/STRESS.md)) | Caught: fall then rider gets up 96%, high-side crash 69%, low-side slide 18%, rider thrown from a bike that stays upright 0%, rear-ended at a signal 0%. False alarms: phone falls out of the holder 76% (the 20 s countdown is the guard), phone loose in a bag 12%; none on fast speed breakers, broken road, kerb strikes or the side stand. |
 | Crash unit logic, 1,000 simulated scenarios | 200/200 simulated crashes caught, 0/600 false alarms. With the phone broken, the unit sent the SOS itself in 200/200 runs. |
 | Firmware | Compiles for ESP32 Arduino cores 3.3.10 and 4.0.0 (plain 88% of flash; Wi-Fi build uses the Huge APP partition). The C++ logic gives identical output to the JS simulator. |
 | Pothole depth from the camera (simulated depth maps, 3–12 cm) | Mean error 0.4–0.5 cm. It rises to 1.3 cm if the phone is held 20 cm higher than assumed. 0/30 false potholes on a flat road. |
@@ -227,14 +240,17 @@ Most of the gap rests on one assumption: that half of critical victims today fir
 
 While the driver indicated towards a rider in that zone, the zone was at level 2 (light and buzzer) for 80.2% of those ticks. "Wrong zone" includes the 0.3 s a zone stays lit after a rider leaves it, by design. A bench protocol with a parked truck and tape-measured positions ([`docs/blindspot.md`](docs/blindspot.md)) has to be run before anyone trusts these numbers.
 
-**Real-world testing (in progress).** We are collecting real ride logs and crash-unit bench logs with the protocol in [`TESTING.md`](TESTING.md). There are no real-data results yet; they will go in `results/RIDES.md` next to the simulated tables.
+**Real-world testing (not started).** Real ride logs and crash-unit bench logs will be collected with the protocol in [`TESTING.md`](TESTING.md); the crash unit is not built yet. There are no real-data results yet; they will go in `results/RIDES.md` next to the simulated tables.
 
 **Where it fails, or is not yet shown:**
-- **No real crash data.** Thresholds could be too strict for low-speed slides in rain, or too loose on rough roads. False alarms per 100 km on real rides are not yet measured: the recorder and replay tool are ready ([`TESTING.md`](TESTING.md)), and results will go in `results/RIDES.md`.
+- **No real crash data.** Thresholds could be too strict for slides in rain, or too loose on rough roads. False alarms per 100 km on real rides are not yet measured: the recorder and replay tool are ready ([`TESTING.md`](TESTING.md)), and results will go in `results/RIDES.md`.
 - **Screen off:** a web page gets no motion readings while the screen is off or another app is in front (a browser rule), so the phone cannot detect a crash then. Ride mode keeps the screen on where the browser allows it and reports any gap; the frame unit keeps watching on its own. A native app would close this gap ([`docs/native-ride-mode.md`](docs/native-ride-mode.md)). Ride mode has been tested only on simulated traces and a stubbed page, not yet on a phone.
-- **Night:** crash detection is unaffected, because it uses no camera. The pothole scan needs daylight and fails on water-filled potholes.
+- **Crash types the detector misses (synthetic hard cases, [`results/STRESS.md`](results/STRESS.md)):** a rider thrown off a bike that stays upright, and a rider rear-ended while stopped, are not detected at all (0%), by the phone in its holder or the crash unit, because both read the bike: the first case needs the bike to tip over, the second needs it to be moving. Low-side slides are mostly missed (18%), because a sliding bike rarely gives a 4 g hit. Long tumbles can run out the 6 s confirm window (high-side crashes 69% caught). For these, only the manual SOS and the bystander report are left. The detector has not been changed to fix them yet.
+- **Night:** the crash detector does not use the camera, so darkness itself should not change it, but it has not been tested on a night ride. Fewer passers-by at night also means fewer bystander reports. The pothole scan needs daylight and fails on water-filled potholes.
+- **Rain:** not tested. Rain brings more low-side slides on wet roads, which is the crash type the detector misses most often (above). Whether a wet screen or gloves make the "I'm OK" button hard to press is also untested. The camera pothole scan is unreliable with water in the pothole.
 - **Rural:**
-  - The SMS path has not been tested with a live gateway.
+  - With no mobile data the alert goes by SMS, and that path has not been tested with a live gateway. With no signal at all, neither the phone nor the SMS crash unit can send anything; the crash unit's siren is the only alarm.
+  - The hospital list has 17 hospitals in coastal Odisha (Bhubaneswar, Cuttack, Puri, Khordha, Jajpur, Bhadrak, Balasore, Berhampur, Ganjam), mostly towns. A crash on a remote road far from them is still sent to the nearest of these 17, with a long estimated ETA; smaller rural facilities are not in the list.
   - ETA is straight-line × 1.35, which underestimates on winding roads. OSRM road times are supported (`lib/eta.js`) but no matrix has been generated yet.
   - Hospital trauma levels and PM-RAHAT designation are mostly unverified.
 - **Hardware:** the unit has not yet been run on a board. It has no GPS of its own: it sends the last position the phone gave it (the phone streams one every second), so it can still alert from where the phone last was if the phone dies in the crash, but has no position if no phone was ever connected. A NEO-6M GPS module (about ₹250) is the next step. Only the SMS version (about ₹1,100) can alert with no phone and no Wi-Fi.
@@ -254,15 +270,15 @@ Kept apart from the synthetic table above; the status of each source is in the "
 
 ## 7. Demo and pitch
 - **Live demo:** [https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/). Everything runs in your browser; nothing is sent anywhere.
-- **Demo video: link to be added.** The video file is already in the repository: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) (1 min 53 s, captions in [`pitch/RakshaRide-demo.srt`](pitch/RakshaRide-demo.srt)). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository. It does not show SideSight.
-- **Pitch deck (10 slides):** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf)).
+- **Demo video: Google Drive link added at submission.** The video file is already in the repository: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) (1 min 53 s, captions in [`pitch/RakshaRide-demo.srt`](pitch/RakshaRide-demo.srt)). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository. It does not show SideSight.
+- **Pitch deck (10 slides):** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf)). Google Drive link added at submission.
 - **Idea submission text:** [`SUBMISSION.md`](SUBMISSION.md).
 
 ## 8. Team
 | Name | Role | Built |
 |---|---|---|
 | Mahak Fahad Koradan ([@mahak867](https://github.com/mahak867)) | Team leader | App, server, detector, crash unit firmware |
-| Roshini Ramkrishnan | Developer / team member | Development, testing, Tamil language review |
+| Roshini Ramkrishnan | Developer / team member | Development, testing, Tamil language review (in progress) |
 
 Team name on Unstop: **RakshaRide** (2 members).
 
@@ -278,6 +294,7 @@ What the repository uses or follows, with the source and the licence or terms as
 | UN Regulation No. 151, Blind Spot Information System for the Detection of Bicycles | Warning stages for SideSight | https://eur-lex.europa.eu/eli/reg/2020/1596/oj/eng (EU Official Journal copy) | No reuse statement on that page (checked); EUR-Lex's general reuse terms and UNECE's own copy: licence not checked |
 | eCall minimum set of data, EN 15722 | Field mapping in [`docs/irad.md`](docs/irad.md); not implemented or certified | CEN standard (not read; named through RFC 8147) | Licence not checked |
 | RFC 8147, Next-Generation Pan-European eCall (IETF, May 2017) | How the MSD is carried over IP | https://www.rfc-editor.org/info/rfc8147/ | © 2017 IETF Trust and the authors, under BCP 78 and the IETF Trust Legal Provisions; code components under the Simplified BSD licence (checked) |
+| First-aid and CPR guidance: AHA 2025 Adult BLS, AHA / American Red Cross 2024 First Aid, Resuscitation Council UK 2025, MoHFW 2021 emergency-care manual, Transport for NSW motorcycle first aid | Steps and wording of the bystander first-aid page, paraphrased | Listed with links in `SOURCES` at the end of [`lib/firstaid.js`](lib/firstaid.js) | Cited and paraphrased, nothing copied; licences not checked |
 
 **Data and services**
 | Item | How we use it | Source | Licence or terms |
@@ -287,6 +304,8 @@ What the repository uses or follows, with the source and the licence or terms as
 | Wikidata | Hospital coordinates | https://www.wikidata.org/wiki/Wikidata:Licensing | Structured data under CC0 (checked) |
 | OSRM (Open Source Routing Machine) | Road travel-time matrix read by `lib/eta.js`; no matrix generated yet | https://github.com/Project-OSRM/osrm-backend | BSD 2-Clause, © Project OSRM contributors (checked). The public demo server's own usage policy (https://map.project-osrm.org/about.html): not re-checked |
 | Boubezoul et al. 2019, powered two-wheeler fall dataset (Data in Brief, doi:10.1016/j.dib.2019.103828) | Target of `tools/eval-public.js`; **not obtained**, no data from it in the repository | https://pmc.ncbi.nlm.nih.gov/articles/PMC6660605/ | Article: CC BY 4.0, © 2019 The Authors (checked). No separate licence stated for the data files |
+| Odisha State Transport Authority accident-prone spots, as reported by Sambad English | The 16 listed blackspots on the risk map and blackspot warnings | `data/odisha-real.json` (`blackspots`), section 5 data table | News report of official data; facts used, no text copied; licence not checked |
+| Hospital trauma levels and PM-RAHAT status (MoHFW trauma care programme, a 2022 news report of the state list, hospital websites, PIB) | Trauma level and PM-RAHAT fields in `data/hospitals.json` | Every source with its date in [`docs/hospitals.md`](docs/hospitals.md) | Facts used, no text copied; licences not checked |
 
 **Software, models and fonts**
 | Item | How we use it | Source | Licence |
@@ -297,6 +316,11 @@ What the repository uses or follows, with the source and the licence or terms as
 | Inter | Interface font, `public/fonts/Inter.woff2` | https://github.com/rsms/inter | SIL Open Font License 1.1, © 2020 The Inter Project Authors (checked: `public/fonts/OFL-Inter.txt`) |
 | JetBrains Mono | Code font, `public/fonts/JetBrainsMono.woff2` | https://github.com/JetBrains/JetBrainsMono | SIL Open Font License 1.1, © 2020 The JetBrains Mono Project Authors (checked: `public/fonts/OFL-JetBrainsMono.txt`) |
 | Piper TTS and a Piper voice (set by `PIPER_VOICE`; the example above is `en_GB-alba-medium`) | Narration of the demo video (build step only, not shipped in the app) | https://github.com/rhasspy/piper | Licence not checked (engine or voice) |
+| Playwright with Chromium | Builds the demo video and checks the live-demo build (`tools/make-demo-video.js`, `tools/test-pages.js`); build step only | https://github.com/microsoft/playwright | Licence not checked |
+| FFmpeg | Joins the demo video's frames and narration; build step only | https://ffmpeg.org/legal.html | Licence not checked |
+| Arduino core for ESP32 (Espressif), arduino-cli | Compiles the crash-unit and truck-unit firmware | https://github.com/espressif/arduino-esp32 | Licence not checked |
+
+More sources (government guidelines, WHO material, NEMSIS, papers and earlier hackathon entries) are listed with their licence or terms in [`research/public-resources.md`](research/public-resources.md) and [`RESEARCH.md`](RESEARCH.md). Driving-visualisation demos that inspired the truck cab view's layout (romizone/teslaway, standardagents/jevpilot, Uber's streetscape.gl) are credited in section 2; no code was copied from them.
 
 ## License
 MIT for our code ([`LICENSE`](LICENSE)). Third-party parts keep their own licences, listed above.

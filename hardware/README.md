@@ -7,6 +7,7 @@ This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or ab
 - The detection logic passes 8 scenario tests on a laptop, and the compiled C++ gives the same output as the JavaScript simulator line for line.
 - It also reports **potholes, speed breakers and rough road** felt by the frame (`bump_logic.h`, message `P`). Its C++ gives the same output as its JavaScript port (`lib/bump.js`) on simulated rides, line for line; it has been compiled on a laptop with g++ and clang, not yet with `arduino-cli` (CI does that).
 - It has **not yet been run on a real board.** The first bench session should check the thresholds (see "Bench test" below).
+- **No build photos yet:** the unit has not been assembled. Photos of the real build will be added here after the bench test; until then the wiring diagram below is the only picture of it.
 
 ![wiring](wiring.svg)
 
