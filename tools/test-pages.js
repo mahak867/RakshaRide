@@ -83,6 +83,25 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(demoResp.status() === 200 && (await demo.locator("#riderFrame").getAttribute("src")) === "index.html" && (await demo.locator("#hospFrame").getAttribute("src")) === "hospital.html", "judge demo loads with both frames");
   ok(await demo.frameLocator("#riderFrame").locator('button[data-trace="crash"]').count() === 1 && await demo.frameLocator("#hospFrame").locator("#rows").count() === 1, "judge demo frames show the rider app and the hospital desk");
   ok(await demo.locator("#guide > li").count() === 5 && /SIMULATED/.test(await demo.locator(".sim-note").innerText()), "judge demo shows the 5-step guide and the SIMULATED note");
+  // "Phone dies after impact": the rider frame sends its impact record and goes dark; the server (here the in-browser
+  // backend) raises the alert itself after the demo's 5 s silence window, and the desk frame shows it.
+  await demo.click("#dieBtn");
+  await demo.waitForFunction(() => /received alert/.test(document.getElementById("dieLive").textContent), null, { timeout: 30000 }).catch(() => {});
+  const dieText = await demo.locator("#dieLive").innerText();
+  ok(/received alert \w+/.test(dieText) && /phone went silent after impact/.test(dieText), "phone dies after impact: the desk gets the server-raised alert: " + dieText.slice(0, 110));
+  const deadNote = await demo.frameLocator("#riderFrame").locator("#deadNote").innerText().catch(() => "");
+  ok(await demo.frameLocator("#riderFrame").locator("#deadPhone").isVisible() && /demo: 5 s instead of 30 s/.test(deadNote), "rider frame shows the SIMULATED dead phone and labels the demo timing: " + deadNote.slice(0, 90));
+  await demo.frameLocator("#hospFrame").locator("#rows").getByText("phone went silent after impact").first().waitFor({ timeout: 5000 }).catch(() => {});
+  ok(/phone went silent after impact/.test(await demo.frameLocator("#hospFrame").locator("#rows").innerText()), "hospital desk frame lists the alert as 'phone went silent after impact'");
+  // "Show crash record": what the desk received for that alert, read from the desk's own feed
+  await demo.click("#recBtn");
+  await demo.waitForSelector("#recBody dl", { timeout: 5000 }).catch(() => {});
+  const recText = await demo.locator("#recBody").innerText();
+  const silentInc = await demo.evaluate(() => document.getElementById("hospFrame").contentWindow.fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.silent)));
+  ok(silentInc && recText.includes(silentInc.id) && recText.includes(silentInc.detector.peakG + " g") && recText.includes(silentInc.hospitalName), "crash record shows the desk's own data for the silent alert: " + (silentInc ? silentInc.id : "none"));
+  ok(/the phone went silent after the impact/.test(recText) && /ATMIST/.test(recText) && /DEMO timing: 5 s/.test(recText), "crash record names the server as the sender, the ATMIST handover and the demo timing");
+  ok((await demo.locator("#recBtn").getAttribute("aria-expanded")) === "true" && (await demo.locator("#dieLive").getAttribute("aria-live")) === "polite", "demo controls are accessible (aria-expanded, aria-live)");
+  await demo.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {});
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));
