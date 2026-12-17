@@ -99,6 +99,7 @@ Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan
 - **iRAD export fields** mapped to the iRAD User Manual, and the alert aligned with the eCall minimum set of data (docs/irad.md).
 - **Impact model** with sensitivity tables (results/IMPACT.md): a model, not outcome data.
 - **Helmet use recorded, not improved:** Theme 03 includes how well vehicles protect the people inside them; RakshaRide does not make the bike or the helmet safer. It records helmet use (the rider's one tap before the ride, or a bystander's Yes / No / Can't tell, with who said it) in the hospital handover and the iRAD-style export (columns helmet_use and helmet_reported_by; field names not checked against the iRAD schema).
+- **No-signal sensitivity (SIMULATED)** in results/IMPACT.md: coverage shared by the crash site; for each path (phone app, crash unit, bystander report, voice call) the time until an alert leaves the site and the share reaching trauma care within 60 min, as dead zones, no-data sites and passing traffic vary. All coverage inputs are assumptions with no source. It also shows two gaps in what we built: the phone's no-data SMS needs a tap, and the crash unit stays silent once a live phone has taken over. Roadmap, not built: a Bluetooth store-and-forward relay through passing phones (prior art).
 - **Counts:** 271 automated tests (`npm test`, all passing); demo video 1 min 53 s; deck 10 slides.
 - **Credits and licences** for every third-party source, standard, model and font are in the README.
 
