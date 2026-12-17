@@ -7,7 +7,7 @@
  *  - <img src="api/..."> and <a href="api/..."> (photos, iRAD CSV export) are served from the same store
  * Nothing leaves the device. "Reset demo" in the banner clears it.
  * Loaded by tools/build-static.js after demo-data.js, lib/triage.js, lib/wearable.js, lib/handover.js, lib/requests.js, lib/blackbox.js,
- * lib/feeds.js, lib/eta.js, lib/ambulance.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
+ * lib/feeds.js, lib/eta.js, lib/ambulance.js, lib/nemsis.js, lib/sign.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
  */
 (function () {
   const KEY = "raksharide-demo-db-v1";
@@ -33,7 +33,10 @@
   function broadcast(type, data) { deliver(type, data); chan && chan.postMessage({ type, data, db: JSON.stringify(db) }); }
   const random = n => crypto.getRandomValues(new Uint8Array(n));
   const D = window.RR_DEMO_DATA;
-  let core = RRCore.createCore({ hospitals: D.hospitals, seedEvents: () => D.seedEvents, db, save, broadcast, randomBytes: random, etaMatrix: D.etaMatrix || null });
+  // demoTiming: the judge demo's "Phone dies after impact" may shorten the 30 s silence window of an impact record
+  // (lib/core.js, never below 5 s, labelled DEMO timing on the desk). The Node server leaves it off.
+  const make = () => RRCore.createCore({ hospitals: D.hospitals, seedEvents: () => D.seedEvents, db, save, broadcast, randomBytes: random, etaMatrix: D.etaMatrix || null, demoTiming: true });
+  let core = make();
   core.purge();
   // Hospital request deadlines (lib/requests.js). One tab at a time runs them (a lease in localStorage), so two
   // open tabs do not both escalate and ring the desk twice; another tab takes over if that one closes.
@@ -47,14 +50,19 @@
   // Another tab changed the store: reload it, rebuild the risk map, pass the event on to this tab's streams.
   function reloadFromStorage(snapshot) {
     let fresh; try { fresh = snapshot ? Object.assign(empty(), JSON.parse(snapshot)) : read(); } catch { fresh = read(); } for (const k of Object.keys(db)) delete db[k]; Object.assign(db, fresh);
-    core = RRCore.createCore({ hospitals: D.hospitals, seedEvents: () => D.seedEvents, db, save, broadcast, randomBytes: random, etaMatrix: D.etaMatrix || null });
+    core = make();
   }
-  if (chan) chan.onmessage = e => { reloadFromStorage(e.data.type === "reset" ? JSON.stringify(empty()) : e.data.db); e.data.type !== "reset" && deliver(e.data.type, e.data.data); };
+  // "sync" carries only the store: provisional impact records are held, never shown, so no page gets an event for them.
+  if (chan) chan.onmessage = e => { reloadFromStorage(e.data.type === "reset" ? JSON.stringify(empty()) : e.data.db); e.data.type !== "reset" && e.data.type !== "sync" && deliver(e.data.type, e.data.data); };
 
   function call(method, u, body) {
     let b = {};
     if (typeof body === "string" && body) { try { b = JSON.parse(body); } catch { return { status: 400, json: { error: "bad json" } }; } }
-    return core.handle(method, "/" + u.pathname.slice(BASE.length), Object.fromEntries(u.searchParams), b, null);
+    const path = "/" + u.pathname.slice(BASE.length), r = core.handle(method, path, Object.fromEntries(u.searchParams), b, null);
+    // Impact records (POST /api/provisional, heartbeats, withdraw) change the store without an event. The tab that
+    // runs the deadlines (tick, below) may be another one, so it must see each record and each heartbeat at once.
+    if (method === "POST" && path.startsWith("/api/provisional") && r.status < 300) { save(); chan && chan.postMessage({ type: "sync", db: JSON.stringify(db) }); }
+    return r;
   }
   const toResponse = r => r.dataUrl ? fetchNative(r.dataUrl).then(x => x.blob()).then(bl => new Response(bl, { status: r.status, headers: { "Content-Type": "image/jpeg" } }))
     : r.text != null ? new Response(r.text, { status: r.status, headers: { "Content-Type": r.type || "text/plain", ...(r.headers || {}) } })
