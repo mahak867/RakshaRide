@@ -128,7 +128,7 @@ Then open http://localhost:8080.
 ```bash
 npm test
 ```
-`npm test` runs 229 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), provisional impact records, desk links and device signatures, road travel times, the simulated 108 fleet, the impact model, interface languages, pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), the 3D truck cab view, and the C++/JS match for the crash unit and the SideSight zone logic (those two need `g++`).
+`npm test` runs 231 tests: the detector, triage, server and API rules (rate limits, retention, input cleaning), provisional impact records, desk links and device signatures, road travel times, the simulated 108 fleet, the impact model, interface languages, pothole scan, road bumps, navigation-app feeds, wearable heart rate, first aid, ride logs, ride mode (on simulated traces), the 3D truck cab view, alert latency, and the C++/JS match for the crash unit and the SideSight zone logic (those two need `g++`).
 ```bash
 node tools/sim-impact.js
 node tools/eval-blindspot.js
