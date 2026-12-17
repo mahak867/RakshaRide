@@ -1,0 +1,658 @@
+{
+  "generated": "2026-12-17T04:19:49.251Z",
+  "note": "synthetic hard cases, not real data",
+  "detector": "lib/detector.js DEFAULTS (unchanged)",
+  "thresholds": {
+    "impactG": 4,
+    "minSpeedBefore": 4.2,
+    "confirmWindowMs": 6000,
+    "stillMs": 2500,
+    "stillSpeed": 1.5,
+    "tiltDeg": 50,
+    "hardBrakeG": 0.55
+  },
+  "speedsKmh": [
+    20,
+    40,
+    60
+  ],
+  "runsPerSpeed": 100,
+  "seconds": 30.6,
+  "cases": [
+    {
+      "name": "speed_breaker",
+      "title": "Speed breaker taken fast",
+      "expect": "none",
+      "describe": "Rider goes over a speed breaker without slowing much (85-100% of the speed). Front wheel then rear wheel strike it, 1.2-1.4 m apart; each strike is a 60-120 ms jolt whose peak grows with speed (about 1.2-3.2 g at 20 km/h, up to 2-4.8 g at 60 km/h), the phone pitches 4-10 degrees, and the rider rides on.",
+      "runs": 300,
+      "flagged": 0,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        }
+      },
+      "decided": {
+        "none": 273,
+        "moving": 27
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 822592191,
+        "case": "speed_breaker",
+        "expect": "none",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 0.54,
+        "impactT": null,
+        "durationS": 17,
+        "simulated": true,
+        "frontPeakG": 3.1,
+        "rearPeakG": 2.96,
+        "wheelbaseM": 1.21,
+        "speedAtBreakerKmh": 19
+      },
+      "rate": 0,
+      "ok": true,
+      "medianConfirmS": null,
+      "p90ConfirmS": null,
+      "peakGMedian": 2.7,
+      "peakGP10": 2,
+      "peakGP90": 3.9
+    },
+    {
+      "name": "rough_road",
+      "title": "Long stretch of broken road",
+      "expect": "none",
+      "describe": "20-30 s of broken road at 70-100% of the speed: a jolt every 0.25-1.2 s, mostly 2-4 g, one in ten 4-5 g (a deeper hole), the bike swaying 5-15 degrees. In half the runs the rider then brakes to a stop at a junction while the jolts continue, and waits 8 s; otherwise rides on.",
+      "runs": 300,
+      "flagged": 0,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        }
+      },
+      "decided": {
+        "moving": 286,
+        "speed": 8,
+        "upright": 25,
+        "none": 10
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 1248182953,
+        "case": "rough_road",
+        "expect": "none",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 0.61,
+        "impactT": null,
+        "durationS": 44.4,
+        "simulated": true,
+        "jolts": 42,
+        "joltsOver4g": 4,
+        "stopsAtEnd": true,
+        "swayDeg": 7.9
+      },
+      "rate": 0,
+      "ok": true,
+      "medianConfirmS": null,
+      "p90ConfirmS": null,
+      "peakGMedian": 4.6,
+      "peakGP10": 4.2,
+      "peakGP90": 4.9
+    },
+    {
+      "name": "loose_bag",
+      "title": "Phone loose in a pocket or bag",
+      "expect": "none",
+      "describe": "Phone in a loose jacket pocket or bag, at a random orientation. 30 s of riding: it bounces (0.3-1.0 g at 1.5-3 Hz), gets knocked every 4-12 s (2.5-6 g), and 40% of knocks flip it 30-150 degrees. Then the rider brakes for a signal (0.25-0.45 g); in half the runs the bag lurches forward in the last 2 s of braking (a 2.5-6 g knock that turns the phone 30-150 degrees). The rider waits 12 s at the signal.",
+      "runs": 300,
+      "flagged": 37,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 15,
+          "rate": 0.15,
+          "medianConfirmS": null
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 11,
+          "rate": 0.11,
+          "medianConfirmS": null
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 11,
+          "rate": 0.11,
+          "medianConfirmS": null
+        }
+      },
+      "decided": {
+        "moving": 210,
+        "alert": 37,
+        "none": 48,
+        "upright": 11
+      },
+      "fallNotes": 0,
+      "securedWarnings": 2,
+      "example": {
+        "seed": 3907263654,
+        "case": "loose_bag",
+        "expect": "none",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 0.9,
+        "impactT": null,
+        "durationS": 43.8,
+        "simulated": true,
+        "knocks": 4,
+        "flipsWhileRiding": 3,
+        "brakeG": 0.32,
+        "lurchAtSignal": false,
+        "lurchG": null,
+        "lurchTurnDeg": null
+      },
+      "rate": 0.12333333333333334,
+      "ok": false,
+      "medianConfirmS": null,
+      "p90ConfirmS": null,
+      "peakGMedian": 4.9,
+      "peakGP10": 3.8,
+      "peakGP90": 5.6
+    },
+    {
+      "name": "side_stand",
+      "title": "Bike on side stand, phone laid flat",
+      "expect": "none",
+      "describe": "Rider brakes to a stop (0.2-0.35 g), waits 1-3 s, puts the bike on its side stand (the holder leans 8-15 degrees), switches off, then takes the phone out of the holder, handles it for 1.5-3 s and puts it down flat on the seat or a wall with a tap of 1.2-4.5 g. It lies there 12 s.",
+      "runs": 300,
+      "flagged": 0,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        }
+      },
+      "decided": {
+        "none": 300
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 1386488605,
+        "case": "side_stand",
+        "expect": "none",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 1.22,
+        "impactT": null,
+        "durationS": 28.3,
+        "simulated": true,
+        "brakeG": 0.32,
+        "standLeanDeg": 14,
+        "putDownTapG": 2.2
+      },
+      "rate": 0,
+      "ok": true,
+      "medianConfirmS": null,
+      "p90ConfirmS": null,
+      "peakGMedian": 2.3,
+      "peakGP10": 1.4,
+      "peakGP90": 3.3
+    },
+    {
+      "name": "drop_on_road",
+      "title": "Phone falls out of the holder while riding; rider stops and walks back for it",
+      "expect": "none",
+      "describe": "Over a small bump (1.5-2.5 g) the phone pops out of the holder at 90-110% of the speed, falls 0.8-1.2 m spinning (free fall), hits the road (8-30 g, 15-40 ms), then bounces and slides on its own from 60-90% of the bike's speed at 0.4-0.7 g of friction, and flops flat. The rider stops and walks back; the phone lies still, flat, until it is picked up 8-25 s after the drop. The phone is the GPS, so its speed is the phone's own.",
+      "runs": 300,
+      "flagged": 227,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 96,
+          "rate": 0.96,
+          "medianConfirmS": 4.4
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 89,
+          "rate": 0.89,
+          "medianConfirmS": 5.3
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 42,
+          "rate": 0.42,
+          "medianConfirmS": 5.7
+        }
+      },
+      "decided": {
+        "alert": 227,
+        "upright": 11,
+        "none": 2,
+        "moving": 60
+      },
+      "fallNotes": 227,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 2008044623,
+        "case": "drop_on_road",
+        "expect": "none",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 1.32,
+        "impactT": 8455,
+        "durationS": 40.7,
+        "simulated": true,
+        "speedAtDropKmh": 19,
+        "fallM": 1.03,
+        "landingG": 19.9,
+        "slideM": 0.9,
+        "pickedUpAfterS": 20.8
+      },
+      "rate": 0.7566666666666667,
+      "ok": false,
+      "medianConfirmS": 5,
+      "p90ConfirmS": 5.8,
+      "peakGMedian": 11.8,
+      "peakGP10": 6.3,
+      "peakGP90": 19.8
+    },
+    {
+      "name": "kerb_hit",
+      "title": "Front wheel hits a kerb; rider stays on",
+      "expect": "none",
+      "describe": "At 70-100% of the speed the front wheel strikes a kerb or divider edge: a 3-9 g, 40-80 ms jolt backwards and up, the bike stops within 0.3-0.8 s, the nose dips 5-15 degrees, and the rider puts a foot down, holding the bike at 5-30 degrees of lean. Engine keeps idling; the rider stays put for 10 s.",
+      "runs": 300,
+      "flagged": 0,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        }
+      },
+      "decided": {
+        "none": 10,
+        "upright": 281,
+        "speed": 9
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 1641157135,
+        "case": "kerb_hit",
+        "expect": "none",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 0.64,
+        "impactT": 7304,
+        "durationS": 18.2,
+        "simulated": true,
+        "approachKmh": 15,
+        "peakG": 3.3,
+        "stopS": 0.4,
+        "leanDeg": 22
+      },
+      "rate": 0,
+      "ok": true,
+      "medianConfirmS": null,
+      "p90ConfirmS": null,
+      "peakGMedian": 7.1,
+      "peakGP10": 4.6,
+      "peakGP90": 9.3
+    },
+    {
+      "name": "low_side_slide",
+      "title": "Low-side slide (skid, bike slides down on its side)",
+      "expect": "all",
+      "describe": "Front wheel washes out on gravel, sand or a wet patch at 80-100% of the speed. The bike leans over to 70-95 degrees in 0.4-0.9 s and lands on its side with a soft, spread-out hit of 2.5-4.0 g total (60-150 ms), then slides at 0.4-0.7 g of friction with scraping vibration until it stops, and lies on its side for 15 s.",
+      "runs": 300,
+      "flagged": 54,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 28,
+          "rate": 0.28,
+          "medianConfirmS": 4.6
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 24,
+          "rate": 0.24,
+          "medianConfirmS": 5.3
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 2,
+          "rate": 0.02,
+          "medianConfirmS": 5.9
+        }
+      },
+      "decided": {
+        "alert": 54,
+        "none": 221,
+        "moving": 25
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 618507663,
+        "case": "low_side_slide",
+        "expect": "all",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 0.97,
+        "impactT": 7874,
+        "durationS": 23.8,
+        "simulated": true,
+        "leanDeg": 75,
+        "groundHitG": 3.44,
+        "slideS": 0.9
+      },
+      "rate": 0.18,
+      "ok": false,
+      "medianConfirmS": 5,
+      "p90ConfirmS": 5.7,
+      "peakGMedian": 3.7,
+      "peakGP10": 3.1,
+      "peakGP90": 4.4
+    },
+    {
+      "name": "crash_gets_up",
+      "title": "Fall, then the rider gets up and moves after about 10 s",
+      "expect": "all",
+      "describe": "A fall at 90-105% of the speed: a 5-12 g hit, 0.3-1.0 s of tumbling with 1-3 smaller knocks (2-6 g) as the bike goes over to 70-100 degrees, a slide from 30-60% of the speed at 0.5-0.9 g, then the bike lies still. 9-11 s after the hit the rider gets up, lifts the bike (and the phone on it) upright over 2 s and walks it to the roadside at 0.5-1.2 m/s.",
+      "runs": 300,
+      "flagged": 287,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 100,
+          "rate": 1,
+          "medianConfirmS": 4.7
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 98,
+          "rate": 0.98,
+          "medianConfirmS": 5.2
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 89,
+          "rate": 0.89,
+          "medianConfirmS": 5.4
+        }
+      },
+      "decided": {
+        "alert": 287,
+        "moving": 13
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 1769469406,
+        "case": "crash_gets_up",
+        "expect": "all",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 0.63,
+        "impactT": 6215,
+        "durationS": 32.8,
+        "simulated": true,
+        "hitG": 8.91,
+        "tumbleS": 1,
+        "slideS": 0.3,
+        "getsUpAfterS": 9.6
+      },
+      "rate": 0.9566666666666667,
+      "ok": false,
+      "medianConfirmS": 5.1,
+      "p90ConfirmS": 5.8,
+      "peakGMedian": 7.9,
+      "peakGP10": 5.4,
+      "peakGP90": 10.4
+    },
+    {
+      "name": "high_side",
+      "title": "High-side crash: thrown, tumbling, then still",
+      "expect": "all",
+      "describe": "The rear slides and grips again at 90-105% of the speed: the bike snaps from 15-25 degrees one way to 30-45 degrees the other in 0.3 s (1-2 g sideways), is thrown with an 8-20 g hit, tumbles for 0.8-2 s (rolling over up to once more, pitching 20-60 degrees, 2-4 more hits of 6-20 g) while slowing to 30-50% of the speed, slides at 0.7-1.0 g, and comes to rest on its side (70-110 degrees) or, one time in five, upside down. Still for 15 s.",
+      "runs": 300,
+      "flagged": 208,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 83,
+          "rate": 0.83,
+          "medianConfirmS": 5.4
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 78,
+          "rate": 0.78,
+          "medianConfirmS": 5.6
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 47,
+          "rate": 0.47,
+          "medianConfirmS": 5.7
+        }
+      },
+      "decided": {
+        "moving": 92,
+        "alert": 208
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 3226277653,
+        "case": "high_side",
+        "expect": "all",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 1.29,
+        "impactT": 6685,
+        "durationS": 23.9,
+        "simulated": true,
+        "hitG": 12.7,
+        "tumbleS": 1.9,
+        "extraHits": 3,
+        "restDeg": 74,
+        "upsideDown": false
+      },
+      "rate": 0.6933333333333334,
+      "ok": false,
+      "medianConfirmS": 5.6,
+      "p90ConfirmS": 5.9,
+      "peakGMedian": 15.4,
+      "peakGP10": 11.5,
+      "peakGP90": 18.2
+    },
+    {
+      "name": "upright_hit",
+      "title": "Rear-ended; rider thrown, bike stays upright (phone in the holder)",
+      "expect": "all",
+      "describe": "Struck from behind while riding at 90-100% of the speed: a 4-10 g, 60-120 ms shove forward and up. The rider is thrown off; the bike is pushed 1-3 m/s faster, then stops within 0.5-1.5 s pinned upright against the car's bumper or a divider, leaning 0-25 degrees, nose 0-10 degrees off. Engine stalls; nothing moves for 15 s. The phone stays in the holder on the upright bike.",
+      "runs": 300,
+      "flagged": 0,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        }
+      },
+      "decided": {
+        "upright": 234,
+        "none": 63,
+        "moving": 3
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 780559138,
+        "case": "upright_hit",
+        "expect": "all",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 1.17,
+        "impactT": 7226,
+        "durationS": 22.9,
+        "simulated": true,
+        "hitG": 5.3,
+        "leanDeg": 8,
+        "stopS": 0.7
+      },
+      "rate": 0,
+      "ok": false,
+      "medianConfirmS": null,
+      "p90ConfirmS": null,
+      "peakGMedian": 5.5,
+      "peakGP10": 3.4,
+      "peakGP90": 7.9
+    },
+    {
+      "name": "hit_at_signal",
+      "title": "Rear-ended while waiting at a signal (speed here = the car's speed)",
+      "expect": "all",
+      "describe": "The rider has stopped at a signal for 5-20 s, engine idling, feet down. A car arriving at the case speed hits from behind: a hit of 3-6 g plus up to 6 g more with the car's speed (capped at 15 g), the bike is knocked over to 70-95 degrees within 0.5 s, shoved along at 20-40% of the car's speed, slides at 0.6-0.9 g, and lies still for 15 s.",
+      "runs": 300,
+      "flagged": 0,
+      "bySpeed": {
+        "20": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "40": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        },
+        "60": {
+          "runs": 100,
+          "flagged": 0,
+          "rate": 0,
+          "medianConfirmS": null
+        }
+      },
+      "decided": {
+        "speed": 300
+      },
+      "fallNotes": 0,
+      "securedWarnings": 0,
+      "example": {
+        "seed": 2813609215,
+        "case": "hit_at_signal",
+        "expect": "all",
+        "speedKmh": 20,
+        "hz": 50,
+        "noise": 1,
+        "gpsLagS": 0.83,
+        "impactT": 23730,
+        "durationS": 39.5,
+        "simulated": true,
+        "waitedS": 14.6,
+        "hitG": 6.33,
+        "leanDeg": 74,
+        "carKmh": 20
+      },
+      "rate": 0,
+      "ok": false,
+      "medianConfirmS": null,
+      "p90ConfirmS": null,
+      "peakGMedian": 7.5,
+      "peakGP10": 5.6,
+      "peakGP90": 9.7
+    }
+  ]
+}

@@ -77,11 +77,11 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
   - SMS costs about ₹0.15 per SOS;
   - the optional bike unit is ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module.
 - **Pilot:** 90 days on NH-16 Cuttack–Khordha, with 500 riders recruited through delivery fleets and two-wheeler dealers.
-- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 229 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md); those rides are being recorded now. Not yet done: real crashes (never staged), a live SMS gateway, the crash unit on a real board, Ride mode on a real phone, the wearable heart-rate reader with a real strap, the Apple Watch companion and the iPhone depth-sensor module (both written, never built), importing the navigation feeds on a phone or into Waze, sending impact records and signed alerts from the rider app, switching on desk links, native-speaker review of the translations, an OSRM road-time matrix (every ETA is still the straight-line estimate), and SideSight on a real truck. The hospital request protocol runs between the app's own pages; no hospital is onboarded; the 108 fleet on the desk is simulated.
+- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 236 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md); those rides are being recorded now. Not yet done: real crashes (never staged), a live SMS gateway, the crash unit on a real board, Ride mode on a real phone, the wearable heart-rate reader with a real strap, the Apple Watch companion and the iPhone depth-sensor module (both written, never built), importing the navigation feeds on a phone or into Waze, sending impact records and signed alerts from the rider app, switching on desk links, native-speaker review of the translations, an OSRM road-time matrix (every ETA is still the straight-line estimate), and SideSight on a real truck. The hospital request protocol runs between the app's own pages; no hospital is onboarded; the 108 fleet on the desk is simulated.
 - **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md). Desk links per hospital and device-signed alerts (HMAC-SHA256) are built and tested, but not yet switched on.
 
 **Team**
-Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan (member, role to be confirmed).
+Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan (developer / team member).
 
 ---
 
@@ -93,7 +93,7 @@ Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan
 - **OSRM road times** where a road-time matrix is present; none is generated yet, so ETAs are still labelled straight-line estimates.
 - **iRAD export fields** mapped to the iRAD User Manual, and the alert aligned with the eCall minimum set of data (docs/irad.md).
 - **Impact model** with sensitivity tables (results/IMPACT.md): a model, not outcome data.
-- **Counts:** 229 automated tests (`npm test`, all passing); demo video 1 min 53 s; deck 10 slides.
+- **Counts:** 236 automated tests (`npm test`, all passing); demo video 1 min 53 s; deck 10 slides.
 - **Credits and licences** for every third-party source, standard, model and font are in the README.
 
 ## Submission checklist
@@ -105,4 +105,4 @@ Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . **Due 20 
 | Repository with the proof of concept | Yes | github.com/mahak867/RakshaRide; live demo https://mahak867.github.io/RakshaRide/ |
 | Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (1 min 53 s) is in the repo; hosted link to be added |
 | Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/RakshaRide-deck.pdf (10 slides) |
-| Team roles in the README | Yes | Roshini Ramkrishnan's role to be confirmed |
+| Team roles in the README | Yes | Mahak Fahad Koradan, team leader; Roshini Ramkrishnan, developer / team member |

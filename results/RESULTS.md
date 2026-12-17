@@ -28,6 +28,8 @@ Written by `node tools/real-data-summary.js` from what `tools/eval-public.js` an
 
 After confirmation the rider has a 20 s "I'm OK" countdown, so crash → hospital alert ≈ 23 s plus network time.
 
+Hard cases (low-side slides, long tumbles, rear-end hits, a phone dropped on the road or loose in a bag), where this same detector does miss crashes and raise false alarms: [STRESS.md](STRESS.md) (`node tools/stress-test.js`).
+
 ## 2. ESP32 crash unit logic (`crash_logic.h`, run through its JS port; synthetic scenarios)
 | Case | Runs | Flagged as crash | Should be | Impact → confirmed |
 |---|---|---|---|---|

@@ -87,6 +87,8 @@ ${row("Hard braking", res.phone.brake, "none")}
 
 After confirmation the rider has a 20 s "I'm OK" countdown, so crash → hospital alert ≈ ${((res.phone.crash.latencyMs || 0) / 1000 + 20).toFixed(0)} s plus network time.
 
+Hard cases (low-side slides, long tumbles, rear-end hits, a phone dropped on the road or loose in a bag), where this same detector does miss crashes and raise false alarms: [STRESS.md](STRESS.md) (\`node tools/stress-test.js\`).
+
 ## 2. ESP32 crash unit logic (\`crash_logic.h\`, run through its JS port; synthetic scenarios)
 | Case | Runs | Flagged as crash | Should be | Impact → confirmed |
 |---|---|---|---|---|

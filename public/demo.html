@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RakshaRide · Judge demo</title><link rel="stylesheet" href="app.css">
+<style>
+  /* Judge demo: the rider app and the hospital desk side by side, with a numbered guide. The two pages run in
+     iframes exactly as they do on their own; on the live demo they share one in-browser backend (BroadcastChannel). */
+  main.wide{max-width:none;padding:16px 16px 40px}
+  .sim-note{border:1.5px solid var(--ink);background:var(--yellow);padding:10px 14px;font-weight:700;margin:0 0 14px}
+  .stage{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+  .guide{position:sticky;top:70px;margin:0;max-height:calc(100vh - 86px);overflow:auto}
+  .guide ol{list-style:none;padding:0;margin:0;counter-reset:s}
+  .guide li{counter-increment:s;position:relative;padding:0 0 12px 40px;margin:0 0 12px;border-bottom:1px solid var(--hair);font-size:14px}
+  .guide li:last-child{border-bottom:0;margin-bottom:0}
+  .guide li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--yellow);font:700 14px var(--mono)}
+  .guide li b.t{display:block;font:700 15px/1.3 var(--sans);margin-bottom:3px}
+  .guide li .btn,.guide li button{padding:8px 10px;font-size:11px;margin:6px 6px 0 0;box-shadow:2px 2px 0 var(--signal)}
+  .guide .where{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--signal-ink)}
+  .pane{margin:0;padding:0;overflow:hidden}
+  .pane .h{margin:0!important;justify-content:space-between}
+  .pane .h a{font:600 10.5px var(--mono);letter-spacing:.08em;color:var(--signal-ink)}
+  .pane iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:560px;border:0;background:var(--paper)}
+  @media (max-width:1100px){
+    .stage{grid-template-columns:1fr}
+    .guide{position:static;max-height:none}
+    .pane iframe{height:80vh;min-height:520px}
+  }
+</style></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Judge demo · 3 minutes</span><nav><a href="./">Ride</a><a href="hospital.html">Hospital desk</a><a href="track.html" id="navTrack" hidden>Family tracking</a><a href="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid</a><a href="demo.html" class="on">Judge demo</a></nav></header>
+<main class="wide">
+  <p class="sim-note" role="note">SIMULATED demo — no real SMS or hospital is contacted. The crash is a replayed sensor trace and the hospital desk below is a demo desk running in this browser.</p>
+  <div class="stage">
+    <aside class="card guide" aria-labelledby="guideH">
+      <h2 data-n="▶" id="guideH">What to click</h2>
+      <ol id="guide">
+        <li id="g1"><span class="where">Rider app · left</span><b class="t">Simulate a crash</b>
+          Scroll the rider app to card <b>02 Demo controls</b> and press the red <b>Simulate crash</b> button. It replays a crash trace through the same detector a real ride uses; after a moment the orange <b>Crash detected</b> countdown fills the rider screen.</li>
+        <li id="g2"><span class="where">Rider app · left</span><b class="t">Let the countdown run, or press Send now</b>
+          The rider has 20 seconds to press <b>I'm OK — cancel</b>. Let it reach zero or press <b>Send now</b>. Card <b>04 Help is on the way</b> then shows the chosen trauma hospital, the ETA and <b>Hospitals contacted</b> (the best-placed hospital and two backups).</li>
+        <li id="g3"><span class="where">Hospital desk · right</span><b class="t">Watch it arrive, then Accept</b>
+          The alert appears under <b>02 Incoming</b> with a suggested trauma-team response; press <b>ATMIST ▾</b> for the handover. Press <b>Accept</b> in its row. Or pick the hospital in the menu at the top right and press <b>Accept patient</b> under <b>01 Requests</b>. Click the yellow banner first if you want to hear the alarm.</li>
+        <li id="g4"><span class="where">Family page</span><b class="t">Open the family tracking page</b>
+          In card 04 of the rider app, <b>Live tracking link</b> opens the page the family gets (no app, no login) in a new tab. Or load it in the left frame here:
+          <br><button type="button" class="ghost" id="openTrack" disabled>Open tracking page</button><span class="mute" id="trackNote">Send an SOS first (steps 1–2).</span></li>
+        <li id="g5"><span class="where">Anyone at the scene</span><b class="t">Bystander report and first aid</b>
+          <b>Report crash</b> is the no-login page a passer-by uses to alert the hospital (it asks for location permission). The helmet-QR page walks a bystander through first aid with Yes / No questions.
+          <br><button type="button" class="ghost" data-left="report.html">Report crash page</button><button type="button" class="ghost" data-left="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid page</button></li>
+      </ol>
+      <div class="row" style="margin-top:12px;gap:6px">
+        <button type="button" class="ghost" data-left="index.html" style="padding:8px 10px;font-size:11px;box-shadow:none">Back to rider app</button>
+        <button type="button" class="ghost" id="resetDemo" hidden style="padding:8px 10px;font-size:11px;box-shadow:none">Reset demo data</button>
+      </div>
+      <p class="mute" style="margin:10px 0 0;font-size:12.5px">Prefer full screens? Open the <a href="index.html" target="_blank">rider app</a> and the <a href="hospital.html" target="_blank">hospital desk</a> in two tabs of the same browser: they stay linked.</p>
+    </aside>
+    <section class="card pane" aria-label="Rider app">
+      <div class="h"><span>Rider app</span><a id="leftOpen" href="index.html" target="_blank">open in a new tab ↗</a></div>
+      <iframe id="riderFrame" name="riderFrame" src="index.html" title="RakshaRide rider app" allow="geolocation; bluetooth; screen-wake-lock"></iframe>
+    </section>
+    <section class="card pane" aria-label="Hospital desk">
+      <div class="h"><span>Hospital desk</span><a href="hospital.html" target="_blank">open in a new tab ↗</a></div>
+      <iframe id="hospFrame" name="hospFrame" src="hospital.html" title="RakshaRide hospital desk" allow="autoplay"></iframe>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), rider = $("riderFrame");
+  const left = src => { rider.src = src; $("leftOpen").href = src; };
+  document.querySelectorAll("[data-left]").forEach(b => b.onclick = () => left(b.dataset.left));
+  // Step 4: the rider app keeps its last SOS (tracking token) in localStorage.rrActiveSos; the frames share this origin.
+  function trackHref() {
+    try { const s = JSON.parse(localStorage.rrActiveSos || "null"); return s && s.token && Date.now() - s.t < 6 * 3600e3 ? "track.html?t=" + encodeURIComponent(s.token) : null; } catch { return null; }
+  }
+  function syncTrack() {
+    const href = trackHref();
+    $("openTrack").disabled = !href; $("trackNote").hidden = !!href;
+    $("navTrack").hidden = !href; if (href) $("navTrack").href = href;
+  }
+  $("openTrack").onclick = () => { const href = trackHref(); if (href) left(href); };
+  window.addEventListener("storage", e => { if (!e.key || e.key === "rrActiveSos") syncTrack(); });
+  setInterval(syncTrack, 2000); syncTrack();
+  // Live demo (GitHub Pages) only: the in-browser backend (static-backend.js) runs inside the frames. Its own banner
+  // is hidden in frames, so offer its reset here. On the Node server the data lives on the server and this stays hidden.
+  rider.addEventListener("load", () => { try { if (rider.contentWindow.RRDemo) $("resetDemo").hidden = false; } catch {} });
+  $("resetDemo").onclick = () => {
+    if (!confirm("Clear all demo data in this browser?")) return;
+    localStorage.removeItem("raksharide-demo-db-v1"); localStorage.removeItem("rrActiveSos");
+    try { new BroadcastChannel("raksharide-demo").postMessage({ type: "reset" }); } catch {}
+    location.reload();
+  };
+})();
+</script>
+</body></html>

@@ -9,7 +9,7 @@
   <div id="body" hidden>
     <div class="card"><div class="grid">
       <div><div class="mute">Time since crash</div><div class="big" id="since">–</div></div>
-      <div><div class="mute">Status</div><div class="big" style="font-size:26px" id="status">–</div></div>
+      <div><div class="mute">Status</div><div class="big" style="font-size:26px" id="status" aria-live="polite">–</div></div>
       <div><div class="mute">Going to</div><div style="font-size:18px" id="hosp">–</div></div>
     </div>
     <p id="rahat" hidden style="margin:12px 0 0;font-size:15px;padding:6px 8px"></p>
@@ -28,7 +28,8 @@ async function tick() {
   if (!r || !r.ok) { $("err").hidden = false; $("body").hidden = true; return; }
   const i = await r.json(); $("body").hidden = false;
   $("since").textContent = Math.floor((Date.now() - i.t) / 60000) + " min";
-  $("status").textContent = (LABEL[i.status] || i.status) + (i.riderOk ? " · rider says OK" : "");
+  const st = (LABEL[i.status] || i.status) + (i.riderOk ? " · rider says OK" : "");
+  if ($("status").textContent !== st) $("status").textContent = st;   // live region: announce changes only, not every 5 s poll
   const rq = i.requests, none = rq && rq.state === "exhausted";
   $("hosp").textContent = none ? "No hospital confirmed yet: call 108 or 112" : `${i.hospitalName} (about ${i.etaMin} min${i.etaSource === "road" ? " by road" : ", estimate"})${rq && rq.state === "asking" ? ", waiting for it to confirm" : ""}`;
   // PM-RAHAT (lib/triage.js): the free-treatment line only for a designated hospital, otherwise "unverified".

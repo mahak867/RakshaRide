@@ -152,6 +152,11 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(card(p, "#bsBanner"), "25-sidesight-rider-banner.png"); await p.close();
   });
 
+  await step("judge demo: rider app and hospital desk side by side", async () => {
+    const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "demo.html"); await wait(2000);
+    await shot(p, "27-judge-demo.png", { fullPage: true }); await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {
