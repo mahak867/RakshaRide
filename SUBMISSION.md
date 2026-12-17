@@ -81,7 +81,7 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
 - **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md). Desk links per hospital and device-signed alerts (HMAC-SHA256) are built and tested, but not yet switched on.
 
 **Team**
-Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan (member, role to be confirmed).
+Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan (developer / team member).
 
 ---
 
@@ -105,4 +105,4 @@ Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . **Due 20 
 | Repository with the proof of concept | Yes | github.com/mahak867/RakshaRide; live demo https://mahak867.github.io/RakshaRide/ |
 | Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (1 min 53 s) is in the repo; hosted link to be added |
 | Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/RakshaRide-deck.pdf (10 slides) |
-| Team roles in the README | Yes | Roshini Ramkrishnan's role to be confirmed |
+| Team roles in the README | Yes | Mahak Fahad Koradan, team leader; Roshini Ramkrishnan, developer / team member |

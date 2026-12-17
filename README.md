@@ -261,7 +261,7 @@ Kept apart from the synthetic table above; the status of each source is in the "
 | Name | Role | Built |
 |---|---|---|
 | Mahak Fahad Koradan ([@mahak867](https://github.com/mahak867)) | Team leader | App, server, detector, crash unit firmware |
-| Roshini Ramkrishnan | Member (role to be confirmed) | *(to be confirmed)* |
+| Roshini Ramkrishnan | Developer / team member | Development, testing, Tamil language review |
 
 Team name on Unstop: **RakshaRide** (2 members).
 
