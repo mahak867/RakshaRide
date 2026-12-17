@@ -165,6 +165,7 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await p.click("#dieBtn");
     await p.waitForFunction(() => /received alert/.test(document.getElementById("dieLive").textContent), null, { timeout: 30000 });
     await wait(1200);
+    await p.frameLocator("#hospFrame").locator("#rows").scrollIntoViewIfNeeded().catch(() => {});   // the desk frame at its incoming alerts
     await p.evaluate(() => {   // page at the top (both frames in view), the guide scrolled to the live status line
       window.scrollTo(0, 0); const g = document.querySelector(".guide"), l = document.getElementById("dieLive");
       g.scrollTop += Math.max(0, l.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom + 16);
