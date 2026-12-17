@@ -156,6 +156,22 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "demo.html"); await wait(2000);
     await shot(p, "27-judge-demo.png", { fullPage: true }); await p.close();
   });
+  // The two judge demo controls. The crash record first shows the rider's last SOS (from the crash countdown step
+  // above), read from the hospital desk's own feed; then "Phone dies after impact" raises the server's own alert.
+  await step("judge demo: crash record (what the hospital receives)", async () => {
+    const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "demo.html"); await wait(2000);
+    await p.click("#recBtn"); await p.waitForSelector("#recBody dl", { timeout: 5000 }); await wait(600);
+    await shot(p.locator("#crashRecord"), "28-crash-record.png");
+    await p.click("#dieBtn");
+    await p.waitForFunction(() => /received alert/.test(document.getElementById("dieLive").textContent), null, { timeout: 30000 });
+    await wait(1200);
+    await p.evaluate(() => {   // page at the top (both frames in view), the guide scrolled to the live status line
+      window.scrollTo(0, 0); const g = document.querySelector(".guide"), l = document.getElementById("dieLive");
+      g.scrollTop += Math.max(0, l.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom + 16);
+    });
+    await shot(p, "29-phone-silent-alert.png");
+    await p.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {}); await p.close();
+  });
 
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
