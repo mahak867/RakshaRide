@@ -11,7 +11,7 @@ Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency 
 | **Live demo (try it, no install)** | **[https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/RakshaRide/hospital.html) in a second tab to watch alerts arrive. |
 | Demo video (2 min) | Hosted link to be added · file in the repo: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) · captions [`.srt`](pitch/RakshaRide-demo.srt) |
 | Pitch deck | [`pitch/deck.html`](pitch/deck.html) (open in a browser; arrow keys) · [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf) |
-| Results (simulated) | [`results/RESULTS.md`](results/RESULTS.md) · impact model [`results/IMPACT.md`](results/IMPACT.md) · SideSight add-on [`results/BLINDSPOT.md`](results/BLINDSPOT.md) |
+| Results (simulated) | [`results/RESULTS.md`](results/RESULTS.md) · impact model [`results/IMPACT.md`](results/IMPACT.md) · SideSight add-on [`results/BLINDSPOT.md`](results/BLINDSPOT.md) · alert latency and burst capacity, measured on localhost [`results/LATENCY.md`](results/LATENCY.md) |
 | Real-world testing (in progress) | [`TESTING.md`](TESTING.md): real rides and bench logs are being collected; no real-data results yet |
 | Responsible design (privacy, misuse) | [`RESPONSIBLE.md`](RESPONSIBLE.md) |
 | Research and evidence | [`RESEARCH.md`](RESEARCH.md) · prior art and past winners [`research/prior-art.md`](research/prior-art.md) |
