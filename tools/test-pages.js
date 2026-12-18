@@ -133,7 +133,8 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   const ck = await ctx.newPage(); await ck.goto(B); await ck.waitForTimeout(800);
   await ck.evaluate(() => onEvent({ type: "checkin", route: "checkin", t: 1, confirmedAt: 10001, joltG: 3.1, speedBeforeKmh: 40, stoppedS: 10 }));
   await ck.waitForSelector("#overlay.on", { timeout: 3000 }).catch(() => {});
-  ok(/Are you OK\?/.test(await ck.locator("#ovTitle").innerText()) && +(await ck.locator("#count").innerText()) >= 55 && /nobody answers/.test(await ck.locator("#ovText").innerText()), "rider app: a check-in asks \"Are you OK?\" with a 60 s countdown, not \"Crash detected\"");
+  const ckS = await ck.evaluate(() => ({ on: document.getElementById("overlay").classList.contains("on"), title: document.getElementById("ovTitle").textContent, n: +document.getElementById("count").textContent, text: document.getElementById("ovText").textContent }));
+  ok(ckS.on && /Are you OK\?/i.test(ckS.title) && ckS.n >= 55 && /nobody answers/i.test(ckS.text), "rider app: a check-in asks \"Are you OK?\" with a 60 s countdown, not \"Crash detected\": " + JSON.stringify({ on: ckS.on, title: ckS.title, n: ckS.n, text: ckS.text.slice(0, 50) }));
   await ck.click("#okBtn"); await ck.waitForTimeout(300);
   ok(!(await ck.locator("#overlay").getAttribute("class") || "").includes("on"), "rider app: I'm OK closes the check-in");
   await ck.close();
