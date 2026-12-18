@@ -53,11 +53,11 @@ test("imports fixtures into a scratch folder: rides, room test, bench mode, unit
   const log = I.importFiles([inbox], { root, allowFixtures: true });
   const by = n => log.find(l => l.file === n);
   assert.strictEqual(by("fixture-ride-a").kind, "ride");
-  assert.match(by("fixture-ride-a").to[0], /^data\/rides\/fixture-ride-2026-12-11-holder\.csv$/);
+  assert.match(by("fixture-ride-a").to[0].replace(/\\/g, "/"), /^data\/rides\/fixture-ride-2026-12-11-holder\.csv$/);
   assert.strictEqual(by("fixture-room-test").kind, "room test (stationary)");
   assert.strictEqual(by("fixture-phone-bench.csv").kind, "phone bench mode");
-  assert.match(by("fixture-unit-serial").to[0], /^data\/bench\/fixture-unit-serial-\d{4}-\d{2}-\d{2}\.txt$/);
-  assert.match(by("fixture-drill.csv").to[0], /^data\/drill\/fixture-drill-/);
+  assert.match(by("fixture-unit-serial").to[0].replace(/\\/g, "/"), /^data\/bench\/fixture-unit-serial-\d{4}-\d{2}-\d{2}\.txt$/);
+  assert.match(by("fixture-drill.csv").to[0].replace(/\\/g, "/"), /^data\/drill\/fixture-drill-/);
   assert.strictEqual(by("notes.txt").status, "skipped");
 
   // room and bench files lose their GPS columns; the stored ride keeps its track for replay

@@ -203,7 +203,7 @@ test("C++ bump logic and the JS port print the same thing", { skip: !gxx && "g++
         events: [{ type: "pothole", x: 80, depthCm: 7, lengthCm: 60 }, { type: "breaker", x: 170, heightCm: 9, widthM: i % 2 ? 0.8 : 3.5, crossKmh: v > 25 ? 18 : null },
           { type: "rough", x: 260, lengthM: 90, level: 2 }, { type: "joint", x: 420, n: 8, spacingM: 4.5, depthCm: 2 }, { type: "knock", x: 520 }, { type: "brake", x: 560 }] });
       const sc = B.unitScenario(r), js = B.runUnitScenario(sc);
-      const cc = execFileSync(bin, { input: sc }).toString().trim().split("\n").filter(Boolean);
+      const cc = execFileSync(bin, { input: sc }).toString().trim().split(/\r?\n/).filter(Boolean);
       assert.deepEqual(cc, js, `ride ${i}`);
       lines += js.length;
     }
