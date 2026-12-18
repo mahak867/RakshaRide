@@ -7,15 +7,10 @@ const { createCore, LIMITS } = require("../lib/core.js");
 const hospitals = require("../data/hospitals.json").hospitals;
 const INO = fs.readFileSync(path.join(__dirname, "..", "hardware", "crash-unit", "crash-unit.ino"), "utf8");
 
-// The firmware's own snprintf formats for the code, filled the way the ESP32 would (%.5f, %lu, %c, %s).
-const formats = [...INO.matchAll(/snprintf\(msg, n, "(GHC1[^"]*)"/g)].map(m => m[1]);
-function printf(fmt, args) {
-  let i = 0;
-  return fmt.replace(/%(\.5f|lu|c|s)/g, (_, k) => { const v = args[i++]; return k === ".5f" ? v.toFixed(5) : String(v); });
-}
+// The firmware builds the code with rr::formatSosSms (sms_code.h), which tests/sms-gateway.test.js checks is
+// byte-for-byte the same as lib/triage.js encodeSms; so the JS encoder stands in for the unit here.
 const unitCode = ({ lat = 20.29971, lon = 85.86262, epoch = 1796918134, sev = "C", unit = "unit-001" } = {}) =>
-  lat === 0 && lon === 0 ? printf(formats.find(f => f.startsWith("GHC1|0.00000")), [epoch, sev, unit])
-    : printf(formats.find(f => !f.startsWith("GHC1|0.00000")), [lat, lon, epoch, sev, unit, lat, lon]);
+  T.encodeSms({ lat, lon, t: epoch * 1000, severity: sev === "C" ? "critical" : "serious", blood: null, riderId: unit });
 const bytes = s => new DataView(new TextEncoder().encode(s).buffer);
 const memStore = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 
@@ -40,13 +35,15 @@ test("carry-out: the firmware advertises the same service and record UUIDs as th
 });
 
 test("carry-out: the firmware's code is the SMS code, fits 160 characters and decodes with the shared decoder", () => {
-  assert.equal(formats.length, 2, "one format with a GPS fix, one without");
+  assert.match(INO, /bool buildCode[\s\S]{0,200}rr::formatSosSms\(/, "the Bluetooth record and the SMS share one builder");
   const s = unitCode();
   assert.ok(s.length <= 160, s.length + " characters");
+  assert.ok(T.checkSms(s).ok, "checksum verifies");
   assert.deepEqual(T.decodeSms(s), { lat: 20.29971, lon: 85.86262, t: 1796918134000, severity: "critical", blood: null, riderId: "unit-001", via: "sms" });
   const none = unitCode({ lat: 0, lon: 0, epoch: 0, sev: "S" });
-  assert.equal(none, "GHC1|0.00000,0.00000|0|S|-|unit-001 SOS road crash");
-  assert.equal(T.decodeSms(none).lat, 0);
+  assert.match(none, /^GHC2\|0\.00000,0\.00000\|0\|S\|-\|unit-001\|[0-9A-F]{4} /);
+  assert.equal(T.checkSms(none).error, "range", "an SMS with no place is refused");
+  assert.equal(T.decodeSms(none, { allowNoFix: true }).lat, 0, "carry-out takes it: the reading phone gives the place");
 });
 
 test("carry-out: reading bytes from the unit (NUL end, junk bytes, nothing)", () => {
