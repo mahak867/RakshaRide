@@ -209,9 +209,11 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   // the alert moves to the next capable hospital. Desk row on a laptop-sized screen.
   await step("hospital skipped and re-routed (desk)", async () => {
     const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "hospital.html"); await wait(800);
+    await p.selectOption("#hosp", "");   // all hospitals: an earlier step saved one desk's choice
     const inc = await p.evaluate(() => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2601, lon: 85.8228, severity: "critical", t: Date.now() }) }).then(r => r.json()).then(d => d.incident));
     const post = st => p.evaluate(([id, st]) => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st) }), [inc.hospitalId, st]);
     await post({ mode: "accepting", unavailable: ["ct"], by: "ED desk" }); await wait(1200);
+    await p.waitForSelector(`#r${inc.id} [data-route]`, { timeout: 10000 });
     const row = p.locator(`#r${inc.id}`); await row.scrollIntoViewIfNeeded();
     await shot(row, "33-hospital-skipped.png");
     await post({ mode: "accepting" }); await p.close();
