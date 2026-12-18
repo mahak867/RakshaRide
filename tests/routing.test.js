@@ -114,6 +114,7 @@ test("re-route: the destination marks CT unavailable, the alert moves to the nex
   assert.equal(inc.requests.find(r => r.hospitalId === from).state, "withdrawn");
   assert.equal(inc.requests.find(r => r.hospitalId === inc.hospitalId).state, "pending");
   assert.match(inc.reason, new RegExp(`^Moved from ${fromName.replace(/[()]/g, "\\$&")}: its desk marked CT scanner unavailable\\.`));
+  assert.match(inc.reason, /Now asking .+: trauma level \d, about \d+ min/); assert.doesNotMatch(inc.reason, /confirmed/);
   assert.ok(inc.timeline.some(e => /marked CT scanner unavailable for this patient: alert moved to/.test(e.what)));
   assert.ok(events.some(e => e.type === "update" && e.d.id === inc.id));
   const v = RQ.publicView(inc);
