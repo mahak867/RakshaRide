@@ -318,7 +318,7 @@ Kept apart from the synthetic table above; the status of each source is in the "
 
 ## 7. Demo and pitch
 - **Live demo:** [https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/). Everything runs in your browser; nothing is sent anywhere.
-- **Demo video: Google Drive link added at submission.** The video file is already in the repository: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) (1 min 46 s, captions in [`pitch/RakshaRide-demo.srt`](pitch/RakshaRide-demo.srt)). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository. It does not show SideSight.
+- **Demo video: Google Drive link added at submission.** The video file is already in the repository: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) (1 min 59 s, captions in [`pitch/RakshaRide-demo.srt`](pitch/RakshaRide-demo.srt)). It opens with a 26-second 3D visualisation, labelled SIMULATED on every frame: a truck closing behind a rider triggers the pre-crash warning, then a slide, the 20-second countdown on the phone, the SOS, the hospital accepting and a simulated 108 unit routed to the rider. It is drawn by `pitch/video/scene3d.py` (numpy and Pillow, no game engine) and follows what the code does. The rest is real footage of the web app, and everything shown runs from this repository. It does not show SideSight.
 - **Pitch deck (10 slides):** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf)). Google Drive link added at submission.
 - **Idea submission text:** [`SUBMISSION.md`](SUBMISSION.md).
 
