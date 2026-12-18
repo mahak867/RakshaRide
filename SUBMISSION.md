@@ -52,7 +52,7 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
   - the share of critical cases sent to trauma level 1 or 2;
   - false alarms per 1,000 rides;
   - the number of bystander-initiated reports.
-- **What a model suggests (not an outcome):** a simulation of 20,000 critical crashes on NH-16 Cuttack–Khordha, with every input an assumption (results/IMPACT.md), puts the median time to trauma care at 75.3 min today and 43.2 min with the phone alert, crash unit and bystander report, and the share reaching trauma care within 60 minutes at 41.0% and 72.9%. Most of that gap rests on the assumed share of victims who need a transfer today; with that share at zero the median gain of the phone alert falls from 26.4 to 5 minutes. The pilot is what would show the real figure.
+- **What a model suggests (not an outcome):** a simulation of 20,000 critical crashes on NH-16 Cuttack–Khordha, with every input an assumption (results/IMPACT.md), puts the median time to trauma care at 78.1 min today and 43.8 min with the phone alert, crash unit and bystander report, and the share reaching trauma care within 60 minutes at 39.6% and 72.2%. Most of that gap rests on the assumed share of victims who need a transfer today; with that share at zero the median gain of the phone alert falls from 28.3 to 5.7 minutes. The pilot is what would show the real figure.
 
 **Evidence**
 - **Crashes are deadlier:** severity rose from 21.6 to 36.3 deaths per 100 accidents (2005 to 2024, MoRTH).

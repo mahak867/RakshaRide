@@ -119,7 +119,7 @@
    "sources": {
     "context": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/"
    },
-   "note": "UNVERIFIED coords. A search summary said Apollo, AMRI and Ashwini were in the first phase of private Level I trauma facilities empanelled for 48-hour free treatment (OSTF); that is not Cashless Scheme 2025 / PM-JAY / BSKY, so cashless left null.",
+   "note": "UNVERIFIED coords. An earlier search summary said Apollo, AMRI and Ashwini were in the first phase of private Level I trauma facilities; that was wrong for Apollo: the OdishaBytes list of 4 Nov 2022 does not name Apollo (re-checked 2026-12-17, see docs/hospitals.md). AMRI and \"Ashwini Trauma Centre\" are named. Not Cashless Scheme 2025 / PM-JAY / BSKY evidence, so cashless left null.",
    "geocodeMethod": "Nominatim: 'Apollo Hospitals Bhubaneswar, Odisha' -> Apollo Hospitals, Sachivalaya Marg, Acharya Vihar Square, Ward 12, North Zone, Bhubaneswar"
   },
   {
@@ -130,7 +130,7 @@
    "traumaLevel": null,
    "cashless": null,
    "sources": {},
-   "note": "UNVERIFIED coords; see Apollo note.",
+   "note": "MERGED into manipal-bhubaneswar in data/hospitals.json: AMRI Bhubaneswar was rebranded Manipal Hospitals Bhubaneswar in May 2024 (OdishaBytes, 23 May 2024). These coordinates (Rupali Square area) do not match AMRI's published Khandagiri address and are not used.",
    "geocodeMethod": "Nominatim: 'AMRI Hospital Bhubaneswar, Odisha' -> Amri Hospitals, Rupali street, Ward 30, South East Zone, Bhubaneswar Municipal Corporation"
   },
   {
@@ -141,7 +141,7 @@
    "traumaLevel": null,
    "cashless": null,
    "sources": {},
-   "note": "UNVERIFIED: nothing found.",
+   "note": "Same hospital as AMRI Bhubaneswar (rebranded May 2024); these coordinates are used for the merged entry, approximate.",
    "geocodeMethod": "Nominatim: 'Manipal Hospital Bhubaneswar, Odisha' -> Manipal Hospital Bhubaneswar, Krishna Vihar Road, Krishna Vihar, Ward 49, South West Zone,"
   },
   {

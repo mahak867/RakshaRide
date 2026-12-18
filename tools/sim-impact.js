@@ -54,7 +54,8 @@ function pointAt(u) {   // u in [0,1): a point a fraction u along the corridor
 
 // Geography per crash site, using the repo's own ETA rule (T.etaMin: straight line × 1.35 at 45 km/h) and hospital
 // list. Precomputed on a 1 km grid along the corridor so the simulation is fast.
-const CAPABLE = h => h.traumaLevel <= 2;   // what lib/triage.js asks for a critical patient
+// What lib/triage.js asks for a critical patient: trauma level 1–2 and no data caveat ruling it out (docs/hospitals.md).
+const CAPABLE = h => T.capableFor(h, "critical").ok;
 function geoAt(site) {
   const rows = HOSPITALS.filter(h => h.lat != null).map(h => ({ h, eta: T.etaMin(T.haversineKm(site, h)) })).sort((a, b) => a.eta - b.eta);
   const capable = rows.filter(r => CAPABLE(r.h));
@@ -86,7 +87,7 @@ const SOURCES = {
   research108: "RESEARCH.md (Odisha Assembly replies, not re-checked): rural 108 target 35 min, 45–60 min in KBK districts.",
   grsp: "SaveLIFE Foundation survey via GRSP: 74% of bystanders unlikely to help an injured crash victim. https://www.grsproadsafety.org/survey-in-india-reveals-that-3-out-of-4-bystanders-would-not-help-an-injured-road-crash-victim/",
   ecall: "European Commission: 112 eCall \"can speed up emergency response times by 40% in urban areas and 50% in the countryside\" (an estimate, not a measurement). https://transport.ec.europa.eu/transport-themes/smart-mobility/road/its-directive-and-action-plan/interoperable-eu-wide-ecall_en",
-  repo: "This repository: lib/triage.js (ETA = straight line × 1.35 at 45 km/h; trauma level 1–2 for a critical patient), data/hospitals.json (17 hospitals; trauma levels partly assumed), results/results.json (simulated detector latency).",
+  repo: "This repository: lib/triage.js (ETA = straight line × 1.35 at 45 km/h; trauma level 1–2 for a critical patient), data/hospitals.json (16 hospitals; trauma levels partly assumed; dated caveats for facilities reported not working), results/results.json (simulated detector latency).",
 };
 const DEFAULTS = {
   nightShare: { v: 0.30, range: [0.15, 0.45], src: "morth2022", note: "share of crashes 18:00–06:00. MoRTH 2022 puts 20.4% in 18:00–21:00 alone, so 18:00–06:00 is above that; 0.30 is our assumption" },

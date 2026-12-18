@@ -122,7 +122,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li><b>Locked desks:</b> hospital desks open only with a private desk link (only its hash is stored); alerts can be HMAC-signed by a registered device</li></ul></div>
     <div><div class="k" style="color:var(--signal-ink)">Not yet proven</div><ul class="mini" style="padding-left:30px;margin-top:12px">
       <li>Real falls; a live SMS gateway; the unit on a real board</li>
-      <li>8 of 17 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 1</li>
+      <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 1</li>
       <li>Impact records not yet tried on a real phone in a real crash; desk links not yet switched on in the live demo</li></ul></div>
   </div>
   <div class="src">Sources: results/RESULTS.md (synthetic traces); npm test, 290/290 on 17 Dec 2026; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
@@ -134,15 +134,15 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
   <h2 style="color:var(--paper);font-size:76px;margin-top:30px">Model: more critical riders reach<br>trauma care <span style="color:var(--signal)">within 60 minutes.</span></h2>
   <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:80px;margin-top:40px;align-items:end">
     <div class="bars" style="height:400px;margin-top:70px">
-      <div style="height:164px;background:var(--ink-3)"><span style="color:var(--paper)">41.0%</span><b>A Today</b></div>
-      <div style="height:247px;background:var(--signal)"><span style="color:var(--paper)">61.7%</span><b>B +phone</b></div>
-      <div style="height:282px;background:var(--signal)"><span style="color:var(--paper)">70.6%</span><b>C +unit</b></div>
-      <div style="height:292px;background:var(--signal)"><span style="color:var(--paper)">72.9%</span><b>D +bystander</b></div>
+      <div style="height:158px;background:var(--ink-3)"><span style="color:var(--paper)">39.6%</span><b>A Today</b></div>
+      <div style="height:243px;background:var(--signal)"><span style="color:var(--paper)">60.8%</span><b>B +phone</b></div>
+      <div style="height:279px;background:var(--signal)"><span style="color:var(--paper)">69.8%</span><b>C +unit</b></div>
+      <div style="height:289px;background:var(--signal)"><span style="color:var(--paper)">72.2%</span><b>D +bystander</b></div>
     </div>
     <div>
       <div class="k" style="color:var(--yellow)">Median minutes, crash → trauma care</div>
-      <p class="lead" style="margin-top:14px">A today <b style="color:var(--paper)">75.3</b> · B + phone alert <b style="color:var(--paper)">48.9</b> · C + ESP32 unit <b style="color:var(--paper)">44.6</b> · D + bystander report <b style="color:var(--paper)">43.2</b></p>
-      <p class="lead" style="margin-top:24px;font-size:26px">A model, not outcomes: no patient data went in, and every input is an assumption listed in IMPACT.md. Arm A's 41.0% is already above the ~20% national golden-hour figure.</p>
+      <p class="lead" style="margin-top:14px">A today <b style="color:var(--paper)">78.1</b> · B + phone alert <b style="color:var(--paper)">49.8</b> · C + ESP32 unit <b style="color:var(--paper)">45.3</b> · D + bystander report <b style="color:var(--paper)">43.8</b></p>
+      <p class="lead" style="margin-top:24px;font-size:26px">A model, not outcomes: no patient data went in, and every input is an assumption listed in IMPACT.md. Arm A's 39.6% is already above the ~20% national golden-hour figure.</p>
     </div>
   </div>
   <div class="src">Source: results/IMPACT.md (node tools/sim-impact.js, seed 20261215): n = 20,000 simulated critical crashes on NH-16 Cuttack–Khordha; each arm adds pathways to the one before.</div>
