@@ -314,7 +314,7 @@ Kept apart from the synthetic table above; the status of each source is in the "
 
 ## 7. Demo and pitch
 - **Live demo:** [https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/). Everything runs in your browser; nothing is sent anywhere.
-- **Demo video: Google Drive link added at submission.** The video file is already in the repository: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) (1 min 53 s, captions in [`pitch/RakshaRide-demo.srt`](pitch/RakshaRide-demo.srt)). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository. It does not show SideSight.
+- **Demo video: Google Drive link added at submission.** The video file is already in the repository: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) (1 min 46 s, captions in [`pitch/RakshaRide-demo.srt`](pitch/RakshaRide-demo.srt)). It runs 20 s on the problem, 70 s on the product working, and 30 s on impact and next steps. Everything shown runs from this repository. It does not show SideSight.
 - **Pitch deck (10 slides):** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf)). Google Drive link added at submission.
 - **Idea submission text:** [`SUBMISSION.md`](SUBMISSION.md).
 
