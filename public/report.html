@@ -7,6 +7,7 @@
 #send{width:100%;font-size:19px;padding:20px}
 .code{font:700 clamp(44px,14vw,72px)/1 var(--mono);letter-spacing:.12em;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);padding:14px 8px;margin:10px 0}
 #gps{font:600 15px var(--mono)}
+#bleCard .rec{border-left:4px solid var(--signal);padding:6px 10px;margin:10px 0;font-size:15px}#bleCard .rec p{margin:4px 0}#bleBtn{width:100%;font-size:16px;padding:16px}
 </style></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Anyone at the scene</span><nav><a href="./">Ride</a><a href="report.html" class="on">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option></select></header>
@@ -31,9 +32,20 @@
     <div class="card"><h2 data-n="07" id="hospline"></h2><a class="btn" id="track" target="_blank" data-t="track"></a> <a class="btn ghost" href="help.html" target="_blank" data-t="firstaid"></a></div>
   </div>
 
+  <!-- Assisted carry-out over Bluetooth (lib/carryout.js): shown only where the browser has Web Bluetooth. -->
+  <div class="card" id="bleCard" hidden><h2 data-n="BT" data-k="ble.title"></h2>
+    <p data-k="ble.how"></p>
+    <button id="bleBtn" data-k="ble.btn"></button>
+    <p class="mute" id="bleMsg" aria-live="polite"></p>
+    <div id="bleList"></div>
+    <p class="mute"><span data-k="ble.browsers"></span> <span data-k="ble.untested"></span></p>
+  </div>
+
   <div class="card"><h2 data-n="08" data-t="lawh"></h2><p data-t="law"></p></div>
 </main>
 <script src="lib/i18n.js"></script>
+<script src="lib/triage.js"></script>
+<script src="lib/carryout.js"></script>
 <script>
 const T = {
   en: { safe: "Stay safe first: stand away from traffic. You will NOT be asked your name.", where: "Your location", locating: "Finding your location…", nogps: "Location blocked. Allow location, or tell 112 the nearest landmark.",
@@ -90,5 +102,61 @@ $("send").onclick = async () => {
   }
 };
 paint();
+
+// ---------- Assisted carry-out over Bluetooth (lib/carryout.js) ----------
+// Chrome (Android, desktop) can connect out to the crash unit and read its crash record (the same code as its SMS).
+// The record is kept in this browser and uploaded as an alert as soon as the phone is online. Not a mesh.
+(function () {
+  const C = window.RRCarryout; if (!C) return;
+  const KF = (k, v) => (typeof RRI18n !== "undefined" ? RRI18n.t($("lang").value, k, v) : k);
+  let list = C.load(localStorage), msg = "", msgVars = null, busy = false;
+  const keep = () => C.save(localStorage, list);
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const clock = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  function draw() {
+    $("bleCard").hidden = !(C.supported(navigator) || list.length);
+    $("bleBtn").hidden = !C.supported(navigator);
+    $("bleMsg").textContent = msg ? KF(msg, msgVars) : "";
+    $("bleList").innerHTML = list.map(r => {
+      const d = C.describe(r); if (!d) return "";
+      const st = r.status, a = r.alert || {};
+      const stText = st === "uploaded" ? KF("ble.st.uploaded", { c: a.code || "?", h: a.hospitalName || "?", m: a.etaMin ?? "?" })
+        : st === "duplicate" ? KF("ble.st.duplicate", { c: a.code || "?" })
+        : st === "error" || st === "rejected" ? KF("ble.st." + st, { e: r.error || "?" }) : KF("ble.st." + st);
+      const where = d.locationFrom === "none" ? KF("ble.noPlace")
+        : KF("ble.where", { lat: d.lat.toFixed(5), lon: d.lon.toFixed(5), from: KF(d.locationFrom === "unit" ? "ble.fromUnit" : "ble.fromPhone") });
+      const when = d.timeFrom === "unit" ? KF("ble.when", { time: clock(d.t), m: d.minutesAgo }) : KF("ble.whenUnknown", { time: clock(r.readAt) });
+      return `<div class="rec">${r.device ? `<p class="mute">${esc(KF("ble.readFrom", { name: r.device }))}</p>` : ""}`
+        + `<p><b>${esc(KF("ble.record", { unit: d.unit || KF("ble.noUnit"), sev: KF("ble.sev." + d.severity) }))}</b></p>`
+        + `<p>${esc(where)}${d.map ? ` · <a href="${esc(d.map)}" target="_blank" rel="noopener">map</a>` : ""}</p><p>${esc(when)}</p>`
+        + `<p><b>${esc(stText)}</b>${a.token ? ` · <a href="track.html?t=${encodeURIComponent(a.token)}" target="_blank">${esc(K("rep.track"))}</a>` : ""}</p></div>`;
+    }).join("");
+  }
+  let sending = null, again = false;   // one upload at a time, so a record is never sent twice
+  function send() {
+    if (sending) { again = true; return sending; }
+    if (pos) for (const r of list) C.addLocation(r, pos);
+    return sending = C.flush(list, { online: navigator.onLine !== false,
+      post: (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(async x => ({ status: x.status, json: await x.json().catch(() => null) })) })
+      .finally(() => { sending = null; keep(); draw(); if (again) { again = false; send(); } });
+  }
+  $("bleBtn").onclick = async () => {
+    if (busy) return; busy = true; msg = "ble.reading"; msgVars = null; draw();
+    try {
+      const got = await C.readUnit(navigator.bluetooth);
+      const rec = C.fromRead(got.value, { readAt: Date.now(), here: pos });
+      if (!rec.decoded) msg = rec.why === "empty" ? "ble.empty" : "ble.invalid";
+      else { rec.device = got.name; list = C.add(list, rec).list; keep(); msg = ""; }
+    } catch (e) {
+      msg = e && e.name === "NotFoundError" ? "ble.cancelled" : "ble.failed"; msgVars = { e: (e && e.message) || String(e) };
+    }
+    busy = false; draw(); send();
+  };
+  $("lang").addEventListener("change", draw);
+  window.addEventListener("online", send);
+  navigator.geolocation?.watchPosition(() => { if (list.some(r => r.status === "needs_location")) setTimeout(send, 50); }, () => {}, { maximumAge: 5000 });
+  setInterval(() => { if (C.pending(list).length) send(); }, 30000);
+  draw(); if (C.pending(list).length) send();
+})();
 </script>
 </body></html>

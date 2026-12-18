@@ -234,6 +234,22 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await p.close();
   });
 
+  // Assisted carry-out over Bluetooth. navigator.bluetooth is a STUB here (no unit, no radio): a device named
+  // "SIMULATED stub" serves the code the firmware would, so the page's own read, decode, keep and upload code runs.
+  await step("bluetooth carry-out (stubbed Web Bluetooth)", async () => {
+    const p = await ctx.newPage(), epoch = Math.round(Date.now() / 1000) - 6 * 60;
+    await p.addInitScript(code => {
+      const value = new DataView(new TextEncoder().encode(code).buffer);
+      const dev = { name: "RakshaRide-Unit (SIMULATED stub)", gatt: { connect: async () => ({ getPrimaryService: async () => ({ getCharacteristic: async () => ({ readValue: async () => value }) }) }), disconnect() {} } };
+      Object.defineProperty(Navigator.prototype, "bluetooth", { configurable: true, get: () => ({ requestDevice: async () => dev }) });
+    }, `GHC1|20.29610,85.82450|${epoch}|S|-|unit-001 https://maps.google.com/?q=20.29610,85.82450`);
+    await p.goto(B + "report.html"); await wait(1000);
+    await p.locator("#bleBtn").click(); await p.waitForSelector("#bleList .rec", { timeout: 5000 });
+    await p.waitForFunction(() => /Sent|Already/.test(document.getElementById("bleList").innerText), null, { timeout: 8000 }).catch(() => {});
+    await wait(500); await p.locator("#bleCard").scrollIntoViewIfNeeded();
+    await shot(p.locator("#bleCard"), "35-bluetooth-carryout.png"); await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {

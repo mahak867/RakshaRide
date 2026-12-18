@@ -18,8 +18,18 @@
  *
  * If no phone takes over within 15 s of a confirmed crash, the unit:
  *   - sounds a continuous siren to draw bystanders (always)
- *   - sends the GHC1 SMS with a SIM800L                       (USE_SIM800 1)
+ *   - sends the GHC2 SMS with a SIM800L                       (USE_SIM800 1)
  *   - posts the incident to the RakshaRide server over Wi-Fi  (USE_WIFI 1)
+ *   - offers the crash record over Bluetooth for a passer-by's phone to carry out (USE_CARRYOUT 1, below)
+ *
+ * Assisted carry-out over Bluetooth (USE_CARRYOUT 1): the SMS above is sent blind (the SIM800L gives no delivery
+ * report) and there may be no signal at all, so after the fallback starts the unit also advertises a second GATT
+ * service, CARRY_SVC_UUID, with one read-only characteristic holding the same GHC2 code as the SMS. A passer-by
+ * opens the bystander page (public/report.html) in Chrome on Android, taps "Read a crash unit nearby", picks the
+ * unit, and the page keeps the record and uploads it when that phone is online (lib/carryout.js). Not a mesh:
+ * a web page can only connect out to a device. With no GPS fix from the rider's phone the code says 0,0 and the
+ * page uses its own location. Advertising stops after CARRY_MAX_MIN minutes, or when the rider cancels.
+ * Set CARRY_ALWAYS 1 to offer it after every confirmed crash, even when the phone took over. Not tested on hardware.
  *
  * Board: "ESP32 Dev Module" (Arduino-ESP32 core 2.x, 3.x or 4.x). No extra libraries.
  * With USE_WIFI 1 the sketch is bigger than the default app partition:
@@ -51,6 +61,9 @@
 // ---------------- settings ----------------
 #define USE_SIM800 0                         // 1 if a SIM800L is fitted
 #define USE_WIFI   0                         // 1 to post incidents straight to the server
+#define USE_CARRYOUT 1                       // 1: offer the crash record over Bluetooth after a crash (see above)
+#define CARRY_ALWAYS 0                       // 1: after every confirmed crash; 0: only when no phone took over
+const uint32_t CARRY_MAX_MIN = 180;          // stop advertising the record after 3 hours (battery), see README
 const char* SOS_NUMBER = "+910000000000";    // SMS gateway phone number (docs/sms-gateway.md) or a family member
 const char* UNIT_ID    = "unit-001";         // shown on the hospital desk; use the rider's profile id to attach medical info
 #if USE_WIFI
@@ -68,6 +81,9 @@ const char* SERVER_URL = "http://192.168.1.10:8080/api/incidents";   // plain HT
 #define SVC_UUID "6e1a0001-7c3a-4b8e-9a51-6f2d0c0ffee1"
 #define TX_UUID  "6e1a0002-7c3a-4b8e-9a51-6f2d0c0ffee1"
 #define RX_UUID  "6e1a0003-7c3a-4b8e-9a51-6f2d0c0ffee1"
+// Assisted carry-out (lib/carryout.js has the same UUIDs; tests/carryout.test.js checks they match)
+#define CARRY_SVC_UUID "6e1a0010-7c3a-4b8e-9a51-6f2d0c0ffee1"
+#define CARRY_REC_UUID "6e1a0011-7c3a-4b8e-9a51-6f2d0c0ffee1"
 
 const int PIN_BUZZER = 25, PIN_BUTTON = 0, PIN_LED = 2;
 const uint8_t MPU = 0x68;
@@ -75,9 +91,16 @@ volatile bool connected = false;
 bool mpuOk = false;
 
 void bleSend(const char* msg);
+#if USE_CARRYOUT
+bool carryOn = false; uint32_t carryAt = 0; bool carryCancel = false;
+void carrySet(const char* code);             // defined in the BLE section
+#endif
 bool logging = false; uint32_t logT0 = 0, logN = 0; char logEvent[24] = ""; double logLat = 0, logLon = 0;
 void emit(const char* msg, void*) {
   bleSend(msg);
+#if USE_CARRYOUT
+  if (strcmp(msg, "X,cancelled") == 0) carryCancel = true;   // the rider is fine: stop offering the record
+#endif
   if (!logging) { Serial.println(msg); return; }
   Serial.print("# "); Serial.println(msg);    // keep the CSV parseable
   if (msg[0] == 'C') strcpy(logEvent, "det:crash"); else if (msg[0] == 'K') strcpy(logEvent, "det:candidate");
@@ -117,6 +140,10 @@ bool sideSightStep(uint32_t now, float kmh, bool sos);
 #if ESP_ARDUINO_VERSION_MAJOR >= 4
 static const BLEUUID SVC(SVC_UUID), TXU(TX_UUID), RXU(RX_UUID);
 BLECharacteristic txChr;
+#if USE_CARRYOUT
+static const BLEUUID CARRY_SVC(CARRY_SVC_UUID), CARRY_REC(CARRY_REC_UUID);
+BLECharacteristic carryChr;
+#endif
 void bleSend(const char* msg) { if (connected && txChr) { txChr.setValue((const uint8_t*)msg, strlen(msg)); txChr.notify(); } }
 void bleSetup() {
   if (!BLE.begin("RakshaRide-Unit")) { Serial.println("BLE init failed"); return; }
@@ -127,11 +154,29 @@ void bleSetup() {
   txChr = svc.createCharacteristic(TXU, BLEProperty::Notify, BLEPermission::None);
   BLECharacteristic rx = svc.createCharacteristic(RXU, BLEProperty::Write | BLEProperty::WriteNR, BLEPermission::WriteOpen);
   rx.onWrite([](BLECharacteristic& c, const BLEConnInfo&) { size_t n = 0; const uint8_t* d = c.getValue(&n); enqueueBytes(d, n); });
+#if USE_CARRYOUT
+  BLEService carrySvc = srv.createService(CARRY_SVC);
+  carryChr = carrySvc.createCharacteristic(CARRY_REC, BLEProperty::Read, BLEPermission::ReadOpen);
+  carryChr.setValue((const uint8_t*)"", 0);
+#endif
   srv.start();
   BLEAdvertising adv = BLE.getAdvertising(); adv.addServiceUUID(SVC); adv.start();
 }
+#if USE_CARRYOUT
+// Only one 128-bit service UUID fits in an advert next to the flags: while the record is offered the advert names
+// the carry-out service (what the bystander page's Chrome chooser filters on), otherwise the rider-app service.
+void carryAdvertise(bool on) {
+  BLEAdvertising adv = BLE.getAdvertising();
+  adv.stop(); adv.clearServiceUUIDs(); adv.addServiceUUID(on ? CARRY_SVC : SVC); adv.setScanResponse(true); adv.start();
+}
+void carrySet(const char* code) { if (carryChr) carryChr.setValue((const uint8_t*)code, strlen(code)); }
+#endif
 #else
 BLECharacteristic* txChr = nullptr;
+#if USE_CARRYOUT
+BLECharacteristic* carryChr = nullptr;
+void carrySet(const char* code) { if (carryChr) carryChr->setValue((uint8_t*)code, strlen(code)); }
+#endif
 void bleSend(const char* msg) { if (connected && txChr) { txChr->setValue((uint8_t*)msg, strlen(msg)); txChr->notify(); } }
 class ServerCB : public BLEServerCallbacks {
   void onConnect(BLEServer*) override { connected = true; }
@@ -148,6 +193,12 @@ void bleSetup() {
   BLECharacteristic* rx = svc->createCharacteristic(RX_UUID, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
   rx->setCallbacks(new RxCB());
   svc->start();
+#if USE_CARRYOUT
+  BLEService* carrySvc = srv->createService(CARRY_SVC_UUID);
+  carryChr = carrySvc->createCharacteristic(CARRY_REC_UUID, BLECharacteristic::PROPERTY_READ);
+  carryChr->setValue((uint8_t*)"", 0);
+  carrySvc->start();
+#endif
   BLEAdvertising* adv = BLEDevice::getAdvertising(); adv->addServiceUUID(SVC_UUID); adv->start();
 #if USE_SIDESIGHT
   sideSightSetup();
@@ -175,7 +226,12 @@ class WarnCB : public BLEAdvertisedDeviceCallbacks {
 void ssAdvertise(float kmh, bool sos) {
   uint8_t p[8]; bs::beaconPayload(p, ssId, kmh, sos);
   String m; for (int i = 0; i < 8; i++) m += (char)p[i];
-  BLEAdvertisementData d; d.setFlags(0x06); d.setCompleteServices(BLEUUID(SVC_UUID)); d.setManufacturerData(m);
+#if USE_CARRYOUT
+  const char* svcUuid = carryOn ? CARRY_SVC_UUID : SVC_UUID;   // the carry-out service while the record is offered
+#else
+  const char* svcUuid = SVC_UUID;
+#endif
+  BLEAdvertisementData d; d.setFlags(0x06); d.setCompleteServices(BLEUUID(svcUuid)); d.setManufacturerData(m);
   BLEAdvertising* adv = BLEDevice::getAdvertising();
   adv->stop(); adv->setAdvertisementData(d); adv->start();
 }
@@ -216,13 +272,19 @@ bool readAccel(float a[3]) {                 // in g, +-16 g range (2048 LSB/g)
 void buzz(bool on) { digitalWrite(PIN_BUZZER, on); digitalWrite(PIN_LED, on); }
 
 // ---------------- fallbacks when no phone answers ----------------
+// The compact crash code (at most 160 characters), the same for the SMS and the Bluetooth carry-out:
+// GHC2|lat,lon|epoch_s|severity|blood|rider|CRC + map link (sms_code.h) -> decoded by lib/triage.js decodeSms
+// (server SMS webhooks, /api/sms-inbound, /api/carryout). The same code goes by SMS and over Bluetooth.
+bool buildCode(char* msg, size_t n, uint32_t now) {
+  return rr::formatSosSms(msg, n, logic.lat, logic.lon, (unsigned long)logic.crashEpoch(now),
+                          logic.severity()[0] == 'c' ? 'C' : 'S', "-", UNIT_ID) > 0;
+}
+
 void sendSms(uint32_t now) {
 #if USE_SIM800
   if (logic.lat == 0 && logic.lon == 0) { emit("X,sms_no_location", nullptr); return; }
   char msg[161];
-  // GHC2|lat,lon|epoch_s|severity|blood|rider|CRC + map link (sms_code.h) -> decoded by the server's SMS webhooks
-  if (!rr::formatSosSms(msg, sizeof msg, logic.lat, logic.lon, (unsigned long)logic.crashEpoch(now),
-                        logic.severity()[0] == 'c' ? 'C' : 'S', "-", UNIT_ID)) { emit("X,sms_too_long", nullptr); return; }
+  if (!buildCode(msg, sizeof msg, now)) { emit("X,sms_too_long", nullptr); return; }
   Serial2.println("AT+CMGF=1"); delay(300);
   Serial2.print("AT+CMGS=\""); Serial2.print(SOS_NUMBER); Serial2.println("\""); delay(300);
   Serial2.print(msg); Serial2.write(26); delay(3000);
@@ -254,6 +316,43 @@ void postIncident(uint32_t now) {
   (void)now;
 #endif
 }
+
+// ---------------- assisted carry-out over Bluetooth ----------------
+#if USE_CARRYOUT
+#if ESP_ARDUINO_VERSION_MAJOR < 4
+void carryAdvertise(bool on) {
+#if USE_SIDESIGHT
+  (void)on; ssBeaconAt = 0;                  // the next SideSight beacon (10 ms) names the right service (ssAdvertise)
+#else
+  BLEAdvertising* adv = BLEDevice::getAdvertising();
+  adv->stop(); adv->removeServiceUUID(on ? SVC_UUID : CARRY_SVC_UUID); adv->addServiceUUID(on ? CARRY_SVC_UUID : SVC_UUID); adv->start();
+#endif
+}
+#endif
+// USB serial only: an "X,..." message to the phone would read as "not a crash" in the rider app.
+void carryNote(const char* what) { Serial.print(logging ? "# " : ""); Serial.print("carry-out over Bluetooth: "); Serial.println(what); }
+// Offer the crash record. A second call within 2 minutes (same crash) keeps the first record, so every reader gets
+// the same code; a later crash replaces it.
+void carryStart(uint32_t now) {
+  if (carryOn && now - carryAt < 120000UL) return;
+  char code[161]; buildCode(code, sizeof code, now);
+  carrySet(code); carryAt = now; carryCancel = false;
+  if (!carryOn) { carryOn = true; carryAdvertise(true); }
+  carryNote("on");
+}
+void carryStop() {
+  if (!carryOn) return;
+  carryOn = false; carrySet(""); carryAdvertise(false);
+  carryNote("off");
+}
+void carryStep(uint32_t now) {
+  static rr::State prev = rr::IDLE;
+  if (CARRY_ALWAYS && logic.state == rr::ALARM && prev != rr::ALARM) carryStart(now);   // every confirmed crash
+  prev = logic.state;
+  if (carryCancel) { carryCancel = false; carryStop(); }                                // rider pressed cancel / I'm OK
+  if (carryOn && now - carryAt > CARRY_MAX_MIN * 60000UL) carryStop();                  // time limit (battery)
+}
+#endif
 
 // One ride-log row: acceleration in m/s^2 like the phone recorder, speed from the phone's last GPS report.
 void logRow(uint32_t now, const float a[3]) {
@@ -312,5 +411,14 @@ void loop() {
   buzz(b);
   bump.step(now, a[0], a[1], a[2], bumpSpeed.kmh(now));
   if (logging && (logN++ % 2 == 0 || logEvent[0])) logRow(now, a);
-  if (logic.takeSos()) { sendSms(now); postIncident(now); next = millis(); }
+  if (logic.takeSos()) {
+    sendSms(now); postIncident(now);
+#if USE_CARRYOUT
+    carryStart(now);                           // the SMS is sent blind, and there may be no signal: also offer it over Bluetooth
+#endif
+    next = millis();
+  }
+#if USE_CARRYOUT
+  carryStep(now);
+#endif
 }

@@ -70,6 +70,7 @@ Optional fallbacks, set at the top of the sketch:
 - **Wi-Fi:** set `USE_WIFI 1` and fill in `WIFI_SSID`, `WIFI_PASS` and `SERVER_URL` (for example `http://<laptop-ip>:8080/api/incidents`).
   - Choose **Tools → Partition Scheme → Huge APP**, because Wi-Fi and BLE together do not fit the default partition.
   - This uses plain HTTP, so put it behind your own HTTPS proxy outside a demo.
+- **Bluetooth carry-out (on by default):** `USE_CARRYOUT 1`. When the unit sends the SOS itself, it also offers the same `GHC1` code over Bluetooth (service `6e1a0010-…`, one read-only characteristic `6e1a0011-…`) for 3 hours (`CARRY_MAX_MIN`). A passer-by reads it with the bystander page in Chrome on Android, and the page uploads it once that phone is online. `CARRY_ALWAYS 1` offers it after every confirmed crash. The Serial Monitor prints `carry-out over Bluetooth: on` / `off`. Not a mesh, and not yet tested on hardware: see the main README, "Assisted carry-out over Bluetooth".
 - **Rider profile:** set `UNIT_ID` to the rider's profile id (shown after saving the profile in the app). The hospital then sees the rider's blood group and conditions.
 
 Command-line build, the same as CI: `hardware/compile-all.sh` (needs `arduino-cli` and the esp32 core).

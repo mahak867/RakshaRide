@@ -150,6 +150,13 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   const hInc = await hp.evaluate(t => fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.token === t)), hTok);
   ok(hInc && /no helmet \(per rider\)/.test(hInc.handover.mechanism.text) && /no helmet\(rider\)/.test(hInc.handover.short), "the SOS carries the rider's helmet answer into the ATMIST handover: " + (hInc ? hInc.handover.short.slice(0, 90) : "none"));
   const rp = await ctx.newPage(); await rp.goto(B + "report.html"); await rp.waitForTimeout(800);
+  // Assisted carry-out over Bluetooth: the button shows only where the browser has Web Bluetooth (Playwright's
+  // Chromium may or may not expose navigator.bluetooth), and never when it is absent.
+  const hasBt = await rp.evaluate(() => !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === "function"));
+  ok((await rp.locator("#bleBtn").isVisible()) === hasBt, "Bluetooth carry-out button " + (hasBt ? "shown: this Chromium has navigator.bluetooth" : "hidden: this Chromium has no navigator.bluetooth"));
+  const nb = await ctx.newPage(); await nb.addInitScript(() => Object.defineProperty(Navigator.prototype, "bluetooth", { configurable: true, get: () => undefined }));
+  await nb.goto(B + "report.html"); await nb.waitForTimeout(500);
+  ok(!(await nb.locator("#bleBtn").isVisible()) && !(await nb.locator("#bleCard").isVisible()), "Bluetooth carry-out button hidden when navigator.bluetooth is absent"); await nb.close();
   ok(/helmet/i.test(await rp.locator('h2[data-k="rep.helmet"]').innerText()) && /tell/i.test(await rp.locator('.choice[data-q="helmet"] button[data-v=""]').innerText()), "report page asks whether the rider wears a helmet, with Can't tell");
   await rp.click('.choice[data-q="helmet"] button[data-v="true"]');
   await rp.waitForFunction(() => !document.getElementById("send").disabled, null, { timeout: 5000 }).catch(() => {});
