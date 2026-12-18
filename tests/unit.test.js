@@ -68,7 +68,7 @@ test("C++ firmware logic and the JS port print the same thing", { skip: !gxx && 
   for (let run = 0; run < 3; run++)
     for (const [name, [kind, o]] of Object.entries(SCENARIOS)) {
       const sc = U.scenario(kind, o);
-      const cc = execFileSync(bin, { input: sc }).toString().trim().split("\n").filter(Boolean);
+      const cc = execFileSync(bin, { input: sc }).toString().trim().split(/\r?\n/).filter(Boolean);
       assert.deepStrictEqual(U.runScenario(sc), cc, `${name} (run ${run})`);
     }
   fs.rmSync(dir, { recursive: true, force: true });

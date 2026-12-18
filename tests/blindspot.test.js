@@ -60,7 +60,7 @@ test("C++ blind-spot logic and the JS port print the same thing", { skip: !gxx &
   let n = 0;
   for (const name of Object.keys(B.SCENARIOS)) for (let seed = 1; seed <= 3; seed++) {
     const p = B.syntheticPass(name, seed);
-    const want = B.replayOutput(p), got = execFileSync(exe, { input: B.replayScript(p) }).toString();
+    const want = B.replayOutput(p), got = execFileSync(exe, { input: B.replayScript(p) }).toString().replace(/\r\n/g, "\n");
     assert.equal(got, want, `${name} seed ${seed}`); n++;
   }
   assert.ok(n >= 30);
