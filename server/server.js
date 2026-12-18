@@ -3,6 +3,7 @@
 // to hospital dashboards (Server-Sent Events), and maintains the blackspot risk map.
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const { createCore } = require("../lib/core.js");
+const smsGatewayLib = require("../lib/sms-gateway.js");
 const seedEvents = require("../data/seed.js");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -33,12 +34,21 @@ function broadcast(type, data) { const msg = `event: ${type}\ndata: ${JSON.strin
 // All API rules live in lib/core.js, shared with the in-browser demo backend (GitHub Pages).
 const core = createCore({ hospitals: HOSPITALS, seedEvents, db, save, broadcast, randomBytes: n => crypto.randomBytes(n), etaMatrix: ETA_MATRIX,
   simulatedFleet: process.env.RR_SIM_FLEET !== "0",    // the SIMULATED 108 fleet (lib/ambulance.js); RR_SIM_FLEET=0 turns it off
-  simulatedHelpers: process.env.RR_SIM_HELPERS !== "0" });   // judge-demo helpers, labelled SIMULATED (lib/helpers.js); RR_SIM_HELPERS=0 refuses them
+  simulatedHelpers: process.env.RR_SIM_HELPERS !== "0",   // judge-demo helpers, labelled SIMULATED (lib/helpers.js); RR_SIM_HELPERS=0 refuses them
+  // Signed incoming-SMS webhook (POST /api/sms-gateway, docs/sms-gateway.md): off until RR_SMS_GATEWAY_KEY is set.
+  smsVerify: process.env.RR_SMS_GATEWAY_KEY ? smsGatewayLib.verifier({ key: process.env.RR_SMS_GATEWAY_KEY, allowedSenders: process.env.RR_SMS_ALLOWED_SENDERS }) : null });
 const purgeTimer = setInterval(core.purge, 3600e3); purgeTimer.unref(); core.purge();
 // Hospital request deadlines (lib/requests.js): expire unanswered requests and escalate to the next hospitals.
 const tickTimer = setInterval(core.tick, 2000); tickTimer.unref();
 
 function send(res, code, body) { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(body)); }
+function readRaw(req, max) {
+  return new Promise((resolve, reject) => {
+    let s = ""; req.setEncoding("utf8");
+    req.on("data", d => { s += d; if (s.length > max) { reject(Object.assign(new Error("request too large"), { code: 413 })); req.destroy(); } });
+    req.on("end", () => resolve(s)); req.on("error", reject);
+  });
+}
 function readBody(req, max) {
   return new Promise((resolve, reject) => {
     let s = ""; req.on("data", d => { s += d; if (s.length > max) { reject(Object.assign(new Error("request too large"), { code: 413 })); req.destroy(); } });
@@ -60,6 +70,13 @@ async function api(req, res, url) {
     const ping = setInterval(() => res.write(": ping\n\n"), 20000);
     req.on("close", () => { clearInterval(ping); clients.delete(res); });
     return;
+  }
+  // The SMS gateway's webhook is signed over the raw body bytes, so it is read as text and checked before parsing.
+  if (url.pathname === "/api/sms-gateway") {
+    if (req.method !== "POST") return send(res, 405, { error: "POST only" });
+    let raw; try { raw = await readRaw(req, 16e3); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
+    const r = core.smsGateway(raw, req.headers, clientKey(req));
+    return send(res, r.status, r.json);
   }
   let body = {};
   if (req.method === "POST") {

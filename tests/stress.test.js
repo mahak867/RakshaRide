@@ -49,8 +49,9 @@ test("a free fall reads near 0 g and a crash ends tilted (physics sanity)", () =
   assert.ok(ang > 40, `rest tilt ${ang.toFixed(0)}°`);
 });
 
-test("the stress tool runs the unchanged detector and returns counts", () => {
+test("the stress tool runs the original detector (before) and the one with the extra routes (after) and returns counts", () => {
   assert.deepStrictEqual(D.DEFAULTS, { impactG: 4.0, minSpeedBefore: 4.2, confirmWindowMs: 6000, stillMs: 2500, stillSpeed: 1.5, tiltDeg: 50, hardBrakeG: 0.55 });
+  assert.equal(D.ROUTE_DEFAULTS.leanDeg, 60); assert.equal(D.ROUTE_DEFAULTS.checkinJoltG, 2.5); assert.equal(D.ROUTE_DEFAULTS.checkinHoldMs, 10000);
   const res = T.run({ runs: 2, speeds: [20, 60] });
   assert.equal(res.cases.length, ST.NAMES.length);
   for (const c of res.cases) {
@@ -59,9 +60,16 @@ test("the stress tool runs the unchanged detector and returns counts", () => {
     assert.ok(c.rate >= 0 && c.rate <= 1);
     assert.equal(Object.values(c.decided).reduce((a, b) => a + b, 0) >= c.runs, true);
     assert.ok(Number.isFinite(c.peakGMedian));
+    assert.ok(c.after.alert + c.after.checkin <= c.runs && c.after.alert >= 0 && c.after.checkin >= 0);
+    assert.equal(Object.values(c.after.byRoute).reduce((a, b) => a + b, 0), c.after.alert + c.after.checkin);
   }
   const md = T.toMarkdown(res);
   assert.match(md, /Synthetic hard cases\. Not real data\./);
   assert.match(md, /node tools\/stress-test\.js/);
   assert.match(md, /What this means/);
+  assert.match(md, /Before and after the two extra routes/);
+  assert.match(md, /designed while looking at these same synthetic traces/);
+  assert.match(md, /not\*\* a measure of real-world accuracy/);
+  assert.match(md, /Boubezoul/); assert.match(md, /Bike&Safe/);
+  assert.match(md, /More false alarms from a phone loose in a bag/);
 });

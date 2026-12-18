@@ -121,7 +121,7 @@ test("requests: no answer by the deadline escalates; an expired hospital can sti
 test("requests: when the list runs out the rider and family see 'no hospital confirmed'", () => {
   const clock = { t: 1.8e12 }, { sos, answer, core } = make(clock, { requests: { maxEtaMin: 10 } });
   const inc = sos();
-  assert.equal(inc.dispatch.order.length, 3, "only hospitals within 10 min are asked");
+  assert.equal(inc.dispatch.order.length, 2, "only hospitals within 10 min are asked (Hi-Tech, Apollo; AMRI was merged into Manipal, 18 min away)");
   for (const r of inc.requests) answer(inc, r.hospitalId, { decision: "decline", reason: "no_trauma_bay" });
   assert.equal(inc.dispatch.state, "exhausted"); assert.equal(inc.status, "alerted");
   assert.equal(inc.timeline.at(-1).what, "no hospital confirmed: every hospital asked declined or did not answer; call 108 / 112");

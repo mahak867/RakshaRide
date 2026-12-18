@@ -86,7 +86,7 @@ async function recordApp(kind, seconds, out) {
     await f.locator("#send").click();
   } else if (kind === "map") {
     await p.goto(BASE + "/map.html"); await wait(6000);
-    await p.goto(BASE + "/api/export/irad.csv").catch(() => {});
+    await p.goto(BASE + "/api/export/edar.csv").catch(() => {});
   }
   const left = seconds * 1000 - (Date.now() - t0);
   if (left > 0) await wait(left);

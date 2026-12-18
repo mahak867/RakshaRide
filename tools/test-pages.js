@@ -33,8 +33,9 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await hosp.waitForSelector("img[src^='data:image/jpeg']", { timeout: 5000 }).catch(() => {});
   const img = await hosp.locator("img[src^='data:image/jpeg']").count();
   ok(img >= 1, "report photo shown on dashboard via data URL (" + img + ")");
-  const [dl] = await Promise.all([hosp.waitForEvent("download", { timeout: 3000 }), hosp.click("a[href='api/export/irad.csv']")]);
-  const csv = fs.readFileSync(await dl.path(), "utf8"); ok(csv.split("\n").length >= 3 && csv.includes("bystander"), "iRAD CSV export downloads (" + dl.suggestedFilename() + ")");
+  const [dl] = await Promise.all([hosp.waitForEvent("download", { timeout: 3000 }), hosp.click("a[href='api/export/edar.csv']")]);
+  const csv = fs.readFileSync(await dl.path(), "utf8"); ok(csv.split("\n").length >= 3 && csv.includes("bystander") && csv.includes("Good Samaritan") && csv.split("\n")[0].endsWith("Seatbelt/ Helmet,Source of Information,Mode of Transport"), "eDAR (formerly iRAD) CSV export downloads with the form-wording columns (" + dl.suggestedFilename() + ")");
+  ok(/^source_id,/.test(await hosp.evaluate(() => fetch("api/export/irad.csv").then(r => r.text()))), "the old irad.csv export address still answers");
   // sim crash unit card
   await rider.click("#simBtn"); await rider.waitForTimeout(1500); ok(/connected|simulat|ready|armed/i.test(await rider.locator("#unitState").innerText()), "simulated crash unit connects: " + (await rider.locator("#unitState").innerText()).slice(0, 60));
   const map = await ctx.newPage(); await map.goto(B + "map.html"); await map.waitForTimeout(2500);
@@ -127,7 +128,17 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok((await demo.locator("#recBtn").getAttribute("aria-expanded")) === "true" && (await demo.locator("#dieLive").getAttribute("aria-live")) === "polite", "demo controls are accessible (aria-expanded, aria-live)");
   await demo.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {});
   // Helmet use: one tap on the rider app before the ride goes with the SOS into the ATMIST handover; a bystander's
-  // answer on the report page goes in too; the iRAD-style export carries both, with who reported it.
+  // answer on the report page goes in too; the eDAR (formerly iRAD) export carries both, with who reported it.
+  // Check-in route (lib/detector.js): a sideways jolt, then a stop with no fall, asks "Are you OK?" with a 60 s countdown
+  // instead of the crash countdown; I'm OK clears it and nothing is sent.
+  const ck = await ctx.newPage(); await ck.goto(B); await ck.waitForTimeout(800);
+  await ck.evaluate(() => onEvent({ type: "checkin", route: "checkin", t: 1, confirmedAt: 10001, joltG: 3.1, speedBeforeKmh: 40, stoppedS: 10 }));
+  await ck.waitForSelector("#overlay.on", { timeout: 3000 }).catch(() => {});
+  const ckS = await ck.evaluate(() => ({ on: document.getElementById("overlay").classList.contains("on"), title: document.getElementById("ovTitle").textContent, n: +document.getElementById("count").textContent, text: document.getElementById("ovText").textContent }));
+  ok(ckS.on && /Are you OK\?/i.test(ckS.title) && ckS.n >= 55 && /nobody answers/i.test(ckS.text), "rider app: a check-in asks \"Are you OK?\" with a 60 s countdown, not \"Crash detected\": " + JSON.stringify({ on: ckS.on, title: ckS.title, n: ckS.n, text: ckS.text.slice(0, 50) }));
+  await ck.click("#okBtn"); await ck.waitForTimeout(300);
+  ok(!(await ck.locator("#overlay").getAttribute("class") || "").includes("on"), "rider app: I'm OK closes the check-in");
+  await ck.close();
   const hp = await ctx.newPage(); await hp.goto(B); await hp.waitForTimeout(800);
   await hp.selectOption("#demoLoc", "20.0890,85.8236");   // away from the judge demo's silent alert above, which an SOS nearby would join
   await hp.click("#helmetNo");
@@ -139,6 +150,13 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   const hInc = await hp.evaluate(t => fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.token === t)), hTok);
   ok(hInc && /no helmet \(per rider\)/.test(hInc.handover.mechanism.text) && /no helmet\(rider\)/.test(hInc.handover.short), "the SOS carries the rider's helmet answer into the ATMIST handover: " + (hInc ? hInc.handover.short.slice(0, 90) : "none"));
   const rp = await ctx.newPage(); await rp.goto(B + "report.html"); await rp.waitForTimeout(800);
+  // Assisted carry-out over Bluetooth: the button shows only where the browser has Web Bluetooth (Playwright's
+  // Chromium may or may not expose navigator.bluetooth), and never when it is absent.
+  const hasBt = await rp.evaluate(() => !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === "function"));
+  ok((await rp.locator("#bleBtn").isVisible()) === hasBt, "Bluetooth carry-out button " + (hasBt ? "shown: this Chromium has navigator.bluetooth" : "hidden: this Chromium has no navigator.bluetooth"));
+  const nb = await ctx.newPage(); await nb.addInitScript(() => Object.defineProperty(Navigator.prototype, "bluetooth", { configurable: true, get: () => undefined }));
+  await nb.goto(B + "report.html"); await nb.waitForTimeout(500);
+  ok(!(await nb.locator("#bleBtn").isVisible()) && !(await nb.locator("#bleCard").isVisible()), "Bluetooth carry-out button hidden when navigator.bluetooth is absent"); await nb.close();
   ok(/helmet/i.test(await rp.locator('h2[data-k="rep.helmet"]').innerText()) && /tell/i.test(await rp.locator('.choice[data-q="helmet"] button[data-v=""]').innerText()), "report page asks whether the rider wears a helmet, with Can't tell");
   await rp.click('.choice[data-q="helmet"] button[data-v="true"]');
   await rp.waitForFunction(() => !document.getElementById("send").disabled, null, { timeout: 5000 }).catch(() => {});
@@ -146,8 +164,19 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   const rTok = await rp.evaluate(() => (document.getElementById("track").getAttribute("href") || "").split("t=")[1] || null);
   const rInc = await rp.evaluate(t => fetch("api/incidents").then(r => r.json()).then(j => j.incidents.find(i => i.token === t)), rTok);
   ok(rInc && rInc.helmet === true && rInc.helmetBy === "bystander" && /helmet worn \(per bystander\)/.test(rInc.handover.mechanism.text), "a bystander's helmet answer reaches the handover: " + (rInc ? rInc.handover.mechanism.text.slice(-60) : "none"));
-  const hCsv = (await rp.evaluate(() => fetch("api/export/irad.csv").then(r => r.text()))).trim().split("\n"), hHead = hCsv[0].split(",");
+  const hCsv = (await rp.evaluate(() => fetch("api/export/edar.csv").then(r => r.text()))).trim().split("\n"), hHead = hCsv[0].split(",");
   const hCol = (id, k) => { const row = hCsv.find(l => l.startsWith(id + ",")); return row ? row.split(",").at(hHead.indexOf(k) - hHead.length) : null; };   // counted from the end: earlier cells may hold quoted commas
+  ok(hInc && rInc && hCol(hInc.id, "Seatbelt/ Helmet") === "No" && hCol(rInc.id, "Seatbelt/ Helmet") === "Yes" && hCol(rInc.id, "Source of Information") === "Good Samaritan", "eDAR export: Seatbelt/ Helmet and Source of Information in the form's wording");
+  // 112 fallback on the rider's SOS result: one-tap Call 112, a location SMS to 112, a script to read out; nothing auto-dialled
+  ok((await hp.locator("#fb112 #fbCall").getAttribute("href")) === "tel:112" && /^sms:112[?&]body=/.test(await hp.locator("#fb112 #fbSms112").getAttribute("href") || "")
+    && /Location -?\d+\.\d{5}, -?\d+\.\d{5}\./.test(await hp.locator("#fbScript").innerText()), "SOS result: Call 112, SMS 112 with the location and the read-out script: " + (await hp.locator("#fbScript").innerText().catch(() => "")).slice(0, 90));
+  const off = await ctx.newPage(); await off.goto(B); await off.waitForTimeout(800);
+  await off.check("#offline"); await off.click('button[data-trace="crash"]'); await off.waitForSelector("#overlay.on", { timeout: 15000 }).catch(() => {});
+  await off.click("#nowBtn").catch(() => {}); await off.waitForSelector("#fb112", { timeout: 8000 }).catch(() => {});
+  const offSms = decodeURIComponent((await off.locator("#fbSms112").getAttribute("href").catch(() => "")) || "");
+  ok(/SMS \(offline\)/.test(await off.locator("#resultBody").innerText()) && (await off.locator("#fbCall").getAttribute("href")) === "tel:112" && /ROAD CRASH/.test(offSms) && /maps\.google\.com\/\?q=/.test(offSms), "no-data SOS: the 112 fallback offers Call 112 and a location SMS to 112");
+  await off.evaluate(() => { localStorage.ghcQueue = "[]"; }); await off.close();   // the queued offline SOS must not be sent later in this run
+  ok((await rp.locator("#call112").getAttribute("href")) === "tel:112" && /112/.test(await rp.locator("#call112").innerText()), "bystander report page has a Call 112 link");
   ok(hInc && rInc && hCol(hInc.id, "helmet_use") === "not_worn" && hCol(hInc.id, "helmet_reported_by") === "rider" && hCol(rInc.id, "helmet_use") === "worn" && hCol(rInc.id, "helmet_reported_by") === "bystander", "iRAD-style export carries helmet use and who reported it");
   // A real opt-in on the helper page (this browser's location), then an SOS 1 km away from another tab
   const hq = await ctx.newPage(); await hq.goto(B + "helper.html"); await hq.waitForTimeout(500);
@@ -164,6 +193,19 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok((await hq.locator("h1").innerText()).trim() === "पास के मददगार बनें", "helper page switches language");
   await hq.click("#optOut"); await hq.waitForTimeout(400);
   ok(await hq.locator("#optIn").isVisible(), "helper page stops alerts on Stop");
+  // Routing explanations and re-routing in-browser: an SOS at Capital Hospital (caveat: trauma centre not open, news
+  // report) skips it with why; the destination's desk then marks CT unavailable and the alert moves on.
+  const cap = await rider.evaluate(() => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2601, lon: 85.8228, severity: "critical", t: Date.now() }) }).then(x => x.json()));
+  ok(cap.incident && cap.incident.skipped.some(x => x.id === "capital-hospital-bhubaneswar" && x.codes.includes("caveat")), "SOS lists the nearer hospital passed over, with its data caveat");
+  await hosp.waitForTimeout(400);
+  ok(await hosp.locator(`[data-route="${cap.incident.id}"] [data-skipped]`).count() === 1, "desk shows the skipped hospitals for the alert");
+  await hosp.selectOption("#hosp", cap.incident.hospitalId); await hosp.waitForTimeout(300);
+  ok(await hosp.locator("[data-caps] [data-cap]").count() === 3, "desk status offers CT / ICU / theatre not available");
+  const moved = await hosp.evaluate(id => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "accepting", unavailable: ["ct"] }) }).then(x => x.json()), cap.incident.hospitalId);
+  ok(moved.rerouted.some(x => x.id === cap.incident.id && x.to), "marking CT unavailable moves the alert to the next capable hospital");
+  await hosp.waitForTimeout(400); await hosp.selectOption("#hosp", ""); await hosp.waitForTimeout(300);
+  ok(/Moved from .* marked CT unavailable/.test(await hosp.locator(`[data-route="${cap.incident.id}"]`).innerText()), "desk shows the move and why");
+  await hosp.evaluate(id => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "accepting" }) }), cap.incident.hospitalId);
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));

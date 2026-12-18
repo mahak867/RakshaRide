@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-17T04:19:49.251Z",
-  "note": "synthetic hard cases, not real data",
-  "detector": "lib/detector.js DEFAULTS (unchanged)",
+  "generated": "2026-12-18T15:06:14.008Z",
+  "note": "synthetic hard cases, not real data; the extra routes (after) were designed on these same traces",
+  "detector": "before: lib/detector.js DEFAULTS with the extra routes off; after: as shipped, with ROUTE_DEFAULTS",
   "thresholds": {
     "impactG": 4,
     "minSpeedBefore": 4.2,
@@ -11,13 +11,31 @@
     "tiltDeg": 50,
     "hardBrakeG": 0.55
   },
+  "routeThresholds": {
+    "leanRoute": true,
+    "checkinRoute": true,
+    "leanDeg": 60,
+    "leanHoldMs": 500,
+    "leanWindowMs": 15000,
+    "movingWithinMs": 3000,
+    "checkinJoltG": 2.5,
+    "checkinStopWithinMs": 3000,
+    "checkinHoldMs": 10000,
+    "shiftQuietMs": 60000,
+    "freeFallG": 0.35,
+    "minFallMs": 200,
+    "maxFallMs": 1500,
+    "landingG": 2,
+    "landingMs": 500,
+    "routeQuietMs": 30000
+  },
   "speedsKmh": [
     20,
     40,
     60
   ],
   "runsPerSpeed": 100,
-  "seconds": 30.6,
+  "seconds": 99.1,
   "cases": [
     {
       "name": "speed_breaker",
@@ -67,6 +85,26 @@
         "rearPeakG": 2.96,
         "wheelbaseM": 1.21,
         "speedAtBreakerKmh": 19
+      },
+      "after": {
+        "alert": 0,
+        "checkin": 0,
+        "byRoute": {},
+        "bySpeed": {
+          "20": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "40": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 0,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": null
       },
       "rate": 0,
       "ok": true,
@@ -126,6 +164,26 @@
         "joltsOver4g": 4,
         "stopsAtEnd": true,
         "swayDeg": 7.9
+      },
+      "after": {
+        "alert": 0,
+        "checkin": 0,
+        "byRoute": {},
+        "bySpeed": {
+          "20": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "40": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 0,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": null
       },
       "rate": 0,
       "ok": true,
@@ -188,6 +246,30 @@
         "lurchG": null,
         "lurchTurnDeg": null
       },
+      "after": {
+        "alert": 70,
+        "checkin": 4,
+        "byRoute": {
+          "lean": 33,
+          "impact": 37,
+          "checkin": 4
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 25,
+            "checkin": 2
+          },
+          "40": {
+            "alert": 27,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 18,
+            "checkin": 2
+          }
+        },
+        "medianConfirmS": null
+      },
       "rate": 0.12333333333333334,
       "ok": false,
       "medianConfirmS": null,
@@ -242,6 +324,26 @@
         "brakeG": 0.32,
         "standLeanDeg": 14,
         "putDownTapG": 2.2
+      },
+      "after": {
+        "alert": 0,
+        "checkin": 0,
+        "byRoute": {},
+        "bySpeed": {
+          "20": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "40": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 0,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": null
       },
       "rate": 0,
       "ok": true,
@@ -303,6 +405,30 @@
         "slideM": 0.9,
         "pickedUpAfterS": 20.8
       },
+      "after": {
+        "alert": 229,
+        "checkin": 8,
+        "byRoute": {
+          "impact": 227,
+          "checkin": 8,
+          "lean": 2
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 96,
+            "checkin": 4
+          },
+          "40": {
+            "alert": 89,
+            "checkin": 2
+          },
+          "60": {
+            "alert": 44,
+            "checkin": 2
+          }
+        },
+        "medianConfirmS": 5
+      },
       "rate": 0.7566666666666667,
       "ok": false,
       "medianConfirmS": 5,
@@ -361,6 +487,28 @@
         "stopS": 0.4,
         "leanDeg": 22
       },
+      "after": {
+        "alert": 0,
+        "checkin": 1,
+        "byRoute": {
+          "checkin": 1
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 0,
+            "checkin": 1
+          },
+          "40": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 0,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": 11.1
+      },
       "rate": 0,
       "ok": true,
       "medianConfirmS": null,
@@ -418,6 +566,29 @@
         "groundHitG": 3.44,
         "slideS": 0.9
       },
+      "after": {
+        "alert": 300,
+        "checkin": 0,
+        "byRoute": {
+          "impact": 54,
+          "lean": 246
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 100,
+            "checkin": 0
+          },
+          "40": {
+            "alert": 100,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 100,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": 5.4
+      },
       "rate": 0.18,
       "ok": false,
       "medianConfirmS": 5,
@@ -474,6 +645,29 @@
         "tumbleS": 1,
         "slideS": 0.3,
         "getsUpAfterS": 9.6
+      },
+      "after": {
+        "alert": 300,
+        "checkin": 0,
+        "byRoute": {
+          "impact": 287,
+          "lean": 13
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 100,
+            "checkin": 0
+          },
+          "40": {
+            "alert": 100,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 100,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": 5.2
       },
       "rate": 0.9566666666666667,
       "ok": false,
@@ -533,6 +727,29 @@
         "restDeg": 74,
         "upsideDown": false
       },
+      "after": {
+        "alert": 300,
+        "checkin": 0,
+        "byRoute": {
+          "lean": 92,
+          "impact": 208
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 100,
+            "checkin": 0
+          },
+          "40": {
+            "alert": 100,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 100,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": 5.8
+      },
       "rate": 0.6933333333333334,
       "ok": false,
       "medianConfirmS": 5.6,
@@ -590,6 +807,28 @@
         "leanDeg": 8,
         "stopS": 0.7
       },
+      "after": {
+        "alert": 0,
+        "checkin": 250,
+        "byRoute": {
+          "checkin": 250
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 0,
+            "checkin": 90
+          },
+          "40": {
+            "alert": 0,
+            "checkin": 82
+          },
+          "60": {
+            "alert": 0,
+            "checkin": 78
+          }
+        },
+        "medianConfirmS": 12.3
+      },
       "rate": 0,
       "ok": false,
       "medianConfirmS": null,
@@ -645,6 +884,28 @@
         "hitG": 6.33,
         "leanDeg": 74,
         "carKmh": 20
+      },
+      "after": {
+        "alert": 24,
+        "checkin": 0,
+        "byRoute": {
+          "lean": 24
+        },
+        "bySpeed": {
+          "20": {
+            "alert": 0,
+            "checkin": 0
+          },
+          "40": {
+            "alert": 1,
+            "checkin": 0
+          },
+          "60": {
+            "alert": 23,
+            "checkin": 0
+          }
+        },
+        "medianConfirmS": 5
       },
       "rate": 0,
       "ok": false,

@@ -4,7 +4,8 @@
 <meta name="theme-color" content="#0f1115">
 <style>canvas.wear-chart{display:block;width:100%;height:90px;margin-top:10px;border:1px solid var(--hair);background:var(--paper)}.wear-live .stat .big{font-variant-numeric:tabular-nums}
 #helmetQ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}#helmetQ>b{font:700 15px var(--sans);margin-right:4px}
-#helmetQ button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--signal)}#helmetNote{flex-basis:100%;margin:2px 0 0}</style></head>
+#helmetQ button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--signal)}#helmetNote{flex-basis:100%;margin:2px 0 0}
+#fb112{border:3px solid var(--red);padding:12px 14px;margin:12px 0;background:var(--paper)}#fb112 h3{margin:0 0 10px}#fb112 .say{font:600 18px/1.35 var(--sans);margin:4px 0 8px;padding:8px 10px;background:var(--yellow);border:2px solid var(--ink)}#fb112 .big112{font-size:20px;padding:16px 22px}</style></head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="sos.html" class="sosnav" title="Emergency call screen: 112, 108, your contact, nearest trauma hospital">SOS</a><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav></header>
 <main>
@@ -192,13 +193,14 @@
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/impact-record.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const telOf = n => String(n || "").replace(/[^\d+]/g, "");
 const COUNTDOWN = 20;
+const CHECKIN_COUNTDOWN = 60;   // "Are you OK?" after a sideways jolt and a stop with no fall (lib/detector.js check-in route): longer, since no fall was seen
 let activeToken = null;
 let det = new GHDetector.CrashDetector(), pos = null, watchId = null, lastSpeedKmh = 0, lastAdviceAt = 0, spokenFor = null;
 // Bench test (card 02): the detector gets a pretend speed instead of GPS (GHDetector.benchSpeed), like typing S,40,...
@@ -288,7 +290,9 @@ function onEvent(e) {
   if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); wearImpact(); recordImpact(e.peakG, Math.round(e.speedBefore * 3.6)); }
   if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; detChecking = false; impactCheck(false); withdrawImpact("not a crash"); }
   if (e.type === "hard_brake") { log(`hard brake ${e.decelG} g — logged as near-miss`); reportNearMiss(); }
-  if (e.type === "crash") { if (benchRide) e.bench = true; detChecking = false; impactCheck("crash"); wearImpact(true); log(`${e.bench ? "[BENCH TEST] " : ""}CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  if (e.type === "crash") { if (benchRide) e.bench = true; detChecking = false; impactCheck("crash"); wearImpact(true); log(`${e.bench ? "[BENCH TEST] " : ""}CRASH confirmed${e.route === "lean" ? " (lean, then still: no 4 g hit needed)" : ""}: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  // Check-in (no fall seen): a sideways jolt, then the bike stopped and stayed stopped. Ask first; SOS only if unanswered.
+  if (e.type === "checkin") { if (benchRide) e.bench = true; detChecking = false; log(`check-in: sideways jolt ${e.joltG} g at ${e.speedBeforeKmh} km/h, then stopped ${e.stoppedS} s with no fall — asking "Are you OK?"`); startCountdown({ ...e, checkin: true, source: "checkin_unanswered", peakG: e.joltG, severity: "serious", score: 0.5 }, CHECKIN_COUNTDOWN); }
 }
 
 // ---------- countdown + SOS ----------
@@ -307,15 +311,15 @@ function tone(kind) {   // about 0.9 s of sound
   } catch {}
 }
 const L = (k, v) => (typeof RRI18n !== "undefined" ? RRI18n.t(profile.lang || "en", k, v) : k);
-function cue(left, total, manual) {
+function cue(left, total, manual, checkin) {
   const c = RRRideMode.countdownCue(left, total);
-  if (c.speak) speak(!manual && left === total ? L("cd.sayStart") : L("cd.sayLeft", { n: left }));
+  if (c.speak) speak(!manual && left === total ? L(checkin ? "cd.sayCheckin" : "cd.sayStart") : L("cd.sayLeft", { n: left }));
   tone(c.tone);
   if (c.vibrate && navigator.vibrate) navigator.vibrate(c.vibrate);
 }
 // ---------- helmet: one tap before or at ride start, kept for this ride ----------
 // Sent with the SOS and the impact record so the hospital handover says "helmet worn (per rider)" instead of "helmet
-// unknown", and the iRAD-style export carries helmet use. Not answered = nothing is sent (the desk sees "unknown").
+// unknown", and the eDAR (formerly iRAD) export carries helmet use. Not answered = nothing is sent (the desk sees "unknown").
 // Cleared when the ride stops, so the next ride asks again. Text: lib/i18n.js (non-English machine-drafted, NEEDS_REVIEW).
 let rideHelmet = null;
 function paintHelmet() {
@@ -330,21 +334,23 @@ paintHelmet();
 window.rrHelmet = () => rideHelmet;
 
 function startCountdown(e, seconds = COUNTDOWN) {
+  if (pending && pending.checkin && e.type === "crash") { stopAlarm(); pending = null; bbox.unfreeze(); log("a crash was confirmed during the check-in: switching to the crash countdown"); }
   if (pending || (phoneDead && !phoneDead.armed)) return;
   if (e.source !== "manual") recordImpact(e.peakG ?? null, e.speedBeforeKmh ?? null);   // e.g. the crash unit's crash with no impact message first
   pending = e; bbox.freeze(); let n = seconds; const manual = e.source === "manual";
   unlockAudio(); $("count").textContent = n; $("overlay").classList.add("on");
   // The countdown speaks and reads in the rider's profile language (lib/i18n.js; non-English text is machine-drafted, NEEDS_REVIEW).
-  $("ovTitle").textContent = manual ? L("cd.titleSos") : e.bench ? L("cd.title") + " (BENCH TEST)" : L("cd.title");
-  $("ovText").textContent = L("cd.text"); $("okBtn").textContent = L("cd.ok"); $("nowBtn").textContent = L("cd.now");
+  const title = manual ? L("cd.titleSos") : e.checkin ? L("cd.titleCheckin") : L("cd.title");
+  $("ovTitle").textContent = e.bench && !manual ? title + " (BENCH TEST)" : title;
+  $("ovText").textContent = e.checkin ? L("cd.textCheckin") : L("cd.text"); $("okBtn").textContent = L("cd.ok"); $("nowBtn").textContent = L("cd.now");
   document.getElementById("overlay").lang = RRI18n.code(profile.lang);
   // Drop guard (lib/ridemode.js): a free fall just before the impact. A rider thrown off falls too, so this never stops
   // the SOS; it only tells someone whose phone fell on its own why it went off.
   const fall = !manual && dropGuard ? dropGuard.fallBefore(performance.now()) : null;
   $("ovNote").hidden = !fall;
   if (fall) $("ovNote").textContent = L("cd.fall", { s: (fall.fallMs / 1000).toFixed(1) });
-  cue(n, seconds, manual);
-  timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); else cue(n, seconds, manual); }, 1000);
+  cue(n, seconds, manual, e.checkin);
+  timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); else cue(n, seconds, manual, e.checkin); }, 1000);
 }
 function stopAlarm() { clearInterval(timer); if (navigator.vibrate) navigator.vibrate(0); try { speechSynthesis.cancel(); } catch {} }
 $("okBtn").onclick = () => {
@@ -365,7 +371,9 @@ async function sendSos() {
     impact.done(false);
     $("result").hidden = false; $("status").textContent = "No location yet";
     $("resultBody").innerHTML = `<p><b>No GPS location yet, so no alert could be sent.</b> Call now and say where you are.</p>
-      <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
+      ${fallback112Html(null, null)}
+      <div class="row"><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>${profile.contact ? `<a class="btn" href="tel:${telOf(profile.contact)}">Call my contact</a>` : ""}<a class="btn ghost" href="sos.html">SOS screen</a></div>`;
+    wireFallback112(null, null);
     $("result").scrollIntoView({ behavior: "smooth" }); speak("No location yet. Call 112."); bbox.unfreeze(); return;
   }
   const p = { lat: at.lat, lon: at.lon, t: Date.now(), severity: e.severity, blood: profile.blood || null, riderId: profile.id || null, detector: e, via: e.source === "device" ? "device" : undefined, blackbox: bbox.snapshot(), vitals: wearSnapshot() || undefined, helmet: typeof rideHelmet === "boolean" ? rideHelmet : undefined };
@@ -391,13 +399,40 @@ async function sendSos() {
   const to = [profile.contact].filter(Boolean).join(",");
   log("no data connection — SMS fallback: " + sms);
   queue(p);
-  showResult({ incident: { hospitalName: local.target?.name, etaMin: local.target?.etaMin, etaSource: local.target?.etaSource, reason: local.reason, via: "sms" } }, p, `sms:${to}?body=${encodeURIComponent(sms)}`);
+  showResult({ incident: { hospitalName: local.target?.name, etaMin: local.target?.etaMin, etaSource: local.target?.etaSource, reason: local.reason, skipped: local.skipped, via: "sms" } }, p, `sms:${to}?body=${encodeURIComponent(sms)}`);
 }
 function queue(p) { const q = JSON.parse(localStorage.ghcQueue || "[]"); q.push(p); localStorage.ghcQueue = JSON.stringify(q); }
 window.addEventListener("online", async () => {
   const q = JSON.parse(localStorage.ghcQueue || "[]"); localStorage.ghcQueue = "[]";
   for (const p of q) await fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).catch(() => queue(p));
 });
+
+// 112 fallback (lib/call112.js): one-tap Call 112, pre-filled SMS with the location to 112 and to the emergency contact,
+// and a script to read out. Never dials or sends by itself: every link needs a tap, then the phone's own Send.
+// Text: lib/i18n.js f112.* (non-English machine-drafted, NEEDS_REVIEW).
+function fallback112Html(p, hospitalName) {
+  const C = window.RRCall112, lang = profile.lang || "en";
+  if (!C) return `<div class="row"><a class="btn red" href="tel:112">Call 112</a></div>`;
+  const at = p ? { lat: p.lat, lon: p.lon } : null, ln = C.links({ pos: at, blood: profile.blood, contact: profile.contact, hospitalName });
+  return `<div id="fb112" lang="${esc(RRI18n.code(lang))}"><h3>${esc(L("f112.title"))}</h3>
+    <div class="row"><a class="btn red big112" id="fbCall" href="${ln.call}">📞 ${esc(L("call112"))}</a>
+    ${ln.sms112 ? `<a class="btn" id="fbSms112" href="${esc(ln.sms112)}">✉ ${esc(L("f112.sms112"))}</a>` : ""}
+    ${ln.smsContact ? `<a class="btn" id="fbSmsContact" href="${esc(ln.smsContact)}">✉ ${esc(L("f112.smsContact"))}</a>` : ""}</div>
+    <div class="mute">${esc(L("f112.readOut"))}</div>
+    <p class="say" id="fbScript">${esc(C.script(lang, { pos: at, hospitalName, blood: profile.blood }).join(" "))}</p>
+    <p class="mute" id="fbNote" style="margin:0">${esc(L("f112.note"))}</p></div>`;
+}
+// The SMS links are rebuilt at tap time, so they carry the latest GPS fix and the current time.
+function wireFallback112(p, hospitalName) {
+  const C = window.RRCall112; if (!C) return;
+  const plat = RRFirstAid.platform(navigator.userAgent, navigator.maxTouchPoints || 0);
+  const fresh = () => { const at = pos || p; return C.links({ pos: at ? { lat: at.lat, lon: at.lon } : null, blood: profile.blood, contact: profile.contact, hospitalName, plat }); };
+  for (const [id, k] of [["fbSms112", "sms112"], ["fbSmsContact", "smsContact"]]) {
+    const a = document.getElementById(id); if (!a) continue;
+    const l = fresh(); if (l[k]) a.href = l[k];
+    a.addEventListener("click", () => { const v = fresh()[k]; if (v) a.href = v; });
+  }
+}
 
 function showResult(r, p, smsHref) {
   const i = r.incident;
@@ -411,8 +446,10 @@ function showResult(r, p, smsHref) {
   $("result").hidden = false; $("status").textContent = "SOS sent";
   $("resultBody").innerHTML = `
     <p id="resDest"><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : " (estimate)") : ""}. <span class="mute">${i.reason || ""}</span></p>
+    ${skippedHtml(i.skipped)}
     <p class="mute">Sent via ${i.via === "sms" ? "SMS (offline)" : "data"} · location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
-    <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>
+    ${fallback112Html(p, i.hospitalName)}
+    <div class="row"><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>
     <button class="ghost" onclick="speak(window.operatorScript)">🔊 Speak details to operator</button>
     ${trackUrl ? `<a class="btn" target="_blank" href="${trackUrl}">Live tracking link</a><a class="btn ghost" href="https://wa.me/${(profile.contact || "").replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}">Share on WhatsApp</a>` : ""}
     ${smsHref ? `<a class="btn" href="${smsHref}">Send SOS SMS</a>` : ""}
@@ -420,16 +457,24 @@ function showResult(r, p, smsHref) {
     <div class="row" style="margin-top:10px"><button class="green" id="imOk">I'm OK — tell the hospital</button><span class="mute" id="imOkNote">${i.token ? "Adds \"rider says OK\" to the alert. The desk still calls back before standing down." : "Sent by SMS: no data link to the hospital desk from here. Use the buttons to tell your family."}</span></div>
     <h3 style="margin:16px 0 4px">Hospitals contacted</h3><div id="reqPanel"></div>`;
   $("imOk").onclick = () => riderOk(i);
+  wireFallback112(p, i.hospitalName);
   showRequests(RRRequests.publicView(i), i.via === "sms");
   $("result").scrollIntoView({ behavior: "smooth" });
   speak("Help has been alerted.");
   if (i.token) pollRequests(i.token);
   if (i.token) wearTrackStart(i.token);
 }
+// Nearer hospitals passed over, and why (lib/triage.js skipped), in the rider's language; then the reminder that
+// RakshaRide's pick is advice to 108 dispatch (docs/hospitals.md).
+function skippedHtml(sk) {
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const rows = (Array.isArray(sk) ? sk : []).map(x => `<li>${esc(L("route.skipRow", { name: x.name, min: x.etaMin, why: [...new Set(x.codes || [])].map(c => L("route.skip." + c)).join("; ") }))}</li>`).join("");
+  return `${rows ? `<div id="resSkipped"><b>${esc(L("route.skippedHead"))}</b><ul style="margin:4px 0 0;padding-left:18px">${rows}</ul></div>` : ""}<p class="mute" style="margin-top:6px">${esc(L("route.advice"))}</p>`;
+}
 // "Hospitals contacted": who was asked, who answered, the confirmed destination (lib/requests.js on the server).
 let reqPoll = null, reqSaid = null;
 function showRequests(v, sms) {
-  $("reqPanel").innerHTML = v ? RRRequests.panel(v) : `<p class="mute">${sms ? "Sent by SMS: hospitals are asked when the SMS reaches the control server, and this phone cannot see their answers." : "Hospital answers are not available for this alert."} Call 108 or 112.</p>`;
+  $("reqPanel").innerHTML = v ? RRRequests.panel(v, { tr: L }) : `<p class="mute">${sms ? "Sent by SMS: hospitals are asked when the SMS reaches the control server, and this phone cannot see their answers." : "Hospital answers are not available for this alert."} Call 108 or 112.</p>`;
   const say = v && (v.confirmed ? "confirmed:" + v.confirmed.name : v.state === "exhausted" ? "exhausted" : null);
   if (say && say !== reqSaid) { reqSaid = say; speak(v.confirmed ? `${v.confirmed.name} has confirmed it will take you.` : "No hospital has confirmed yet. Call 108 or 112."); }
 }

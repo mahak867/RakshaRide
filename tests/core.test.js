@@ -445,8 +445,10 @@ test("desk: metrics route and the iRAD export use stored incidents only", () => 
   const rows = parseCsv(core.handle("GET", "/api/export/irad.csv").text);
   assert.deepEqual(rows[0].slice(13, 16), ["activation_tier_suggested", "trauma_team_decision", "handover_ready_ist"]);
   assert.deepEqual(rows[1].slice(13, 16), ["full", "", "2027-01-15T13:30:00.000+05:30"]);
-  assert.deepEqual(rows[0].slice(16), ["reporting_datetime_ist", "injured_reported", "severity_of_injury_suggested", "mode_of_transport", "hospitalization_delay_min", "helmet_use", "helmet_reported_by"]);
-  assert.deepEqual(rows[1].slice(21), ["unknown", ""], "no helmet answer: unknown, never guessed");
+  assert.deepEqual(rows[0].slice(16, 23), ["reporting_datetime_ist", "injured_reported", "severity_of_injury_suggested", "mode_of_transport", "hospitalization_delay_min", "helmet_use", "helmet_reported_by"]);
+  assert.deepEqual(rows[1].slice(21, 23), ["unknown", ""], "no helmet answer: unknown, never guessed");
+  assert.deepEqual(rows[0].slice(23), ["Seatbelt/ Helmet", "Source of Information", "Mode of Transport"], "eDAR form wording (CMV Fifth Amendment Rules 2022)");
+  assert.deepEqual(rows[1].slice(23), ["Not Known", "Good Samaritan", "108 Ambulance"]);
   assert.ok(rows.every(r => r.length === rows[0].length));
 });
 
@@ -479,7 +481,13 @@ test("iRAD export: hospitalization delay and reporting time come from the alert"
   const clock = { t: 1.8e12 }, { core } = make(clock);
   const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, severity: "serious", injured: 2 }).json.incident;
   clock.t += 25 * 60e3; core.handle("POST", `/api/incidents/${inc.id}/arrived`, {}, {});
-  const csv = core.handle("GET", "/api/export/irad.csv").text.trim().split("\n"), head = csv[0].split(","), row = csv[1].split(",");
+  // hospital names can hold commas ("Hi-Tech Medical College and Hospital, Bhubaneswar"): split quoted CSV properly
+  const cells = line => { const out = [""]; let q = false;
+    for (let k = 0; k < line.length; k++) { const c = line[k];
+      if (q) { if (c === '"' && line[k + 1] === '"') { out[out.length - 1] += '"'; k++; } else if (c === '"') q = false; else out[out.length - 1] += c; }
+      else if (c === '"') q = true; else if (c === ",") out.push(""); else out[out.length - 1] += c; }
+    return out; };
+  const csv = core.handle("GET", "/api/export/irad.csv").text.trim().split("\n"), head = cells(csv[0]), row = cells(csv[1]);
   const col = k => row[head.indexOf(k)];
   assert.equal(col("hospitalization_delay_min"), "25.0");
   assert.equal(col("severity_of_injury_suggested"), "grievous (suggested)");

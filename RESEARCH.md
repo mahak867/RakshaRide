@@ -147,13 +147,13 @@ Status: **checked** means the linked page was re-read on 12 Dec 2026 (a stored c
 | Number (where we use it) | Source | Status |
 |---|---|---|
 | 1,77,175 road deaths in 2024; two-wheeler riders 46.2% (README, SUBMISSION, deck) | MoRTH 2024, via [ThePrint](https://theprint.in/economy/road-accidents-in-india-claimed-1-77-lakh-lives-in-2024/2957644/) | Checked |
-| 70.8% of deaths on rural roads (README, SUBMISSION; deck rounds to 71%) | MoRTH 2024 | **Unverified:** the ThePrint article above does not state a rural share; find the figure in MoRTH's *Road Accidents in India 2024* before it goes on a slide |
-| 66.1% of deaths aged 18–45 (README) | MoRTH 2024 (assumed) | **Unverified:** no source link in the repo |
+| 70.8% of deaths on rural roads (README, SUBMISSION; deck rounds to 71%) | MoRTH 2024 | **Unverified:** the ThePrint article above does not state a rural share; find the figure in MoRTH's *Road Accidents in India 2024* before it goes on a slide Removed from README.md and SUBMISSION.md on 17 Dec 2026 (the deck may still show it) |
+| 66.1% of deaths aged 18–45 (README) | MoRTH 2024 (assumed) | **Unverified:** no source link in the repo Removed from README.md and SUBMISSION.md on 17 Dec 2026 (the deck may still show it) |
 | Severity 21.6 → 36.3 deaths per 100 accidents, 2005–2024 | Organiser's brief, citing MoRTH | Not re-checked |
 | 37 minutes for a 112 control room to locate a caller in a highway drill | [ThePrint, "India's missing minutes"](https://theprint.in/feature/around-town/after-the-crash-before-the-hospital-indias-missing-minutes-of-emergency-care/3081593/), attributing the drill to SaveLIFE Foundation | Checked |
 | 74% of bystanders unlikely to help | SaveLIFE Foundation survey, via [GRSP](https://www.grsproadsafety.org/survey-in-india-reveals-that-3-out-of-4-bystanders-would-not-help-an-injured-road-crash-victim/) | Checked |
 | 84% unaware of the Good Samaritan law | SaveLIFE Foundation survey (late 2018), via [Business Standard](https://www.business-standard.com/article/pti-stories/84-pc-people-unaware-of-good-samaritan-law-ngo-survey-finds-119020800620_1.html) | Checked |
-| About 21% reach hospital within the golden hour (a 2025 hospital study); most arrive by taxi, auto or police vehicle (BMJ Global Health 2019) | Named only | **Unverified:** no link in the repo |
+| About 21% reach hospital within the golden hour (a 2025 hospital study); most arrive by taxi, auto or police vehicle (BMJ Global Health 2019) | Named only | **Unverified:** no link in the repo Removed from README.md and SUBMISSION.md on 17 Dec 2026 (the deck may still show it) |
 | Odisha 6,483 road deaths in 2025; rural 108 target 35 min, 45–60 min in KBK districts | Odisha Assembly replies (named in the deck) | Not re-checked; no link in the repo |
 | PM-RAHAT: up to ₹1.5 lakh per victim for 7 days | [PIB, 14 Feb 2026](https://pib.gov.in/PressReleasePage.aspx?PRID=2228172) | Checked |
 | Pothole deaths: 2,385 in 2024, 9,438 in 2020–24, 2023 varies (2,161 in the same reply) | [ThePrint/PTI](https://theprint.in/india/pothole-deaths-rise-53-in-5-years-up-accounts-for-over-half-of-9400-fatalities/2854367/); [Telangana Today](https://telanganatoday.com/pothole-related-deaths-rise-53-per-cent-in-five-years-centre-tells-parliament) | Checked (see Round 2) |

@@ -14,7 +14,7 @@ This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or ab
 ## Why have hardware as well as the phone
 - A phone in a pocket or bag tumbles with the rider. A frame-mounted sensor reads the **bike's** attitude, so "bike on its side and still" is a much cleaner signal.
 - In a crash the phone is often thrown or broken. When no phone answers within 15 s, the unit **sounds a continuous siren** to draw bystanders. It can also **send the SOS itself**:
-  - by SMS through a SIM800L, decoded by the server's `/api/sms-inbound`;
+  - by SMS through a SIM800L, received by an Android SMS gateway phone and the server's `/api/sms-gateway` (docs/sms-gateway.md);
   - by Wi-Fi straight to `/api/incidents`.
   Both use the last location the phone gave it.
 - Past CoERS winners had working hardware.
@@ -66,10 +66,11 @@ Mount the board flat and rigid under the seat or on the frame. Do not use the ha
 3. Open the Serial Monitor at 115200 baud. You should see `MPU6050 ok`. Three short chirps at power-on mean the sensor was not found, so check SDA, SCL and 3V3.
 
 Optional fallbacks, set at the top of the sketch:
-- **SMS:** set `USE_SIM800 1` and put the SMS gateway number (or a family member's number) in `SOS_NUMBER`. The message is the compact `GHC1|lat,lon|time|S|-|unit-001` code with a map link.
+- **SMS:** set `USE_SIM800 1` and put the SMS gateway number (or a family member's number) in `SOS_NUMBER`. The message is the compact `GHC2|lat,lon|time|S|-|unit-001|CRC` code with a map link (`sms_code.h`; CRC-16 checksum, same text as the phone app). The SIM800L is 2G: use an Airtel, Vi or BSNL SIM, not Jio. Not yet sent from a real board.
 - **Wi-Fi:** set `USE_WIFI 1` and fill in `WIFI_SSID`, `WIFI_PASS` and `SERVER_URL` (for example `http://<laptop-ip>:8080/api/incidents`).
   - Choose **Tools → Partition Scheme → Huge APP**, because Wi-Fi and BLE together do not fit the default partition.
   - This uses plain HTTP, so put it behind your own HTTPS proxy outside a demo.
+- **Bluetooth carry-out (on by default):** `USE_CARRYOUT 1`. When the unit sends the SOS itself, it also offers the same `GHC1` code over Bluetooth (service `6e1a0010-…`, one read-only characteristic `6e1a0011-…`) for 3 hours (`CARRY_MAX_MIN`). A passer-by reads it with the bystander page in Chrome on Android, and the page uploads it once that phone is online. `CARRY_ALWAYS 1` offers it after every confirmed crash. The Serial Monitor prints `carry-out over Bluetooth: on` / `off`. Not a mesh, and not yet tested on hardware: see the main README, "Assisted carry-out over Bluetooth".
 - **Rider profile:** set `UNIT_ID` to the rider's profile id (shown after saving the profile in the app). The hospital then sees the rider's blood group and conditions.
 
 Command-line build, the same as CI: `hardware/compile-all.sh` (needs `arduino-cli` and the esp32 core).
@@ -156,6 +157,7 @@ The C++ firmware logic and the JavaScript simulator give identical output on all
 - **Road bumps are tuned on simulated rides only.** The bike and road model is a pair of quarter-cars, not a real scooter on an Indian road. Expect to re-tune the thresholds from recorded rides.
 - **Location comes from the phone.** The unit has no GPS of its own. It sends the last position the phone gave it: the phone streams `S,<km/h>,<lat>,<lon>,<epoch_s>` every second and the unit keeps the last fix, so if the phone dies in the crash the SOS still carries where it was a moment before. If no phone was ever connected on that ride, it has no position to send. A NEO-6M GPS module (about ₹250) is the next step.
 - **Engine idling while parked** may count as "moving" when no phone is connected, because the fallback motion check uses vibration.
+- **No lean route or check-in route.** The phone detector (`lib/detector.js`) gained two extra routes on 17 Dec 2026: lean, then still (no 4 g hit needed, for low-side slides and long tumbles) and a sideways-jolt "Are you OK?" check-in. `crash_logic.h` and its JS port `lib/unit-sim.js` were not changed and still run only the original two stages, so the unit still misses slides with no 4 g reading and riders thrown from a bike that stays upright. Porting the lean route (without the phone-only free-fall and phone-shift guards, which a bolted-on unit does not need) with C++/JS parity tests is the next step; the check-in route needs a prompt on the phone, so it stays phone-only.
 - **A bike falling over at very low speed** (below 15 km/h, for example while turning in traffic) is ignored on purpose, to avoid false alarms.
 - **Wi-Fi fallback** only helps where the bike can reach a known network (a depot, a fleet hub or a second hotspot). SMS is the realistic roadside fallback.
 - **BLE is open**, with no pairing. Anyone nearby could read the unit's messages, which contain location only while it is alarming.

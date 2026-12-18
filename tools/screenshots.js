@@ -204,6 +204,52 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(p, "32-nearby-helper.png", { fullPage: true }); await p.close();
   });
 
+  // Hospital choice explained: an SOS beside Capital Hospital (dated caveat: its trauma centre not open, news report of
+  // 30 Oct 2025) lists the nearer hospitals passed over and why; the destination's desk then marks CT unavailable and
+  // the alert moves to the next capable hospital. Desk row on a laptop-sized screen.
+  await step("hospital skipped and re-routed (desk)", async () => {
+    const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "hospital.html"); await wait(800);
+    await p.selectOption("#hosp", "");   // all hospitals: an earlier step saved one desk's choice
+    await p.addStyleTag({ content: "header{position:static!important}" });   // the sticky header would cover the row
+    const inc = await p.evaluate(() => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2601, lon: 85.8228, severity: "critical", t: Date.now() }) }).then(r => r.json()).then(d => d.incident));
+    const post = st => p.evaluate(([id, st]) => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st) }), [inc.hospitalId, st]);
+    await post({ mode: "accepting", unavailable: ["ct"], by: "ED desk" }); await wait(1200);
+    await p.waitForSelector(`#r${inc.id} [data-route]`, { timeout: 10000 });
+    const row = p.locator(`#r${inc.id}`); await row.scrollIntoViewIfNeeded();
+    await shot(row, "33-hospital-skipped.png");
+    await post({ mode: "accepting" }); await p.close();
+  });
+
+  // 112 fallback with no data: the SOS went into an SMS, and the result offers Call 112, a location SMS to 112 and to the
+  // emergency contact (a sample number, set only for this picture), and the script to read out. Nothing is dialled.
+  await step("112 fallback on the no-data SOS result", async () => {
+    const p = await ctx.newPage(); await p.goto(B); await wait(500);
+    const saved = await p.evaluate(() => { const old = localStorage.ghcProfile || null; localStorage.ghcProfile = JSON.stringify({ ...JSON.parse(old || "{}"), blood: "B+", contact: "+91 90000 00000" }); return old; });
+    await p.reload(); await wait(800);
+    await p.check("#offline"); await p.locator('button[data-trace="crash"]').click();
+    await p.waitForSelector("#overlay.on", { timeout: 15000 }); await p.locator("#nowBtn").click();
+    await p.waitForSelector("#fb112", { timeout: 8000 }); await p.locator("#result").scrollIntoViewIfNeeded(); await wait(400);
+    await shot(p.locator("#result"), "34-call-112.png");
+    await p.evaluate(old => { localStorage.ghcQueue = "[]"; if (old) localStorage.ghcProfile = old; else localStorage.removeItem("ghcProfile"); }, saved);
+    await p.close();
+  });
+
+  // Assisted carry-out over Bluetooth. navigator.bluetooth is a STUB here (no unit, no radio): a device named
+  // "SIMULATED stub" serves the code the firmware would, so the page's own read, decode, keep and upload code runs.
+  await step("bluetooth carry-out (stubbed Web Bluetooth)", async () => {
+    const p = await ctx.newPage(), epoch = Math.round(Date.now() / 1000) - 6 * 60;
+    await p.addInitScript(code => {
+      const value = new DataView(new TextEncoder().encode(code).buffer);
+      const dev = { name: "RakshaRide-Unit (SIMULATED stub)", gatt: { connect: async () => ({ getPrimaryService: async () => ({ getCharacteristic: async () => ({ readValue: async () => value }) }) }), disconnect() {} } };
+      Object.defineProperty(Navigator.prototype, "bluetooth", { configurable: true, get: () => ({ requestDevice: async () => dev }) });
+    }, `GHC1|20.29610,85.82450|${epoch}|S|-|unit-001 https://maps.google.com/?q=20.29610,85.82450`);
+    await p.goto(B + "report.html"); await wait(1000);
+    await p.locator("#bleBtn").click(); await p.waitForSelector("#bleList .rec", { timeout: 5000 });
+    await p.waitForFunction(() => /Sent|Already/.test(document.getElementById("bleList").innerText), null, { timeout: 8000 }).catch(() => {});
+    await wait(500); await p.locator("#bleCard").scrollIntoViewIfNeeded();
+    await shot(p.locator("#bleCard"), "35-bluetooth-carryout.png"); await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {
