@@ -73,7 +73,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
     <tr><td>No data</td><td>Alert fails or waits</td><td>A <b>160-character SMS code</b> that the server decodes into a full alert</td></tr>
     <tr><td>Victim has no app</td><td>Nothing happens until someone calls and explains</td><td><b>3-tap bystander report</b>, no app or name, with GPS and a code to read to 112</td></tr>
     <tr><td>Phone smashed</td><td>Alert lost</td><td><b>₹625 retrofit unit</b> (₹1,100 with SMS): siren, then the SOS with the phone's last position</td></tr>
-    <tr><td>The data</td><td>Stays in a WhatsApp group</td><td><b>iRAD-style export</b> for Odisha's IIT Madras dashboard</td></tr>
+    <tr><td>The data</td><td>Stays in a WhatsApp group</td><td><b>eDAR (formerly iRAD) export</b> for Odisha's IIT Madras dashboard</td></tr>
   </table>
   <div class="src">Crash detection already won SIH 2019, CoERS ADAS 2023 and Hackcidents 2023; we don't claim it. Sources: Apple support; Google Store; research/prior-art.md §2.2, §4–5.</div>
 </section>
@@ -185,7 +185,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
     <ul class="check" style="padding:0;margin:0">
       <li style="font-size:28px"><b>112 / 108:</b> the Supreme Court (26 May 2026) orders helplines merged into 112, with ambulance GPS linked</li>
       <li style="font-size:28px"><b>PM-RAHAT:</b> cashless treatment up to ₹1.5 lakh per victim for 7 days at designated hospitals</li>
-      <li style="font-size:28px"><b>iRAD:</b> our export pre-fills reporting time, injured count, suggested severity, mode of transport and hospitalization delay; police still confirm every field</li>
+      <li style="font-size:28px"><b>eDAR (formerly iRAD):</b> our export pre-fills reporting time, injured count, suggested severity, mode of transport and hospitalization delay; police still confirm every field</li>
       <li style="font-size:28px"><b>eCall:</b> the alert carries what Europe's minimum set of data (EN 15722) asks for; not certified against it</li>
     </ul>
     <ul class="check" style="padding:0;margin:0">
@@ -194,7 +194,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li style="font-size:28px"><b>Deployed by:</b> 108/112 control room, 1 trauma centre, CoERS data team; riders via delivery fleets, dealers, helmet QR stickers</li>
     </ul>
   </div>
-  <div class="src">Sources: RESEARCH.md (Supreme Court order; PIB, 14 Feb 2026); docs/irad.md (iRAD User Manual v2.0; EN 15722); lib/i18n.js; README.md (cost).</div>
+  <div class="src">Sources: RESEARCH.md (Supreme Court order; PIB, 14 Feb 2026); docs/edar.md (iRAD User Manual v2.0; CMV Fifth Amendment Rules 2022; EN 15722); lib/i18n.js; README.md (cost).</div>
 </section>
 
 <!-- 9 comparison -->
@@ -208,7 +208,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
     <tr><td>SMS alert with no data</td><td class="rr y">Yes²</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="p">Part</td></tr>
     <tr><td>Bystander report, no app</td><td class="rr y">Yes</td><td class="p">Part</td><td class="y">Yes</td><td class="p">Part</td><td class="p">Claimed</td><td class="n">No</td><td class="p">Part</td></tr>
     <tr><td>Hospital accept / decline with backups</td><td class="rr y">Yes</td><td class="p">Part</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="p">Part</td><td class="p">Part</td></tr>
-    <tr><td>iRAD / eDAR-style export</td><td class="rr y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="p">Part</td><td class="n">No</td><td class="y">Yes</td></tr>
+    <tr><td>eDAR (formerly iRAD) export</td><td class="rr y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="p">Part</td><td class="n">No</td><td class="y">Yes</td></tr>
   </table>
   <p class="lead" style="margin-top:26px;font-size:26px"><b style="color:var(--ink)">Where we don't lead:</b> every rival here also picks a trauma-capable hospital; CrashCare has a 25,122-pair road-time matrix and measured latency; Setu has an Android app and a picture-first bystander flow.</p>
   <div class="src">Rival cells come from each rival's public README (read 15 Dec 2026), not from running their code. Part = partial or simulated; Claimed = stated, not seen working; ? = unknown. ¹ not yet run on a board. ² not yet tested on a live SMS gateway.</div>

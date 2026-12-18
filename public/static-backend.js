@@ -4,7 +4,7 @@
  *  - fetch("api/...") is answered from lib/core.js, with data kept in this browser's localStorage
  *  - EventSource("api/stream") gets the same live events; other open tabs get them through BroadcastChannel,
  *    so the rider app in one tab and the hospital dashboard in another work together as they do with the server
- *  - <img src="api/..."> and <a href="api/..."> (photos, iRAD CSV export) are served from the same store
+ *  - <img src="api/..."> and <a href="api/..."> (photos, eDAR (formerly iRAD) CSV export) are served from the same store
  * Nothing leaves the device. "Reset demo" in the banner clears it.
  * Loaded by tools/build-static.js after demo-data.js, lib/triage.js, lib/wearable.js, lib/handover.js, lib/requests.js, lib/blackbox.js,
  * lib/feeds.js, lib/eta.js, lib/ambulance.js, lib/nemsis.js, lib/sign.js, lib/helpers.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
