@@ -20,64 +20,57 @@
     {
      "severity": "critical",
      "n": 20000,
-     "nearestSkipped": 9438,
-     "nearestNotCapable": 4335,
-     "notCapableSentToCapable": 4335,
+     "nearestSkipped": 13200,
+     "nearestNotCapable": 4668,
+     "notCapableSentToCapable": 4668,
      "stabiliseFirst": 0,
      "byCode": {
-      "rahat": 1700,
-      "level": 3412,
-      "higher_level": 3403,
-      "caveat": 923
+      "rahat": 6071,
+      "level": 4668,
+      "higher_level": 2461
      },
      "byHospital": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 1346,
-      "District HQ Hospital Khordha": 3412,
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 5046,
+      "District HQ Hospital Khordha": 4668,
       "Ashwini Hospital, Cuttack": 2126,
-      "Apollo Hospitals Bhubaneswar": 1527,
-      "PGIMER and Capital Hospital, Bhubaneswar": 923,
-      "IMS and SUM Hospital, Bhubaneswar": 104
+      "Apollo Hospitals Bhubaneswar": 1360
      },
      "pairs": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 1346,
-      "District HQ Hospital Khordha → AIIMS Bhubaneswar": 3412,
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 5046,
+      "District HQ Hospital Khordha → AIIMS Bhubaneswar": 4668,
       "Ashwini Hospital, Cuttack → SCB Medical College and Hospital, Cuttack": 2097,
       "Ashwini Hospital, Cuttack → KIMS Bhubaneswar": 29,
-      "Apollo Hospitals Bhubaneswar → Hi-Tech Medical College and Hospital, Bhubaneswar": 1277,
-      "PGIMER and Capital Hospital, Bhubaneswar → AIIMS Bhubaneswar": 923,
-      "IMS and SUM Hospital, Bhubaneswar → AIIMS Bhubaneswar": 104,
-      "Apollo Hospitals Bhubaneswar → AIIMS Bhubaneswar": 250
-     }
+      "Apollo Hospitals Bhubaneswar → AIIMS Bhubaneswar": 1025,
+      "Apollo Hospitals Bhubaneswar → Hi-Tech Medical College and Hospital, Bhubaneswar": 335
+     },
+     "roadTimed": 11575
     },
     {
      "severity": "serious",
      "n": 20000,
-     "nearestSkipped": 7484,
+     "nearestSkipped": 10193,
      "nearestNotCapable": 0,
      "notCapableSentToCapable": 0,
      "stabiliseFirst": 0,
      "byCode": {
-      "rahat": 4011,
-      "higher_level": 3473
+      "rahat": 7732,
+      "higher_level": 2461
      },
      "byHospital": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 1603,
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 5046,
+      "District HQ Hospital Khordha": 1661,
       "Ashwini Hospital, Cuttack": 2126,
-      "Apollo Hospitals Bhubaneswar": 1527,
-      "PGIMER and Capital Hospital, Bhubaneswar": 923,
-      "District HQ Hospital Khordha": 1201,
-      "IMS and SUM Hospital, Bhubaneswar": 104
+      "Apollo Hospitals Bhubaneswar": 1360
      },
      "pairs": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 1603,
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 5046,
+      "District HQ Hospital Khordha → AIIMS Bhubaneswar": 1661,
       "Ashwini Hospital, Cuttack → SCB Medical College and Hospital, Cuttack": 2097,
       "Ashwini Hospital, Cuttack → KIMS Bhubaneswar": 29,
-      "Apollo Hospitals Bhubaneswar → Hi-Tech Medical College and Hospital, Bhubaneswar": 705,
-      "Apollo Hospitals Bhubaneswar → AIIMS Bhubaneswar": 822,
-      "PGIMER and Capital Hospital, Bhubaneswar → AIIMS Bhubaneswar": 923,
-      "District HQ Hospital Khordha → AIIMS Bhubaneswar": 1201,
-      "IMS and SUM Hospital, Bhubaneswar → AIIMS Bhubaneswar": 104
-     }
+      "Apollo Hospitals Bhubaneswar → AIIMS Bhubaneswar": 1025,
+      "Apollo Hospitals Bhubaneswar → Hi-Tech Medical College and Hospital, Bhubaneswar": 335
+     },
+     "roadTimed": 11575
     }
    ]
   },
@@ -88,45 +81,46 @@
      "severity": "critical",
      "n": 12,
      "nearestSkipped": 6,
-     "nearestNotCapable": 3,
-     "notCapableSentToCapable": 2,
+     "nearestNotCapable": 4,
+     "notCapableSentToCapable": 3,
      "stabiliseFirst": 1,
      "byCode": {
       "rahat": 3,
-      "higher_level": 1,
-      "level": 2
+      "level": 3
      },
      "byHospital": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 3,
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 2,
       "Apollo Hospitals Bhubaneswar": 1,
-      "District HQ Hospital Khordha": 2
+      "District HQ Hospital Khordha": 3
      },
      "pairs": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 3,
-      "Apollo Hospitals Bhubaneswar → Hi-Tech Medical College and Hospital, Bhubaneswar": 1,
-      "District HQ Hospital Khordha → AIIMS Bhubaneswar": 2
-     }
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 2,
+      "Apollo Hospitals Bhubaneswar → AIIMS Bhubaneswar": 1,
+      "District HQ Hospital Khordha → AIIMS Bhubaneswar": 3
+     },
+     "roadTimed": 8
     },
     {
      "severity": "serious",
      "n": 12,
-     "nearestSkipped": 5,
+     "nearestSkipped": 4,
      "nearestNotCapable": 0,
      "notCapableSentToCapable": 0,
      "stabiliseFirst": 0,
      "byCode": {
-      "rahat": 5
+      "rahat": 4
      },
      "byHospital": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 3,
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)": 2,
       "Apollo Hospitals Bhubaneswar": 1,
       "District HQ Hospital Khordha": 1
      },
      "pairs": {
-      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 3,
+      "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) → AIIMS Bhubaneswar": 2,
       "Apollo Hospitals Bhubaneswar → AIIMS Bhubaneswar": 1,
       "District HQ Hospital Khordha → AIIMS Bhubaneswar": 1
-     }
+     },
+     "roadTimed": 8
     }
    ],
    "perSite": [
@@ -155,10 +149,10 @@
      "road": "NH-16",
      "critical": {
       "nearest": "Apollo Hospitals Bhubaneswar",
-      "chosen": "Hi-Tech Medical College and Hospital, Bhubaneswar",
+      "chosen": "AIIMS Bhubaneswar",
       "plan": "direct",
       "skippedWhy": [
-       "trauma level 2; Hi-Tech Medical College and Hospital, Bhubaneswar (level 1) is within 5 min"
+       "its PM-RAHAT status is unverified; a PM-RAHAT-designated trauma centre is at most 5 min further"
       ]
      },
      "serious": {
@@ -183,11 +177,9 @@
      },
      "serious": {
       "nearest": "District HQ Hospital Khordha",
-      "chosen": "AIIMS Bhubaneswar",
+      "chosen": "District HQ Hospital Khordha",
       "plan": "direct",
-      "skippedWhy": [
-       "its PM-RAHAT status is unverified; a PM-RAHAT-designated trauma centre is at most 10 min further"
-      ]
+      "skippedWhy": null
      }
     },
     {
@@ -280,36 +272,36 @@
      "name": "Aiginia",
      "road": "NH-16",
      "critical": {
-      "nearest": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+      "nearest": "AIIMS Bhubaneswar",
       "chosen": "AIIMS Bhubaneswar",
       "plan": "direct",
-      "skippedWhy": [
-       "its PM-RAHAT status is unverified; a PM-RAHAT-designated trauma centre is at most 5 min further"
-      ]
+      "skippedWhy": null
      },
      "serious": {
-      "nearest": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+      "nearest": "AIIMS Bhubaneswar",
       "chosen": "AIIMS Bhubaneswar",
       "plan": "direct",
-      "skippedWhy": [
-       "its PM-RAHAT status is unverified; a PM-RAHAT-designated trauma centre is at most 10 min further"
-      ]
+      "skippedWhy": null
      }
     },
     {
      "name": "Batabhuasuni temple, Janla",
      "road": "NH-16",
      "critical": {
-      "nearest": "AIIMS Bhubaneswar",
+      "nearest": "District HQ Hospital Khordha",
       "chosen": "AIIMS Bhubaneswar",
       "plan": "direct",
-      "skippedWhy": null
+      "skippedWhy": [
+       "trauma level 3; this injury needs level 1–2"
+      ]
      },
      "serious": {
-      "nearest": "AIIMS Bhubaneswar",
+      "nearest": "District HQ Hospital Khordha",
       "chosen": "AIIMS Bhubaneswar",
       "plan": "direct",
-      "skippedWhy": null
+      "skippedWhy": [
+       "its PM-RAHAT status is unverified; a PM-RAHAT-designated trauma centre is at most 10 min further"
+      ]
      }
     },
     {

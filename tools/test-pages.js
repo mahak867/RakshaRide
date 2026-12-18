@@ -164,6 +164,19 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok((await hq.locator("h1").innerText()).trim() === "पास के मददगार बनें", "helper page switches language");
   await hq.click("#optOut"); await hq.waitForTimeout(400);
   ok(await hq.locator("#optIn").isVisible(), "helper page stops alerts on Stop");
+  // Routing explanations and re-routing in-browser: an SOS at Capital Hospital (caveat: trauma centre not open, news
+  // report) skips it with why; the destination's desk then marks CT unavailable and the alert moves on.
+  const cap = await rider.evaluate(() => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2601, lon: 85.8228, severity: "critical", t: Date.now() }) }).then(x => x.json()));
+  ok(cap.incident && cap.incident.skipped.some(x => x.id === "capital-hospital-bhubaneswar" && x.codes.includes("caveat")), "SOS lists the nearer hospital passed over, with its data caveat");
+  await hosp.waitForTimeout(400);
+  ok(await hosp.locator(`[data-route="${cap.incident.id}"] [data-skipped]`).count() === 1, "desk shows the skipped hospitals for the alert");
+  await hosp.selectOption("#hosp", cap.incident.hospitalId); await hosp.waitForTimeout(300);
+  ok(await hosp.locator("[data-caps] [data-cap]").count() === 3, "desk status offers CT / ICU / theatre not available");
+  const moved = await hosp.evaluate(id => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "accepting", unavailable: ["ct"] }) }).then(x => x.json()), cap.incident.hospitalId);
+  ok(moved.rerouted.some(x => x.id === cap.incident.id && x.to), "marking CT unavailable moves the alert to the next capable hospital");
+  await hosp.waitForTimeout(400); await hosp.selectOption("#hosp", ""); await hosp.waitForTimeout(300);
+  ok(/Moved from .* marked CT unavailable/.test(await hosp.locator(`[data-route="${cap.incident.id}"]`).innerText()), "desk shows the move and why");
+  await hosp.evaluate(id => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "accepting" }) }), cap.incident.hospitalId);
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));

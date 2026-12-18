@@ -204,6 +204,19 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(p, "32-nearby-helper.png", { fullPage: true }); await p.close();
   });
 
+  // Hospital choice explained: an SOS beside Capital Hospital (dated caveat: its trauma centre not open, news report of
+  // 30 Oct 2025) lists the nearer hospitals passed over and why; the destination's desk then marks CT unavailable and
+  // the alert moves to the next capable hospital. Desk row on a laptop-sized screen.
+  await step("hospital skipped and re-routed (desk)", async () => {
+    const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "hospital.html"); await wait(800);
+    const inc = await p.evaluate(() => fetch("api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2601, lon: 85.8228, severity: "critical", t: Date.now() }) }).then(r => r.json()).then(d => d.incident));
+    const post = st => p.evaluate(([id, st]) => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st) }), [inc.hospitalId, st]);
+    await post({ mode: "accepting", unavailable: ["ct"], by: "ED desk" }); await wait(1200);
+    const row = p.locator(`#r${inc.id}`); await row.scrollIntoViewIfNeeded();
+    await shot(row, "33-hospital-skipped.png");
+    await post({ mode: "accepting" }); await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {

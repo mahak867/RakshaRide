@@ -391,7 +391,7 @@ async function sendSos() {
   const to = [profile.contact].filter(Boolean).join(",");
   log("no data connection — SMS fallback: " + sms);
   queue(p);
-  showResult({ incident: { hospitalName: local.target?.name, etaMin: local.target?.etaMin, etaSource: local.target?.etaSource, reason: local.reason, via: "sms" } }, p, `sms:${to}?body=${encodeURIComponent(sms)}`);
+  showResult({ incident: { hospitalName: local.target?.name, etaMin: local.target?.etaMin, etaSource: local.target?.etaSource, reason: local.reason, skipped: local.skipped, via: "sms" } }, p, `sms:${to}?body=${encodeURIComponent(sms)}`);
 }
 function queue(p) { const q = JSON.parse(localStorage.ghcQueue || "[]"); q.push(p); localStorage.ghcQueue = JSON.stringify(q); }
 window.addEventListener("online", async () => {
@@ -411,6 +411,7 @@ function showResult(r, p, smsHref) {
   $("result").hidden = false; $("status").textContent = "SOS sent";
   $("resultBody").innerHTML = `
     <p id="resDest"><b>${i.hospitalName || "Nearest hospital"}</b> — about ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : " (estimate)") : ""}. <span class="mute">${i.reason || ""}</span></p>
+    ${skippedHtml(i.skipped)}
     <p class="mute">Sent via ${i.via === "sms" ? "SMS (offline)" : "data"} · location ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
     <div class="row"><a class="btn red" href="tel:112">Call 112</a><a class="btn red" href="tel:108" style="opacity:.85">108 ambulance</a>
     <button class="ghost" onclick="speak(window.operatorScript)">🔊 Speak details to operator</button>
@@ -426,10 +427,17 @@ function showResult(r, p, smsHref) {
   if (i.token) pollRequests(i.token);
   if (i.token) wearTrackStart(i.token);
 }
+// Nearer hospitals passed over, and why (lib/triage.js skipped), in the rider's language; then the reminder that
+// RakshaRide's pick is advice to 108 dispatch (docs/hospitals.md).
+function skippedHtml(sk) {
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const rows = (Array.isArray(sk) ? sk : []).map(x => `<li>${esc(L("route.skipRow", { name: x.name, min: x.etaMin, why: [...new Set(x.codes || [])].map(c => L("route.skip." + c)).join("; ") }))}</li>`).join("");
+  return `${rows ? `<div id="resSkipped"><b>${esc(L("route.skippedHead"))}</b><ul style="margin:4px 0 0;padding-left:18px">${rows}</ul></div>` : ""}<p class="mute" style="margin-top:6px">${esc(L("route.advice"))}</p>`;
+}
 // "Hospitals contacted": who was asked, who answered, the confirmed destination (lib/requests.js on the server).
 let reqPoll = null, reqSaid = null;
 function showRequests(v, sms) {
-  $("reqPanel").innerHTML = v ? RRRequests.panel(v) : `<p class="mute">${sms ? "Sent by SMS: hospitals are asked when the SMS reaches the control server, and this phone cannot see their answers." : "Hospital answers are not available for this alert."} Call 108 or 112.</p>`;
+  $("reqPanel").innerHTML = v ? RRRequests.panel(v, { tr: L }) : `<p class="mute">${sms ? "Sent by SMS: hospitals are asked when the SMS reaches the control server, and this phone cannot see their answers." : "Hospital answers are not available for this alert."} Call 108 or 112.</p>`;
   const say = v && (v.confirmed ? "confirmed:" + v.confirmed.name : v.state === "exhausted" ? "exhausted" : null);
   if (say && say !== reqSaid) { reqSaid = say; speak(v.confirmed ? `${v.confirmed.name} has confirmed it will take you.` : "No hospital has confirmed yet. Call 108 or 112."); }
 }
