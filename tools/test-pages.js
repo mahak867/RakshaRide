@@ -128,6 +128,15 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await demo.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {});
   // Helmet use: one tap on the rider app before the ride goes with the SOS into the ATMIST handover; a bystander's
   // answer on the report page goes in too; the iRAD-style export carries both, with who reported it.
+  // Check-in route (lib/detector.js): a sideways jolt, then a stop with no fall, asks "Are you OK?" with a 60 s countdown
+  // instead of the crash countdown; I'm OK clears it and nothing is sent.
+  const ck = await ctx.newPage(); await ck.goto(B); await ck.waitForTimeout(800);
+  await ck.evaluate(() => onEvent({ type: "checkin", route: "checkin", t: 1, confirmedAt: 10001, joltG: 3.1, speedBeforeKmh: 40, stoppedS: 10 }));
+  await ck.waitForSelector("#overlay.on", { timeout: 3000 }).catch(() => {});
+  ok(/Are you OK\?/.test(await ck.locator("#ovTitle").innerText()) && +(await ck.locator("#count").innerText()) >= 55 && /nobody answers/.test(await ck.locator("#ovText").innerText()), "rider app: a check-in asks \"Are you OK?\" with a 60 s countdown, not \"Crash detected\"");
+  await ck.click("#okBtn"); await ck.waitForTimeout(300);
+  ok(!(await ck.locator("#overlay").getAttribute("class") || "").includes("on"), "rider app: I'm OK closes the check-in");
+  await ck.close();
   const hp = await ctx.newPage(); await hp.goto(B); await hp.waitForTimeout(800);
   await hp.selectOption("#demoLoc", "20.0890,85.8236");   // away from the judge demo's silent alert above, which an SOS nearby would join
   await hp.click("#helmetNo");

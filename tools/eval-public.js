@@ -136,7 +136,7 @@ function runUnit(samples100, trial, withPhone) {
 }
 
 function runPhone(samples50, trial) {
-  const det = new D.CrashDetector(), crashes = [], rejected = {};
+  const det = new D.CrashDetector(), crashes = [], rejected = {}, checkins = [];   // all routes on, thresholds frozen as in lib/detector.js
   let candidates = 0;
   for (const s of samples50) {
     const k = speedAt(s, trial);
@@ -144,9 +144,10 @@ function runPhone(samples50, trial) {
     if (!e) continue;
     if (e.type === "candidate") candidates++;
     if (e.type === "rejected") rejected[e.reason] = (rejected[e.reason] || 0) + 1;
-    if (e.type === "crash") crashes.push({ impactT: e.t, confirmedT: e.confirmedAt, peakG: e.peakG, tiltDeg: e.tiltDeg });
+    if (e.type === "crash") crashes.push({ impactT: e.t, confirmedT: e.confirmedAt, peakG: e.peakG, tiltDeg: e.tiltDeg, route: e.route });
+    if (e.type === "checkin") checkins.push({ t: e.t, confirmedT: e.confirmedAt, joltG: e.joltG });
   }
-  return { candidates, crashes, rejected };
+  return { candidates, crashes, rejected, checkins };
 }
 
 function score(run, trial) {
@@ -158,6 +159,8 @@ function score(run, trial) {
     latencyMs: hit ? hit.confirmedT - trial.impactMs : null,
     falseAlarms: run.crashes.filter(c => !isFall || !inWin(c)).length,
     candidates: run.candidates, rejected: run.rejected,
+    route: hit && hit.route ? hit.route : null,   // phone only: "impact" (4 g, then still and tilted) or "lean" (no 4 g needed)
+    checkins: run.checkins ? run.checkins.length : null,   // phone only: "Are you OK?" prompts (sideways jolt, then stopped), not alerts
   };
 }
 
@@ -224,7 +227,7 @@ ${d.access.map(x => `- ${x}`).join("\n")}
 So **there are no real-data numbers on this page**, and none anywhere else in the results that come from this dataset. Nothing was substituted for it.
 
 ## What to expect when it is run (pre-analysis, not a result)
-- **The sensor range may decide the outcome.** If the accelerometer really saturates at ±1.8 g, no sample can reach the 4 g impact gate of either detector, so both would miss every fall *by construction*. That would say the dataset cannot test an impact-gated detector, not that the detectors fail. The tool reports, per trial, the peak |a| and the share of clipped samples, so this is checked, not assumed. If it holds, the honest next step is to report it and test the second stage (tilt, then stillness) on its own, not to lower the 4 g threshold to fit.
+- **The sensor range may decide the outcome.** If the accelerometer really saturates at ±1.8 g, no sample can reach the 4 g impact gate of either detector, so the impact route of both would miss every fall *by construction*. That would say the dataset cannot test an impact-gated detector, not that the detectors fail. The phone detector's lean route (lean, then still and tilted; added 17 Dec 2026) needs no 4 g hit, so it can still be tested on clipped data; the crash unit has no lean route yet. The lean route's thresholds are frozen as they are in \`lib/detector.js\`; they were set on our synthetic traces, so this dataset would be a held-out test of them. The tool reports, per trial, the peak |a| and the share of clipped samples, so this is checked, not assumed. If it holds, the honest next step is to report it and test the second stage (tilt, then stillness) on its own, not to lower the 4 g threshold to fit.
 - **Placement:** the IMU is on the motorcycle. It tests where the crash unit sits (on the frame), not a phone in a rider's pocket: in a fall the rider separates from the bike, and the phone goes with the rider.
 - **Speed:** no speed channel is described. The phone detector needs GPS speed to arm, and the unit uses the phone's speed or, with no phone, road vibration. The tool runs the unit both ways and labels any run that uses a speed from the config as "assumed speed".
 - **Size:** four falls. Per-trial results only; no recall percentage would be meaningful.
@@ -241,12 +244,12 @@ ${ALTERNATIVE.citation} ${ALTERNATIVE.why}
 `;
 
   const tr = res.trials;
-  const row = (t, k) => t[k] ? `${t.kind === "fall" ? yes(t[k].detected) + lat(t[k]) : "–"} / ${t[k].falseAlarms}` : "not run";
+  const row = (t, k) => t[k] ? `${t.kind === "fall" ? yes(t[k].detected) + lat(t[k]) + (t[k].route ? `, ${t[k].route} route` : "") : "–"} / ${t[k].falseAlarms}${t[k].checkins ? ` (+${t[k].checkins} check-in)` : ""}` : "not run";
   return head + `
 ## How it was run
 - Files: ${tr.length} (checksums in \`SHA256SUMS\`). Thresholds as shipped, no tuning.
 - Crash unit: block-averaged to 100 Hz, in g, fed to \`lib/unit-sim.js\` (identical to \`crash_logic.h\`). "No phone" uses the unit's road-vibration gate (|a| must vary by 0.06 g or more over 2 s; vibration above about 44 Hz is averaged away, as the real unit's filter does); "with phone" sends the speed once a second as the phone would.
-- Phone detector: block-averaged to 50 Hz, in m/s², fed to \`lib/detector.js\`. **The dataset's sensor is on the motorcycle, not in a pocket**, so this shows how the phone's logic treats bike motion, not how a phone on a rider would fare.
+- Phone detector: block-averaged to 50 Hz, in m/s², fed to \`lib/detector.js\` with all its routes on (impact, lean, and the check-in prompt, which is counted apart and is not an alert). **The dataset's sensor is on the motorcycle, not in a pocket**, so this shows how the phone's logic treats bike motion, not how a phone on a rider would fare.
 - A fall counts as detected when a crash is confirmed for an impact between 2 s before and 10 s after the impact time in the config (Table 1's fall start). Latency is confirmation minus that impact time. Any other confirmed crash is a false alarm.
 
 ## Totals
@@ -255,7 +258,7 @@ ${ALTERNATIVE.citation} ${ALTERNATIVE.why}
 ${[["Crash unit, no phone", "unitNoPhone"], ["Crash unit, with phone speed", "unitWithPhone"], ["Phone detector (sensor on the bike)", "phone"]].map(([n, k]) => { const s = res.totals[k]; return `| ${n} | ${s.falls ? `${s.detected}/${s.falls}` : "–"} | ${s.nonFallTrials ? `${s.falseAlarmsOnNonFalls} in ${s.nonFallTrials} runs` : "–"} | ${s.falseAlarms - s.falseAlarmsOnNonFalls} | ${s.medianLatencyMs == null ? "–" : (s.medianLatencyMs / 1000).toFixed(1) + " s"} |`; }).join("\n")}
 
 ## Per trial
-Cells: detected (latency) / false alarms.
+Cells: detected (latency, and for the phone which route confirmed it) / false alarms (+ check-in prompts, phone only).
 
 | File | Kind | Speed used | Rate | Peak |a| (raw / 100 Hz) | Clipped samples | Unit, no phone | Unit, with phone | Phone |
 |---|---|---|---|---|---|---|---|---|

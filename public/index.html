@@ -199,6 +199,7 @@ const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  $
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const telOf = n => String(n || "").replace(/[^\d+]/g, "");
 const COUNTDOWN = 20;
+const CHECKIN_COUNTDOWN = 60;   // "Are you OK?" after a sideways jolt and a stop with no fall (lib/detector.js check-in route): longer, since no fall was seen
 let activeToken = null;
 let det = new GHDetector.CrashDetector(), pos = null, watchId = null, lastSpeedKmh = 0, lastAdviceAt = 0, spokenFor = null;
 // Bench test (card 02): the detector gets a pretend speed instead of GPS (GHDetector.benchSpeed), like typing S,40,...
@@ -288,7 +289,9 @@ function onEvent(e) {
   if (e.type === "candidate") { log(`impact ${e.peakG} g at ${Math.round(e.speedBefore * 3.6)} km/h — checking…`); $("status").textContent = "Checking impact…"; detChecking = true; impactCheck(true); wearImpact(); recordImpact(e.peakG, Math.round(e.speedBefore * 3.6)); }
   if (e.type === "rejected") { log(`not a crash: ${e.reason}`); $("status").textContent = watchId ? "Riding" : "Not riding"; detChecking = false; impactCheck(false); withdrawImpact("not a crash"); }
   if (e.type === "hard_brake") { log(`hard brake ${e.decelG} g — logged as near-miss`); reportNearMiss(); }
-  if (e.type === "crash") { if (benchRide) e.bench = true; detChecking = false; impactCheck("crash"); wearImpact(true); log(`${e.bench ? "[BENCH TEST] " : ""}CRASH confirmed: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  if (e.type === "crash") { if (benchRide) e.bench = true; detChecking = false; impactCheck("crash"); wearImpact(true); log(`${e.bench ? "[BENCH TEST] " : ""}CRASH confirmed${e.route === "lean" ? " (lean, then still: no 4 g hit needed)" : ""}: ${e.peakG} g, ${e.speedBeforeKmh} km/h, tilt ${e.tiltDeg}°, score ${e.score}`); startCountdown(e); }
+  // Check-in (no fall seen): a sideways jolt, then the bike stopped and stayed stopped. Ask first; SOS only if unanswered.
+  if (e.type === "checkin") { if (benchRide) e.bench = true; detChecking = false; log(`check-in: sideways jolt ${e.joltG} g at ${e.speedBeforeKmh} km/h, then stopped ${e.stoppedS} s with no fall — asking "Are you OK?"`); startCountdown({ ...e, checkin: true, source: "checkin_unanswered", peakG: e.joltG, severity: "serious", score: 0.5 }, CHECKIN_COUNTDOWN); }
 }
 
 // ---------- countdown + SOS ----------
@@ -307,9 +310,9 @@ function tone(kind) {   // about 0.9 s of sound
   } catch {}
 }
 const L = (k, v) => (typeof RRI18n !== "undefined" ? RRI18n.t(profile.lang || "en", k, v) : k);
-function cue(left, total, manual) {
+function cue(left, total, manual, checkin) {
   const c = RRRideMode.countdownCue(left, total);
-  if (c.speak) speak(!manual && left === total ? L("cd.sayStart") : L("cd.sayLeft", { n: left }));
+  if (c.speak) speak(!manual && left === total ? L(checkin ? "cd.sayCheckin" : "cd.sayStart") : L("cd.sayLeft", { n: left }));
   tone(c.tone);
   if (c.vibrate && navigator.vibrate) navigator.vibrate(c.vibrate);
 }
@@ -330,21 +333,23 @@ paintHelmet();
 window.rrHelmet = () => rideHelmet;
 
 function startCountdown(e, seconds = COUNTDOWN) {
+  if (pending && pending.checkin && e.type === "crash") { stopAlarm(); pending = null; bbox.unfreeze(); log("a crash was confirmed during the check-in: switching to the crash countdown"); }
   if (pending || (phoneDead && !phoneDead.armed)) return;
   if (e.source !== "manual") recordImpact(e.peakG ?? null, e.speedBeforeKmh ?? null);   // e.g. the crash unit's crash with no impact message first
   pending = e; bbox.freeze(); let n = seconds; const manual = e.source === "manual";
   unlockAudio(); $("count").textContent = n; $("overlay").classList.add("on");
   // The countdown speaks and reads in the rider's profile language (lib/i18n.js; non-English text is machine-drafted, NEEDS_REVIEW).
-  $("ovTitle").textContent = manual ? L("cd.titleSos") : e.bench ? L("cd.title") + " (BENCH TEST)" : L("cd.title");
-  $("ovText").textContent = L("cd.text"); $("okBtn").textContent = L("cd.ok"); $("nowBtn").textContent = L("cd.now");
+  const title = manual ? L("cd.titleSos") : e.checkin ? L("cd.titleCheckin") : L("cd.title");
+  $("ovTitle").textContent = e.bench && !manual ? title + " (BENCH TEST)" : title;
+  $("ovText").textContent = e.checkin ? L("cd.textCheckin") : L("cd.text"); $("okBtn").textContent = L("cd.ok"); $("nowBtn").textContent = L("cd.now");
   document.getElementById("overlay").lang = RRI18n.code(profile.lang);
   // Drop guard (lib/ridemode.js): a free fall just before the impact. A rider thrown off falls too, so this never stops
   // the SOS; it only tells someone whose phone fell on its own why it went off.
   const fall = !manual && dropGuard ? dropGuard.fallBefore(performance.now()) : null;
   $("ovNote").hidden = !fall;
   if (fall) $("ovNote").textContent = L("cd.fall", { s: (fall.fallMs / 1000).toFixed(1) });
-  cue(n, seconds, manual);
-  timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); else cue(n, seconds, manual); }, 1000);
+  cue(n, seconds, manual, e.checkin);
+  timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); else cue(n, seconds, manual, e.checkin); }, 1000);
 }
 function stopAlarm() { clearInterval(timer); if (navigator.vibrate) navigator.vibrate(0); try { speechSynthesis.cancel(); } catch {} }
 $("okBtn").onclick = () => {
