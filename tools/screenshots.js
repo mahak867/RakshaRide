@@ -250,6 +250,30 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(p.locator("#bleCard"), "35-bluetooth-carryout.png"); await p.close();
   });
 
+  // Voice cancel in the countdown. SpeechRecognition is a STUB here (no microphone in CI): the test hands the page's
+  // own handler the words a recogniser would return, so lib/voicecancel.js and the page logic run; real speech does not.
+  await step("voice cancel in the countdown (stubbed speech recognition)", async () => {
+    const p = await ctx.newPage();
+    await p.addInitScript(() => {
+      class StubRec { start() { window.__rec = this; } stop() {} abort() {} }
+      window.SpeechRecognition = StubRec;
+      window.__say = text => { const alt = [{ transcript: text }]; alt.isFinal = true; window.__rec && window.__rec.onresult({ resultIndex: 0, results: [alt] }); };
+    });
+    await p.goto(B); await wait(500);
+    const saved = await p.evaluate(() => { const old = localStorage.ghcProfile || null; localStorage.ghcProfile = JSON.stringify({ ...JSON.parse(old || "{}"), voiceCancel: true }); return old; });
+    await p.reload(); await wait(800);
+    await p.locator('button[data-trace="crash"]').click(); await p.waitForSelector("#overlay.on", { timeout: 15000 });
+    for (let k = 0; k < 12; k++) {   // the page ignores what it hears while it speaks its own prompt, so try until it counts
+      await p.evaluate(() => window.__say("I'm OK"));
+      if (/once more/.test(await p.locator("#vcNote").innerText())) break;
+      await wait(1000);
+    }
+    await wait(300); await shot(p.locator("#overlay"), "36-voice-cancel.png");
+    for (let k = 0; k < 12 && await p.locator("#overlay.on").count(); k++) { await wait(1100); await p.evaluate(() => window.__say("I'm OK")); }
+    await p.evaluate(old => { if (old) localStorage.ghcProfile = old; else localStorage.removeItem("ghcProfile"); }, saved);
+    await p.close();
+  });
+
   // Phone bench mode (indoor test): pretend 40 km/h, then replay a shake and a still phone as motion events,
   // so the real detector path runs without a ride. Last, because its TEST alert would show on the desk.
   await step("phone bench mode", async () => {
