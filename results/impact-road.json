@@ -1,0 +1,167 @@
+{
+ "note": "model, not an outcome; travel = OSRM road time where available, else straight line × 1.35",
+ "n": 20000,
+ "seed": 20261215,
+ "coverage": {
+  "road": 448,
+  "estimate": 336
+ },
+ "arms": {
+  "A": {
+   "n": 20000,
+   "median": 79.3,
+   "p90": 208.5,
+   "within60": 0.3812
+  },
+  "B": {
+   "n": 20000,
+   "median": 50.7,
+   "p90": 157.6,
+   "within60": 0.6015
+  },
+  "C": {
+   "n": 20000,
+   "median": 46.5,
+   "p90": 121.2,
+   "within60": 0.6964
+  },
+  "D": {
+   "n": 20000,
+   "median": 45,
+   "p90": 112.1,
+   "within60": 0.7209
+  }
+ },
+ "straightArms": {
+  "A": {
+   "n": 20000,
+   "median": 78.1,
+   "p90": 207.1,
+   "within60": 0.396
+  },
+  "B": {
+   "n": 20000,
+   "median": 49.8,
+   "p90": 156.6,
+   "within60": 0.6079
+  },
+  "C": {
+   "n": 20000,
+   "median": 45.3,
+   "p90": 119.6,
+   "within60": 0.6982
+  },
+  "D": {
+   "n": 20000,
+   "median": 43.8,
+   "p90": 111.7,
+   "within60": 0.7218
+  }
+ },
+ "sites": [
+  {
+   "name": "Cuttack (NH-16, approximate)",
+   "covered": false,
+   "roadMin": null,
+   "roadTo": null,
+   "estMin": 5,
+   "estTo": "Ashwini Hospital, Cuttack"
+  },
+  {
+   "name": "Phulnakhara (approximate)",
+   "covered": false,
+   "roadMin": null,
+   "roadTo": null,
+   "estMin": 8,
+   "estTo": "KIMS Bhubaneswar"
+  },
+  {
+   "name": "Palasuni Chhak",
+   "covered": false,
+   "roadMin": null,
+   "roadTo": null,
+   "estMin": 0,
+   "estTo": "Hi-Tech Medical College and Hospital, Bhubaneswar"
+  },
+  {
+   "name": "Rasulgarh",
+   "covered": false,
+   "roadMin": null,
+   "roadTo": null,
+   "estMin": 1,
+   "estTo": "Hi-Tech Medical College and Hospital, Bhubaneswar"
+  },
+  {
+   "name": "Acharya Vihar to Satsang Vihar",
+   "covered": true,
+   "roadMin": 4,
+   "roadTo": "Apollo Hospitals Bhubaneswar",
+   "estMin": 2,
+   "estTo": "Apollo Hospitals Bhubaneswar"
+  },
+  {
+   "name": "Khandagiri",
+   "covered": true,
+   "roadMin": 7,
+   "roadTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+   "estMin": 2,
+   "estTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)"
+  },
+  {
+   "name": "Khandagiri Chhak to Kolathia Chhak",
+   "covered": true,
+   "roadMin": 6,
+   "roadTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+   "estMin": 2,
+   "estTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)"
+  },
+  {
+   "name": "Aiginia",
+   "covered": true,
+   "roadMin": 8,
+   "roadTo": "AIIMS Bhubaneswar",
+   "estMin": 2,
+   "estTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)"
+  },
+  {
+   "name": "Patrapada",
+   "covered": true,
+   "roadMin": 7,
+   "roadTo": "AIIMS Bhubaneswar",
+   "estMin": 3,
+   "estTo": "AIIMS Bhubaneswar"
+  },
+  {
+   "name": "Batabhuasuni temple, Janla",
+   "covered": true,
+   "roadMin": 15,
+   "roadTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+   "estMin": 11,
+   "estTo": "AIIMS Bhubaneswar"
+  },
+  {
+   "name": "Gangapada Chhak",
+   "covered": true,
+   "roadMin": 17,
+   "roadTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+   "estMin": 20,
+   "estTo": "AIIMS Bhubaneswar"
+  },
+  {
+   "name": "Pitapali Chhak",
+   "covered": true,
+   "roadMin": 18,
+   "roadTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+   "estMin": 23,
+   "estTo": "AIIMS Bhubaneswar"
+  },
+  {
+   "name": "Khordha (NH-16, approximate)",
+   "covered": true,
+   "roadMin": 18,
+   "roadTo": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+   "estMin": 31,
+   "estTo": "AIIMS Bhubaneswar"
+  }
+ ]
+}
