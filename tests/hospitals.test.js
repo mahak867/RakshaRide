@@ -9,9 +9,9 @@ const at = (id, min, level, designated, extra = {}) => ({ id, name: id.toUpperCa
   pmRahat: designated === undefined ? undefined : { designated }, ...extra });
 const pick = (hs, sev = "critical") => T.rankHospitals({ lat: 0, lon: 0 }, hs, sev);
 
-test("data: the 17 hospitals, no unverified cashless flag left", () => {
-  assert.equal(H.length, 17);
-  assert.equal(new Set(H.map(h => h.id)).size, 17);
+test("data: the 16 hospitals, no unverified cashless flag left", () => {
+  assert.equal(H.length, 16);
+  assert.equal(new Set(H.map(h => h.id)).size, 16);
   for (const h of H) { assert.ok(!("cashless" in h) && !("cashlessVerified" in h), h.id); }
 });
 

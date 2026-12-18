@@ -479,7 +479,13 @@ test("iRAD export: hospitalization delay and reporting time come from the alert"
   const clock = { t: 1.8e12 }, { core } = make(clock);
   const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84, severity: "serious", injured: 2 }).json.incident;
   clock.t += 25 * 60e3; core.handle("POST", `/api/incidents/${inc.id}/arrived`, {}, {});
-  const csv = core.handle("GET", "/api/export/irad.csv").text.trim().split("\n"), head = csv[0].split(","), row = csv[1].split(",");
+  // hospital names can hold commas ("Hi-Tech Medical College and Hospital, Bhubaneswar"): split quoted CSV properly
+  const cells = line => { const out = [""]; let q = false;
+    for (let k = 0; k < line.length; k++) { const c = line[k];
+      if (q) { if (c === '"' && line[k + 1] === '"') { out[out.length - 1] += '"'; k++; } else if (c === '"') q = false; else out[out.length - 1] += c; }
+      else if (c === '"') q = true; else if (c === ",") out.push(""); else out[out.length - 1] += c; }
+    return out; };
+  const csv = core.handle("GET", "/api/export/irad.csv").text.trim().split("\n"), head = cells(csv[0]), row = cells(csv[1]);
   const col = k => row[head.indexOf(k)];
   assert.equal(col("hospitalization_delay_min"), "25.0");
   assert.equal(col("severity_of_injury_suggested"), "grievous (suggested)");

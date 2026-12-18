@@ -52,11 +52,11 @@ test("triage: road times can change the hospital, and every reason says road or 
   assert.equal(est.target.id, "aiims-bhubaneswar");
   assert.match(est.reason, /about 23 min \(estimate\)/);
   assert.ok(est.ranked.every(r => r.etaSource === "estimate"));
-  // In the fixture AIIMS is 45 min by road from this point and IMS and SUM 33: more than 5 min apart, so the
-  // designated-hospital preference no longer applies and the nearer level-1 centre is chosen.
+  // In the fixture AIIMS is 45 min by road from this point and Manipal (formerly AMRI, level 1 as reported) 30: more
+  // than 5 min apart, so the designated-hospital preference no longer applies and the nearer level-1 centre is chosen.
   const road = T.rankHospitals(P0, hospitals, "critical", { eta: E.provider(E.create(MX)) });
-  assert.equal(road.target.id, "ims-sum-bhubaneswar"); assert.equal(road.target.etaMin, 33); assert.equal(road.target.etaSource, "road");
-  assert.match(road.reason, /about 33 min by road; PM-RAHAT designated: unverified/);
+  assert.equal(road.target.id, "manipal-bhubaneswar"); assert.equal(road.target.etaMin, 30); assert.equal(road.target.etaSource, "road");
+  assert.match(road.reason, /about 30 min by road; PM-RAHAT designated: unverified/);
   // hospitals outside the matrix keep their estimate, labelled
   assert.equal(road.ranked.find(r => r.id === "kims-bhubaneswar").etaSource, "estimate");
   assert.equal(road.ranked.find(r => r.id === "scb-cuttack").etaSource, "estimate");
@@ -67,10 +67,10 @@ test("core: with data/eta-matrix.json the alert, the requests and the handover c
   const mk = etaMatrix => createCore({ hospitals, db: {}, randomBytes: n => crypto.randomBytes(n), now: () => clock.t, etaMatrix });
   const sos = core => core.handle("POST", "/api/incidents", {}, { ...P0, severity: "critical", t: clock.t }).json.incident;
   const withRoad = sos(mk(MX));
-  assert.equal(withRoad.hospitalId, "ims-sum-bhubaneswar"); assert.equal(withRoad.etaSource, "road");
+  assert.equal(withRoad.hospitalId, "manipal-bhubaneswar"); assert.equal(withRoad.etaSource, "road");
   assert.equal(withRoad.requests[0].etaSource, "road");
-  assert.match(withRoad.handover.eta.text, /^about 33 min by road from crash site \(OSRM car travel time, no traffic/);
-  assert.match(withRoad.handover.short, /ETA ~33m\(road\)/); assert.match(withRoad.handover.speak, /road travel time\./);
+  assert.match(withRoad.handover.eta.text, /^about 30 min by road from crash site \(OSRM car travel time, no traffic/);
+  assert.match(withRoad.handover.short, /ETA ~30m\(road\)/); assert.match(withRoad.handover.speak, /road travel time\./);
   const plain = sos(mk(null));
   assert.equal(plain.etaSource, "estimate"); assert.equal(plain.hospitalId, "aiims-bhubaneswar");
   assert.match(plain.handover.eta.text, /\(estimate: straight-line distance × 1\.35 at 45 km\/h/);
