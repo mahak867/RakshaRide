@@ -14,7 +14,7 @@ This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or ab
 ## Why have hardware as well as the phone
 - A phone in a pocket or bag tumbles with the rider. A frame-mounted sensor reads the **bike's** attitude, so "bike on its side and still" is a much cleaner signal.
 - In a crash the phone is often thrown or broken. When no phone answers within 15 s, the unit **sounds a continuous siren** to draw bystanders. It can also **send the SOS itself**:
-  - by SMS through a SIM800L, decoded by the server's `/api/sms-inbound`;
+  - by SMS through a SIM800L, received by an Android SMS gateway phone and the server's `/api/sms-gateway` (docs/sms-gateway.md);
   - by Wi-Fi straight to `/api/incidents`.
   Both use the last location the phone gave it.
 - Past CoERS winners had working hardware.
@@ -66,7 +66,7 @@ Mount the board flat and rigid under the seat or on the frame. Do not use the ha
 3. Open the Serial Monitor at 115200 baud. You should see `MPU6050 ok`. Three short chirps at power-on mean the sensor was not found, so check SDA, SCL and 3V3.
 
 Optional fallbacks, set at the top of the sketch:
-- **SMS:** set `USE_SIM800 1` and put the SMS gateway number (or a family member's number) in `SOS_NUMBER`. The message is the compact `GHC1|lat,lon|time|S|-|unit-001` code with a map link.
+- **SMS:** set `USE_SIM800 1` and put the SMS gateway number (or a family member's number) in `SOS_NUMBER`. The message is the compact `GHC2|lat,lon|time|S|-|unit-001|CRC` code with a map link (`sms_code.h`; CRC-16 checksum, same text as the phone app). The SIM800L is 2G: use an Airtel, Vi or BSNL SIM, not Jio. Not yet sent from a real board.
 - **Wi-Fi:** set `USE_WIFI 1` and fill in `WIFI_SSID`, `WIFI_PASS` and `SERVER_URL` (for example `http://<laptop-ip>:8080/api/incidents`).
   - Choose **Tools → Partition Scheme → Huge APP**, because Wi-Fi and BLE together do not fit the default partition.
   - This uses plain HTTP, so put it behind your own HTTPS proxy outside a demo.

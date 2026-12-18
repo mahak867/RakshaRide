@@ -38,6 +38,7 @@
 #endif
 #include "crash_logic.h"
 #include "bump_logic.h"
+#include "sms_code.h"
 #if ESP_ARDUINO_VERSION_MAJOR < 4
 #include <BLEScan.h>
 #include <BLEAdvertisedDevice.h>
@@ -50,7 +51,7 @@
 // ---------------- settings ----------------
 #define USE_SIM800 0                         // 1 if a SIM800L is fitted
 #define USE_WIFI   0                         // 1 to post incidents straight to the server
-const char* SOS_NUMBER = "+910000000000";    // SMS gateway number (see server /api/sms-inbound) or a family member
+const char* SOS_NUMBER = "+910000000000";    // SMS gateway phone number (docs/sms-gateway.md) or a family member
 const char* UNIT_ID    = "unit-001";         // shown on the hospital desk; use the rider's profile id to attach medical info
 #if USE_WIFI
 const char* WIFI_SSID  = "your-wifi";
@@ -219,9 +220,9 @@ void sendSms(uint32_t now) {
 #if USE_SIM800
   if (logic.lat == 0 && logic.lon == 0) { emit("X,sms_no_location", nullptr); return; }
   char msg[161];
-  // GHC1|lat,lon|epoch_s|severity|blood|rider  -> decoded by the server's /api/sms-inbound
-  snprintf(msg, sizeof msg, "GHC1|%.5f,%.5f|%lu|%c|-|%s https://maps.google.com/?q=%.5f,%.5f",
-           logic.lat, logic.lon, (unsigned long)logic.crashEpoch(now), logic.severity()[0] == 'c' ? 'C' : 'S', UNIT_ID, logic.lat, logic.lon);
+  // GHC2|lat,lon|epoch_s|severity|blood|rider|CRC + map link (sms_code.h) -> decoded by the server's SMS webhooks
+  if (!rr::formatSosSms(msg, sizeof msg, logic.lat, logic.lon, (unsigned long)logic.crashEpoch(now),
+                        logic.severity()[0] == 'c' ? 'C' : 'S', "-", UNIT_ID)) { emit("X,sms_too_long", nullptr); return; }
   Serial2.println("AT+CMGF=1"); delay(300);
   Serial2.print("AT+CMGS=\""); Serial2.print(SOS_NUMBER); Serial2.println("\""); delay(300);
   Serial2.print(msg); Serial2.write(26); delay(3000);

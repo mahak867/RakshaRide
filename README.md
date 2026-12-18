@@ -100,7 +100,7 @@ Also included (optional add-on, outside the Theme 03 core): the same motion sens
  (BLE)          │   + 20 s countdown    ├─> live tracking link (no login, expires in 6 h)
  bystander  ────┘                       ├─> trauma-aware hospital choice (lib/triage.js)
  web report         data ──> /api/incidents   └─> eDAR CSV, risk map
-                    no data ─> SMS "GHC1|lat,lon|t|S|blood|id" ─> SMS gateway ─> /api/sms-inbound
+                    no data ─> SMS "GHC2|lat,lon|t|S|blood|id|crc" ─> SMS gateway phone ─> /api/sms-gateway (docs/sms-gateway.md)
 ```
 | Piece | File | Approach |
 |---|---|---|
