@@ -23,6 +23,7 @@ A hazard counts as caught when the rider gets a level-2 warning at least 1.5 s b
 
 - Round 0 (first version, 100 passes each): 96.6% caught in time, 29.8% of safe passes falsely warned.
 - Round 1 (sideways offset averaged longer, 3 of 3 ticks to warn): see the table above. Fewer false warnings, at the cost of some misses.
+- Round 2 (sweep of offset averaging, warning distance and time on the tuning seeds): the best setting traded about 2 points of catches for about 2.5 points fewer false warnings, so no change. The limit is GPS: 1–2 m of relative error cannot reliably tell your lane from the next one. Lane-level separation needs another signal (for example a camera, or map-matched lanes).
 
 ## Where it fails
 
