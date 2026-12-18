@@ -129,7 +129,7 @@ const quiet = { log: () => {}, sleep: async () => {}, now: () => new Date("2026-
 test("osrm-matrix: a full run (fake server) writes one valid matrix; any failure writes nothing", async () => {
   const writes = [], fetch = fakeFetch();
   const mx = await M.run(["--out", "/nowhere/eta-matrix.json"], { ...quiet, fetch, writeFile: (f, s) => writes.push([f, s]) });
-  assert.equal(writes.length, 1); assert.equal(writes[0][0], "/nowhere/eta-matrix.json");
+  assert.equal(writes.length, 1); assert.equal(writes[0][0], require("path").resolve("/nowhere/eta-matrix.json"));
   const written = JSON.parse(writes[0][1]);
   assert.equal(E.validate(written), null);
   assert.equal(written.hospitals.length, hospitals.length); assert.equal(written.points.length, mx.points.length);
