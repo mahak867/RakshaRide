@@ -250,6 +250,14 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await shot(p.locator("#bleCard"), "35-bluetooth-carryout.png"); await p.close();
   });
 
+  // Pre-crash approach warning. The crash unit's scanning firmware is not written, so the test sends the page the line
+  // the unit would send ("A,B,2,23,T": a truck closing behind, 2.3 s to closest approach). lib/approach.js makes the words.
+  await step("pre-crash approach warning (simulated unit line)", async () => {
+    const p = await ctx.newPage(); await p.goto(B); await wait(800);
+    await p.evaluate(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); onUnitMessage("A,B,2,23,T"); });
+    await wait(300); await shot(p, "37-approach-warning.png"); await p.close();
+  });
+
   // Voice cancel in the countdown. SpeechRecognition is a STUB here (no microphone in CI): the test hands the page's
   // own handler the words a recogniser would return, so lib/voicecancel.js and the page logic run; real speech does not.
   await step("voice cancel in the countdown (stubbed speech recognition)", async () => {
