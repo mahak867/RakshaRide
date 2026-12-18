@@ -25,6 +25,7 @@
       <div class="stat"><div class="k">Status</div><div id="status" style="font:700 20px var(--sans);padding-top:16px">Not riding</div></div>
     </div>
     <div id="bsBanner" class="banner warn" role="alert" hidden></div>
+  <div id="apBanner" class="banner warn" role="alert" hidden></div>
     <div id="rideHint" class="banner warn">Tap <b>Start ride</b> to begin: the browser needs one tap before it can use the motion sensor and keep the screen on.</div>
     <div id="helmetQ" role="group" aria-labelledby="helmetQText">
       <b id="helmetQText">Helmet on for this ride?</b>
@@ -195,7 +196,7 @@
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script><script src="lib/voicecancel.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script><script src="lib/voicecancel.js"></script><script src="lib/approach.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -814,8 +815,20 @@ function blindSpotBanner(zone, level) {
   el.className = "banner on warn"; el.style.background = level >= 2 ? "var(--signal)" : ""; el.style.color = level >= 2 ? "#fff" : ""; el.hidden = false;
   if (level >= 2 && navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
+// Approach (lib/approach.js): the crash unit heard another vehicle's beacon on a collision course (pre-crash warning).
+let apTimer = null;
+function approachBanner(msg) {
+  const el = $("apBanner"), ev = window.RRApproach && RRApproach.parse(msg); if (!el || !ev) return;
+  clearTimeout(apTimer);
+  if (!ev.level) { el.hidden = true; return; }
+  el.textContent = "⚠ " + RRApproach.riderText(ev);
+  el.className = "banner on warn"; el.style.background = ev.level >= 2 ? "var(--signal)" : ""; el.style.color = ev.level >= 2 ? "#fff" : ""; el.hidden = false;
+  if (ev.level >= 2) { if (navigator.vibrate) navigator.vibrate([300, 80, 300]); speak(RRApproach.riderText(ev)); }
+  apTimer = setTimeout(() => { el.hidden = true; }, 2500);   // the unit repeats the line while the danger lasts
+}
 function onUnitMessage(msg) {
   const [k, ...f] = msg.split(",");
+  if (k === "A") { approachBanner(msg); return; }   // pre-crash: a vehicle with a beacon is closing in
   if (k === "B") { blindSpotBanner(f[0], +f[1] || 0); return; }   // SideSight: a truck says we are in its blind spot
   if (k === "H") { lastBeat = Date.now(); unitState(sim ? "simulated unit connected ✓" : "unit connected ✓"); return; }
   if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); wearImpact(); recordImpact(f[0] / 10, Math.round(sim && !watchId ? simKmh : lastSpeedKmh)); }

@@ -4,96 +4,120 @@ RakshaRide
 Ride. If you fall, help finds you. Crash detection, hospital handover and bystander help for two-wheeler riders.
 
 2
-00:00:05,000 --> 00:00:10,000
+00:00:05,000 --> 00:00:09,000
 A rider falls at night. No one sees it.
 Riders don't only die on impact. They die waiting for help to find them.
 
 3
-00:00:10,000 --> 00:00:16,000
+00:00:09,000 --> 00:00:12,500
+3D visualisation, simulated: riding at 40 km/h, crash detection armed.
+
+4
+00:00:12,500 --> 00:00:16,500
+Before the crash: a truck closes from behind. The rider is warned in time and keeps left. (Only vehicles with a RakshaRide beacon.)
+
+5
+00:00:16,500 --> 00:00:19,000
+Some falls still happen: the bike slides out on gravel.
+
+6
+00:00:19,000 --> 00:00:23,000
+The lean route confirms the crash in about 3 seconds.
+
+7
+00:00:23,000 --> 00:00:28,600
+20-second countdown: siren, vibration, spoken prompt. Tap or say "I'm OK" twice to cancel. No answer, so the SOS goes out.
+
+8
+00:00:28,600 --> 00:00:35,000
+SOS sent: the nearest trauma hospital accepts, the handover and before-arrival list are ready, family gets a live link, and a simulated 108 unit is routed.
+
+9
+00:00:35,000 --> 00:00:39,000
 Start a ride. RakshaRide watches for crashes.
 Detection arms above 15 km/h. A phone that falls from its holder can still start the countdown; the rider cancels it.
 
-4
-00:00:16,000 --> 00:00:21,000
+10
+00:00:39,000 --> 00:00:43,000
 A pothole hit is not a crash.
 It is logged as a road hazard for other riders to confirm. No SOS goes out.
 
-5
-00:00:21,000 --> 00:00:27,000
+11
+00:00:43,000 --> 00:00:48,000
 A fall at speed starts a 20-second countdown.
 If the rider is fine, one tap cancels. If not, the alert goes out on its own.
 
-6
-00:00:27,000 --> 00:00:33,000
+12
+00:00:48,000 --> 00:00:54,000
 The phone goes silent after the impact.
 It sent a record the moment it felt the hit. After 30 s of silence the server raises the alert itself.
 
-7
-00:00:33,000 --> 00:00:39,000
+13
+00:00:54,000 --> 00:00:59,000
 The nearest trauma hospital is asked first.
 Two backup hospitals are asked too. The first to accept takes the patient.
 
-8
-00:00:39,000 --> 00:00:46,000
+14
+00:00:59,000 --> 00:01:05,000
 A hospital with its CT or ICU down is skipped.
 The next trauma-capable hospital by road time is asked, and the reason is shown.
 
-9
-00:00:46,000 --> 00:00:51,000
+15
+00:01:05,000 --> 00:01:10,000
 The hospital sees the alert live.
 Location, arrival time and a golden-hour clock, with Accept or Decline.
 
-10
-00:00:51,000 --> 00:00:57,000
+16
+00:01:10,000 --> 00:01:15,000
 A full handover before the patient arrives.
 ATMIST summary, blood group, ETA, and the g-force and speed before the crash.
 
-11
-00:00:57,000 --> 00:01:01,000
+17
+00:01:15,000 --> 00:01:19,000
 One tap to accept the patient.
 The rider, the family and the other hospitals are told at once.
 
-12
-00:01:01,000 --> 00:01:06,000
+18
+00:01:19,000 --> 00:01:23,000
 The family follows along.
 A live link shows time since the crash and which hospital accepted.
 
-13
-00:01:06,000 --> 00:01:11,000
+19
+00:01:23,000 --> 00:01:27,000
 One tap calls or texts 112.
 The text carries GPS and a code to read out to the operator.
 
-14
-00:01:11,000 --> 00:01:17,000
+20
+00:01:27,000 --> 00:01:32,000
 A passer-by reads the bike's crash unit.
 Over Bluetooth, from the report page; it uploads once their phone has signal. Shown with a simulated unit, not yet on hardware.
 
-15
-00:01:17,000 --> 00:01:22,000
+21
+00:01:32,000 --> 00:01:37,000
 Anyone at the scene gets step-by-step help.
 No app and no name. Safety first, then first aid, with the rider's blood group on screen.
 
-16
-00:01:22,000 --> 00:01:27,000
+22
+00:01:37,000 --> 00:01:41,000
 Opted-in helpers near the crash are pinged.
 Anyone trained in first aid, or willing to stop, can opt in. Demo data.
 
-17
-00:01:27,000 --> 00:01:31,000
+23
+00:01:41,000 --> 00:01:45,000
 One tap records the helmet before a ride.
 It goes into the eDAR crash record that police confirm.
 
-18
-00:01:31,000 --> 00:01:35,000
+24
+00:01:45,000 --> 00:01:48,000
 In the bystander's own language.
 Shown here in Tamil.
 
-19
-00:01:35,000 --> 00:01:41,000
+25
+00:01:48,000 --> 00:01:54,000
 Tested in simulation, not yet on real roads.
 A phone loose in a bag false-alarms in 23% of synthetic runs; a rider rear-ended at a signal is mostly missed. Night, rain and rural roads are not tested.
 
-20
-00:01:41,000 --> 00:01:46,000
+26
+00:01:54,000 --> 00:01:59,000
 RakshaRide
 Live demo: mahak867.github.io/RakshaRide Code: github.com/mahak867/RakshaRide
