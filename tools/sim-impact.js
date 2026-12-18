@@ -56,10 +56,16 @@ function pointAt(u) {   // u in [0,1): a point a fraction u along the corridor
 // list. Precomputed on a 1 km grid along the corridor so the simulation is fast.
 // What lib/triage.js asks for a critical patient: trauma level 1–2 and no data caveat ruling it out (docs/hospitals.md).
 const CAPABLE = h => T.capableFor(h, "critical").ok;
+// RR_IMPACT_ROAD=1 (tools/sim-impact-road.js): use OSRM road times from data/eta-matrix.json through lib/eta.js, the
+// same road model the app uses, instead of straight line × 1.35. Sites further than 1.5 km from a matrix point fall
+// back to the estimate; ROAD_STATS counts them.
+const ROAD = process.env.RR_IMPACT_ROAD === "1" ? (() => { const E = require("../lib/eta.js"); return { E, model: E.create(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "eta-matrix.json"), "utf8"))) }; })() : null;
+const ROAD_STATS = { road: 0, estimate: 0 };
+const etaTo = (site, h) => { if (!ROAD) return T.etaMin(T.haversineKm(site, h)); const r = ROAD.E.to(ROAD.model, site, h); ROAD_STATS[r.source === "road" ? "road" : "estimate"]++; return r.minutes; };
 function geoAt(site) {
-  const rows = HOSPITALS.filter(h => h.lat != null).map(h => ({ h, eta: T.etaMin(T.haversineKm(site, h)) })).sort((a, b) => a.eta - b.eta);
+  const rows = HOSPITALS.filter(h => h.lat != null).map(h => ({ h, eta: etaTo(site, h) })).sort((a, b) => a.eta - b.eta);
   const capable = rows.filter(r => CAPABLE(r.h));
-  const tri = T.rankHospitals(site, HOSPITALS.filter(h => h.lat != null), "critical");
+  const tri = T.rankHospitals(site, HOSPITALS.filter(h => h.lat != null), "critical", ROAD ? { eta: ROAD.E.provider(ROAD.model) } : {});
   const capRanked = tri.ranked.filter(r => r.capable).sort((a, b) => a.etaMin - b.etaMin);
   const backup = capRanked.find(r => r.id !== tri.target.id) || tri.target;
   return {
@@ -345,7 +351,7 @@ function report(base, sens, { n, seed }) {
   return L.join("\n") + "\n";
 }
 
-module.exports = { simulate, sensitivity, drawCrashes, evaluate, defaults, DEFAULTS, SOURCES, ROUTE, routeKm: () => ROUTE_KM, geoFor, LN, ARMS, summarise, detectorLatencies, drawCoverage, siteState };
+module.exports = { ROAD_STATS, roadMode: !!ROAD, simulate, sensitivity, drawCrashes, evaluate, defaults, DEFAULTS, SOURCES, ROUTE, routeKm: () => ROUTE_KM, geoFor, LN, ARMS, summarise, detectorLatencies, drawCoverage, siteState };
 
 if (require.main === module) {
   const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? Number(process.argv[i + 1]) : null; };
