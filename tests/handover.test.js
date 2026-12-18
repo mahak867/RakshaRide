@@ -160,3 +160,17 @@ test("metrics: accept time, lead time, golden hour, tiers and over/under-triage 
   assert.deepEqual(m.triage.desk.under, { n: 0, of: 2, rate: 0 });
   assert.deepEqual(m.triage.desk.over, { n: 0, of: 1, rate: 0 });
 });
+
+test("before-arrival checklist follows the alert's data and never claims more", () => {
+  const H = require("../lib/handover.js");
+  const base = { id: "x", t: Date.UTC(2026, 11, 18, 10, 0), lat: 20.29, lon: 85.82, severity: "critical", etaMin: 12, etaSource: "road" };
+  const plain = H.build(base, { now: base.t });
+  assert.ok(plain.prep.items.some(x => x.id === "blood" && /unknown/.test(x.text)));
+  assert.ok(!plain.prep.items.some(x => x.id === "mtp"));
+  assert.ok(/ready by about 15:42 IST/.test(plain.prep.items[0].text));
+  assert.ok(/not a clinical order/.test(plain.prep.note));
+  const rich = H.build({ ...base, blood: "B+", patient: { conditions: "on warfarin" }, scene: { bleeding: true, conscious: false, injured: 2 } }, { now: base.t });
+  const ids = rich.prep.items.map(x => x.id);
+  for (const id of ["blood", "mtp", "reversal", "head", "multiple"]) assert.ok(ids.includes(id), id);
+  assert.ok(/B\+ \(self-reported, not verified\)/.test(rich.prep.items.find(x => x.id === "blood").text));
+});

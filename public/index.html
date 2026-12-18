@@ -42,6 +42,7 @@
     <div class="row">
       <label class="row" style="margin:0"><input type="checkbox" id="bumpReport" style="width:auto"> report potholes, speed breakers and rough road felt on the ride</label>
       <label class="row" style="margin:0"><input type="checkbox" id="bumpVoice" style="width:auto"> voice warning before confirmed road hazards</label>
+      <label class="row" style="margin:0"><input type="checkbox" id="voiceCancel" style="width:auto"> <span id="vcToggle">Voice cancel: during the countdown, say “I'm OK” twice to cancel (tapping still works)</span></label>
     </div>
     <p class="mute" style="margin-top:6px">Road reports carry the place, the kind, the jolt and your speed, with a random ID for this phone (no name or number). A hazard goes on the map and to the road authority only after independent riders confirm it; riding over a fixed spot without a jolt counts towards verifying the repair. Bump detection is rule-based (v0) and tested so far only on simulated rides.</p>
   </div>
@@ -171,6 +172,7 @@
 <div id="overlay"><div style="font-size:22px" id="ovTitle">Crash detected</div><div class="count" id="count">20</div>
 <div id="ovText">Then the alert goes to the nearest trauma hospital's desk with your location, and you get one-tap Call 112 and a message to your emergency contact.</div>
 <div id="ovNote" hidden></div>
+<div id="vcNote" aria-live="polite" hidden></div>
 <button class="green" id="okBtn">I'm OK — cancel</button><button class="red" id="nowBtn">Send now</button></div>
 
 <!-- Judge demo only ("Phone dies after impact" on demo.html): what a phone broken in the crash would show, i.e. nothing. -->
@@ -193,7 +195,7 @@
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script><script src="lib/voicecancel.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -324,6 +326,7 @@ function cue(left, total, manual, checkin) {
 let rideHelmet = null;
 function paintHelmet() {
   $("helmetQ").lang = RRI18n.code(profile.lang);
+  $("vcToggle").textContent = L("vc.toggle"); $("vcToggle").lang = RRI18n.code(profile.lang);
   $("helmetQText").textContent = L("ride.helmetQ"); $("helmetYes").textContent = L("ride.helmetYes"); $("helmetNo").textContent = L("ride.helmetNo"); $("helmetNote").textContent = L("ride.helmetNote");
   $("helmetYes").setAttribute("aria-pressed", String(rideHelmet === true)); $("helmetNo").setAttribute("aria-pressed", String(rideHelmet === false));
 }
@@ -350,9 +353,57 @@ function startCountdown(e, seconds = COUNTDOWN) {
   $("ovNote").hidden = !fall;
   if (fall) $("ovNote").textContent = L("cd.fall", { s: (fall.fallMs / 1000).toFixed(1) });
   cue(n, seconds, manual, e.checkin);
+  vcStart();
   timer = setInterval(() => { n--; $("count").textContent = n; if (n <= 0) sendSos(); else cue(n, seconds, manual, e.checkin); }, 1000);
 }
-function stopAlarm() { clearInterval(timer); if (navigator.vibrate) navigator.vibrate(0); try { speechSynthesis.cancel(); } catch {} }
+function stopAlarm() { clearInterval(timer); if (navigator.vibrate) navigator.vibrate(0); try { speechSynthesis.cancel(); } catch {} vcStop(); }
+// ---------- voice cancel: say "I'm OK" twice during the countdown (lib/voicecancel.js) ----------
+// Off by default; the rider turns it on. Uses the browser's speech recognition (Chrome and Edge; on Android Chrome the
+// audio goes to Google's recogniser). A call for help or "not OK" stops it, so the SOS goes ahead unless the rider taps.
+// Anything heard while the phone speaks its own prompt is ignored. Not tested with wind, traffic or a helmet on.
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let vc = null, vcRec = null, vcQuietTimer = null;
+const vcSay = (k, v) => { $("vcNote").textContent = L(k, v); $("vcNote").hidden = false; };
+function vcStart() {
+  $("vcNote").hidden = true;
+  if (!profile.voiceCancel || pending?.source === "manual") return;
+  if (!SpeechRec) { vcSay("vc.unavailable"); return; }
+  const lang = profile.lang || "en", p = L("vc.phrase");
+  vc = RRVoiceCancel.create({ lang });
+  const r = vcRec = new SpeechRec();
+  r.lang = (RRI18n.LANGS[lang] || RRI18n.LANGS.en).voice; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3;
+  r.onresult = ev => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      if (!ev.results[i].isFinal || !vc) continue;
+      const alts = Array.from(ev.results[i], a => a.transcript);
+      const pick = alts.find(a => RRVoiceCancel.classify(a, lang) === "help") || alts.find(a => RRVoiceCancel.classify(a, lang) === "ok") || alts[0];
+      const res = vc.hear(pick, Date.now());
+      if (res.action === "once") vcSay("vc.heardOnce", { p });
+      else if (res.action === "cancel") { log(`voice cancel: heard "${pick}" twice`); vcSay("vc.cancelled"); $("okBtn").onclick(); }
+      else if (res.action === "help") { log(`voice cancel: heard "${pick}"; the SOS goes ahead`); vcSay("vc.distress"); vcStop(true); }
+    }
+  };
+  r.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { vcSay("vc.stopped"); vcStop(true); } };
+  r.onend = () => { if (vcRec === r && pending && vc && !vc.finished) try { r.start(); } catch {} };   // Chrome stops after a silence
+  try { r.start(); vcSay("vc.listening", { p }); } catch { vcSay("vc.stopped"); vcStop(true); }
+}
+function vcStop(keepNote) {
+  const r = vcRec; vcRec = null; vc = null; clearTimeout(vcQuietTimer);
+  if (r) try { r.abort(); } catch {}
+  if (!keepNote) $("vcNote").hidden = true;
+}
+function vcSpeaking(t) {   // the phone's own prompt must not count as the rider: mute the listener while it speaks
+  if (!vc) return; vc.speaking(Date.now(), true); clearTimeout(vcQuietTimer);
+  vcQuietTimer = setTimeout(() => vc && vc.speaking(Date.now(), false), 600 + 90 * String(t).length);   // if onend never fires
+}
+$("voiceCancel").checked = !!profile.voiceCancel;
+$("voiceCancel").onchange = async () => {
+  profile.voiceCancel = $("voiceCancel").checked; localStorage.ghcProfile = JSON.stringify(profile);
+  if (!profile.voiceCancel) return;
+  if (!SpeechRec) { log(L("vc.unavailable")); return; }
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); log("voice cancel on: say \"" + L("vc.phrase") + "\" twice during a countdown"); }
+  catch { profile.voiceCancel = false; $("voiceCancel").checked = false; localStorage.ghcProfile = JSON.stringify(profile); log("voice cancel needs the microphone; it stays off"); }
+};
 $("okBtn").onclick = () => {
   unitWrite("X"); stopAlarm(); $("overlay").classList.remove("on"); log("cancelled by rider");
   bbox.unfreeze(); withdrawImpact("I'm OK");
@@ -509,7 +560,7 @@ async function checkRisk() {
   } catch {}
 }
 async function reportNearMiss() { if (pos) fetch("api/near-miss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pos) }).catch(() => {}); }
-function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = (RRFirstAid.LANGS[profile.lang] || RRFirstAid.LANGS.en).voice; speechSynthesis.speak(u); } catch {} }
+function speak(t) { try { const u = new SpeechSynthesisUtterance(t); if (vc) { vcSpeaking(t); u.onend = () => vc && vc.speaking(Date.now(), false); } u.lang = (RRFirstAid.LANGS[profile.lang] || RRFirstAid.LANGS.en).voice; speechSynthesis.speak(u); } catch {} }
 
 // ---------- real ride: sensors ----------
 let lastGpsSpeed = null;

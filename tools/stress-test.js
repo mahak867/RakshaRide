@@ -66,13 +66,13 @@ function runOne(name, speedKmh, seed) {
   };
 }
 
-function runCase(name, { runs = RUNS, speeds = SPEEDS } = {}) {
+function runCase(name, { runs = RUNS, speeds = SPEEDS, offset = 0 } = {}) {
   const c = ST.CASES[name], out = { name, title: c.title, expect: c.expect, describe: c.describe, runs: 0, flagged: 0, bySpeed: {}, decided: {}, confirmMs: [], peakG: [], fallNotes: 0, securedWarnings: 0, example: null,
     after: { alert: 0, checkin: 0, byRoute: {}, bySpeed: {}, confirmMs: [] } };
   for (const v of speeds) {
     const sp = { runs: 0, flagged: 0, confirmMs: [] }, asp = { alert: 0, checkin: 0 };
     for (let i = 0; i < runs; i++) {
-      const seed = ST.seedFor(name, v, i), r = runOne(name, v, seed);
+      const seed = ST.seedFor(name, v, offset + i), r = runOne(name, v, seed);
       sp.runs++; out.runs++;
       if (r.flagged) { sp.flagged++; out.flagged++; if (r.fallNote) out.fallNotes++; if (r.warnedBefore) out.securedWarnings++; }
       if (r.confirmMs != null) { sp.confirmMs.push(r.confirmMs); out.confirmMs.push(r.confirmMs); }

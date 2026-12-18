@@ -46,6 +46,7 @@
   .route{margin:6px 0 0;font:500 13px/1.45 var(--sans);color:var(--ink-2)}.route ul{margin:4px 0 0;padding-left:18px}.route .cav{color:var(--red)}
   .hst .caps label{display:inline-flex;gap:3px;margin:0 6px 0 0;text-transform:none;letter-spacing:0;font:500 13px var(--sans);color:var(--ink)}
   .rahatbox p{margin:4px 0 0;font:500 13px/1.45 var(--sans);color:var(--ink-2)}
+  .prep{margin-top:12px;padding:10px 12px;border:1.5px solid var(--ink-3,#999)}.prep ul{margin:6px 0 0;padding-left:18px;font:500 14px/1.5 var(--sans)}.prep .note{margin:6px 0 0}
   /* Narrow screens (a phone, or the hospital frame of the judge demo): each incoming alert becomes a stacked block
      with its column names as labels, instead of an 8-column table wider than the screen. Desktop width is unchanged. */
   @media (max-width:960px){
@@ -200,6 +201,7 @@ function card(i) {
       <div><small>ETA · destination</small>${esc(h.eta.text)}${h.eta.hospitalName ? ` · ${esc(h.eta.hospitalName)}` : ""}${h.eta.plan ? ` · ${esc(h.eta.plan)}` : ""}</div>
       ${h.ambulance ? `<div><small>Ambulance (SIMULATED)</small>${esc(h.ambulance.text)}</div>` : ""}
       <div class="rahatbox"><small>PM-RAHAT</small>${rahatLine(i)}<br>${clock24(i)}${TR ? `<p>${esc(rahatPoliceNote)}</p>` : ""}</div></div>
+    ${h.prep ? `<div class="prep"><small>Before arrival (from this alert's data)</small><ul>${h.prep.items.map(x => `<li>${esc(x.text)} <span class="mute">· ${esc(x.basis)}</span></li>`).join("")}</ul><p class="note">${esc(h.prep.note)}</p></div>` : ""}
     ${i.linkedReports && i.linkedReports.length ? `<p class="mute">Bystander report${i.linkedReports.length > 1 ? "s" : ""} linked to this alert: ${i.linkedReports.map(esc).join(", ")} (matched by place and time, so the match may be wrong).</p>` : ""}
     <div class="row" style="margin-top:14px"><button class="red" data-act="activate" data-decision="activate" data-id="${i.id}">Activate trauma team</button>
       <button class="ghost" data-act="activate" data-decision="stand_down" data-id="${i.id}">Stand down</button>

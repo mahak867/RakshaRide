@@ -22,4 +22,6 @@ The organiser's rules ask every team to "report accuracy and failure cases, incl
 - **The crash unit on the bench** once it is built: tip-overs and knocks, with the phone switched off, through the SIM800L SMS path to a live gateway.
 - **A signal survey** of the pilot stretch of NH-16 (data, voice/SMS, none) to replace the assumed dead-zone shares in the coverage model.
 
+A held-out check that is not field data: the same 11 hard cases re-run on 3,300 traces with seeds never used while designing the lean and check-in routes ([STRESS-HELDOUT.md](STRESS-HELDOUT.md)) give the same picture as the rows above (slides 100%, bag false alarms 16%, holder 78%, rear-ended at a signal 9%). Both sets come from the same simulator, so this guards against tuning to particular traces, not against the simulator being wrong.
+
 Results from any of these go in their own files next to the synthetic ones and are never merged into them.
