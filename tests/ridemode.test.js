@@ -88,8 +88,9 @@ test("drop guard: phone falls and stops -> 'stopped' (never a suppression: the c
   const ev = feed(new DropGuard(), tr);
   assert.equal(ev.length, 1); assert.equal(ev[0].verdict, "stopped");
   const det = new CrashDetector(), guard = new DropGuard(); let crash = null, fall = null;
-  for (const x of tr) { guard.push(x); const e = det.push(x); if (e && e.type === "crash") { crash = e; fall = guard.fallBefore(x.t); } }
-  assert.ok(crash, "this looks like a crash to the detector, and stays one");
+  // Since 19 Dec the detector itself sees the free fall and asks first: an "Are you OK?" check-in (SOS if unanswered).
+  for (const x of tr) { guard.push(x); const e = det.push(x); if (e && (e.type === "crash" || (e.type === "checkin" && e.route === "drop"))) { crash = e; fall = guard.fallBefore(x.t); } }
+  assert.ok(crash, "this still raises the countdown (a check-in), never nothing");
   assert.ok(fall && fall.fallMs >= 380, "the countdown can say the phone fell first");
   assert.equal(guard.fallBefore(tr[tr.length - 1].t + 20000), null, "an old fall is not mentioned");
 });
@@ -120,7 +121,7 @@ test("drop guard + detector, randomised: 200 simulated rides, the guard never tu
       { ms: 120, a: [55, 35, 25], speed: v * 0.6 }, { ms: 500, a: [7, 5, 6], speed: v * 0.3, noise: 3 },
       { ms: 8000, dir: [1, 0.1, 0.1], speed: 0, noise: 0.3 }], 200 + i);
     const d = feed(new DropGuard(), tr).find(e => e.type === "drop");
-    assert.ok(feed(new CrashDetector(), tr).some(e => e.type === "crash"), `ride ${i}: crash confirmed`);
+    assert.ok(feed(new CrashDetector(), tr).some(e => e.type === "crash" || (e.type === "checkin" && e.route === "drop")), `ride ${i}: crash or drop check-in raised`);
     assert.notEqual(d && d.verdict, "moving", `ride ${i}`);
   }
 });
