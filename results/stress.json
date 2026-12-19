@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T15:06:14.008Z",
+  "generated": "2026-12-19T01:59:20.747Z",
   "note": "synthetic hard cases, not real data; the extra routes (after) were designed on these same traces",
   "detector": "before: lib/detector.js DEFAULTS with the extra routes off; after: as shipped, with ROUTE_DEFAULTS",
   "thresholds": {
@@ -27,7 +27,17 @@
     "maxFallMs": 1500,
     "landingG": 2,
     "landingMs": 500,
-    "routeQuietMs": 30000
+    "routeQuietMs": 30000,
+    "dropGuard": true,
+    "dropWindowMs": 1500,
+    "stationaryRoute": true,
+    "stationaryImpactG": 4,
+    "stationaryRecentMs": 120000,
+    "stopGuard": true,
+    "stopGuardSpeed": 2,
+    "shiftCancel": false,
+    "brakeGuard": true,
+    "brakeGuardDrop": 1.5
   },
   "speedsKmh": [
     20,
@@ -35,7 +45,7 @@
     60
   ],
   "runsPerSpeed": 100,
-  "seconds": 99.1,
+  "seconds": 76.5,
   "cases": [
     {
       "name": "speed_breaker",
@@ -247,12 +257,12 @@
         "lurchTurnDeg": null
       },
       "after": {
-        "alert": 70,
-        "checkin": 4,
+        "alert": 51,
+        "checkin": 23,
         "byRoute": {
-          "lean": 33,
-          "impact": 37,
-          "checkin": 4
+          "lean": 28,
+          "impact": 23,
+          "checkin": 23
         },
         "bySpeed": {
           "20": {
@@ -260,12 +270,12 @@
             "checkin": 2
           },
           "40": {
-            "alert": 27,
-            "checkin": 0
+            "alert": 21,
+            "checkin": 6
           },
           "60": {
-            "alert": 18,
-            "checkin": 2
+            "alert": 5,
+            "checkin": 15
           }
         },
         "medianConfirmS": null
@@ -406,25 +416,23 @@
         "pickedUpAfterS": 20.8
       },
       "after": {
-        "alert": 229,
-        "checkin": 8,
+        "alert": 0,
+        "checkin": 237,
         "byRoute": {
-          "impact": 227,
-          "checkin": 8,
-          "lean": 2
+          "checkin": 237
         },
         "bySpeed": {
           "20": {
-            "alert": 96,
-            "checkin": 4
+            "alert": 0,
+            "checkin": 100
           },
           "40": {
-            "alert": 89,
-            "checkin": 2
+            "alert": 0,
+            "checkin": 91
           },
           "60": {
-            "alert": 44,
-            "checkin": 2
+            "alert": 0,
+            "checkin": 46
           }
         },
         "medianConfirmS": 5
@@ -886,26 +894,26 @@
         "carKmh": 20
       },
       "after": {
-        "alert": 24,
-        "checkin": 0,
+        "alert": 0,
+        "checkin": 300,
         "byRoute": {
-          "lean": 24
+          "checkin": 300
         },
         "bySpeed": {
           "20": {
             "alert": 0,
-            "checkin": 0
+            "checkin": 100
           },
           "40": {
-            "alert": 1,
-            "checkin": 0
+            "alert": 0,
+            "checkin": 100
           },
           "60": {
-            "alert": 23,
-            "checkin": 0
+            "alert": 0,
+            "checkin": 100
           }
         },
-        "medianConfirmS": 5
+        "medianConfirmS": 3.6
       },
       "rate": 0,
       "ok": false,

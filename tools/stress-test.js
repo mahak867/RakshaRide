@@ -117,18 +117,18 @@ const WHY = {
   kerb_hit: "The kerb strike usually passes stage 1 (unless the approach was under 15 km/h), but the rider holds the bike upright, so the tilt check rejects it.",
 };
 
-const ROUTE_NAMES = { impact: "impact (original)", lean: "lean", checkin: "check-in" };
+const ROUTE_NAMES = { impact: "impact (original)", lean: "lean", checkin: "check-in", stationary: "stationary (19 Dec)" };
 const routeList = by => Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${ROUTE_NAMES[k] || k} ${n}`).join(", ");
 // What the extra routes change, case by case (after).
 const AFTER_NOTE = {
-  loose_bag: "The extra alerts are the lean route: the phone ends up still on its side as the rider stops, as it would after a slide. This case is worse after the change.",
-  drop_on_road: "The free-fall guard keeps the lean route out of nearly all of these; the alerts that remain come almost all from the original impact route, as before. A lean-route alert here means the guard missed the fall (for example a fall too short or a landing too soft to count).",
+  loose_bag: "The extra alerts are the lean route: the phone ends up still on its side as the rider stops, as it would after a slide. Since 19 Dec an event that starts after the rider had already braked or stopped (GPS) becomes a check-in instead, which removed a few of these; most remaining ones tip over while the GPS, about 1 s late, still shows riding speed.",
+  drop_on_road: "Since 19 Dec the free-fall guard also covers the original impact route: when the 4 g reading is the landing of a free fall, the rider gets an \"Are you OK?\" check-in instead of the crash countdown. That moves nearly all of these from a false alarm to a check-in; the SOS still goes if nobody answers, so a real crash in which the phone is thrown from its holder is asked about, not dropped.",
   kerb_hit: "The check-in, if any, is a boundary effect: this trace's rider waits exactly 10 s, the same as the check-in hold.",
   low_side_slide: "The lean route catches the slides the 4 g impact stage never saw.",
   crash_gets_up: "The lean route catches the runs the 6 s window dropped, because it keeps watching for 15 s.",
   high_side: "The lean route catches the long tumbles the 6 s window dropped.",
   upright_hit: "No crash alert: the bike stays upright, so neither the tilt rule nor the lean route can see it. The check-in route asks the rider instead; in the missed runs, about half had no sideways reading of 2.5 g or more (the 50 Hz averaging smears a short shove), and the other half had one but the GPS speed, one fix a second and up to 1.5 s late, did not show the stop within 3 s of it.",
-  hit_at_signal: "Still mostly missed: both crash routes need the bike to have been moving at 15 km/h or more, and it was standing at the signal.",
+  hit_at_signal: "Since 19 Dec the stationary route asks \"Are you OK?\" after a 4 g hit while standing still within 2 min of riding, with no free fall before it, then still and tilted. It is a check-in, not the crash countdown: without speed this looks like a phone knocked out of its holder at a stop. The SOS goes if nobody answers.",
 };
 
 // ---------------------------------------------------------------- Markdown
@@ -193,6 +193,9 @@ ${al.map(row).join("\n")}
 
 The table above is **before** (the original two stages). Should not alert: ${sumFlag(fa)} false alarms in ${sumRuns(fa)} runs (${pct(sumFlag(fa), sumRuns(fa))}). Should alert: ${sumFlag(al)} of ${sumRuns(al)} caught (${pct(sumFlag(al), sumRuns(al))}). These rates depend entirely on the parameter ranges chosen for each case, so they are not a field false-alarm rate or a field detection rate; read them case by case.
 
+## Tuning round 3 (19 Dec 2026)
+Three guards were added to the shipped detector, designed on these tuning traces (run numbers 0–29 were used while choosing them) and checked on the held-out traces in [STRESS-HELDOUT.md](STRESS-HELDOUT.md): (1) the free-fall guard now also covers the original impact route, so a phone that falls out of its holder gets an "Are you OK?" check-in, not the crash countdown; (2) a **stationary route**: a 4 g hit while standing still within 2 min of riding, with no free fall before it, then still and tilted, gives an "Are you OK?" check-in (rear-ended at a signal; a check-in, not the crash countdown, because without speed it looks like a phone knocked out of its holder at a stop); (3) an impact or lean event that starts after the GPS shows the rider already braking to a stop becomes a check-in. The "after" columns below include all three.
+
 ## Before and after the two extra routes
 Synthetic, and designed on these same traces (see above). "Check-in only" means the rider was asked "Are you OK?" with a 60 s countdown and no crash was confirmed; it becomes an SOS only if nobody answers.
 
@@ -204,9 +207,9 @@ After, should not alert: ${sumAfter(fa, "alert")} false alarms in ${sumRuns(fa)}
 
 **The costs, stated plainly:**
 - **More false alarms from a phone loose in a bag or pocket:** ${pct(g("loose_bag").flagged, g("loose_bag").runs)} before, ${pct(g("loose_bag").after.alert, g("loose_bag").runs)} after (plus ${pct(g("loose_bag").after.checkin, g("loose_bag").runs)} check-ins). A phone that is knocked over and then lies still on its side, as the rider stops, looks like a slide to the lean route. The phone-shift guard removes some of these (it needs the phone to have been seen sliding about first). The 20 s countdown is still the guard, and a mount or a zipped pocket avoids it.
-- **The phone falling out of the holder is still an alert most of the time:** ${pct(g("drop_on_road").flagged, g("drop_on_road").runs)} before, ${pct(g("drop_on_road").after.alert, g("drop_on_road").runs)} after (plus ${pct(g("drop_on_road").after.checkin, g("drop_on_road").runs)} check-ins). The free-fall guard keeps the lean route from adding much to it (the lean route fired first in ${g("drop_on_road").after.byRoute.lean || 0} of ${g("drop_on_road").runs} runs), but the original impact route still fires, as before, and the "your phone fell" note on the countdown remains the guard.
+- **A phone falling out of the holder now gets an "Are you OK?" check-in instead of the crash countdown:** ${pct(g("drop_on_road").flagged, g("drop_on_road").runs)} crash alerts before, ${pct(g("drop_on_road").after.alert, g("drop_on_road").runs)} after, plus ${pct(g("drop_on_road").after.checkin, g("drop_on_road").runs)} check-ins (since 19 Dec). The cost: a real crash in which the phone is thrown out of its holder in free fall is also asked first, with a 60 s countdown, before the SOS goes.
 - **A real pothole or kerb hit followed by a long stop would get a check-in prompt.** In these synthetic runs, speed breakers, broken road and the side stand gave ${["speed_breaker", "rough_road", "side_stand"].map(n => g(n).after.checkin).reduce((a, b) => a + b, 0)} check-ins, and kerb strikes ${g("kerb_hit").after.checkin} (that trace's rider waits exactly 10 s, the same as the check-in hold, so it sits on the boundary; a rider who waited longer would be asked). A rider who hits something hard sideways and then stops for more than 10 s will be asked "Are you OK?"; that costs one tap.
-- **A rider rear-ended while stopped at a signal is still mostly missed** (${pct(g("hit_at_signal").after.alert, g("hit_at_signal").runs)} after): the lean route needs the bike to have been moving at ${Math.round(o.minSpeedBefore * 3.6)} km/h or more in the 3 s before, and the bike was standing. It fires only when the shove itself pushes the bike to that speed.
+- **A rider rear-ended while stopped at a signal** now gets an "Are you OK?" check-in from the stationary route (${pct(g("hit_at_signal").after.checkin, g("hit_at_signal").runs)} of runs, since 19 Dec), not the crash countdown, so the SOS goes after 60 s with no answer instead of 20 s. A phone knocked out of its holder at a stop gets the same prompt.
 - **The crash unit does not have the extra routes yet** (\`hardware/crash-unit/crash_logic.h\`): it is still the original two stages, so its numbers in RESULTS.md are unchanged.
 
 ## What this means (known limitations, in plain words)
