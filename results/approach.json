@@ -2,34 +2,34 @@
  "rear_fast_truck": {
   "hazard": true,
   "n": 200,
-  "warned": 175,
-  "useful": 166,
+  "warned": 174,
+  "useful": 172,
   "falseWarn": 0,
-  "medianLeadS": 2.4000000000000004
+  "medianLeadS": 2.7
  },
  "rear_fast_car": {
   "hazard": true,
   "n": 200,
-  "warned": 180,
-  "useful": 168,
+  "warned": 179,
+  "useful": 169,
   "falseWarn": 0,
-  "medianLeadS": 2.4000000000000004
+  "medianLeadS": 2.7
  },
  "stopped_ahead": {
   "hazard": true,
   "n": 200,
-  "warned": 181,
-  "useful": 173,
+  "warned": 174,
+  "useful": 172,
   "falseWarn": 0,
   "medianLeadS": 2.7000000000000006
  },
  "oncoming_in_lane": {
   "hazard": true,
   "n": 200,
-  "warned": 183,
-  "useful": 173,
+  "warned": 180,
+  "useful": 175,
   "falseWarn": 0,
-  "medianLeadS": 2.6000000000000005
+  "medianLeadS": 2.7000000000000006
  },
  "junction_cross": {
   "hazard": true,
@@ -37,14 +37,14 @@
   "warned": 200,
   "useful": 200,
   "falseWarn": 0,
-  "medianLeadS": 2.4000000000000004
+  "medianLeadS": 2.5999999999999996
  },
  "overtake_next_lane": {
   "hazard": false,
   "n": 200,
   "warned": 0,
   "useful": 0,
-  "falseWarn": 34,
+  "falseWarn": 37,
   "medianLeadS": null
  },
  "oncoming_other_lane": {
@@ -52,7 +52,7 @@
   "n": 200,
   "warned": 0,
   "useful": 0,
-  "falseWarn": 51,
+  "falseWarn": 41,
   "medianLeadS": null
  },
  "junction_clear": {
@@ -68,7 +68,7 @@
   "n": 200,
   "warned": 0,
   "useful": 0,
-  "falseWarn": 1,
+  "falseWarn": 0,
   "medianLeadS": null
  },
  "parked_roadside": {
@@ -76,12 +76,12 @@
   "n": 200,
   "warned": 0,
   "useful": 0,
-  "falseWarn": 45,
+  "falseWarn": 42,
   "medianLeadS": null
  },
  "summary": {
-  "recall": 0.88,
-  "falseWarnPassRate": 0.131,
-  "falseWarnSecondsPerHour": 100.08
+  "recall": 0.888,
+  "falseWarnPassRate": 0.12,
+  "falseWarnSecondsPerHour": 97.39384615384616
  }
 }
