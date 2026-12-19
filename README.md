@@ -371,4 +371,4 @@ What the repository uses or follows, with the source and the licence or terms as
 More sources (government guidelines, WHO material, NEMSIS, papers and earlier hackathon entries) are listed with their licence or terms in [`research/public-resources.md`](research/public-resources.md) and [`RESEARCH.md`](RESEARCH.md). Driving-visualisation demos that inspired the truck cab view's layout (romizone/teslaway, standardagents/jevpilot, Uber's streetscape.gl) are credited in section 2; no code was copied from them.
 
 ## License
-MIT for our code ([`LICENSE`](LICENSE)). Third-party parts keep their own licences, listed above.
+Copyright (c) 2026 Team RakshaRide (Mahak Fahad Koradan and Roshini Ramkrishnan). **All rights reserved** ([`LICENSE`](LICENSE)): no copying, modification, redistribution or reuse without written permission. Third-party parts keep their own licences, listed above.
