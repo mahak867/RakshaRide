@@ -39,9 +39,9 @@ test("data: every caveat is dated, sourced and says what kind of source it is; n
   assert.equal(byId("capital-hospital-bhubaneswar").caveats[0].dated, "30 Oct 2025");
 });
 
-test("data: PM-RAHAT stays confirmed for 1 of 16; PM-JAY / GJAY empanelment is a separate lead that never routes", () => {
+test("data: PM-RAHAT confirmed for 6 of 16 (AIIMS from its own pages; 5 on the PM-JAY finder, 19 Dec 2026); empanelment leads never route", () => {
   assert.equal(hospitals.length, 16);
-  assert.deepEqual(hospitals.filter(h => T.rahatOf(h) === true).map(h => h.id), ["aiims-bhubaneswar"]);
+  assert.deepEqual(hospitals.filter(h => T.rahatOf(h) === true).map(h => h.id).sort(), ["aiims-bhubaneswar", "capital-hospital-bhubaneswar", "dhh-jajpur", "dhh-khordha", "dhh-puri", "scb-cuttack"]);
   const leads = hospitals.filter(h => h.empanelmentLead);
   assert.ok(leads.length >= 1);
   for (const h of leads) {

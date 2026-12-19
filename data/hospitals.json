@@ -1,631 +1,611 @@
 {
- "_note": "Real hospitals in Odisha (names and locations from Wikipedia/Wikidata and OpenStreetMap Nominatim; see data/odisha-real.json). traumaLevelStatus: official = a government document names this hospital's level; reported = a news report of a state list; assumed = from hospital type, with traumaLevelSource pointing at the list we checked (traumaLevelSourceRole says when that list does NOT name the hospital). caveats: dated reports that a trauma facility was not working (an audit or a news report, each with sourceType and date); notFor / missing say how lib/triage.js uses them. pmRahat.designated: true only with a cited source; null = unverified (official empanelment lists could not be reached from here, see pmRahat.tried). empanelmentLead: PM-JAY / GJAY empanelment leads from lists named in research, always 'lead, not confirmed', never used for routing. coordsApprox: true where a coordinate could not be re-checked. AMRI Bhubaneswar was merged into Manipal Hospitals Bhubaneswar (same hospital, rebranded May 2024). See docs/hospitals.md. Phone numbers deliberately left empty.",
- "hospitals": [
-  {
-   "id": "aiims-bhubaneswar",
-   "name": "AIIMS Bhubaneswar",
-   "lat": 20.2311,
-   "lon": 85.7751,
-   "traumaLevel": 1,
-   "traumaLevelStatus": "assumed",
-   "traumaLevelBasis": "Assumed from hospital type (AIIMS). It has a trauma centre (86-89 general beds, 19 ICU beds) opened in Feb 2024, but no source read names its trauma level; it is not in MoHFW's trauma-care facility annexures.",
-   "traumaLevelSource": "https://medicaldialogues.in/news/health/hospital-diagnostics/union-health-minister-unveils-trauma-centre-at-aiims-bhubaneswar-124008",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": true,
-    "status": "hospital-own-page",
-    "basis": "AB PM-JAY empanelled hospitals are deemed designated (MoRTH guidelines S.O. 2489(E), clause 3.1). AIIMS Bhubaneswar's own pages describe its Ayushman Bharat counter with pre-authorisation on the AB PM-JAY portal (page last updated 2026-05-20) and say the PMJAY-GJAY scheme has run there since April 2025. Not yet confirmed on the NHA list, which could not be reached from here.",
-    "source": "https://aiimsbhubaneswar.nic.in/schemes/ayushman-bharat-pm-jay/",
-    "sourceAlt": "https://aiimsbhubaneswar.nic.in/schemes/gopabandhu-swasthya-kalyan-yojana-bsky/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
-   "empanelmentLead": {
-    "pmjayGjay": "lead, not confirmed",
-    "leads": [
-     {
-      "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
-      "nameOnList": "AIIMS Bhubaneswar",
-      "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
-      "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-      "checked": "2026-12-17",
-      "nameNote": "name as summarised in research note 09, not copied from the PDF"
-     }
-    ],
-    "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
-    "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
-   }
-  },
-  {
-   "id": "scb-cuttack",
-   "name": "SCB Medical College and Hospital, Cuttack",
-   "lat": 20.4739,
-   "lon": 85.8915,
-   "traumaLevel": 1,
-   "traumaLevelStatus": "official",
-   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"SCB Medical College, Cuttack\" Level I. ETV Bharat (10 Dec 2024) also names SCB as a Level 1 centre.",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
-   "traumaLevelAlso": {
-    "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists SCB Medical College, Cuttack as a Level I trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
-    "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
-    "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-    "checked": "2026-12-17"
-   }
-  },
-  {
-   "id": "mkcg-berhampur",
-   "name": "MKCG Medical College and Hospital, Berhampur",
-   "lat": 19.3077,
-   "lon": 84.811,
-   "traumaLevel": 2,
-   "traumaLevelStatus": "official",
-   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"MKCG Medical College, Behrampur\" Level II. ETV Bharat (10 Dec 2024) reports MKCG as a Level 1 centre now; we keep the official Level II until a state order is read.",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
-   "traumaLevelAlso": {
-    "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists MKCG Medical College, Berhampur as a Level II trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
-    "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
-    "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-    "checked": "2026-12-17"
-   }
-  },
-  {
-   "id": "capital-hospital-bhubaneswar",
-   "name": "PGIMER and Capital Hospital, Bhubaneswar",
-   "lat": 20.2601,
-   "lon": 85.8228,
-   "traumaLevel": 2,
-   "traumaLevelStatus": "assumed",
-   "traumaLevelBasis": "Assumed from hospital type. ETV Bharat (10 Dec 2024) said Capital Hospital \"will also house\" a Level 1 trauma care centre by early 2025; Sambad English (30 Oct 2025) reported that trauma centre built but not yet open (see caveats). Not in MoHFW's annexures.",
-   "traumaLevelSource": "https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452",
-   "traumaLevelChecked": "2026-12-17",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
-   "caveats": [
+  "_note": "Real hospitals in Odisha (names and locations from Wikipedia/Wikidata and OpenStreetMap Nominatim; see data/odisha-real.json). traumaLevelStatus: official = a government document names this hospital's level; reported = a news report of a state list; assumed = from hospital type, with traumaLevelSource pointing at the list we checked (traumaLevelSourceRole says when that list does NOT name the hospital). caveats: dated reports that a trauma facility was not working (an audit or a news report, each with sourceType and date); notFor / missing say how lib/triage.js uses them. pmRahat.designated: true only with a cited source; null = unverified (official empanelment lists could not be reached from here, see pmRahat.tried). empanelmentLead: PM-JAY / GJAY empanelment leads from lists named in research, always 'lead, not confirmed', never used for routing. coordsApprox: true where a coordinate could not be re-checked. AMRI Bhubaneswar was merged into Manipal Hospitals Bhubaneswar (same hospital, rebranded May 2024). See docs/hospitals.md. Phone numbers deliberately left empty.",
+  "hospitals": [
     {
-     "kind": "news",
-     "short": "new trauma centre built but not open; critical patients referred to SCB Cuttack",
-     "detail": "Sambad English reported that Capital Hospital's trauma centre was complete with machines installed six months earlier but not yet operational, and that critical patients were being referred to SCB Cuttack. News report only; whether it has opened since was not found.",
-     "sourceType": "news report (Sambad English)",
-     "dated": "30 Oct 2025",
-     "source": "https://sambadenglish.com/latest-news/bhubaneswar-six-months-after-completion-capital-hospitals-trauma-centre-yet-to-open-10605746",
-     "checked": "2026-12-17",
-     "notFor": [
-      "critical"
-     ],
-     "missing": [],
-     "routing": "Not counted as trauma-capable for a critical patient; still capable for a serious one (its assumed level 2 comes from hospital type)."
-    }
-   ]
-  },
-  {
-   "id": "fm-medical-balasore",
-   "name": "Fakir Mohan Medical College and Hospital, Balasore",
-   "lat": 21.5209,
-   "lon": 86.8855,
-   "traumaLevel": 2,
-   "traumaLevelStatus": "assumed",
-   "traumaLevelBasis": "Assumed. MoHFW's Annexure-2 lists \"District Hospital, Balasore\" as Level II; we found no source that this medical college hospital is that facility.",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
-  },
-  {
-   "id": "ims-sum-bhubaneswar",
-   "name": "IMS and SUM Hospital, Bhubaneswar",
-   "lat": 20.283,
-   "lon": 85.7696,
-   "traumaLevel": 1,
-   "traumaLevelStatus": "reported",
-   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"IMS & SUM Hospital, Bhubaneswar\" among private hospitals approved by the Odisha government for 48-hour free trauma treatment and says all of them have a Level I trauma care facility. News report; the state order itself was not read.",
-   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ],
-    "lead": "Unofficial lead only: publicservicesmap.in, a third-party copy of NHA hospital registry data, lists it as PM-JAY empanelled (2025) (https://www.publicservicesmap.in/hospitals/centre/ims-sum-hospital-khordha-odisha-hosp21p110552). Confirm on https://hospitals.pmjay.gov.in/ before relying on it."
-   },
-   "phone": null,
-   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
-   "empanelmentLead": {
-    "pmjayGjay": "lead, not confirmed",
-    "leads": [
-     {
-      "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
-      "nameOnList": "IMS & SUM",
-      "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
-      "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-      "checked": "2026-12-17",
-      "nameNote": "name as summarised in research note 09, not copied from the PDF"
-     },
-     {
-      "list": "publicservicesmap.in, a third-party copy of NHA hospital registry data (PM-JAY empanelled, 2025)",
-      "source": "https://www.publicservicesmap.in/hospitals/centre/ims-sum-hospital-khordha-odisha-hosp21p110552",
-      "readVia": "web page, not official",
-      "checked": "2026-12-12"
-     }
-    ],
-    "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
-    "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
-   }
-  },
-  {
-   "id": "hitech-bhubaneswar",
-   "name": "Hi-Tech Medical College and Hospital, Bhubaneswar",
-   "lat": 20.2998,
-   "lon": 85.8654,
-   "traumaLevel": 1,
-   "traumaLevelStatus": "reported",
-   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"Hi-Tech Medical College & Hospital, Bhubaneswar\" in the state's free trauma treatment list, all with a Level I trauma care facility. News report; the state order itself was not read.",
-   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
-   "empanelmentLead": {
-    "pmjayGjay": "lead, not confirmed",
-    "leads": [
-     {
-      "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
-      "nameOnList": "Hi-Tech",
-      "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
-      "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-      "checked": "2026-12-17",
-      "nameNote": "name as summarised in research note 09, not copied from the PDF"
-     }
-    ],
-    "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
-    "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
-   }
-  },
-  {
-   "id": "kims-bhubaneswar",
-   "name": "KIMS Bhubaneswar",
-   "lat": 20.3533,
-   "lon": 85.8145,
-   "traumaLevel": 1,
-   "traumaLevelStatus": "reported",
-   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"KIMS, Bhubaneswar\" in the state's free trauma treatment list, all with a Level I trauma care facility. News report; the state order itself was not read.",
-   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ],
-    "lead": "Unofficial lead only: publicservicesmap.in, a third-party copy of NHA hospital registry data, lists it as PM-JAY empanelled (2025) (https://www.publicservicesmap.in/hospitals/centre/kalinga-institute-of-medical-sciences-khordha-odisha-hosp21p110558). Confirm on https://hospitals.pmjay.gov.in/ before relying on it."
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'KIMS' -> Kalinga Institute of Medical Sciences (KIMS) Blood Bank, KIIT Road, North Zone, Bhubaneswa",
-   "empanelmentLead": {
-    "pmjayGjay": "lead, not confirmed",
-    "leads": [
-     {
-      "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
-      "nameOnList": "Kalinga Institute of Medical Science and Hospital",
-      "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
-      "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-      "checked": "2026-12-17",
-      "match": "inferred to be KIMS from the name; not confirmed",
-      "nameNote": "name as summarised in research note 09, not copied from the PDF"
-     },
-     {
-      "list": "publicservicesmap.in, a third-party copy of NHA hospital registry data (PM-JAY empanelled, 2025)",
-      "source": "https://www.publicservicesmap.in/hospitals/centre/kalinga-institute-of-medical-sciences-khordha-odisha-hosp21p110558",
-      "readVia": "web page, not official",
-      "checked": "2026-12-12"
-     }
-    ],
-    "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
-    "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
-   }
-  },
-  {
-   "id": "apollo-bhubaneswar",
-   "name": "Apollo Hospitals Bhubaneswar",
-   "lat": 20.3056,
-   "lon": 85.8316,
-   "traumaLevel": 2,
-   "traumaLevelStatus": "assumed",
-   "traumaLevelBasis": "Assumed from hospital type (large private multi-speciality). Apollo is NOT on Odisha's 2022 list of private hospitals with a Level I trauma care facility (OdishaBytes, 4 Nov 2022; checked again 2026-12-17); that list was checked and is not the source of this level. No source names its level.",
-   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
-   "traumaLevelChecked": "2026-12-17",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'Apollo Hospitals Bhubaneswar, Odisha' -> Apollo Hospitals, Sachivalaya Marg, Acharya Vihar Square, Ward 12, North Zone, Bhubaneswar",
-   "traumaLevelSourceRole": "checked, not listed: this URL is the list we checked; it does not name this hospital",
-   "empanelmentLead": {
-    "pmjayGjay": "lead, not confirmed",
-    "leads": [
-     {
-      "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
-      "nameOnList": "Apollo",
-      "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
-      "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-      "checked": "2026-12-17",
-      "nameNote": "name as summarised in research note 09, not copied from the PDF"
-     }
-    ],
-    "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
-    "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
-   }
-  },
-  {
-   "id": "manipal-bhubaneswar",
-   "name": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
-   "lat": 20.2601,
-   "lon": 85.7775,
-   "traumaLevel": 1,
-   "traumaLevelStatus": "reported",
-   "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"AMRI Hospitals, Bhubaneswar\" in the state's free trauma treatment list and says all listed hospitals have a Level I trauma care facility. Manipal Hospitals acquired AMRI Bhubaneswar (Sept 2023) and rebranded the 400-bed unit as Manipal Hospitals Bhubaneswar (May 2024), as reported by OdishaBytes on 23 May 2024. Both are news reports; the state order was not read, and whether the Level I listing still applies after the rebrand is not confirmed. Manipal itself is not on the 2022 list under its own name (the list predates the rebrand).",
-   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
-   "traumaLevelChecked": "2026-12-17",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'Manipal Hospital Bhubaneswar, Odisha' -> Manipal Hospital Bhubaneswar, Krishna Vihar Road, Krishna Vihar, Ward 49, South West Zone, Kept for the merged hospital: it lies in Khandagiri, matching AMRI's published address (Plot 1, near Jayadev Vatika Park, Khandagiri, Shankarpur 751019; https://housing.com/news/amri-hospital-bhubaneswar). Approximate: not re-checked on OpenStreetMap in this change (the map service could not be reached from here).",
-   "formerNames": [
-    "AMRI Hospitals Bhubaneswar"
-   ],
-   "traumaLevelSourceAlt": "https://odishabytes.com/amri-bhubaneswar-is-now-manipal-hospitals/",
-   "mergedFrom": {
-    "id": "amri-bhubaneswar",
-    "why": "AMRI Hospitals Bhubaneswar and Manipal Hospital Bhubaneswar were listed as two hospitals; they are one facility (rebranded May 2024). Listing both let the router offer one hospital as the primary and its own backup.",
-    "source": "https://odishabytes.com/amri-bhubaneswar-is-now-manipal-hospitals/",
-    "sourceType": "news report (OdishaBytes, 23 May 2024)",
-    "checked": "2026-12-17",
-    "droppedCoords": {
-     "lat": 20.2881,
-     "lon": 85.8467,
-     "from": "Nominatim: 'AMRI Hospital Bhubaneswar, Odisha' -> Amri Hospitals, Rupali street, Ward 30, South East Zone, Bhubaneswar Municipal Corporation",
-     "why": "AMRI's published address is Khandagiri / Shankarpur (Plot 1, near Jayadev Vatika Park, 751019), not Rupali Square; the old geocode most likely matched a stale map point"
-    }
-   },
-   "coordsApprox": true,
-   "traumaLevelSourceRole": "listed under its former name (AMRI Hospitals, Bhubaneswar)",
-   "empanelmentLead": {
-    "pmjayGjay": "lead, not confirmed",
-    "leads": [
-     {
-      "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
-      "nameOnList": "AMRI",
-      "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
-      "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-      "checked": "2026-12-17",
-      "match": "listed under the former name AMRI; the list predates the May 2024 rebrand",
-      "nameNote": "name as summarised in research note 09, not copied from the PDF"
-     }
-    ],
-    "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
-    "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
-   }
-  },
-  {
-   "id": "ashwini-cuttack",
-   "name": "Ashwini Hospital, Cuttack",
-   "lat": 20.4738,
-   "lon": 85.8494,
-   "traumaLevel": 2,
-   "traumaLevelStatus": "assumed",
-   "traumaLevelBasis": "Assumed from hospital type. OdishaBytes (4 Nov 2022) lists \"Ashwini Trauma Centre, Cuttack\" with a Level I facility, but we have not confirmed that it is this hospital or at these coordinates (Ashwini Hospital, Ring Road).",
-   "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'Ashwini Hospital Cuttack, Odisha' -> Ashwini Hospital, Ring Road, Barabati Killa, Cuttack, Cuttack (M.Corp.) P.S, Cuttack, Odis",
-   "empanelmentLead": {
-    "pmjayGjay": "lead, not confirmed",
-    "leads": [
-     {
-      "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
-      "nameOnList": "Aswini Hospital; Aswini Trauma Centre",
-      "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
-      "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-      "checked": "2026-12-17",
-      "match": "matched by name only; the list names two Aswini sites and we have not confirmed which is at our coordinates",
-      "nameNote": "name as summarised in research note 09, not copied from the PDF"
-     }
-    ],
-    "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
-    "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
-   }
-  },
-  {
-   "id": "dhh-khordha",
-   "name": "District HQ Hospital Khordha",
-   "lat": 20.1889,
-   "lon": 85.6065,
-   "traumaLevel": 3,
-   "traumaLevelStatus": "official",
-   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"District Hospital, Khurda\" Level III.",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'hospital, Khordha' -> Hospital Colony, Bhalibadi, Khurdha Municipality Boundary, Khordha, Odisha, 752055, India",
-   "traumaLevelAlso": {
-    "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists District Hospital, Khurda as a Level III trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
-    "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
-    "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-    "checked": "2026-12-17"
-   }
-  },
-  {
-   "id": "dhh-puri",
-   "name": "District HQ Hospital Puri",
-   "lat": 19.8143,
-   "lon": 85.83,
-   "traumaLevel": 3,
-   "traumaLevelStatus": "official",
-   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-3 (12th Plan): \"District Hospital, Puri\" L-III.",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'Puri District Hospital, Odisha' -> District Headquarter Hospital ,Puri, Grand Road, Puri, Swargadwara, Puri, Puri (M), Puri, ",
-   "traumaLevelAlso": {
-    "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists District Hospital, Puri as a Level III trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
-    "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
-    "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-    "checked": "2026-12-17"
-   },
-   "caveats": [
+      "id": "aiims-bhubaneswar",
+      "name": "AIIMS Bhubaneswar",
+      "lat": 20.2311,
+      "lon": 85.7751,
+      "traumaLevel": 1,
+      "traumaLevelStatus": "assumed",
+      "traumaLevelBasis": "Assumed from hospital type (AIIMS). It has a trauma centre (86-89 general beds, 19 ICU beds) opened in Feb 2024, but no source read names its trauma level; it is not in MoHFW's trauma-care facility annexures.",
+      "traumaLevelSource": "https://medicaldialogues.in/news/health/hospital-diagnostics/union-health-minister-unveils-trauma-centre-at-aiims-bhubaneswar-124008",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": true,
+        "status": "hospital-own-page",
+        "basis": "AB PM-JAY empanelled hospitals are deemed designated (MoRTH guidelines S.O. 2489(E), clause 3.1). AIIMS Bhubaneswar's own pages describe its Ayushman Bharat counter with pre-authorisation on the AB PM-JAY portal (page last updated 2026-05-20) and say the PMJAY-GJAY scheme has run there since April 2025. Not yet confirmed on the NHA list, which could not be reached from here. Not found in the team's search of the PM-JAY finder on 19 Dec 2026 (it may be listed under its full name); kept as designated on the strength of its own government pages, still to confirm on the finder.",
+        "source": "https://aiimsbhubaneswar.nic.in/schemes/ayushman-bharat-pm-jay/",
+        "sourceAlt": "https://aiimsbhubaneswar.nic.in/schemes/gopabandhu-swasthya-kalyan-yojana-bsky/",
+        "checked": "2026-12-19",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
+      "empanelmentLead": {
+        "pmjayGjay": "lead, not confirmed",
+        "leads": [
+          {
+            "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
+            "nameOnList": "AIIMS Bhubaneswar",
+            "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
+            "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+            "checked": "2026-12-17",
+            "nameNote": "name as summarised in research note 09, not copied from the PDF"
+          }
+        ],
+        "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
+        "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      }
+    },
     {
-     "kind": "audit",
-     "short": "no Accident & Trauma Care ward at the CAG audit",
-     "detail": "The CAG's performance audit of public health infrastructure in Odisha found no Accident & Trauma Care ward at DHH Puri (Table 3.7; also Kandhamal, Nabarangpur, Nuapada). The level III facility was sanctioned, but was not found working at the audit. Audit period FY2016-17 to 2021-22, fieldwork Jan-Aug 2022; whether it has opened since is not known.",
-     "sourceType": "CAG audit report No. 7 of 2024, Odisha",
-     "dated": "audit fieldwork Jan-Aug 2022",
-     "source": "https://cag.gov.in/uploads/download_audit_report/2024/Report-No.-7,-2024,-Odisha-06a2bddfc267485.54946769.pdf",
-     "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-     "checked": "2026-12-17",
-     "notFor": [
-      "critical",
-      "serious"
-     ],
-     "missing": [],
-     "routing": "Counted as stabilise-only: not trauma-capable for a critical or serious patient until a newer source shows the ward working."
-    }
-   ]
-  },
-  {
-   "id": "dhh-jajpur",
-   "name": "District HQ Hospital Jajpur",
-   "lat": 20.8495,
-   "lon": 86.329,
-   "traumaLevel": 3,
-   "traumaLevelStatus": "assumed",
-   "traumaLevelBasis": "Assumed from hospital type (district headquarters hospital); not in MoHFW's 11th/12th Plan annexures for Odisha.",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'District Headquarters Hospital Jajpur, Odisha' -> District Headquarters Hospital, Jajpur, NH20, Jajpur, Jajapur, Jajpur, Odisha, 755001, Ind"
-  },
-  {
-   "id": "dhh-bhadrak",
-   "name": "District HQ Hospital Bhadrak",
-   "lat": 21.0655,
-   "lon": 86.5026,
-   "traumaLevel": 3,
-   "traumaLevelStatus": "official",
-   "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"District Hospital, Bhadrak\" Level III.",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'Bhadrak hospital, Odisha' -> Bhadrak District Hospital, State Highway, Bhadrak, Bhadrak Rural, Bhadrak, Odisha, 756101,",
-   "traumaLevelAlso": {
-    "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists District Hospital, Bhadrak as a Level III trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
-    "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
-    "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-    "checked": "2026-12-17"
-   },
-   "caveats": [
+      "id": "scb-cuttack",
+      "name": "SCB Medical College and Hospital, Cuttack",
+      "lat": 20.4739,
+      "lon": 85.8915,
+      "traumaLevel": 1,
+      "traumaLevelStatus": "official",
+      "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"SCB Medical College, Cuttack\" Level I. ETV Bharat (10 Dec 2024) also names SCB as a Level 1 centre.",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": true,
+        "status": "pmjay-finder",
+        "basis": "Listed as AB PM-JAY empanelled on the NHA hospital finder (facility \"SCB MEDICAL COLLEGE AND HOSPITAL\", ID HOSP21G25220997, empanelled 09-06-2025); AB PM-JAY empanelled hospitals are deemed designated under PM-RAHAT (S.O. 2489(E) cl. 3.1, as renamed by S.O. 951(E)). Checked on PM-JAY finder, 19 Dec 2026, by the team (Roshini), not from this build machine.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "facilityId": "HOSP21G25220997",
+        "checked": "2026-12-19"
+      },
+      "phone": null,
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
+      "traumaLevelAlso": {
+        "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists SCB Medical College, Cuttack as a Level I trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
+        "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
+        "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+        "checked": "2026-12-17"
+      }
+    },
     {
-     "kind": "audit",
-     "short": "trauma care centre ICU not working at the CAG audit; critical patients referred about 100 km to SCB Cuttack",
-     "detail": "The CAG found the trauma care centre's ICU at DHH Bhadrak not functional (1 of 3 anaesthetists in post), and critical patients were referred about 100 km to SCB Cuttack (para 2.1.4.1, p. 12). Audit period to 2021-22, fieldwork Jan-Aug 2022; the ICU's current state is not known.",
-     "sourceType": "CAG audit report No. 7 of 2024, Odisha",
-     "dated": "audit fieldwork Jan-Aug 2022",
-     "source": "https://cag.gov.in/uploads/download_audit_report/2024/Report-No.-7,-2024,-Odisha-06a2bddfc267485.54946769.pdf",
-     "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
-     "checked": "2026-12-17",
-     "notFor": [
-      "critical"
-     ],
-     "missing": [
-      "icu"
-     ],
-     "routing": "ICU counted as not available: not chosen for a patient who needs an ICU (critical). A serious patient can still go there."
+      "id": "mkcg-berhampur",
+      "name": "MKCG Medical College and Hospital, Berhampur",
+      "lat": 19.3077,
+      "lon": 84.811,
+      "traumaLevel": 2,
+      "traumaLevelStatus": "official",
+      "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"MKCG Medical College, Behrampur\" Level II. ETV Bharat (10 Dec 2024) reports MKCG as a Level 1 centre now; we keep the official Level II until a state order is read.",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-12",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
+      "traumaLevelAlso": {
+        "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists MKCG Medical College, Berhampur as a Level II trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
+        "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
+        "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+        "checked": "2026-12-17"
+      }
+    },
+    {
+      "id": "capital-hospital-bhubaneswar",
+      "name": "PGIMER and Capital Hospital, Bhubaneswar",
+      "lat": 20.2601,
+      "lon": 85.8228,
+      "traumaLevel": 2,
+      "traumaLevelStatus": "assumed",
+      "traumaLevelBasis": "Assumed from hospital type. ETV Bharat (10 Dec 2024) said Capital Hospital \"will also house\" a Level 1 trauma care centre by early 2025; Sambad English (30 Oct 2025) reported that trauma centre built but not yet open (see caveats). Not in MoHFW's annexures.",
+      "traumaLevelSource": "https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452",
+      "traumaLevelChecked": "2026-12-17",
+      "pmRahat": {
+        "designated": true,
+        "status": "pmjay-finder",
+        "basis": "Listed as AB PM-JAY empanelled on the NHA hospital finder (facility \"PGIMER AND CAPITAL HOSPITALBHUBANESWAR\", ID HOSP21G25198671, empanelled 30-06-2025); AB PM-JAY empanelled hospitals are deemed designated under PM-RAHAT (S.O. 2489(E) cl. 3.1, as renamed by S.O. 951(E)). Checked on PM-JAY finder, 19 Dec 2026, by the team (Roshini), not from this build machine.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "facilityId": "HOSP21G25198671",
+        "checked": "2026-12-19"
+      },
+      "phone": null,
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
+      "caveats": [
+        {
+          "kind": "news",
+          "short": "new trauma centre built but not open; critical patients referred to SCB Cuttack",
+          "detail": "Sambad English reported that Capital Hospital's trauma centre was complete with machines installed six months earlier but not yet operational, and that critical patients were being referred to SCB Cuttack. News report only; whether it has opened since was not found.",
+          "sourceType": "news report (Sambad English)",
+          "dated": "30 Oct 2025",
+          "source": "https://sambadenglish.com/latest-news/bhubaneswar-six-months-after-completion-capital-hospitals-trauma-centre-yet-to-open-10605746",
+          "checked": "2026-12-17",
+          "notFor": [
+            "critical"
+          ],
+          "missing": [],
+          "routing": "Not counted as trauma-capable for a critical patient; still capable for a serious one (its assumed level 2 comes from hospital type)."
+        }
+      ]
+    },
+    {
+      "id": "fm-medical-balasore",
+      "name": "Fakir Mohan Medical College and Hospital, Balasore",
+      "lat": 21.5209,
+      "lon": 86.8855,
+      "traumaLevel": 2,
+      "traumaLevelStatus": "assumed",
+      "traumaLevelBasis": "Assumed. MoHFW's Annexure-2 lists \"District Hospital, Balasore\" as Level II; we found no source that this medical college hospital is that facility.",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-12",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+    },
+    {
+      "id": "ims-sum-bhubaneswar",
+      "name": "IMS and SUM Hospital, Bhubaneswar",
+      "lat": 20.283,
+      "lon": 85.7696,
+      "traumaLevel": 1,
+      "traumaLevelStatus": "reported",
+      "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"IMS & SUM Hospital, Bhubaneswar\" among private hospitals approved by the Odisha government for 48-hour free trauma treatment and says all of them have a Level I trauma care facility. News report; the state order itself was not read.",
+      "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "On the PM-JAY finder (19 Dec 2026, team check) the row found was \"IMS AND SUM HOSPITAL II\", Phulnakhara (HOSP21P110553), a separate campus from this one; this hospital itself was not confirmed. Treated as unverified.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-19",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ],
+        "lead": "Unofficial lead only: publicservicesmap.in, a third-party copy of NHA hospital registry data, lists it as PM-JAY empanelled (2025) (https://www.publicservicesmap.in/hospitals/centre/ims-sum-hospital-khordha-odisha-hosp21p110552). Confirm on https://hospitals.pmjay.gov.in/ before relying on it."
+      },
+      "phone": null,
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
+      "empanelmentLead": {
+        "pmjayGjay": "lead, not confirmed",
+        "leads": [
+          {
+            "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
+            "nameOnList": "IMS & SUM",
+            "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
+            "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+            "checked": "2026-12-17",
+            "nameNote": "name as summarised in research note 09, not copied from the PDF"
+          },
+          {
+            "list": "publicservicesmap.in, a third-party copy of NHA hospital registry data (PM-JAY empanelled, 2025)",
+            "source": "https://www.publicservicesmap.in/hospitals/centre/ims-sum-hospital-khordha-odisha-hosp21p110552",
+            "readVia": "web page, not official",
+            "checked": "2026-12-12"
+          }
+        ],
+        "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
+        "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      }
+    },
+    {
+      "id": "hitech-bhubaneswar",
+      "name": "Hi-Tech Medical College and Hospital, Bhubaneswar",
+      "lat": 20.2998,
+      "lon": 85.8654,
+      "traumaLevel": 1,
+      "traumaLevelStatus": "reported",
+      "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"Hi-Tech Medical College & Hospital, Bhubaneswar\" in the state's free trauma treatment list, all with a Level I trauma care facility. News report; the state order itself was not read.",
+      "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not found on the PM-JAY finder (hospitals.pmjay.gov.in, Odisha) in the team's search on 19 Dec 2026. That is not proof it is not empanelled (it may be listed under another name); treated as unverified.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-19",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
+      "empanelmentLead": {
+        "pmjayGjay": "lead, not confirmed",
+        "leads": [
+          {
+            "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
+            "nameOnList": "Hi-Tech",
+            "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
+            "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+            "checked": "2026-12-17",
+            "nameNote": "name as summarised in research note 09, not copied from the PDF"
+          }
+        ],
+        "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
+        "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      }
+    },
+    {
+      "id": "kims-bhubaneswar",
+      "name": "KIMS Bhubaneswar",
+      "lat": 20.3533,
+      "lon": 85.8145,
+      "traumaLevel": 1,
+      "traumaLevelStatus": "reported",
+      "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"KIMS, Bhubaneswar\" in the state's free trauma treatment list, all with a Level I trauma care facility. News report; the state order itself was not read.",
+      "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not found on the PM-JAY finder (hospitals.pmjay.gov.in, Odisha) in the team's search on 19 Dec 2026. That is not proof it is not empanelled (it may be listed under another name); treated as unverified.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-19",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ],
+        "lead": "Unofficial lead only: publicservicesmap.in, a third-party copy of NHA hospital registry data, lists it as PM-JAY empanelled (2025) (https://www.publicservicesmap.in/hospitals/centre/kalinga-institute-of-medical-sciences-khordha-odisha-hosp21p110558). Confirm on https://hospitals.pmjay.gov.in/ before relying on it."
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'KIMS' -> Kalinga Institute of Medical Sciences (KIMS) Blood Bank, KIIT Road, North Zone, Bhubaneswa",
+      "empanelmentLead": {
+        "pmjayGjay": "lead, not confirmed",
+        "leads": [
+          {
+            "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
+            "nameOnList": "Kalinga Institute of Medical Science and Hospital",
+            "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
+            "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+            "checked": "2026-12-17",
+            "match": "inferred to be KIMS from the name; not confirmed",
+            "nameNote": "name as summarised in research note 09, not copied from the PDF"
+          },
+          {
+            "list": "publicservicesmap.in, a third-party copy of NHA hospital registry data (PM-JAY empanelled, 2025)",
+            "source": "https://www.publicservicesmap.in/hospitals/centre/kalinga-institute-of-medical-sciences-khordha-odisha-hosp21p110558",
+            "readVia": "web page, not official",
+            "checked": "2026-12-12"
+          }
+        ],
+        "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
+        "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      }
+    },
+    {
+      "id": "apollo-bhubaneswar",
+      "name": "Apollo Hospitals Bhubaneswar",
+      "lat": 20.3056,
+      "lon": 85.8316,
+      "traumaLevel": 2,
+      "traumaLevelStatus": "assumed",
+      "traumaLevelBasis": "Assumed from hospital type (large private multi-speciality). Apollo is NOT on Odisha's 2022 list of private hospitals with a Level I trauma care facility (OdishaBytes, 4 Nov 2022; checked again 2026-12-17); that list was checked and is not the source of this level. No source names its level.",
+      "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+      "traumaLevelChecked": "2026-12-17",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not found on the PM-JAY finder (hospitals.pmjay.gov.in, Odisha) in the team's search on 19 Dec 2026. That is not proof it is not empanelled (it may be listed under another name); treated as unverified.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-19",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'Apollo Hospitals Bhubaneswar, Odisha' -> Apollo Hospitals, Sachivalaya Marg, Acharya Vihar Square, Ward 12, North Zone, Bhubaneswar",
+      "traumaLevelSourceRole": "checked, not listed: this URL is the list we checked; it does not name this hospital",
+      "empanelmentLead": {
+        "pmjayGjay": "lead, not confirmed",
+        "leads": [
+          {
+            "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
+            "nameOnList": "Apollo",
+            "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
+            "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+            "checked": "2026-12-17",
+            "nameNote": "name as summarised in research note 09, not copied from the PDF"
+          }
+        ],
+        "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
+        "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      }
+    },
+    {
+      "id": "manipal-bhubaneswar",
+      "name": "Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals)",
+      "lat": 20.2601,
+      "lon": 85.7775,
+      "traumaLevel": 1,
+      "traumaLevelStatus": "reported",
+      "traumaLevelBasis": "OdishaBytes (4 Nov 2022) lists \"AMRI Hospitals, Bhubaneswar\" in the state's free trauma treatment list and says all listed hospitals have a Level I trauma care facility. Manipal Hospitals acquired AMRI Bhubaneswar (Sept 2023) and rebranded the 400-bed unit as Manipal Hospitals Bhubaneswar (May 2024), as reported by OdishaBytes on 23 May 2024. Both are news reports; the state order was not read, and whether the Level I listing still applies after the rebrand is not confirmed. Manipal itself is not on the 2022 list under its own name (the list predates the rebrand).",
+      "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+      "traumaLevelChecked": "2026-12-17",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not found on the PM-JAY finder (hospitals.pmjay.gov.in, Odisha) in the team's search on 19 Dec 2026. That is not proof it is not empanelled (it may be listed under another name); treated as unverified.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-19",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'Manipal Hospital Bhubaneswar, Odisha' -> Manipal Hospital Bhubaneswar, Krishna Vihar Road, Krishna Vihar, Ward 49, South West Zone, Kept for the merged hospital: it lies in Khandagiri, matching AMRI's published address (Plot 1, near Jayadev Vatika Park, Khandagiri, Shankarpur 751019; https://housing.com/news/amri-hospital-bhubaneswar). Approximate: not re-checked on OpenStreetMap in this change (the map service could not be reached from here).",
+      "formerNames": [
+        "AMRI Hospitals Bhubaneswar"
+      ],
+      "traumaLevelSourceAlt": "https://odishabytes.com/amri-bhubaneswar-is-now-manipal-hospitals/",
+      "mergedFrom": {
+        "id": "amri-bhubaneswar",
+        "why": "AMRI Hospitals Bhubaneswar and Manipal Hospital Bhubaneswar were listed as two hospitals; they are one facility (rebranded May 2024). Listing both let the router offer one hospital as the primary and its own backup.",
+        "source": "https://odishabytes.com/amri-bhubaneswar-is-now-manipal-hospitals/",
+        "sourceType": "news report (OdishaBytes, 23 May 2024)",
+        "checked": "2026-12-17",
+        "droppedCoords": {
+          "lat": 20.2881,
+          "lon": 85.8467,
+          "from": "Nominatim: 'AMRI Hospital Bhubaneswar, Odisha' -> Amri Hospitals, Rupali street, Ward 30, South East Zone, Bhubaneswar Municipal Corporation",
+          "why": "AMRI's published address is Khandagiri / Shankarpur (Plot 1, near Jayadev Vatika Park, 751019), not Rupali Square; the old geocode most likely matched a stale map point"
+        }
+      },
+      "coordsApprox": true,
+      "traumaLevelSourceRole": "listed under its former name (AMRI Hospitals, Bhubaneswar)",
+      "empanelmentLead": {
+        "pmjayGjay": "lead, not confirmed",
+        "leads": [
+          {
+            "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
+            "nameOnList": "AMRI",
+            "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
+            "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+            "checked": "2026-12-17",
+            "match": "listed under the former name AMRI; the list predates the May 2024 rebrand",
+            "nameNote": "name as summarised in research note 09, not copied from the PDF"
+          }
+        ],
+        "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
+        "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      }
+    },
+    {
+      "id": "ashwini-cuttack",
+      "name": "Ashwini Hospital, Cuttack",
+      "lat": 20.4738,
+      "lon": 85.8494,
+      "traumaLevel": 2,
+      "traumaLevelStatus": "assumed",
+      "traumaLevelBasis": "Assumed from hospital type. OdishaBytes (4 Nov 2022) lists \"Ashwini Trauma Centre, Cuttack\" with a Level I facility, but we have not confirmed that it is this hospital or at these coordinates (Ashwini Hospital, Ring Road).",
+      "traumaLevelSource": "https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not found on the PM-JAY finder (hospitals.pmjay.gov.in, Odisha) in the team's search on 19 Dec 2026. That is not proof it is not empanelled (it may be listed under another name); treated as unverified.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-19",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'Ashwini Hospital Cuttack, Odisha' -> Ashwini Hospital, Ring Road, Barabati Killa, Cuttack, Cuttack (M.Corp.) P.S, Cuttack, Odis",
+      "empanelmentLead": {
+        "pmjayGjay": "lead, not confirmed",
+        "leads": [
+          {
+            "list": "Empanelled Hospital Under BSKY-V20 (NHM Odisha, undated)",
+            "nameOnList": "Aswini Hospital; Aswini Trauma Centre",
+            "source": "https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf",
+            "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+            "checked": "2026-12-17",
+            "match": "matched by name only; the list names two Aswini sites and we have not confirmed which is at our coordinates",
+            "nameNote": "name as summarised in research note 09, not copied from the PDF"
+          }
+        ],
+        "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
+        "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      }
+    },
+    {
+      "id": "dhh-khordha",
+      "name": "District HQ Hospital Khordha",
+      "lat": 20.1889,
+      "lon": 85.6065,
+      "traumaLevel": 3,
+      "traumaLevelStatus": "official",
+      "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"District Hospital, Khurda\" Level III.",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": true,
+        "status": "pmjay-finder",
+        "basis": "Listed as AB PM-JAY empanelled on the NHA hospital finder (facility \"DHH KHORDHA\", ID HOSP21G26263761, empanelled 20-02-2026); AB PM-JAY empanelled hospitals are deemed designated under PM-RAHAT (S.O. 2489(E) cl. 3.1, as renamed by S.O. 951(E)). Checked on PM-JAY finder, 19 Dec 2026, by the team (Roshini), not from this build machine.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "facilityId": "HOSP21G26263761",
+        "checked": "2026-12-19"
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'hospital, Khordha' -> Hospital Colony, Bhalibadi, Khurdha Municipality Boundary, Khordha, Odisha, 752055, India",
+      "traumaLevelAlso": {
+        "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists District Hospital, Khurda as a Level III trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
+        "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
+        "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+        "checked": "2026-12-17"
+      }
+    },
+    {
+      "id": "dhh-puri",
+      "name": "District HQ Hospital Puri",
+      "lat": 19.8143,
+      "lon": 85.83,
+      "traumaLevel": 3,
+      "traumaLevelStatus": "official",
+      "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-3 (12th Plan): \"District Hospital, Puri\" L-III.",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": true,
+        "status": "pmjay-finder",
+        "basis": "Listed as AB PM-JAY empanelled on the NHA hospital finder (facility \"Puri (District Head Quarter Hospital, Grand Road)\", ID HOSP21G26129257, empanelled 23-02-2026); AB PM-JAY empanelled hospitals are deemed designated under PM-RAHAT (S.O. 2489(E) cl. 3.1, as renamed by S.O. 951(E)). Checked on PM-JAY finder, 19 Dec 2026, by the team (Roshini), not from this build machine.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "facilityId": "HOSP21G26129257",
+        "checked": "2026-12-19"
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'Puri District Hospital, Odisha' -> District Headquarter Hospital ,Puri, Grand Road, Puri, Swargadwara, Puri, Puri (M), Puri, ",
+      "traumaLevelAlso": {
+        "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists District Hospital, Puri as a Level III trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
+        "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
+        "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+        "checked": "2026-12-17"
+      },
+      "caveats": [
+        {
+          "kind": "audit",
+          "short": "no Accident & Trauma Care ward at the CAG audit",
+          "detail": "The CAG's performance audit of public health infrastructure in Odisha found no Accident & Trauma Care ward at DHH Puri (Table 3.7; also Kandhamal, Nabarangpur, Nuapada). The level III facility was sanctioned, but was not found working at the audit. Audit period FY2016-17 to 2021-22, fieldwork Jan-Aug 2022; whether it has opened since is not known.",
+          "sourceType": "CAG audit report No. 7 of 2024, Odisha",
+          "dated": "audit fieldwork Jan-Aug 2022",
+          "source": "https://cag.gov.in/uploads/download_audit_report/2024/Report-No.-7,-2024,-Odisha-06a2bddfc267485.54946769.pdf",
+          "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+          "checked": "2026-12-17",
+          "notFor": [
+            "critical",
+            "serious"
+          ],
+          "missing": [],
+          "routing": "Counted as stabilise-only: not trauma-capable for a critical or serious patient until a newer source shows the ward working."
+        }
+      ]
+    },
+    {
+      "id": "dhh-jajpur",
+      "name": "District HQ Hospital Jajpur",
+      "lat": 20.8495,
+      "lon": 86.329,
+      "traumaLevel": 3,
+      "traumaLevelStatus": "assumed",
+      "traumaLevelBasis": "Assumed from hospital type (district headquarters hospital); not in MoHFW's 11th/12th Plan annexures for Odisha.",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": true,
+        "status": "pmjay-finder",
+        "basis": "Listed as AB PM-JAY empanelled on the NHA hospital finder (facility \"DHH JAJPUR\", ID HOSP21G26203015, empanelled 20-02-2026); AB PM-JAY empanelled hospitals are deemed designated under PM-RAHAT (S.O. 2489(E) cl. 3.1, as renamed by S.O. 951(E)). Checked on PM-JAY finder, 19 Dec 2026, by the team (Roshini), not from this build machine.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "facilityId": "HOSP21G26203015",
+        "checked": "2026-12-19"
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'District Headquarters Hospital Jajpur, Odisha' -> District Headquarters Hospital, Jajpur, NH20, Jajpur, Jajapur, Jajpur, Odisha, 755001, Ind"
+    },
+    {
+      "id": "dhh-bhadrak",
+      "name": "District HQ Hospital Bhadrak",
+      "lat": 21.0655,
+      "lon": 86.5026,
+      "traumaLevel": 3,
+      "traumaLevelStatus": "official",
+      "traumaLevelBasis": "MoHFW NPPMTBI trauma care programme, Annexure-2 (11th Plan): \"District Hospital, Bhadrak\" Level III.",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-12",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'Bhadrak hospital, Odisha' -> Bhadrak District Hospital, State Highway, Bhadrak, Bhadrak Rural, Bhadrak, Odisha, 756101,",
+      "traumaLevelAlso": {
+        "text": "Lok Sabha Unstarred Question 2240, answered 12 Dec 2025 (MoHFW), lists District Hospital, Bhadrak as a Level III trauma care facility sanctioned under the 11th/12th Plan. Sanctioned, not proof that it is working now.",
+        "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
+        "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+        "checked": "2026-12-17"
+      },
+      "caveats": [
+        {
+          "kind": "audit",
+          "short": "trauma care centre ICU not working at the CAG audit; critical patients referred about 100 km to SCB Cuttack",
+          "detail": "The CAG found the trauma care centre's ICU at DHH Bhadrak not functional (1 of 3 anaesthetists in post), and critical patients were referred about 100 km to SCB Cuttack (para 2.1.4.1, p. 12). Audit period to 2021-22, fieldwork Jan-Aug 2022; the ICU's current state is not known.",
+          "sourceType": "CAG audit report No. 7 of 2024, Odisha",
+          "dated": "audit fieldwork Jan-Aug 2022",
+          "source": "https://cag.gov.in/uploads/download_audit_report/2024/Report-No.-7,-2024,-Odisha-06a2bddfc267485.54946769.pdf",
+          "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
+          "checked": "2026-12-17",
+          "notFor": [
+            "critical"
+          ],
+          "missing": [
+            "icu"
+          ],
+          "routing": "ICU counted as not available: not chosen for a patient who needs an ICU (critical). A serious patient can still go there."
+        }
+      ]
+    },
+    {
+      "id": "dhh-ganjam",
+      "name": "District HQ Hospital Ganjam",
+      "lat": 19.3646,
+      "lon": 84.9797,
+      "traumaLevel": 3,
+      "traumaLevelStatus": "assumed",
+      "traumaLevelBasis": "Assumed from hospital type (district headquarters hospital, Chhatrapur); not in MoHFW's 11th/12th Plan annexures for Odisha. The coordinates are approximate (see coordsSource).",
+      "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
+      "traumaLevelChecked": "2026-12-12",
+      "pmRahat": {
+        "designated": null,
+        "status": "unverified",
+        "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
+        "source": "https://hospitals.pmjay.gov.in/",
+        "checked": "2026-12-12",
+        "tried": [
+          "https://hospitals.pmjay.gov.in/",
+          "https://bsky.odisha.gov.in/",
+          "https://gjaydashboard.odisha.gov.in/About"
+        ]
+      },
+      "phone": null,
+      "coordsSource": "Nominatim: 'hospital, Chhatrapur' -> Old Hospital, Way to Jai guru Satsan Assram, New Police line, Chhatrapur, Ganjam, Odisha, "
     }
-   ]
-  },
-  {
-   "id": "dhh-ganjam",
-   "name": "District HQ Hospital Ganjam",
-   "lat": 19.3646,
-   "lon": 84.9797,
-   "traumaLevel": 3,
-   "traumaLevelStatus": "assumed",
-   "traumaLevelBasis": "Assumed from hospital type (district headquarters hospital, Chhatrapur); not in MoHFW's 11th/12th Plan annexures for Odisha. The coordinates are approximate (see coordsSource).",
-   "traumaLevelSource": "https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf",
-   "traumaLevelChecked": "2026-12-12",
-   "pmRahat": {
-    "designated": null,
-    "status": "unverified",
-    "basis": "Not checked against an official list: the NHA hospital finder and Odisha's BSKY/GJAY portal could not be reached from here; the GJAY dashboard was reached but publishes no hospital list.",
-    "source": "https://hospitals.pmjay.gov.in/",
-    "checked": "2026-12-12",
-    "tried": [
-     "https://hospitals.pmjay.gov.in/",
-     "https://bsky.odisha.gov.in/",
-     "https://gjaydashboard.odisha.gov.in/About"
-    ]
-   },
-   "phone": null,
-   "coordsSource": "Nominatim: 'hospital, Chhatrapur' -> Old Hospital, Way to Jai guru Satsan Assram, New Police line, Chhatrapur, Ganjam, Odisha, "
-  }
- ]
+  ]
 }
