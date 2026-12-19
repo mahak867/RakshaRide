@@ -281,7 +281,9 @@ def phone(c, x, y, scale, screen_fn):
     pw, ph = int(430 * scale), int(900 * scale)
     d = ImageDraw.Draw(c)
     d.rounded_rectangle((x - 14, y - 14, x + pw + 14, y + ph + 14), radius=int(56 * scale), fill=(14, 14, 16))
-    scr = Image.new("RGB", (pw, ph), (255, 82, 0)); screen_fn(scr, ImageDraw.Draw(scr), pw, ph)
+    base = max(scale, 0.9); bw_, bh_ = int(430 * base), int(900 * base)   # draw at full size, then scale (keyframed pop-ins)
+    scr = Image.new("RGB", (bw_, bh_), (255, 82, 0)); screen_fn(scr, ImageDraw.Draw(scr), bw_, bh_)
+    if (bw_, bh_) != (pw, ph): scr = scr.resize((pw, ph), Image.LANCZOS)
     m = Image.new("L", (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw, ph), radius=int(44 * scale), fill=255)
     c.paste(scr, (x, y), m)
     d.rounded_rectangle((x + pw // 2 - 50, y + 10, x + pw // 2 + 50, y + 34), radius=12, fill=(14, 14, 16))
@@ -369,7 +371,8 @@ def render_scene(t):
         caption(c, "01 · RIDING, 40 KM/H · NH-16, BHUBANESWAR", "Phone in its mount, crash detection armed", "detection arms above 15 km/h")
     elif t < 3.5:
         if 0.2 <= t < 3.1:
-            phone(c, 110, 120, 0.9, ride_screen(max(1, round(3.4 - t))))
+            pop = 0.82 + 0.18 * ease((t - 0.2) / 0.5)
+            phone(c, int(110 + 194 * (1 - pop)), int(120 + 405 * (1 - pop)), 0.9 * pop, ride_screen(max(1, round(3.4 - t))))
             if int(t * 6) % 2 == 0: ImageDraw.Draw(c).rounded_rectangle((84, 94, 110 + 387 + 26, 120 + 810 + 26), radius=60, outline=(255, 82, 0), width=6)
         card(c, 560, 140, 700, "Before the crash", ["A truck closes at 75 km/h in the rider's lane", "Its beacon gives position, speed and heading", "Closest approach in under 3 s: warn the rider"], (255, 82, 0))
         caption(c, "02 · BEFORE THE CRASH: A TRUCK CLOSES FROM BEHIND", "The rider is warned in time and keeps left", "only vehicles with a RakshaRide beacon")
@@ -386,7 +389,8 @@ def render_scene(t):
         n = max(0, 20 - int(u * 20))
         if t < 15.0:
             vl = "Say “I'm OK” twice to cancel" if u < 0.55 else "No answer, no tap…"
-            phone(c, 1180, 80, 0.9, countdown_screen(n, vl))
+            pop = 0.82 + 0.18 * ease((t - 10.0) / 0.5)   # keyframed pop-in of the phone, eased
+            phone(c, int(1180 + 194 * (1 - pop)), int(80 + 405 * (1 - pop)), 0.9 * pop, countdown_screen(n, vl))
             d = ImageDraw.Draw(c)
             for k in range(3):   # siren and vibration
                 rr = 30 + ((t * 2 + k / 3) % 1) * 90
@@ -394,7 +398,8 @@ def render_scene(t):
             card(c, 140, 200, 820, "What the phone does now", ["Siren, vibration and a spoken prompt", "20 s to cancel: tap, or say “I'm OK” twice", "Help or “not OK” lets the SOS go ahead", "Its impact record is already on the server"])
             d.text((140, 520), "Countdown shown 4× faster than real time", font=fx("Inter-Medium.otf", 22), fill=(230, 226, 218))
         else:
-            phone(c, 1180, 80, 0.9, sent_screen)
+            pop = 0.9 + 0.1 * ease((t - 15.0) / 0.4)
+            phone(c, int(1180 + 194 * (1 - pop)), int(80 + 405 * (1 - pop)), 0.9 * pop, sent_screen)
         caption(c, "04 · 20-SECOND COUNTDOWN", "The rider doesn't answer, so the SOS goes out", "screen redrawn from the app")
     else:
         u = t - 15.6
