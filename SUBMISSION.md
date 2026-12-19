@@ -103,7 +103,7 @@ Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan
 - **Impact model** with sensitivity tables (results/IMPACT.md): a model, not outcome data.
 - **Helmet use recorded, not improved:** Theme 03 includes how well vehicles protect the people inside them; RakshaRide does not make the bike or the helmet safer. It records helmet use (the rider's one tap before the ride, or a bystander's Yes / No / Can't tell, with who said it) in the hospital handover and the eDAR (formerly iRAD) export (columns helmet_use and helmet_reported_by, plus the form's "Seatbelt/ Helmet" Yes / No / Not Known, as our research notes quote the CMV Fifth Amendment Rules 2022).
 - **No-signal sensitivity (SIMULATED)** in results/IMPACT.md: coverage shared by the crash site; for each path (phone app, crash unit, bystander report, voice call) the time until an alert leaves the site and the share reaching trauma care within 60 min, as dead zones, no-data sites and passing traffic vary. All coverage inputs are assumptions with no source. It also shows two gaps in what we built: the phone's no-data SMS needs a tap, and the crash unit stays silent once a live phone has taken over. Built since, not in the model: Bluetooth carry-out (one hop, a passer-by's phone uploads the unit's record once online; untested on hardware). Not built: a multi-hop relay through passing phones (prior art).
-- **Counts:** 377 automated tests (`npm test`, all passing); demo video 1 min 59 s; deck 10 slides.
+- **Counts:** 377 automated tests (`npm test`, all passing); demo video 2 min; deck 10 slides.
 - **Statistics checked:** three figures that our own source check (RESEARCH.md, Round 6) marks unverified were removed: a 70.8% rural share of deaths, the age band "18 to 45" attached to the 46.2% two-wheeler share, and "about 21% reach hospital within the golden hour" (with the unlinked BMJ Global Health 2019 line). The Odisha figure of 6,483 deaths in 2025, which has no source link in the repository, was also removed. The golden-hour line is replaced by the Dharap et al. 2017 transfer-delay figures already cited in results/IMPACT.md.
 - **Credits and licences** for every third-party source, standard, model and font are in the README.
 
@@ -114,6 +114,6 @@ Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . **Due 20 
 |---|---|---|
 | Idea (this text, pasted into Unstop) | Yes | Ready |
 | Repository with the proof of concept | Yes | github.com/mahak867/RakshaRide; live demo https://mahak867.github.io/RakshaRide/ |
-| Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (1 min 59 s, opens with a labelled 3D visualisation) is in the repo; hosted link to be added |
+| Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (2 min, opens with a labelled 3D visualisation) is in the repo and on Google Drive (https://drive.google.com/file/d/1m2Bb5reVZF_ZZfEBnAvehW8r1S7k7V3J/view) |
 | Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/RakshaRide-deck.pdf (10 slides) |
 | Team roles in the README | Yes | Mahak Fahad Koradan, team leader; Roshini Ramkrishnan, developer / team member |

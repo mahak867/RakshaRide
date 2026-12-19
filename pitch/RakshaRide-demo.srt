@@ -87,36 +87,36 @@ The family follows along.
 A live link shows time since the crash and which hospital accepted.
 
 20
-00:01:27,000 --> 00:01:31,000
+00:01:27,000 --> 00:01:30,000
 One tap calls or texts 112.
 The text carries GPS and a code to read out to the operator.
 
 21
-00:01:31,000 --> 00:01:36,000
+00:01:30,000 --> 00:01:35,000
 A passer-by reads the bike's crash unit.
 Over Bluetooth, from the report page; it uploads once their phone has signal. Shown with a simulated unit, not yet on hardware.
 
 22
-00:01:36,000 --> 00:01:41,000
+00:01:35,000 --> 00:01:40,000
 Anyone at the scene gets step-by-step help.
 No app and no name. Safety first, then first aid, with the rider's blood group on screen.
 
 23
-00:01:41,000 --> 00:01:45,000
+00:01:40,000 --> 00:01:43,000
 Opted-in helpers near the crash are pinged.
 Anyone trained in first aid, or willing to stop, can opt in. Demo data.
 
 24
-00:01:45,000 --> 00:01:48,000
-In the bystander's own language.
-Shown here in Tamil.
+00:01:43,000 --> 00:01:49,000
+More critical riders reach trauma care within the hour.
+NH-16 model: 39.6% to 72.2% within 60 min, about 34 min sooner. A 90-day pilot on NH-16 measures crash-to-alert and crash-to-hospital time.
 
 25
-00:01:48,000 --> 00:01:54,000
+00:01:49,000 --> 00:01:55,000
 Tested in simulation, not yet on real roads.
 A phone loose in a bag false-alarms in 23% of synthetic runs; a rider rear-ended at a signal is mostly missed. Night, rain and rural roads are not tested.
 
 26
-00:01:54,000 --> 00:01:59,000
+00:01:55,000 --> 00:02:00,000
 RakshaRide
 Live demo: mahak867.github.io/RakshaRide Code: github.com/mahak867/RakshaRide
