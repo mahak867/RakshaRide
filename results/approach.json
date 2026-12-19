@@ -96,6 +96,14 @@
    "falseWarn": 42,
    "medianLeadS": null
   },
+  "broken_down_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 174,
+   "useful": 172,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
   "next_lane_signals_away": {
    "hazard": false,
    "n": 200,
@@ -105,7 +113,7 @@
    "medianLeadS": null
   },
   "summary": {
-   "recall": 0.7714285714285715,
+   "recall": 0.7825,
    "falseWarnPassRate": 0.11666666666666667,
    "falseWarnSecondsPerHour": 96.08108108108108
   }
@@ -207,6 +215,14 @@
    "falseWarn": 54,
    "medianLeadS": null
   },
+  "broken_down_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 187,
+   "useful": 179,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
   "next_lane_signals_away": {
    "hazard": false,
    "n": 200,
@@ -216,7 +232,7 @@
    "medianLeadS": null
   },
   "summary": {
-   "recall": 0.7878571428571428,
+   "recall": 0.80125,
    "falseWarnPassRate": 0.115,
    "falseWarnSecondsPerHour": 96.47027027027028
   }
@@ -315,8 +331,16 @@
    "n": 200,
    "warned": 0,
    "useful": 0,
-   "falseWarn": 0,
+   "falseWarn": 32,
    "medianLeadS": null
+  },
+  "broken_down_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 178,
+   "useful": 164,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
   },
   "next_lane_signals_away": {
    "hazard": false,
@@ -327,9 +351,9 @@
    "medianLeadS": null
   },
   "summary": {
-   "recall": 0.9114285714285715,
-   "falseWarnPassRate": 0.07083333333333333,
-   "falseWarnSecondsPerHour": 58.718918918918924
+   "recall": 0.9,
+   "falseWarnPassRate": 0.0975,
+   "falseWarnSecondsPerHour": 81.14594594594594
   }
  }
 }

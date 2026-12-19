@@ -167,7 +167,7 @@ struct Config {
   double tickMs = 100, staleMs = 800, alpha = 0.4, latTau = 6, latGpsM = 1.4, latHdgDeg = 1.4;
   double cautionS = 6, warnS = 3, cautionM = 3.5, warnM = 2.0, minClosingMs = 1.5, crossWindowS = 1.6;
   int mOfN = 3; double holdMs = 1000;
-  int parkedMaxLevel = 1; double latRateAlpha = 0.15, latCloseMs = 0.5, nextLaneM = 2.0, nextLaneMaxM = 5.5, cutInReachM = 15, overlapM = 6, cutInMs = 1.0;
+  int parkedMaxLevel = 1; double parkedInPathM = 1.7; double latRateAlpha = 0.15, latCloseMs = 0.5, nextLaneM = 2.0, nextLaneMaxM = 5.5, cutInReachM = 15, overlapM = 6, cutInMs = 1.0;
 };
 struct Beacon { uint32_t id; double x, y, kmh, hdg; char kind; bool v2, brake, parked; double decel; char ind; };
 struct OwnState { double x, y, kmh, hdg; };
@@ -264,7 +264,7 @@ class Tracker {
         if (li >= level) { level = li; tcpa = al / (closing > P.cutInMs ? closing : P.cutInMs); dcpa = al; why = 'i'; }
       } else if (!toward && closing <= P.latCloseMs && al >= P.nextLaneM && al < P.nextLaneMaxM && level > 1) level = 1;
     }
-    if (t.v2 && t.parked && level) { level = level < P.parkedMaxLevel ? level : P.parkedMaxLevel; why = 'p'; }
+    if (t.v2 && t.parked && level && !(level == 2 && dcpa < P.parkedInPathM)) { level = level < P.parkedMaxLevel ? level : P.parkedMaxLevel; why = 'p'; }
     (void)dcpa;
   }
 

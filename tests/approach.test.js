@@ -55,12 +55,13 @@ function noiseFree(beaconAt, ownKmh, ticks = 80) {   // returns every event; bea
   for (let i = 0; i < ticks; i++) { const t = i * 100, b = beaconAt(i); if (b) c.hear(b, t); evs.push(c.tick({ x: 0, y: ownKmh / 3.6 * i / 10, kmh: ownKmh, hdg: 0 }, t)); }
   return evs;
 }
-test("v2: a truck its own unit flags parked gets at most a caution, even dead ahead; unflagged it gets a warning", () => {
-  const ahead = parked => noiseFree(() => ({ id: 1, x: 0.2, y: 60, kmh: 0, hdg: 0, kind: "T", v: 2, parked }), 40);
-  const p = ahead(true), q = ahead(false);
-  assert.ok(p.every(e => e.level < 2)); assert.ok(p.some(e => e.level === 1 && e.why === "p"));
-  assert.ok(q.some(e => e.level === 2));
-  assert.match(A.riderText(A.parse(A.message(p.find(e => e.level === 1)))), /^Parked truck or bus ahead/);
+test("v2: a truck flagged parked at the kerb gets at most a caution; one broken down squarely in the lane still gets the warning", () => {
+  const at = (x, parked) => noiseFree(() => ({ id: 1, x, y: 60, kmh: 0, hdg: 0, kind: "T", v: 2, parked }), 40);
+  const kerb = at(-2.0, true), lane = at(0.2, true), plain = at(0.2, false);
+  assert.ok(kerb.every(e => e.level < 2)); assert.ok(kerb.some(e => e.level === 1 && e.why === "p"));
+  assert.ok(lane.some(e => e.level === 2), "a breakdown in the rider's path is not capped");
+  assert.ok(plain.some(e => e.level === 2));
+  assert.match(A.riderText(A.parse(A.message(kerb.find(e => e.level === 1)))), /^Parked truck or bus/);
 });
 test("v2: a car ahead braking hard is warned as the brakes go on, earlier than from its falling speed alone", () => {
   const car = flag => i => {   // same speed 25 m ahead, brakes at 6 m/s^2 from 1 s (flag after 300 ms, as the unit sets it)
