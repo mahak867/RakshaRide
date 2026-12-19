@@ -9,7 +9,7 @@ Checks: 2026-12-12; the merge, caveats, citation fixes and PM-JAY / GJAY leads: 
 | Field | Official source | Other source | Assumed or unverified |
 |---|---|---|---|
 | Trauma level | 5 (MoHFW trauma care programme annexures) | 4 (news report of an Odisha government list) | 7 (assumed from hospital type) |
-| PM-RAHAT designated | 0 (official lists could not be reached from here) | 1 (AIIMS Bhubaneswar, its own government website) | 15 (unverified) |
+| PM-RAHAT designated | 5 (AB PM-JAY empanelled on the NHA finder, so deemed designated; checked on PM-JAY finder, 19 Dec 2026, by the team: SCB Cuttack, Capital Hospital Bhubaneswar, DHH Khordha, DHH Puri, DHH Jajpur) | 1 (AIIMS Bhubaneswar, its own government website; not found in the team's finder search) | 10 (unverified; KIMS, Apollo, Hi-Tech, Manipal and Ashwini were not found on the finder on 19 Dec 2026, which is not proof they are not empanelled; the finder row for IMS and SUM was its separate Hospital II campus) |
 | PM-JAY / GJAY empanelment | 0 | 7 leads (undated BSKY list; 2 also on a third-party copy of NHA data) | all: **lead, not confirmed**; never used for routing |
 | Dated caveat (facility reported not working) | 2 (CAG audit 2024: DHH Puri, DHH Bhadrak) | 1 (news report: Capital Hospital) | used for routing, see below |
 
@@ -82,7 +82,7 @@ The CAG report was read through an automated fetch and summary; its table, parag
 
 ## PM-JAY / GJAY empanelment: leads, not confirmed
 
-`empanelmentLead` records a hospital's name on a list that suggests scheme empanelment. It is always "lead, not confirmed", it is never used to choose a hospital, and it is not PM-RAHAT designation (`pmRahat` is unchanged: confirmed for 1 of 16). The desk shows it as "PM-JAY / GJAY empanelment: lead, not confirmed".
+`empanelmentLead` records a hospital's name on a list that suggests scheme empanelment. It is always "lead, not confirmed", it is never used to choose a hospital, and it is not PM-RAHAT designation (`pmRahat`: confirmed for 6 of 16 since the PM-JAY finder check on 19 Dec 2026). The desk shows it as "PM-JAY / GJAY empanelment: lead, not confirmed".
 
 - **Undated BSKY list** ("Empanelled Hospital Under BSKY-V20", [NHM Odisha PDF](https://nhmodisha.gov.in/writereaddata/Upload/Documents/Empanelled%20Hospital%20Under%20BSKY-V20.pdf)): AIIMS Bhubaneswar, IMS & SUM, Hi-Tech, KIMS (listed as "Kalinga Institute of Medical Science and Hospital"; the match is inferred), Apollo, AMRI (now Manipal; the list predates the rebrand), Aswini Hospital and Aswini Trauma Centre (which one is at our Ashwini coordinate is not confirmed). BSKY was Odisha's scheme before GJAY. Read through an automated fetch and summary; names as summarised, not copied from the PDF.
 - **publicservicesmap.in**, a third-party copy of NHA registry data: IMS and SUM, KIMS (PM-JAY empanelled, 2025). Not official.
