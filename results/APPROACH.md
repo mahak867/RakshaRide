@@ -6,24 +6,25 @@ A hazard counts as caught when the rider gets a level-2 warning at least 1.5 s b
 
 | Scenario | Wanted | Caught in time | Median lead time | Passes with a false warning |
 |---|---|---|---|---|
-| rear_fast_truck | warn | 166/200 (83.0%) | 2.4 s | – |
-| rear_fast_car | warn | 168/200 (84.0%) | 2.4 s | – |
-| stopped_ahead | warn | 173/200 (86.5%) | 2.7 s | – |
-| oncoming_in_lane | warn | 173/200 (86.5%) | 2.6 s | – |
-| junction_cross | warn | 200/200 (100.0%) | 2.4 s | – |
-| overtake_next_lane | no warning | – | – | 34/200 |
-| oncoming_other_lane | no warning | – | – | 51/200 |
+| rear_fast_truck | warn | 172/200 (86.0%) | 2.7 s | – |
+| rear_fast_car | warn | 169/200 (84.5%) | 2.7 s | – |
+| stopped_ahead | warn | 172/200 (86.0%) | 2.7 s | – |
+| oncoming_in_lane | warn | 175/200 (87.5%) | 2.7 s | – |
+| junction_cross | warn | 200/200 (100.0%) | 2.6 s | – |
+| overtake_next_lane | no warning | – | – | 37/200 |
+| oncoming_other_lane | no warning | – | – | 41/200 |
 | junction_clear | no warning | – | – | 0/200 |
-| following_same | no warning | – | – | 1/200 |
-| parked_roadside | no warning | – | – | 45/200 |
+| following_same | no warning | – | – | 0/200 |
+| parked_roadside | no warning | – | – | 42/200 |
 
-**Overall:** 88.0% of hazard passes warned in time; 13.1% of safe passes got a false warning (100 s of false warning per hour of the safe scenarios).
+**Overall:** 88.8% of hazard passes warned in time; 12.0% of safe passes got a false warning (97 s of false warning per hour of the safe scenarios).
 
 ## Rounds
 
 - Round 0 (first version, 100 passes each): 96.6% caught in time, 29.8% of safe passes falsely warned.
-- Round 1 (sideways offset averaged longer, 3 of 3 ticks to warn): see the table above. Fewer false warnings, at the cost of some misses.
+- Round 1 (sideways offset averaged longer, 3 of 3 ticks to warn): 88.0% caught in time, 13.1% of safe passes falsely warned. Fewer false warnings, at the cost of some misses.
 - Round 2 (sweep of offset averaging, warning distance and time on the tuning seeds): the best setting traded about 2 points of catches for about 2.5 points fewer false warnings, so no change. The limit is GPS: 1–2 m of relative error cannot reliably tell your lane from the next one. Lane-level separation needs another signal (for example a camera, or map-matched lanes).
+- Round 3 (same scenarios, same simulator noise): (a) the other vehicle's position is carried forward with its advertised velocity between beacons, so smoothing and lost packets no longer make it lag; (b) the sideways offset is measured across the road direction from both headings, not the rider's alone; (c) it is averaged over about 6 s with each sample weighted by its expected error, so far samples, where 1–2° of compass noise moves the offset by metres, count less. Held-out: 88.0% → 88.8% caught in time, 13.1% → 12.0% of safe passes falsely warned. Tried and dropped: smoothing the rider's heading (no gain, lost catches when strong); a plain longer average of the offset (far-range compass noise made it worse, as in Round 2). Misses are still almost all the GPS offset, not timing: about 1 in 8 passes has a relative error over 1.6 m, and no averaging within one pass removes an error that drifts over 8 s.
 
 ## Where it fails
 

@@ -33,3 +33,18 @@ test("unit-to-phone line round-trips and reads as plain words", () => {
   assert.strictEqual(A.message(null), "A,-,0,0,-"); assert.strictEqual(A.riderText(A.parse("A,-,0,0,-")), "");
   assert.strictEqual(A.parse("Z,1"), null);
 });
+test("no noise: a truck parked at the kerb (3.2 m left) gets no warning", () => {
+  const c = A.create();
+  for (let i = 0; i < 80; i++) {
+    const t = i * 100, y = 35 / 3.6 * i / 10;
+    c.hear({ id: 3, x: -3.2, y: 60, kmh: 0, hdg: 0, kind: "T" }, t);
+    assert.ok(c.tick({ x: 0, y, kmh: 35, hdg: 0 }, t).level < 2);
+  }
+});
+test("a lost beacon does not freeze the vehicle: its position is carried forward with its advertised speed", () => {
+  // heard once 70 m behind, closing at 20 m/s, then every beacon lost; frozen at 70 m it would stay 3.5 s away (no warning)
+  const c = A.create(); c.hear({ id: 5, x: 0, y: -70, kmh: 72, hdg: 0, kind: "C" }, 0);
+  let level = 0;
+  for (let t = 0; t <= 800; t += 100) level = Math.max(level, c.tick({ x: 0, y: 0, kmh: 0.1, hdg: 0 }, t).level);
+  assert.strictEqual(level, 2);
+});
