@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19T01:59:20.747Z",
+  "generated": "2026-12-19T02:47:09.098Z",
   "note": "synthetic hard cases, not real data; the extra routes (after) were designed on these same traces",
   "detector": "before: lib/detector.js DEFAULTS with the extra routes off; after: as shipped, with ROUTE_DEFAULTS",
   "thresholds": {
@@ -37,7 +37,14 @@
     "stopGuardSpeed": 2,
     "shiftCancel": false,
     "brakeGuard": true,
-    "brakeGuardDrop": 1.5
+    "brakeGuardDrop": 1.5,
+    "looseGuard": true,
+    "rideOnGuard": true,
+    "rideOnMs": 5000,
+    "rideOnFrac": 0.75,
+    "onsetBrakeGuard": true,
+    "onsetDeg": 30,
+    "onsetBrakeDrop": 2.5
   },
   "speedsKmh": [
     20,
@@ -45,7 +52,7 @@
     60
   ],
   "runsPerSpeed": 100,
-  "seconds": 76.5,
+  "seconds": 81.4,
   "cases": [
     {
       "name": "speed_breaker",
@@ -257,25 +264,25 @@
         "lurchTurnDeg": null
       },
       "after": {
-        "alert": 51,
-        "checkin": 23,
+        "alert": 24,
+        "checkin": 40,
         "byRoute": {
-          "lean": 28,
-          "impact": 23,
-          "checkin": 23
+          "lean": 16,
+          "checkin": 40,
+          "impact": 8
         },
         "bySpeed": {
           "20": {
-            "alert": 25,
-            "checkin": 2
+            "alert": 15,
+            "checkin": 10
           },
           "40": {
-            "alert": 21,
-            "checkin": 6
+            "alert": 8,
+            "checkin": 14
           },
           "60": {
-            "alert": 5,
-            "checkin": 15
+            "alert": 1,
+            "checkin": 16
           }
         },
         "medianConfirmS": null
