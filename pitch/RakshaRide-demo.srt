@@ -14,7 +14,7 @@ Riders don't only die on impact. They die waiting for help to find them.
 
 4
 00:00:12,500 --> 00:00:16,500
-Before the crash: a truck closes from behind. The rider is warned in time and keeps left. (Only vehicles with a RakshaRide beacon.)
+Before the crash: unit-to-unit beacons over ESP-NOW show a truck closing from behind. The rider is warned in time and keeps left. (Only vehicles with a RakshaRide unit.)
 
 5
 00:00:16,500 --> 00:00:19,000
@@ -34,78 +34,77 @@ SOS sent: the nearest trauma hospital accepts, the handover and before-arrival l
 
 9
 00:00:35,000 --> 00:00:39,000
-Start a ride. RakshaRide watches for crashes.
-Detection arms above 15 km/h. A phone that falls from its holder can still start the countdown; the rider cancels it.
+For the road authority: a pothole scan gives its size and fill volume, about 11 litres and 29 kg of cold mix here (demo data).
 
 10
 00:00:39,000 --> 00:00:43,000
+Start a ride. RakshaRide watches for crashes.
+Detection arms above 15 km/h. A phone that falls from its holder can still start the countdown; the rider cancels it.
+
+11
+00:00:43,000 --> 00:00:47,000
 A pothole hit is not a crash.
 It is logged as a road hazard for other riders to confirm. No SOS goes out.
 
-11
-00:00:43,000 --> 00:00:48,000
+12
+00:00:47,000 --> 00:00:52,000
 A fall at speed starts a 20-second countdown.
 If the rider is fine, one tap cancels. If not, the alert goes out on its own.
 
-12
-00:00:48,000 --> 00:00:54,000
+13
+00:00:52,000 --> 00:00:58,000
 The phone goes silent after the impact.
 It sent a record the moment it felt the hit. After 30 s of silence the server raises the alert itself.
 
-13
-00:00:54,000 --> 00:00:59,000
+14
+00:00:58,000 --> 00:01:03,000
 The nearest trauma hospital is asked first.
 Two backup hospitals are asked too. The first to accept takes the patient.
 
-14
-00:00:59,000 --> 00:01:05,000
+15
+00:01:03,000 --> 00:01:09,000
 A hospital with its CT or ICU down is skipped.
 The next trauma-capable hospital by road time is asked, and the reason is shown.
 
-15
-00:01:05,000 --> 00:01:10,000
+16
+00:01:09,000 --> 00:01:14,000
 The hospital sees the alert live.
 Location, arrival time and a golden-hour clock, with Accept or Decline.
 
-16
-00:01:10,000 --> 00:01:15,000
+17
+00:01:14,000 --> 00:01:19,000
 A full handover before the patient arrives.
 ATMIST summary, blood group, ETA, and the g-force and speed before the crash.
 
-17
-00:01:15,000 --> 00:01:19,000
+18
+00:01:19,000 --> 00:01:23,000
 One tap to accept the patient.
 The rider, the family and the other hospitals are told at once.
 
-18
-00:01:19,000 --> 00:01:23,000
+19
+00:01:23,000 --> 00:01:27,000
 The family follows along.
 A live link shows time since the crash and which hospital accepted.
 
-19
-00:01:23,000 --> 00:01:27,000
+20
+00:01:27,000 --> 00:01:31,000
 One tap calls or texts 112.
 The text carries GPS and a code to read out to the operator.
 
-20
-00:01:27,000 --> 00:01:32,000
+21
+00:01:31,000 --> 00:01:36,000
 A passer-by reads the bike's crash unit.
 Over Bluetooth, from the report page; it uploads once their phone has signal. Shown with a simulated unit, not yet on hardware.
 
-21
-00:01:32,000 --> 00:01:37,000
+22
+00:01:36,000 --> 00:01:41,000
 Anyone at the scene gets step-by-step help.
 No app and no name. Safety first, then first aid, with the rider's blood group on screen.
 
-22
-00:01:37,000 --> 00:01:41,000
-Opted-in helpers near the crash are pinged.
-Anyone trained in first aid, or willing to stop, can opt in. Demo data.
-
 23
 00:01:41,000 --> 00:01:45,000
-One tap records the helmet before a ride.
-It goes into the eDAR crash record that police confirm.
+Opted-in helpers near the crash are pinged.
+Anyone trained in first aid, or willing to stop, can opt in. Demo data.
 
 24
 00:01:45,000 --> 00:01:48,000

@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W, H = 1920, 1080
 SS = 1.5                       # supersampling for the 3D layer
 RW, RH = int(W * SS), int(H * SS)
-DUR = 26.0
+DUR = 30.0
 SHIFT = 4.0        # the pre-crash part comes first; scene time s = t - SHIFT
 F = "/usr/share/fonts/opentype/inter/"
 def fx(n, s): return ImageFont.truetype(F + n, s)
@@ -78,6 +78,12 @@ for z in range(-60, 520, 8):
 for z in range(-60, 520, 40):
     gquad(-7.3, -7.15, z, z + 40, (230, 200, 60)); gquad(7.15, 7.3, z, z + 40, (230, 200, 60))
 
+PX, PZ = 4.6, CRASH_Z - 40   # a pothole on the rider's side, for the road-authority shot
+PRX, PRZ = 0.24, 0.31        # half width / half length in m (48 x 62 cm)
+def ellipse_pts(cx, cz, rx, rz, n=28, y=0.012): return np.array([[cx + rx * math.cos(2 * math.pi * k / n), y, cz + rz * math.sin(2 * math.pi * k / n)] for k in range(n)])
+GROUND.append((ellipse_pts(PX, PZ, PRX * 1.12, PRZ * 1.12), (78, 74, 70)))
+GROUND.append((ellipse_pts(PX, PZ, PRX, PRZ, y=0.014), (34, 33, 36)))
+GROUND.append((ellipse_pts(PX + 0.03, PZ - 0.04, PRX * 0.55, PRZ * 0.55, y=0.016), (22, 22, 26)))
 STATIC = []
 PAL = [(200, 170, 140), (170, 150, 130), (215, 200, 170), (150, 160, 170), (190, 120, 90), (210, 190, 120), (160, 120, 110), (225, 215, 200)]
 HOSP_Z = CRASH_Z + 230
@@ -194,6 +200,9 @@ def cam(t):
         eye = v3(BX - 7.5, 1.6, CRASH_Z + 18); look = v3(BX + 1.0, 0.3, CRASH_Z + 10)
     elif t < 20.0:       # high view: the route from the hospital
         u = ease((t - 15.6) / 1.2); eye = v3(lerp(BX - 7.5, -70, u), lerp(1.6, 95, u), lerp(CRASH_Z + 18, CRASH_Z + 40, u)); look = v3(lerp(BX + 1.0, 6, u), 0, lerp(CRASH_Z + 10, CRASH_Z + 120, u))
+    elif t >= 22.0:      # the pothole scan: drop from the road onto the pothole
+        u = ease((t - 22.0) / 1.4)
+        eye = v3(lerp(PX - 6, PX - 0.9, u), lerp(4.5, 1.6, u), lerp(PZ - 14, PZ - 1.5, u)); look = v3(PX, 0, PZ)
     else:                # ground level as the ambulance arrives
         u = ease((t - 20) / 0.8); eye = v3(lerp(-70, BX - 8.5, u), lerp(95, 2.2, u), lerp(CRASH_Z + 40, CRASH_Z + 2, u)); look = v3(lerp(6, BX - 1.0, u), lerp(0, 1.0, u), lerp(CRASH_Z + 120, CRASH_Z + 16, u))
     return eye, look
@@ -251,6 +260,16 @@ def render3d(t, fovdeg=58):
         if c0[2] > NEAR:
             (sx, sy), = proj([c0]); rr = (14 + 18 * pulse) * SS * (60 / max(c0[2], 20)) * 2
             d.ellipse((sx - rr, sy - rr * 0.5, sx + rr, sy + rr * 0.5), outline=(255, 50, 30), width=int(5 * SS))
+    if t >= 22.0:   # 25 cm measuring grid around the pothole, faded in
+        a = ease((t - 23.0) / 0.8)
+        if a > 0:
+            col = tuple(int(lerp(c0, c1, a)) for c0, c1 in zip((56, 57, 62), (255, 196, 0)))
+            for k in range(-3, 4):
+                for P in ([v3(PX - 0.75, 0.02, PZ + k * 0.25), v3(PX + 0.75, 0.02, PZ + k * 0.25)], [v3(PX + k * 0.25, 0.02, PZ - 0.75), v3(PX + k * 0.25, 0.02, PZ + 0.75)]):
+                    C = [(q - eye) @ B.T for q in P]
+                    if min(c[2] for c in C) > NEAR: d.line(proj(C), fill=col, width=int(2 * SS))
+            E = [(q - eye) @ B.T for q in ellipse_pts(PX, PZ, PRX, PRZ, n=40, y=0.03)]
+            if min(c[2] for c in E) > NEAR: d.line(proj(E + E[:1]), fill=(255, 82, 0), width=int(4 * SS))
     faces = STATIC + dyn_faces(t)
     items = []
     for f in faces:
@@ -274,6 +293,20 @@ def render3d(t, fovdeg=58):
             sh = 0.5 + 0.55 * max(0.0, float(np.dot(n, LIGHT))) if n is not None else 0.8
             col = tuple(min(255, c * sh) for c in f.c)
         d.polygon(proj(C), fill=fog(col, dist))
+    if -0.5 <= t < 3.5:   # ESP-NOW beacons: rings spreading from each unit about 10 times a second, and the link between them
+        st = bike_state(t); ends = []
+        for P in (v3(st["x"], 1.3, st["z"]), v3(1.9, 2.4, truck_z(t))):
+            c0 = (P - eye) @ B.T
+            if c0[2] <= NEAR: continue
+            (sx, sy), = proj([c0]); ends.append((sx, sy)); sc = fpx / c0[2]
+            for k in range(3):
+                ph = ((t * 2.0 + k / 3) % 1.0); rr = (0.3 + 3.0 * ph) * sc
+                d.ellipse((sx - rr, sy - rr * 0.45, sx + rr, sy + rr * 0.45), outline=(80, 200, 255), width=max(2, int(4 * SS * (1 - ph))))
+        if len(ends) == 2:
+            (x0, y0), (x1, y1) = ends
+            for k in range(0, 20, 2):
+                a0, a1 = k / 20, (k + 1) / 20
+                d.line((lerp(x0, x1, a0), lerp(y0, y1, a0), lerp(x0, x1, a1), lerp(y0, y1, a1)), fill=(80, 200, 255), width=int(4 * SS))
     return img.resize((W, H), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT)   # mirrored: India keeps left
 
 # ---------------- 2D overlays ----------------
@@ -374,7 +407,7 @@ def render_scene(t):
             pop = 0.82 + 0.18 * ease((t - 0.2) / 0.5)
             phone(c, int(110 + 194 * (1 - pop)), int(120 + 405 * (1 - pop)), 0.9 * pop, ride_screen(max(1, round(3.4 - t))))
             if int(t * 6) % 2 == 0: ImageDraw.Draw(c).rounded_rectangle((84, 94, 110 + 387 + 26, 120 + 810 + 26), radius=60, outline=(255, 82, 0), width=6)
-        card(c, 560, 140, 700, "Before the crash", ["A truck closes at 75 km/h in the rider's lane", "Its beacon gives position, speed and heading", "Closest approach in under 3 s: warn the rider"], (255, 82, 0))
+        card(c, 560, 140, 720, "Unit to unit over ESP-NOW", ["Each bike or truck unit sends ~10 beacons a second", "Position, speed, heading, plus braking, indicator, parked", "Truck at 75 km/h, closest approach under 3 s: warn"], (80, 160, 220))
         caption(c, "02 · BEFORE THE CRASH: A TRUCK CLOSES FROM BEHIND", "The rider is warned in time and keeps left", "only vehicles with a RakshaRide beacon")
     elif t < 6.0:
         caption(c, "03 · SOME FALLS STILL HAPPEN", "Gravel on the bend: the bike slides out", "then the post-crash chain starts")
@@ -401,6 +434,11 @@ def render_scene(t):
             pop = 0.9 + 0.1 * ease((t - 15.0) / 0.4)
             phone(c, int(1180 + 194 * (1 - pop)), int(80 + 405 * (1 - pop)), 0.9 * pop, sent_screen)
         caption(c, "04 · 20-SECOND COUNTDOWN", "The rider doesn't answer, so the SOS goes out", "screen redrawn from the app")
+    elif t >= 22.0:
+        a = ease((t - 23.6) / 0.6)
+        if a > 0:
+            card(c, 1080, 160, 720, "Pothole · camera scan", ["62 × 48 cm, 7 cm deep (demo data)", "Fill ≈ 11 L  =  π/6 × width × length × depth", "Cold mix ≈ 29 kg · goes on the work-order CSV"], (245, 196, 0), a)
+        caption(c, "06 · AND FOR THE ROAD AUTHORITY", "Every pothole report comes with its fill quantity", "a depth-sensor scan measures it; a camera scan estimates")
     else:
         u = t - 15.6
         cards = [
@@ -422,7 +460,7 @@ if __name__ == "__main__":
     mode, arg = sys.argv[1], sys.argv[2]
     if mode == "stills":
         os.makedirs(arg, exist_ok=True)
-        for t in [2.0, 5.5, 8.5, 11.2, 16.0, 19.3, 21.8, 25.5]:
+        for t in [5.5, 11.2, 16.0, 19.3, 25.5, 28.5]:
             render(t).save(os.path.join(arg, f"3d-{t:04.1f}.jpg"), quality=85); print("still", t, flush=True)
     else:
         import subprocess
