@@ -94,6 +94,8 @@ def prep(seg):
     if img.startswith("14"): im = im.crop((0, 0, vw, min(im.height, vh * 2)))
     return im, vw, vh
 
+def ease(a): a = min(max(a, 0.0), 1.0); return 0.5 - 0.5 * math.cos(math.pi * a)
+
 def frame(b, p, t, sec, kind):
     c = b.copy()
     if not p: return c
@@ -106,16 +108,24 @@ def frame(b, p, t, sec, kind):
         off = int(travel * (0.5 - 0.5 * math.cos(math.pi * a)))
     else: off = 0
     view = im.crop((0, off, vw, off + vh))
-    d = ImageDraw.Draw(c)
     bw = 14 if kind == "phone" else 6
     r = 40 if kind == "phone" else 6
-    d.rounded_rectangle((x0 - bw, y0 - bw, x0 + vw + bw, y0 + vh + bw), radius=r, fill=INK)
-    c.paste(view, (x0, y0))
+    # Keyframes, eased: the screen slides in from the right (0 -> 0.6 s), then pushes in slowly for the rest of the scene.
+    lay = Image.new("RGBA", (vw + 2 * bw, vh + 2 * bw), (0, 0, 0, 0))
+    ImageDraw.Draw(lay).rounded_rectangle((0, 0, vw + 2 * bw - 1, vh + 2 * bw - 1), radius=r, fill=INK + (255,))
+    lay.paste(view, (bw, bw))
+    k_in = ease(t / 0.6)
+    zoom = 1.0 + (0.07 if kind == "phone" else 0.0) * ease((t - 0.5) / 1.1)   # push in over ~1 s, then hold (holds compress well)
+    zw, zh = round(lay.width * zoom), round(lay.height * zoom)
+    if zoom != 1.0: lay = lay.resize((zw, zh), Image.BILINEAR)
+    cx, cy = x0 + vw // 2 + int(140 * (1 - k_in)), y0 + vh // 2
+    px, py = cx - zw // 2, max(4, min(H - 22 - zh, cy - zh // 2))
+    c.paste(lay, (px, py), lay)
     return c
 
 ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
     "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
-    "-c:v", "libx264", "-preset", "medium", "-crf", os.environ.get("CRF", "25"), "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
+    "-c:v", "libx264", "-preset", os.environ.get("PRESET", "medium"), "-crf", os.environ.get("CRF", "25"), "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
 prev, total = None, 0
 for i, seg in enumerate(S):
     sec, kind = seg[4], seg[5]
@@ -123,7 +133,8 @@ for i, seg in enumerate(S):
     n = int(sec * FPS)
     for k in range(n):
         fr = scene3d.render(k / FPS) if kind == "clip" else frame(b, p, k / FPS, sec, kind)
-        if prev is not None and k < FADE: fr = Image.blend(prev, fr, (k + 1) / FADE)
+        fade = FADE * 2 if kind == "clip" or S[i - 1][5] == "clip" else FADE   # longer, eased cross-fade into and out of the 3D
+        if prev is not None and k < fade: fr = Image.blend(prev, fr, ease((k + 1) / fade))
         if i == len(S) - 1 and k >= n - FADE: fr = Image.blend(fr, Image.new("RGB", (W, H), DARK), (k - (n - FADE) + 1) / FADE)
         ff.stdin.write(fr.tobytes()); last = fr
     prev = last; total += sec
