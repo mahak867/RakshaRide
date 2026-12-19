@@ -114,6 +114,6 @@ Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . **Due 20 
 |---|---|---|
 | Idea (this text, pasted into Unstop) | Yes | Ready |
 | Repository with the proof of concept | Yes | github.com/mahak867/RakshaRide; live demo https://mahak867.github.io/RakshaRide/ |
-| Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (1 min 59 s, opens with a labelled 3D visualisation) is in the repo; hosted link to be added |
+| Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (1 min 59 s, opens with a labelled 3D visualisation) is in the repo and on Google Drive (https://drive.google.com/file/d/145dp4YI9WThIZuogPHn-xiENv-Ib2ouK/view) |
 | Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/RakshaRide-deck.pdf (10 slides) |
 | Team roles in the README | Yes | Mahak Fahad Koradan, team leader; Roshini Ramkrishnan, developer / team member |
