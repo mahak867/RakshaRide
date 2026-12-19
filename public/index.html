@@ -850,7 +850,7 @@ function startUnitFeed() {   // speed + location to the unit now, then once a se
   const feed = () => {
     if (!pos) return;
     const kmh = sim && !watchId ? simKmh : lastSpeedKmh;   // simulated unit with no real ride: the phone reports a simulated speed
-    unitWrite(`S,${Math.round(kmh)},${pos.lat.toFixed(5)},${pos.lon.toFixed(5)},${Math.floor(Date.now() / 1000)}`);
+    unitWrite(`S,${Math.round(kmh)},${pos.lat.toFixed(6)},${pos.lon.toFixed(6)},${Math.floor(Date.now() / 1000)}`);
   };
   feed(); unitFeed = setInterval(feed, 1000);
 }
@@ -889,7 +889,7 @@ document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => {
   simTimers.forEach(clearTimeout); simTimers = []; simKmh = 45;
   if (kind === "drop") { simKmh = 0; later(10000, 45); }   // parked
   if (kind === "pothole" || kind === "breaker") unitBumpPos();
-  unitWrite(`S,${simKmh},${pos.lat.toFixed(5)},${pos.lon.toFixed(5)},${Math.floor(Date.now() / 1000)}`);   // current speed before the motion
+  unitWrite(`S,${simKmh},${pos.lat.toFixed(6)},${pos.lon.toFixed(6)},${Math.floor(Date.now() / 1000)}`);   // current speed before the motion
   if (kind === "crash") { later(800, 0); later(70000, 45); }   // GPS speed drops to 0 after the fall
   sim.inject(kind, 45); log(`simulated unit: "${kind}" motion`);
 });

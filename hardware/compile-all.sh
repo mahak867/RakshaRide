@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Compiles the crash-unit firmware in its four configurations with arduino-cli (plain, SIM800L, Wi-Fi, and plain
-# without the Bluetooth carry-out of the crash record).
+# Compiles the crash-unit firmware in its six configurations with arduino-cli (plain, SIM800L, Wi-Fi, plain without the
+# Bluetooth carry-out of the crash record, and ESP-NOW V2V alone and with Wi-Fi).
 # Needs: arduino-cli with the esp32:esp32 core installed. Usage: hardware/compile-all.sh [fqbn-base]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 fqbn="${1:-esp32:esp32:esp32}"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 fail=0
-for cfg in "0 0 default 1" "1 0 default 1" "0 1 huge_app 1" "0 0 default 0"; do
+for cfg in "0 0 default 1 0" "1 0 default 1 0" "0 1 huge_app 1 0" "0 0 default 0 0" "0 0 huge_app 1 1" "0 1 huge_app 1 1"; do
   set -- $cfg
   rm -rf "$work/crash-unit"; cp -r "$here/crash-unit" "$work/crash-unit"
-  sed -i "s/#define USE_SIM800 0/#define USE_SIM800 $1/; s/#define USE_WIFI   0/#define USE_WIFI   $2/; s/#define USE_CARRYOUT 1/#define USE_CARRYOUT $4/" "$work/crash-unit/crash-unit.ino"
-  echo "== USE_SIM800=$1 USE_WIFI=$2 USE_CARRYOUT=$4 (partition: $3)"
+  sed -i "s/#define USE_SIM800 0/#define USE_SIM800 $1/; s/#define USE_WIFI   0/#define USE_WIFI   $2/; s/#define USE_CARRYOUT 1/#define USE_CARRYOUT $4/; s/#define USE_V2V 0/#define USE_V2V $5/" "$work/crash-unit/crash-unit.ino"
+  echo "== USE_SIM800=$1 USE_WIFI=$2 USE_CARRYOUT=$4 USE_V2V=$5 (partition: $3)"
   if out=$(arduino-cli compile -b "$fqbn:PartitionScheme=$3" --warnings all "$work/crash-unit" 2>&1); then
     echo "$out" | grep -E "Sketch uses|Global variables"
   else

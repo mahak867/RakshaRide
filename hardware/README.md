@@ -3,7 +3,7 @@
 This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or about ₹1,100 with the SMS module (see Parts). Only the SMS version can send an alert with no phone and no Wi-Fi. It detects crashes with the same two-stage logic as the app (`lib/detector.js`) and talks to the rider app over Bluetooth Low Energy.
 
 **Status:**
-- The firmware compiles for ESP32 Arduino core 3.3.10 and 4.0.0, in all three configurations (see `compile-all.sh`).
+- The firmware compiles for ESP32 Arduino core 3.3.10 and 4.0.0, in all six configurations (see `compile-all.sh`), including ESP-NOW V2V (`USE_V2V 1`, below).
 - The detection logic passes 8 scenario tests on a laptop, and the compiled C++ gives the same output as the JavaScript simulator line for line.
 - It also reports **potholes, speed breakers and rough road** felt by the frame (`bump_logic.h`, message `P`). Its C++ gives the same output as its JavaScript port (`lib/bump.js`) on simulated rides, line for line; it has been compiled on a laptop with g++ and clang, not yet with `arduino-cli` (CI does that).
 - It has **not yet been run on a real board.** The first bench session should check the thresholds (see "Bench test" below).
@@ -27,6 +27,8 @@ This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or ab
 | `crash-unit/bump_logic.h` | Pothole, speed-breaker and rough-road detection, also hardware-free (about 7.6 KB of RAM) |
 | `test/replay.cpp` | Runs `crash_logic.h` on recorded-style scenarios (used by `tests/unit.test.js`) |
 | `test/bump_replay.cpp` | Runs `bump_logic.h` on the same kind of scenario file (used by `tests/bump.test.js`) |
+| `crash-unit/v2v_logic.h` | ESP-NOW V2V: the beacon, the unit's own braking / lean / parked flags, the relay, and the pre-crash approach logic (port of `lib/approach.js`) |
+| `test/v2v_replay.cpp` | Runs `v2v_logic.h` on a script; `tests/v2v.test.js` checks it prints exactly what `lib/v2v.js` and `lib/approach.js` print |
 | `../lib/bump.js` | The phone's road-bump detector, a line-by-line JavaScript port of `bump_logic.h`, and the simulated rides used to test it |
 | `../lib/unit-sim.js` | A JavaScript port of `crash_logic.h`. It is the "simulated unit" in the rider app |
 | `compile-all.sh` | Compiles the firmware in its three configurations with `arduino-cli` |
@@ -97,6 +99,7 @@ Command-line build, the same as CI: `hardware/compile-all.sh` (needs `arduino-cl
 | unit → phone | `F,<lat>,<lon>` | no phone answered: siren on, the unit sends the SOS itself |
 | unit → phone | `P,<k>,<sev>,<g×10>,<km/h>` | road bump, sent 2.5 s after it: `k` = `p` pothole or `s` speed breaker, `sev` 1 low … 3 high |
 | unit → phone | `P,r,<sev>,<g×10>,<km/h>,<metres>` | a rough stretch of road and its length, sent about 1.5 s after it ends |
+| unit → phone | `A,<dir>,<level>,<s×10>,<kind>[,<why>]` | pre-crash approach warning from ESP-NOW beacons (`USE_V2V 1`): `dir` F/B/L/R, `level` 1 caution or 2 warning, `why` b braking ahead, i signalling into your lane, p parked; `A,-,0,0,-` when it ends |
 | phone → unit | `S,<km/h>,<lat>,<lon>,<epoch_s>` | speed and location, once a second |
 | phone → unit | `A` | the phone has taken over (countdown and SOS) |
 | phone → unit | `X` | the rider cancelled on the phone |
@@ -131,6 +134,13 @@ How it decides (details and sources at the top of `lib/bump.js`):
 It is rule-based (v0) and its thresholds were tuned on simulated rides only. See `results/RESULTS.md` section 5 for the simulated numbers.
 
 **Bench test:** a bench cannot make a real wheel hit, so it only checks the plumbing. With no `S,...` message in the last 3 s, or with `S,0,...`, rapping the board must never give a `P` message (speed gate). Typing `S,40,20.2997,85.8626,1765000000` every second and rapping the board may or may not give a `P`: a single rap is not a wheel pair, but how a real board rings has not been measured yet. The real check is the unit on a bike over a known pothole and speed breaker, with raw logging on (below), replayed with `node tools/replay-rides.js`.
+
+## ESP-NOW V2V: pre-crash warnings between units (`USE_V2V 1`, off by default)
+Units talk to each other directly with ESP-NOW (Wi-Fi radio, no router, broadcast). Each unit sends a 27-byte beacon about every 100 ms: a random ID that changes every 10 minutes, the position and speed the phone last gave it (carried forward between fixes; heading from successive fixes), its kind (`V2V_KIND`), and flags from its own MPU6050: **hard braking** (deceleration ≥ 0.4 g for 300 ms, with the rate), **indicator** (wired lamps on `V2V_PIN_IND_L/R` if fitted, else a lean of 8° or more held 0.5 s above 15 km/h, read from the gyro) and **parked** (phone speed under 1 km/h for 60 s). The unit runs `lib/approach.js` on the beacons it hears and sends the phone `A,...` lines (table above); the buzzer pulses on a level-2 warning. **Relay** (`V2V_RELAY 1`): beacons heard directly are re-broadcast once, with hop 1, at most 20 a second; every unit drops repeats by ID and sequence number.
+- Set `USE_V2V 1` and choose **Huge APP** (Wi-Fi and BLE together). All units must use the same Wi-Fi channel (`V2V_CHANNEL`); with `USE_WIFI 1` the router's channel applies instead.
+- Mount axes: the logic assumes the board's X axis points forward (`v2v::MotionConfig`). On the bench, lean the board right and check the lean comes out positive; brake hard on a stand and check for the braking flag.
+- **Assumed, not measured:** reception fine to about 100 m and gone by about 200 m in the open, 2–10 ms latency, 10% of packets lost anyway (the simulation in `results/APPROACH.md` uses exactly this). ESP-NOW shares the radio with Bluetooth (the phone link and SideSight scanning), so real loss may be higher.
+- **Untested:** none of this has run on a board: not the range, loss or latency, not the braking, lean or parked flags from a real MPU6050 on a real bike (a lean also happens in every curve), not the relay, and not two units talking. Only vehicles with a unit are seen. The phone now sends its position with 6 decimals (about 0.1 m) instead of 5 (about 1 m), because 1 m steps matter at lane scale.
 
 ## Logging raw data (for tuning the thresholds)
 Type `D,1` in the Serial Monitor. The unit streams its accelerometer at 50 samples a second in the same CSV format as the
