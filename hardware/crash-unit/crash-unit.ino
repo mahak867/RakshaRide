@@ -31,6 +31,11 @@
  * page uses its own location. Advertising stops after CARRY_MAX_MIN minutes, or when the rider cancels.
  * Set CARRY_ALWAYS 1 to offer it after every confirmed crash, even when the phone took over. Not tested on hardware.
  *
+ * V2V over ESP-NOW (USE_V2V 1, off by default): about 10 times a second the unit broadcasts a 27-byte beacon to other
+ * units nearby (position and speed from the phone, flags from its own MPU6050: hard braking, indicator or lean, parked)
+ * and turns the beacons it hears into pre-crash "A,..." lines for the phone (v2v_logic.h, the same logic as
+ * lib/approach.js). Only vehicles with a unit are seen. Needs the "Huge APP" partition. Not tested on a board.
+ *
  * Board: "ESP32 Dev Module" (Arduino-ESP32 core 2.x, 3.x or 4.x). No extra libraries.
  * With USE_WIFI 1 the sketch is bigger than the default app partition:
  * choose Tools > Partition Scheme > "Huge APP (3MB No OTA/1MB SPIFFS)".
@@ -63,6 +68,13 @@
 #define USE_WIFI   0                         // 1 to post incidents straight to the server
 #define USE_CARRYOUT 1                       // 1: offer the crash record over Bluetooth after a crash (see above)
 #define CARRY_ALWAYS 0                       // 1: after every confirmed crash; 0: only when no phone took over
+#define USE_V2V 0                            // 1: ESP-NOW beacons to and from nearby units, pre-crash warnings (see above).
+                                             //    Wi-Fi and BLE together: choose the "Huge APP" partition scheme
+#define V2V_RELAY 1                          // 1: re-broadcast beacons heard directly, once each, at most 20 a second
+#define V2V_CHANNEL 1                        // Wi-Fi channel every unit uses (with USE_WIFI 1 the router's channel applies)
+#define V2V_KIND 'B'                         // what the unit is fitted to: B two-wheeler, C car, T truck or bus, A ambulance
+#define V2V_PIN_IND_L -1                     // optional indicator lamp inputs (through a divider or optocoupler to 3.3 V);
+#define V2V_PIN_IND_R -1                     //    -1: not fitted, the indicator flag comes from a sustained lean instead
 const uint32_t CARRY_MAX_MIN = 180;          // stop advertising the record after 3 hours (battery), see README
 const char* SOS_NUMBER = "+910000000000";    // SMS gateway phone number (docs/sms-gateway.md) or a family member
 const char* UNIT_ID    = "unit-001";         // shown on the hospital desk; use the rider's profile id to attach medical info
@@ -76,6 +88,14 @@ const char* SERVER_URL = "http://192.168.1.10:8080/api/incidents";   // plain HT
 #if USE_WIFI
 #include <WiFi.h>
 #include <HTTPClient.h>
+#endif
+#if USE_V2V
+#if !USE_WIFI
+#include <WiFi.h>
+#endif
+#include <esp_now.h>
+#include <esp_wifi.h>
+#include "v2v_logic.h"
 #endif
 
 #define SVC_UUID "6e1a0001-7c3a-4b8e-9a51-6f2d0c0ffee1"
@@ -271,6 +291,113 @@ bool readAccel(float a[3]) {                 // in g, +-16 g range (2048 LSB/g)
 }
 void buzz(bool on) { digitalWrite(PIN_BUZZER, on); digitalWrite(PIN_LED, on); }
 
+#if USE_V2V
+// ---------------- V2V: ESP-NOW beacons and pre-crash approach warnings (v2v_logic.h, lib/v2v.js, lib/approach.js) ----------------
+// Every 100 ms: broadcast our beacon (random ID changed every 10 minutes, position carried forward from the phone's last
+// fix, heading from successive fixes, flags from Motion), hand the beacons heard since the last tick to the tracker
+// (de-duplicated by ID and sequence; hop-0 beacons relayed once), and tell the phone "A,..." when the warning changes,
+// repeated every second while it lasts. The phone shows it (public/index.html approachBanner). Not tested on a board.
+bool readGyro(float g[3]) {                  // in deg/s, +-500 deg/s range (65.5 LSB per deg/s)
+  Wire.beginTransmission(MPU); Wire.write(0x43);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((int)MPU, 6) != 6) return false;
+  for (int i = 0; i < 3; i++) { int16_t r = (Wire.read() << 8) | Wire.read(); g[i] = r / 65.5f; }
+  return true;
+}
+v2v::Motion v2vMotion; v2v::Relay v2vRelay; v2v::Own v2vOwn; v2v::Tracker v2vTracker;
+static bool v2vOk = false, v2vHaveOrigin = false; static double v2vLat0 = 0, v2vLon0 = 0;
+static uint32_t v2vId = 0, v2vIdAt = 0, v2vTickAt = 0, v2vSentAt = 0; static uint16_t v2vSeq = 0; static int v2vLevel = 0;
+static char v2vLast[24] = "";
+static const uint8_t V2V_BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+// Packets arrive on the Wi-Fi task: queue them with their arrival time and hand them to the tracker from loop().
+static v2v::Packet v2vQ[16]; static volatile int v2vHead = 0, v2vTail = 0; portMUX_TYPE v2vMux = portMUX_INITIALIZER_UNLOCKED;
+static void v2vQueue(const uint8_t* d, int n) {
+  if (n != v2v::LEN) return;
+  portENTER_CRITICAL(&v2vMux);
+  int nx = (v2vHead + 1) % 16;
+  if (nx != v2vTail) { memcpy(v2vQ[v2vHead].d, d, v2v::LEN); v2vQ[v2vHead].at = millis(); v2vHead = nx; }
+  portEXIT_CRITICAL(&v2vMux);
+}
+static bool v2vPop(v2v::Packet& p) {
+  portENTER_CRITICAL(&v2vMux);
+  bool ok = v2vTail != v2vHead;
+  if (ok) { p = v2vQ[v2vTail]; v2vTail = (v2vTail + 1) % 16; }
+  portEXIT_CRITICAL(&v2vMux);
+  return ok;
+}
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+static void v2vRecv(const esp_now_recv_info_t* info, const uint8_t* d, int n) { (void)info; v2vQueue(d, n); }   // core 3.x / 4.x
+#else
+static void v2vRecv(const uint8_t* mac, const uint8_t* d, int n) { (void)mac; v2vQueue(d, n); }                  // core 2.x
+#endif
+void v2vSetup() {
+#if V2V_PIN_IND_L >= 0 && V2V_PIN_IND_R >= 0
+  pinMode(V2V_PIN_IND_L, INPUT); pinMode(V2V_PIN_IND_R, INPUT);
+#endif
+  mpuWrite(0x1B, 0x08);                      // gyro +-500 deg/s, for the lean
+  WiFi.mode(WIFI_STA);
+#if !USE_WIFI
+  esp_wifi_set_channel(V2V_CHANNEL, WIFI_SECOND_CHAN_NONE);
+#endif
+  if (esp_now_init() != ESP_OK) { Serial.println("ESP-NOW init failed: V2V off"); return; }
+  esp_now_register_recv_cb(v2vRecv);
+  esp_now_peer_info_t peer; memset(&peer, 0, sizeof peer); memcpy(peer.peer_addr, V2V_BCAST, 6); peer.channel = 0; peer.encrypt = false;
+  if (esp_now_add_peer(&peer) != ESP_OK) { Serial.println("ESP-NOW broadcast peer failed: V2V off"); return; }
+  v2vId = esp_random(); v2vIdAt = millis(); v2vOk = true;
+  Serial.println("V2V over ESP-NOW on");
+}
+// every 10 ms from loop(): returns true while the buzzer should sound for a level-2 approach warning
+bool v2vStep(uint32_t now, const float a[3], float kmh) {
+  if (!v2vOk) return false;
+  float g[3] = {0, 0, 0}; readGyro(g);
+#if V2V_PIN_IND_L >= 0 && V2V_PIN_IND_R >= 0
+  static uint32_t indL = 0, indR = 0;        // the lamps blink: "on" = lit in the last 800 ms; both = hazard lights, not a turn
+  if (digitalRead(V2V_PIN_IND_L)) indL = now;
+  if (digitalRead(V2V_PIN_IND_R)) indR = now;
+  bool l = indL && now - indL < 800, r = indR && now - indR < 800;
+  v2vMotion.setIndicator(l && !r ? 'L' : r && !l ? 'R' : 0);
+#endif
+  v2vMotion.step(now, a[0], a[1], a[2], g[0], g[1], g[2], kmh);
+  if (now - v2vTickAt >= 100) {
+    v2vTickAt = now;
+    if (now - v2vIdAt > 600000UL) { v2vId = esp_random(); v2vIdAt = now; }   // new random ID every 10 minutes
+    bool haveOwn = v2vOwn.fresh(now); double la = 0, lo = 0, x = 0, y = 0;
+    if (haveOwn) {
+      v2vOwn.position(now, la, lo);
+      if (v2vHaveOrigin) v2v::toLocal(v2vLat0, v2vLon0, la, lo, x, y);
+      if (!v2vHaveOrigin || x * x + y * y > 5000.0 * 5000.0) {   // local frame around us; start again 5 km on
+        v2vLat0 = la; v2vLon0 = lo; v2vHaveOrigin = true; x = y = 0; v2vTracker.clear();
+      }
+    }
+    v2v::Packet pk;
+    while (v2vPop(pk)) {
+      v2v::Info b; if (!v2v::decode(pk.d, v2v::LEN, b)) continue;
+      bool fresh, relay; v2vRelay.accept(pk.at, b.id, b.seq, b.hop, v2vId, fresh, relay);
+      if (!fresh) continue;
+#if V2V_RELAY
+      if (relay) { pk.d[22] = 1; v2v::put16(pk.d + 25, v2v::crc16(pk.d, 25)); esp_now_send(V2V_BCAST, pk.d, v2v::LEN); }
+#endif
+      if (!v2vHaveOrigin) continue;
+      v2v::Beacon t; t.id = b.id; v2v::toLocal(v2vLat0, v2vLon0, b.lat, b.lon, t.x, t.y); t.kmh = b.kmh; t.hdg = b.hdg; t.kind = b.kind;
+      t.v2 = true; t.brake = b.brake; t.decel = b.decel; t.ind = b.ind; t.parked = b.parked;
+      v2vTracker.hear(t, pk.at);
+    }
+    if (haveOwn) {                           // our own beacon
+      v2v::Info me; me.id = v2vId; me.lat = la; me.lon = lo; me.kmh = v2vOwn.kmh; me.hdg = v2vOwn.hdg; me.kind = V2V_KIND;
+      me.brake = v2vMotion.brake; me.decel = v2vMotion.decel(); me.ind = v2vMotion.ind(); me.parked = v2vMotion.parked; me.lean = v2vMotion.lean;
+      me.hop = 0; me.seq = v2vSeq++;
+      uint8_t u[v2v::LEN]; v2v::encode(me, u); esp_now_send(V2V_BCAST, u, v2v::LEN);
+    }
+    v2v::Event ev;
+    if (haveOwn) { v2v::OwnState o{x, y, v2vOwn.kmh, v2vOwn.hdg}; ev = v2vTracker.tick(o, now); }
+    char m[24]; v2v::message(ev, m, sizeof m);
+    if (strcmp(m, v2vLast) != 0 || (ev.level && now - v2vSentAt >= 1000)) { emit(m, nullptr); strcpy(v2vLast, m); v2vSentAt = now; }
+    v2vLevel = ev.level;
+  }
+  return v2vLevel >= 2 && (now / 150) % 2;
+}
+#endif
+
 // ---------------- fallbacks when no phone answers ----------------
 // The compact crash code (at most 160 characters), the same for the SMS and the Bluetooth carry-out:
 // GHC2|lat,lon|epoch_s|severity|blood|rider|CRC + map link (sms_code.h) -> decoded by lib/triage.js decodeSms
@@ -376,6 +503,9 @@ void setup() {
   Serial2.begin(9600, SERIAL_8N1, 16, 17);
 #endif
   bleSetup();
+#if USE_V2V
+  v2vSetup();
+#endif
   buzz(true); delay(80); buzz(false);        // power-on chirp
   if (!mpuOk) for (int i = 0; i < 3; i++) { delay(150); buzz(true); delay(150); buzz(false); }   // 3 chirps = sensor fault
 }
@@ -398,7 +528,12 @@ void loop() {
     else if (lineLen < 39) line[lineLen++] = ch;
   }
   char msg[40];
-  while (dequeue(msg)) { logic.onPhoneMessage(millis(), msg); bumpSpeed.onPhoneMessage(millis(), msg); }
+  while (dequeue(msg)) {
+    logic.onPhoneMessage(millis(), msg); bumpSpeed.onPhoneMessage(millis(), msg);
+#if USE_V2V
+    v2vOwn.onPhoneMessage(millis(), msg);
+#endif
+  }
 
   if ((int32_t)(millis() - next) < 0) return;
   next += 10;                                  // 100 Hz
@@ -407,6 +542,9 @@ void loop() {
   bool b = logic.step(now, a[0], a[1], a[2], digitalRead(PIN_BUTTON) == LOW);
 #if USE_SIDESIGHT
   if (sideSightStep(now, bumpSpeed.kmh(now), false)) b = true;
+#endif
+#if USE_V2V
+  if (v2vStep(now, a, bumpSpeed.kmh(now))) b = true;
 #endif
   buzz(b);
   bump.step(now, a[0], a[1], a[2], bumpSpeed.kmh(now));

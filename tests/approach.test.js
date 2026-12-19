@@ -48,3 +48,46 @@ test("a lost beacon does not freeze the vehicle: its position is carried forward
   for (let t = 0; t <= 800; t += 100) level = Math.max(level, c.tick({ x: 0, y: 0, kmh: 0.1, hdg: 0 }, t).level);
   assert.strictEqual(level, 2);
 });
+
+// ---- Round 4: v2 beacons over ESP-NOW (flags from the other vehicle's own unit) ----
+function noiseFree(beaconAt, ownKmh, ticks = 80) {   // returns every event; beaconAt(i) -> beacon or null
+  const c = A.create(), evs = [];
+  for (let i = 0; i < ticks; i++) { const t = i * 100, b = beaconAt(i); if (b) c.hear(b, t); evs.push(c.tick({ x: 0, y: ownKmh / 3.6 * i / 10, kmh: ownKmh, hdg: 0 }, t)); }
+  return evs;
+}
+test("v2: a truck flagged parked at the kerb gets at most a caution; one broken down squarely in the lane still gets the warning", () => {
+  const at = (x, parked) => noiseFree(() => ({ id: 1, x, y: 60, kmh: 0, hdg: 0, kind: "T", v: 2, parked }), 40);
+  const kerb = at(-2.0, true), lane = at(0.2, true), plain = at(0.2, false);
+  assert.ok(kerb.every(e => e.level < 2)); assert.ok(kerb.some(e => e.level === 1 && e.why === "p"));
+  assert.ok(lane.some(e => e.level === 2), "a breakdown in the rider's path is not capped");
+  assert.ok(plain.some(e => e.level === 2));
+  assert.match(A.riderText(A.parse(A.message(kerb.find(e => e.level === 1)))), /^Parked truck or bus/);
+});
+test("v2: a car ahead braking hard is warned as the brakes go on, earlier than from its falling speed alone", () => {
+  const car = flag => i => {   // same speed 25 m ahead, brakes at 6 m/s^2 from 1 s (flag after 300 ms, as the unit sets it)
+    const t = i / 10, v0 = 40 / 3.6, tau = Math.min(Math.max(0, t - 1), v0 / 6), y = 25 + v0 * Math.min(t, 1) + v0 * tau - 3 * tau * tau;
+    const b = { id: 2, x: 0, y, kmh: (v0 - 6 * tau) * 3.6, hdg: 0, kind: "C" };
+    return flag ? Object.assign(b, { v: 2, brake: t >= 1.3 && tau < v0 / 6, decel: 6 }) : b;
+  };
+  const first = evs => evs.findIndex(e => e.level === 2);
+  const a = noiseFree(car(true), 40), b = noiseFree(car(false), 40);
+  assert.ok(first(a) > 0 && first(a) < first(b) - 3, `flagged ${first(a)}, unflagged ${first(b)} ticks`);
+  const ev = a[first(a)]; assert.strictEqual(ev.why, "b"); assert.strictEqual(ev.dir, "F");
+  assert.match(A.riderText(A.parse(A.message(ev))), /^Car ahead braking hard, about \d s\. Brake now\.$/);
+});
+test("v2: a car alongside in the next lane signalling toward the rider is a warning; signalling away, or not at all, is not", () => {
+  const side = ind => noiseFree(() => ({ id: 3, x: 3.6, y: 2, kmh: 40, hdg: 0, kind: "C", v: 2, ind }), 40, 30);
+  const toward = side("L");
+  assert.ok(toward.some(e => e.level === 2 && e.why === "i" && e.dir === "R"));
+  assert.match(A.riderText(A.parse(A.message(toward.find(e => e.level === 2)))), /^Car on your right moving into your lane/);
+  assert.ok(side("R").every(e => e.level === 0)); assert.ok(side("").every(e => e.level === 0));
+});
+test("v2: the unit-to-phone line gains an optional reason field; old 5-field lines still parse the same", () => {
+  assert.strictEqual(A.message({ level: 2, dir: "F", tcpa: 1.96, kind: "C", why: "b" }), "A,F,2,20,C,b");
+  assert.deepStrictEqual(A.parse("A,F,2,20,C,b"), { dir: "F", level: 2, tcpa: 2, kind: "C", why: "b" });
+  assert.deepStrictEqual(A.parse("A,F,2,20,C,z"), { dir: "F", level: 2, tcpa: 2, kind: "C" });
+  assert.strictEqual(A.parse("A,F,2,20,C,b,x"), null);
+});
+test("ESP-NOW channel model: fine to 100 m, nothing by 200 m, 10% lost anyway", () => {
+  assert.strictEqual(A.espnowRecv(50), 0.9); assert.ok(A.espnowRecv(150) > 0.4 && A.espnowRecv(150) < 0.5); assert.strictEqual(A.espnowRecv(200), 0);
+});

@@ -1,87 +1,359 @@
 {
- "rear_fast_truck": {
-  "hazard": true,
-  "n": 200,
-  "warned": 174,
-  "useful": 172,
-  "falseWarn": 0,
-  "medianLeadS": 2.7
+ "before": {
+  "rear_fast_truck": {
+   "hazard": true,
+   "n": 200,
+   "warned": 174,
+   "useful": 172,
+   "falseWarn": 0,
+   "medianLeadS": 2.7
+  },
+  "rear_fast_car": {
+   "hazard": true,
+   "n": 200,
+   "warned": 179,
+   "useful": 169,
+   "falseWarn": 0,
+   "medianLeadS": 2.7
+  },
+  "stopped_ahead": {
+   "hazard": true,
+   "n": 200,
+   "warned": 174,
+   "useful": 172,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
+  "oncoming_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 180,
+   "useful": 175,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
+  "junction_cross": {
+   "hazard": true,
+   "n": 200,
+   "warned": 200,
+   "useful": 200,
+   "falseWarn": 0,
+   "medianLeadS": 2.5999999999999996
+  },
+  "brake_ahead": {
+   "hazard": true,
+   "n": 200,
+   "warned": 172,
+   "useful": 154,
+   "falseWarn": 0,
+   "medianLeadS": 1.6000000000000005
+  },
+  "cut_in_next_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 45,
+   "useful": 38,
+   "falseWarn": 0,
+   "medianLeadS": 2.7
+  },
+  "overtake_next_lane": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 37,
+   "medianLeadS": null
+  },
+  "oncoming_other_lane": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 41,
+   "medianLeadS": null
+  },
+  "junction_clear": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 0,
+   "medianLeadS": null
+  },
+  "following_same": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 0,
+   "medianLeadS": null
+  },
+  "parked_roadside": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 42,
+   "medianLeadS": null
+  },
+  "broken_down_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 174,
+   "useful": 172,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
+  "next_lane_signals_away": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 20,
+   "medianLeadS": null
+  },
+  "summary": {
+   "recall": 0.7825,
+   "falseWarnPassRate": 0.11666666666666667,
+   "falseWarnSecondsPerHour": 96.08108108108108
+  }
  },
- "rear_fast_car": {
-  "hazard": true,
-  "n": 200,
-  "warned": 179,
-  "useful": 169,
-  "falseWarn": 0,
-  "medianLeadS": 2.7
+ "radio": {
+  "rear_fast_truck": {
+   "hazard": true,
+   "n": 200,
+   "warned": 184,
+   "useful": 179,
+   "falseWarn": 0,
+   "medianLeadS": 2.700000000000001
+  },
+  "rear_fast_car": {
+   "hazard": true,
+   "n": 200,
+   "warned": 184,
+   "useful": 181,
+   "falseWarn": 0,
+   "medianLeadS": 2.7
+  },
+  "stopped_ahead": {
+   "hazard": true,
+   "n": 200,
+   "warned": 187,
+   "useful": 179,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
+  "oncoming_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 187,
+   "useful": 168,
+   "falseWarn": 0,
+   "medianLeadS": 2.7
+  },
+  "junction_cross": {
+   "hazard": true,
+   "n": 200,
+   "warned": 200,
+   "useful": 200,
+   "falseWarn": 0,
+   "medianLeadS": 2.5999999999999996
+  },
+  "brake_ahead": {
+   "hazard": true,
+   "n": 200,
+   "warned": 185,
+   "useful": 156,
+   "falseWarn": 0,
+   "medianLeadS": 1.6000000000000005
+  },
+  "cut_in_next_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 48,
+   "useful": 40,
+   "falseWarn": 0,
+   "medianLeadS": 2.8
+  },
+  "overtake_next_lane": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 24,
+   "medianLeadS": null
+  },
+  "oncoming_other_lane": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 39,
+   "medianLeadS": null
+  },
+  "junction_clear": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 0,
+   "medianLeadS": null
+  },
+  "following_same": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 0,
+   "medianLeadS": null
+  },
+  "parked_roadside": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 54,
+   "medianLeadS": null
+  },
+  "broken_down_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 187,
+   "useful": 179,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
+  "next_lane_signals_away": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 21,
+   "medianLeadS": null
+  },
+  "summary": {
+   "recall": 0.80125,
+   "falseWarnPassRate": 0.115,
+   "falseWarnSecondsPerHour": 96.47027027027028
+  }
  },
- "stopped_ahead": {
-  "hazard": true,
-  "n": 200,
-  "warned": 174,
-  "useful": 172,
-  "falseWarn": 0,
-  "medianLeadS": 2.7000000000000006
- },
- "oncoming_in_lane": {
-  "hazard": true,
-  "n": 200,
-  "warned": 180,
-  "useful": 175,
-  "falseWarn": 0,
-  "medianLeadS": 2.7000000000000006
- },
- "junction_cross": {
-  "hazard": true,
-  "n": 200,
-  "warned": 200,
-  "useful": 200,
-  "falseWarn": 0,
-  "medianLeadS": 2.5999999999999996
- },
- "overtake_next_lane": {
-  "hazard": false,
-  "n": 200,
-  "warned": 0,
-  "useful": 0,
-  "falseWarn": 37,
-  "medianLeadS": null
- },
- "oncoming_other_lane": {
-  "hazard": false,
-  "n": 200,
-  "warned": 0,
-  "useful": 0,
-  "falseWarn": 41,
-  "medianLeadS": null
- },
- "junction_clear": {
-  "hazard": false,
-  "n": 200,
-  "warned": 0,
-  "useful": 0,
-  "falseWarn": 0,
-  "medianLeadS": null
- },
- "following_same": {
-  "hazard": false,
-  "n": 200,
-  "warned": 0,
-  "useful": 0,
-  "falseWarn": 0,
-  "medianLeadS": null
- },
- "parked_roadside": {
-  "hazard": false,
-  "n": 200,
-  "warned": 0,
-  "useful": 0,
-  "falseWarn": 42,
-  "medianLeadS": null
- },
- "summary": {
-  "recall": 0.888,
-  "falseWarnPassRate": 0.12,
-  "falseWarnSecondsPerHour": 97.39384615384616
+ "after": {
+  "rear_fast_truck": {
+   "hazard": true,
+   "n": 200,
+   "warned": 184,
+   "useful": 179,
+   "falseWarn": 0,
+   "medianLeadS": 2.700000000000001
+  },
+  "rear_fast_car": {
+   "hazard": true,
+   "n": 200,
+   "warned": 184,
+   "useful": 181,
+   "falseWarn": 0,
+   "medianLeadS": 2.7
+  },
+  "stopped_ahead": {
+   "hazard": true,
+   "n": 200,
+   "warned": 187,
+   "useful": 179,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
+  "oncoming_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 187,
+   "useful": 168,
+   "falseWarn": 0,
+   "medianLeadS": 2.7
+  },
+  "junction_cross": {
+   "hazard": true,
+   "n": 200,
+   "warned": 200,
+   "useful": 200,
+   "falseWarn": 0,
+   "medianLeadS": 2.5999999999999996
+  },
+  "brake_ahead": {
+   "hazard": true,
+   "n": 200,
+   "warned": 187,
+   "useful": 178,
+   "falseWarn": 0,
+   "medianLeadS": 2.4000000000000004
+  },
+  "cut_in_next_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 200,
+   "useful": 191,
+   "falseWarn": 0,
+   "medianLeadS": 3.3
+  },
+  "overtake_next_lane": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 24,
+   "medianLeadS": null
+  },
+  "oncoming_other_lane": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 39,
+   "medianLeadS": null
+  },
+  "junction_clear": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 0,
+   "medianLeadS": null
+  },
+  "following_same": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 0,
+   "medianLeadS": null
+  },
+  "parked_roadside": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 32,
+   "medianLeadS": null
+  },
+  "broken_down_in_lane": {
+   "hazard": true,
+   "n": 200,
+   "warned": 178,
+   "useful": 164,
+   "falseWarn": 0,
+   "medianLeadS": 2.7000000000000006
+  },
+  "next_lane_signals_away": {
+   "hazard": false,
+   "n": 200,
+   "warned": 0,
+   "useful": 0,
+   "falseWarn": 22,
+   "medianLeadS": null
+  },
+  "summary": {
+   "recall": 0.9,
+   "falseWarnPassRate": 0.0975,
+   "falseWarnSecondsPerHour": 81.14594594594594
+  }
  }
 }
