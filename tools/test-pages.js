@@ -206,6 +206,14 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await hosp.waitForTimeout(400); await hosp.selectOption("#hosp", ""); await hosp.waitForTimeout(300);
   ok(/Moved from .* marked CT unavailable/.test(await hosp.locator(`[data-route="${cap.incident.id}"]`).innerText()), "desk shows the move and why");
   await hosp.evaluate(id => fetch(`api/hospitals/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "accepting" }) }), cap.incident.hospitalId);
+  // results page: seven sections read from the results/ files shipped with the build, each marked SIMULATED
+  const resP = await ctx.newPage(); await resP.goto(B + "results.html");
+  await resP.waitForSelector("#out[data-ready]", { timeout: 8000 }).catch(() => {});
+  ok(await resP.locator(".card.res").count() === 7 && await resP.locator(".card.res .simban").count() === 7 && await resP.locator("#out .n[data-src]").count() > 200, "results page draws 7 sections from results/ files, each marked SIMULATED (" + await resP.locator("#out .n[data-src]").count() + " sourced values)");
+  ok(await resP.locator("#stress tr.fail").count() >= 2 && await resP.locator('.card.res .src a[href*="/results/"]').count() === 7, "results page shows the failing hard cases and links each source file");
+  await resP.selectOption("#lang", "hi"); await resP.waitForTimeout(200);
+  ok((await resP.locator("#heldout h2").innerText()).trim() === "अलग रखे गए ट्रेस पर दुर्घटना पहचान", "results page switches language");
+  await resP.close();
   ok(await rider.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r)), "service worker registered under subpath");
   const seen = errs.filter(e => !/favicon|leaflet|tile|Permissions|camera|getUserMedia|NotAllowed|NotFound/i.test(e));
   ok(seen.length === 0, "no page errors" + (seen.length ? ": " + seen.join(" | ") : ""));

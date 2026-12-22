@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RakshaRide · How well it works</title><link rel="stylesheet" href="app.css">
+<style>
+.simban{margin:0 0 10px;padding:6px 10px;border:1.5px solid var(--ink);background:#fff3c4;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.src{margin:10px 0 0;font-size:12.5px;color:var(--ink-2)}.src code{background:var(--paper-2);padding:1px 5px;border:1px solid var(--hair)}
+.scroll{overflow-x:auto}
+table.rt{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0 4px}
+table.rt th{text-align:left;font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);border-bottom:1.5px solid var(--ink);padding:6px 8px}
+table.rt td{border-bottom:1px solid var(--hair);padding:6px 8px;vertical-align:top}
+table.rt tr.fail td{background:#f4e1df}table.rt tr.neg td:first-child{color:var(--ink-2)}table.rt tr.tot td{font-weight:700}
+table.rt td.small{font-size:12.5px;color:var(--ink-2);max-width:520px}
+.n{font:600 13px var(--mono)}
+.bar{display:inline-block;vertical-align:middle;width:90px;height:9px;border:1px solid var(--ink);background:#fff;margin-right:8px}
+.bar i{display:block;height:100%;background:var(--ink-3)}.bar.good i{background:var(--green)}.bar.bad i{background:var(--red)}.bar.warn i{background:var(--yellow)}
+.matrix{display:grid;grid-template-columns:minmax(90px,1fr) 1fr 1fr;gap:4px;max-width:560px;margin:4px 0 12px}
+.matrix .mh{font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;align-self:center;padding:4px}
+.matrix .mc{border:1.5px solid var(--ink);padding:10px;text-align:center;font-size:18px}.matrix .mc .n{font-size:18px}
+.matrix .good{background:var(--green-2)}.matrix .bad{background:#f4e1df}.matrix .warn{background:#fff3c4}
+.kv{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 10px}.kv>div{border:1px solid var(--rule);background:#fff;padding:8px 12px;display:flex;flex-direction:column}
+.kv span{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+h3{font:700 14px var(--sans);margin:14px 0 4px}
+.nt{font:700 11px var(--mono);text-transform:uppercase;padding:2px 6px;border:1.5px solid var(--ink);background:#f4e1df;display:inline-block}
+</style>
+<script src="lib/i18n.js"></script><script src="lib/results-view.js"></script></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx" data-i18n="res.title">How well it works</span><nav><a href="./">Ride</a><a href="hospital.html">Hospital desk</a><a href="demo.html" target="_top">Judge demo</a><a href="results.html" class="on" data-i18n="res.nav">Results</a></nav><select id="lang" aria-label="Language"></select></header>
+<main>
+  <div class="eyebrow" data-i18n="res.sim">SIMULATED data — no real crash data yet</div>
+  <h1 style="font-size:36px" data-i18n="res.title">How well it works</h1>
+  <p class="mute" data-i18n="res.lead"></p>
+  <div id="out"><p class="mute" data-i18n="res.loading">Loading results…</p></div>
+</main>
+<script>
+const R = window.RRResults, I = window.RRI18n, out = document.getElementById("out");
+let sources = null;
+const ui = I.init(document, { select: document.getElementById("lang"), storage: localStorage, navLangs: navigator.languages || [navigator.language], onChange: () => paint() });
+function paint() {
+  if (!sources) return;
+  try { out.innerHTML = R.render(sources, ui.t); out.dataset.ready = "1"; }
+  catch (e) { out.textContent = e.message; }
+}
+Promise.all(R.FILES.map(f => fetch("results/" + f).then(r => { if (!r.ok) throw new Error(ui.t("res.loadErr", { f })); return f.endsWith(".json") ? r.json() : r.text(); })))
+  .then(all => { sources = Object.fromEntries(R.FILES.map((f, i) => [f, all[i]])); paint(); })
+  .catch(e => { out.textContent = e.message; });
+</script>
+</body></html>

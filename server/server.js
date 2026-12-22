@@ -5,6 +5,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), crypto
 const { createCore } = require("../lib/core.js");
 const smsGatewayLib = require("../lib/sms-gateway.js");
 const seedEvents = require("../data/seed.js");
+const RESULT_FILES = require("../lib/results-view.js").FILES;
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -19,7 +20,7 @@ function loadEtaMatrix() {
   catch (e) { console.warn(`ignoring ${ETA_FILE}: ${e.message}; ETAs stay straight-line estimates`); return null; }
 }
 const ETA_MATRIX = loadEtaMatrix();
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json", ".md": "text/markdown; charset=utf-8" };
 
 function load() {
   try { return JSON.parse(fs.readFileSync(STORE, "utf8")); } catch { return { incidents: [], events: [], profiles: {} }; }
@@ -100,6 +101,13 @@ async function api(req, res, url) {
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
   if (rel === "/") rel = "/index.html";
+  // The results page reads only the files lib/results-view.js lists, straight from results/.
+  if (rel.startsWith("/results/")) {
+    const name = rel.slice("/results/".length);
+    if (!RESULT_FILES.includes(name)) { res.writeHead(404); return res.end("not found"); }
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] || "text/plain" });
+    return fs.createReadStream(path.join(ROOT, "results", name)).pipe(res);
+  }
   const file = rel.startsWith("/lib/") ? path.join(ROOT, rel) : path.join(PUBLIC, rel);
   const base = rel.startsWith("/lib/") ? path.join(ROOT, "lib") : PUBLIC;
   if (!file.startsWith(base + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("not found"); }

@@ -15,6 +15,7 @@ Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency 
 5. Two more checks under the guide. **Phone dies after impact**: the phone sends its impact record and goes dark; the server raises the alert itself and the desk shows "phone went silent after impact" (the silence window is cut to 5 s for the demo and labelled so; the real setting is 30 s). **Show crash record**: exactly what the desk received for the current alert (place, time, peak g, speed, severity, suggested trauma response, hospital and ETA, ATMIST handover, black box), read from the desk's own feed.
 
 ### Results at a glance (best and worst, all simulated unless it says otherwise)
+**[How well it works](https://mahak867.github.io/RakshaRide/results.html)**: every table below on one page of the live demo (held-out crash detection, hard cases, approach warning, hospital choice, minutes to trauma care, alert speed, failure conditions), read straight from the files in [`results/`](results/) and labelled SIMULATED.
 - **Best (synthetic):** 200/200 simulated crashes caught and 0/600 false alarms on simulated potholes, dropped phones and hard braking; impact → confirmed in 3.2 s ([RESULTS.md](results/RESULTS.md) section 1).
 - **Worst (synthetic hard cases, held-out traces, after tuning round 3 on 19 Dec):** a rider thrown from a bike that stays upright gets no crash alert, only an "Are you OK?" check-in (83%), and so does a rider rear-ended at a signal (100%); a phone loose in a bag still raises a false alarm 6% of the time (14% before tuning round 4), and gets a check-in in 14% more; a phone falling out of its holder is now a check-in, not an alarm ([STRESS-HELDOUT.md](results/STRESS-HELDOUT.md)).
 - **Impact model, not an outcome:** median minutes from crash to trauma care on NH-16, 75.3 today → 43.2 with phone alert, crash unit and bystander report; with the assumed transfer share at 0, the phone alert's gain falls from 26.4 to 5 min ([IMPACT.md](results/IMPACT.md)).
@@ -27,7 +28,7 @@ Evidence: [simulated detector results](results/RESULTS.md) · [failure cases](re
 
 | | |
 |---|---|
-| **Live demo (try it, no install)** | **[https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/RakshaRide/hospital.html) in a second tab to watch alerts arrive. |
+| **Live demo (try it, no install)** | **[https://mahak867.github.io/RakshaRide/](https://mahak867.github.io/RakshaRide/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/RakshaRide/hospital.html) in a second tab to watch alerts arrive. Our numbers on one page: [results](https://mahak867.github.io/RakshaRide/results.html). |
 | Source code | [github.com/mahak867/RakshaRide](https://github.com/mahak867/RakshaRide) (the ZIP on Google Drive is a copy of this repository) |
 | Demo video (2 min) | [Google Drive](https://drive.google.com/file/d/1m2Bb5reVZF_ZZfEBnAvehW8r1S7k7V3J/view) · file in the repo: [`pitch/RakshaRide-demo.mp4`](pitch/RakshaRide-demo.mp4) · captions [`.srt`](pitch/RakshaRide-demo.srt) |
 | Pitch deck | [`pitch/deck.html`](pitch/deck.html) (open in a browser; arrow keys) · [`pitch/RakshaRide-deck.pdf`](pitch/RakshaRide-deck.pdf) |
