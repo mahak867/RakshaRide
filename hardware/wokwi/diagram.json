@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "author": "RakshaRide",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-mpu6050", "id": "imu", "top": -140, "left": 160, "attrs": { "accelX": "0", "accelY": "0", "accelZ": "1" } },
+    { "type": "wokwi-buzzer", "id": "bz", "top": -120, "left": -150, "attrs": { "volume": "0.1" } },
+    { "type": "wokwi-led", "id": "led", "top": 40, "left": -180, "attrs": { "color": "red", "label": "siren" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 130, "left": -190, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-pushbutton", "id": "btn", "top": 200, "left": 160, "attrs": { "color": "green", "label": "cancel" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "imu:VCC", "esp:3V3", "red", [] ],
+    [ "imu:GND", "esp:GND.1", "black", [] ],
+    [ "imu:SDA", "esp:D21", "green", [] ],
+    [ "imu:SCL", "esp:D22", "blue", [] ],
+    [ "bz:2", "esp:D25", "orange", [] ],
+    [ "bz:1", "esp:GND.2", "black", [] ],
+    [ "led:A", "esp:D25", "orange", [] ],
+    [ "led:C", "r1:1", "black", [] ],
+    [ "r1:2", "esp:GND.2", "black", [] ],
+    [ "btn:1.l", "esp:D4", "green", [] ],
+    [ "btn:2.l", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

@@ -36,6 +36,11 @@
  * and turns the beacons it hears into pre-crash "A,..." lines for the phone (v2v_logic.h, the same logic as
  * lib/approach.js). Only vehicles with a unit are seen. Needs the "Huge APP" partition. Not tested on a board.
  *
+ * Wokwi simulator (WOKWI_SIM 1, off by default): runs this sketch on wokwi.com with no board; see hardware/wokwi/README.md.
+ * Wokwi has no SIM800L and no Bluetooth, so the SMS text is printed to the Serial Monitor instead of being sent,
+ * BLE, SideSight, carry-out, Wi-Fi and V2V are off, the cancel button is on GPIO4, and a SIMULATED phone feeds the
+ * unit 40 km/h at Rasulgarh once a second until an impact (then 0 km/h, then silent, as if the phone broke).
+ *
  * Board: "ESP32 Dev Module" (Arduino-ESP32 core 2.x, 3.x or 4.x). No extra libraries.
  * With USE_WIFI 1 the sketch is bigger than the default app partition:
  * choose Tools > Partition Scheme > "Huge APP (3MB No OTA/1MB SPIFFS)".
@@ -76,6 +81,9 @@
 #define V2V_PIN_IND_L -1                     // optional indicator lamp inputs (through a divider or optocoupler to 3.3 V);
 #define V2V_PIN_IND_R -1                     //    -1: not fitted, the indicator flag comes from a sustained lean instead
 const uint32_t CARRY_MAX_MIN = 180;          // stop advertising the record after 3 hours (battery), see README
+#ifndef WOKWI_SIM
+#define WOKWI_SIM 0                          // 1: build for the Wokwi simulator (hardware/wokwi/README.md); keep 0 for a real board
+#endif
 const char* SOS_NUMBER = "+910000000000";    // SMS gateway phone number (docs/sms-gateway.md) or a family member
 const char* UNIT_ID    = "unit-001";         // shown on the hospital desk; use the rider's profile id to attach medical info
 #if USE_WIFI
@@ -84,6 +92,19 @@ const char* WIFI_PASS  = "your-password";
 const char* SERVER_URL = "http://192.168.1.10:8080/api/incidents";   // plain HTTP: LAN demo, or put your own TLS proxy in front
 #endif
 // ------------------------------------------
+
+#if WOKWI_SIM                                // the simulator has no modem, no Bluetooth and no network to post to
+#undef USE_SIM800
+#define USE_SIM800 0
+#undef USE_WIFI
+#define USE_WIFI 0
+#undef USE_CARRYOUT
+#define USE_CARRYOUT 0
+#undef USE_V2V
+#define USE_V2V 0
+#undef USE_SIDESIGHT
+#define USE_SIDESIGHT 0
+#endif
 
 #if USE_WIFI
 #include <WiFi.h>
@@ -105,7 +126,7 @@ const char* SERVER_URL = "http://192.168.1.10:8080/api/incidents";   // plain HT
 #define CARRY_SVC_UUID "6e1a0010-7c3a-4b8e-9a51-6f2d0c0ffee1"
 #define CARRY_REC_UUID "6e1a0011-7c3a-4b8e-9a51-6f2d0c0ffee1"
 
-const int PIN_BUZZER = 25, PIN_BUTTON = 0, PIN_LED = 2;
+const int PIN_BUZZER = 25, PIN_BUTTON = WOKWI_SIM ? 4 : 0, PIN_LED = 2;   // Wokwi's DevKit v1 has no GPIO0 pin to wire
 const uint8_t MPU = 0x68;
 volatile bool connected = false;
 bool mpuOk = false;
@@ -408,10 +429,16 @@ bool buildCode(char* msg, size_t n, uint32_t now) {
 }
 
 void sendSms(uint32_t now) {
-#if USE_SIM800
+#if USE_SIM800 || WOKWI_SIM
   if (logic.lat == 0 && logic.lon == 0) { emit("X,sms_no_location", nullptr); return; }
   char msg[161];
   if (!buildCode(msg, sizeof msg, now)) { emit("X,sms_too_long", nullptr); return; }
+#if WOKWI_SIM                                // no SIM800L in Wokwi: show the exact text the modem would send
+  Serial.print("# SIMULATED SMS (no modem) to "); Serial.print(SOS_NUMBER); Serial.println(":");
+  Serial.print("# "); Serial.println(msg);
+  emit("X,sms_sent", nullptr);
+  return;
+#endif
   Serial2.println("AT+CMGF=1"); delay(300);
   Serial2.print("AT+CMGS=\""); Serial2.print(SOS_NUMBER); Serial2.println("\""); delay(300);
   Serial2.print(msg); Serial2.write(26); delay(3000);
@@ -490,6 +517,36 @@ void logRow(uint32_t now, const float a[3]) {
   Serial.println(row); logEvent[0] = 0;
 }
 
+#if WOKWI_SIM
+// ---------------- Wokwi only: a SIMULATED phone, a scripted crash and a countdown line ----------------
+// The phone sends "S,40,..." once a second while the unit is idle (riding), "S,0,..." after an impact (the bike has
+// stopped) and nothing once a crash is confirmed (the phone broke), so the unit runs its own 15 s countdown and SOS.
+// The clock starts at a made-up time. Serial commands: I = scripted crash (6 g knock, then on its side and still for
+// 4 s, fed to the same logic in place of the sensor), G = print the current sensor reading in g.
+const unsigned long SIM_EPOCH0 = 1797897600UL;   // SIMULATED clock start (22 Dec 2026, 00:00 UTC)
+uint32_t simPhoneAt = 0, simInjectAt = 0, simAlarmAt = 0, simLastLeft = 0; bool simInject = false;
+void simPhoneStep(uint32_t now) {
+  if (now - simPhoneAt < 1000 || logic.state == rr::ALARM) return;
+  simPhoneAt = now; char m[48];
+  snprintf(m, sizeof m, "S,%d,20.29970,85.86260,%lu", logic.state == rr::IDLE ? 40 : 0, SIM_EPOCH0 + now / 1000);
+  logic.onPhoneMessage(now, m); bumpSpeed.onPhoneMessage(now, m);
+}
+void simAccel(uint32_t now, float a[3]) {        // the scripted crash overrides the sensor while it runs
+  if (!simInject) return;
+  uint32_t t = now - simInjectAt;
+  if (t > 4000) { simInject = false; return; }
+  if (t < 30) { a[0] = 6; a[1] = 0; a[2] = 1; } else { a[0] = 1; a[1] = 0; a[2] = 0; }
+}
+void simCountdown(uint32_t now) {
+  if (logic.state != rr::ALARM) { simAlarmAt = 0; return; }
+  if (!simAlarmAt) { simAlarmAt = now; simLastLeft = 99; }
+  uint32_t left = (15999 - (now - simAlarmAt)) / 1000;
+  if (now - simAlarmAt < 15000 && left != simLastLeft) {
+    simLastLeft = left; Serial.print("# countdown: "); Serial.print(left + 1); Serial.println(" s to SOS (press the green button to cancel)");
+  }
+}
+#endif
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_BUZZER, OUTPUT); pinMode(PIN_LED, OUTPUT); pinMode(PIN_BUTTON, INPUT_PULLUP);
@@ -502,7 +559,11 @@ void setup() {
 #if USE_SIM800
   Serial2.begin(9600, SERIAL_8N1, 16, 17);
 #endif
+#if WOKWI_SIM
+  Serial.println("# WOKWI_SIM build: SIMULATED phone at 40 km/h; type I for a scripted crash, or move the MPU6050 sliders");
+#else
   bleSetup();
+#endif
 #if USE_V2V
   v2vSetup();
 #endif
@@ -522,7 +583,15 @@ void loop() {
         if (line[0] == 'D' && line[1] == ',') {   // D,1 start / D,0 stop raw data logging
           logging = line[2] == '1'; logT0 = millis(); logN = 0; logLat = logLon = 0; logEvent[0] = 0;
           if (logging) { Serial.print("# RakshaRide ride log v1 | mount=frame | device=crash-unit "); Serial.print(UNIT_ID); Serial.println(" | rate=50"); Serial.println("t_ms,ax,ay,az,speed_ms,lat,lon,event"); }
-        } else enqueue(line);
+        }
+#if WOKWI_SIM
+        else if (line[0] == 'I' && line[1] == 0) { simInject = true; simInjectAt = millis(); Serial.println("# scripted crash: 6 g knock, then on its side"); }
+        else if (line[0] == 'G' && line[1] == 0) {
+          float g[3]; if (readAccel(g)) { Serial.print("# accel g: "); Serial.print(g[0], 2); Serial.print(", "); Serial.print(g[1], 2); Serial.print(", "); Serial.println(g[2], 2); }
+          else Serial.println("# accel: no reading");
+        }
+#endif
+        else enqueue(line);
       }
     }
     else if (lineLen < 39) line[lineLen++] = ch;
@@ -539,6 +608,9 @@ void loop() {
   next += 10;                                  // 100 Hz
   uint32_t now = millis();
   float a[3]; if (!readAccel(a)) return;
+#if WOKWI_SIM
+  simPhoneStep(now); simAccel(now, a); simCountdown(now);
+#endif
   bool b = logic.step(now, a[0], a[1], a[2], digitalRead(PIN_BUTTON) == LOW);
 #if USE_SIDESIGHT
   if (sideSightStep(now, bumpSpeed.kmh(now), false)) b = true;

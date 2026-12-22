@@ -53,6 +53,7 @@ const DATASET = {
   access: [
     "2026-12-12: from this project's build machine, ncbi.nlm.nih.gov, doi.org, hal.science, data.mendeley.com and zenodo.org were all refused by the machine's own network policy (HTTP 403 at the proxy), so no file could be downloaded here. This is a limit of the build environment, not of the publisher.",
     "2026-12-12: the PMC copy of the article could be read through a web reader (text only, no supplementary files, no licence line); ScienceDirect refuses automated readers; HAL served a bot check.",
+    "2026-12-22: tried again: pmc.ncbi.nlm.nih.gov and data.mendeley.com still refused by the build machine's network policy (HTTP 403). Real riding recordings for a false-alarm test are tracked in results/REAL-RIDES.md (tools/eval-real-rides.js); none could be downloaded here either.",
   ],
 };
 
@@ -317,4 +318,4 @@ function run(dir) {
 }
 
 if (require.main === module) { try { main(); } catch (e) { console.error("error: " + e.message); process.exit(1); } }
-module.exports = { run, markdown, resample, loadTrial, evaluateTrial, DATASET };
+module.exports = { run, markdown, resample, loadTrial, evaluateTrial, runUnit, DATASET };

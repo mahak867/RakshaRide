@@ -1,0 +1,5 @@
+# Wokwi for VS Code / wokwi-cli. Build first with hardware/wokwi/build.sh (needs arduino-cli and the esp32 core).
+[wokwi]
+version = 1
+firmware = 'build/crash-unit.ino.merged.bin'
+elf = 'build/crash-unit.ino.elf'

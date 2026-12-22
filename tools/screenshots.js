@@ -301,6 +301,14 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     await p.locator("#okBtn").click().catch(() => {}); await p.close();
   });
 
+  // "How well it works": the results page, top of the page and the hard-cases table (laptop-sized screen).
+  await step("results page", async () => {
+    const p = await ctx.newPage(); await p.setViewportSize(DESK); await p.goto(B + "results.html");
+    await p.waitForSelector("#out[data-ready]", { timeout: 8000 }); await wait(400);
+    await shot(p, "results-page.png");
+    await shot(p.locator("#stress"), "results-page-2.png"); await p.close();
+  });
+
   await b.close(); srv.close();
   // SCREENS_LOG=1 also prints each picture as base64 between markers, for places where CI artifacts cannot be
   // downloaded but the job log can: rebuild with  grep '^@@' log | node tools/screenshots.js --from-log outDir

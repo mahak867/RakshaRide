@@ -3,7 +3,8 @@
 This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or about ₹1,100 with the SMS module (see Parts). Only the SMS version can send an alert with no phone and no Wi-Fi. It detects crashes with the same two-stage logic as the app (`lib/detector.js`) and talks to the rider app over Bluetooth Low Energy.
 
 **Status:**
-- The firmware compiles for ESP32 Arduino core 3.3.10 and 4.0.0, in all six configurations (see `compile-all.sh`), including ESP-NOW V2V (`USE_V2V 1`, below).
+- The firmware compiles for ESP32 Arduino core 3.3.10 and 4.0.0, in all seven configurations (see `compile-all.sh`), including ESP-NOW V2V (`USE_V2V 1`, below) and the Wokwi simulator build.
+- **Run it with no board:** the firmware runs in the free Wokwi simulator, with a simulated phone and a printed SMS: see [`wokwi/README.md`](wokwi/README.md).
 - The detection logic passes 8 scenario tests on a laptop, and the compiled C++ gives the same output as the JavaScript simulator line for line.
 - It also reports **potholes, speed breakers and rough road** felt by the frame (`bump_logic.h`, message `P`). Its C++ gives the same output as its JavaScript port (`lib/bump.js`) on simulated rides, line for line; it has been compiled on a laptop with g++ and clang, not yet with `arduino-cli` (CI does that).
 - It has **not yet been run on a real board.** The first bench session should check the thresholds (see "Bench test" below).
@@ -31,7 +32,8 @@ This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or ab
 | `test/v2v_replay.cpp` | Runs `v2v_logic.h` on a script; `tests/v2v.test.js` checks it prints exactly what `lib/v2v.js` and `lib/approach.js` print |
 | `../lib/bump.js` | The phone's road-bump detector, a line-by-line JavaScript port of `bump_logic.h`, and the simulated rides used to test it |
 | `../lib/unit-sim.js` | A JavaScript port of `crash_logic.h`. It is the "simulated unit" in the rider app |
-| `compile-all.sh` | Compiles the firmware in its three configurations with `arduino-cli` |
+| `compile-all.sh` | Compiles the firmware in its seven configurations with `arduino-cli` |
+| `wokwi/` | Runs the firmware in the Wokwi simulator (`WOKWI_SIM 1`): parts and wiring, steps |
 | `wiring.svg` | The wiring diagram |
 
 ## Parts

@@ -49,6 +49,9 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
 .cmp td{width:auto!important;color:var(--ink)!important;font-weight:600!important}.cmp .y{color:var(--green)!important;font-weight:800!important}.cmp .p{color:var(--signal-ink)!important}.cmp .n{color:var(--ink-3)!important;font-weight:500!important}.cmp .rr{background:rgba(255,79,0,.12)}
 .cmp td{padding:16px 14px}.cmp td:first-child{font-weight:800!important}
 .dark .bars b{font-size:20px;color:rgba(243,239,230,.6)}
+.slide::after{content:"github.com/mahak867/RakshaRide · Team RakshaRide";position:absolute;left:130px;bottom:10px;font:500 14px var(--mono);color:var(--ink-3)}
+.dark.slide::after{color:rgba(243,239,230,.55)}.orange.slide::after{color:var(--ink)}.slide[data-s="1"]::after{bottom:30px}
+.differ{font:500 24px/1.35 var(--sans);color:var(--ink);margin:22px 0 0;max-width:1660px}.differ b{color:var(--signal-ink)}
 @media print{@page{size:1920px 1080px;margin:0}html,body{background:none}.slide{margin:0;break-after:page}}
 </style></head>
 <body>
@@ -59,7 +62,8 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
   <h1 style="font-size:150px;margin-top:110px">Ride.<br>If you fall,<br><span style="color:var(--signal)">help finds you.</span></h1>
   <p class="lead">Crash detection that alerts a hospital able to treat you, even with no mobile data, and lets any bystander raise the alarm.</p>
   <div style="margin-top:46px;display:flex;gap:18px"><span class="chip" style="color:var(--yellow)">Theme 03 · Emergency care</span><span class="chip" style="color:var(--paper)">Two-wheeler riders</span><span class="chip" style="color:var(--signal)">Working proof of concept</span></div>
-  <div class="src" style="bottom:56px">Road Safety Hackathon 2027 · PanIIT × CoERS, IIT Madras. Not to be confused with other repos of the same name (NKD9344493209/RakshaRide, Prathameshdahe/Raksharider).</div>
+  <p style="margin:34px 0 0;font:600 30px/1.3 var(--sans);color:var(--paper)"><b style="color:var(--yellow)">Team RakshaRide</b> · <b style="color:var(--signal)">github.com/mahak867/RakshaRide</b> · Mahak (team leader), Roshini (developer)</p>
+  <div class="src" style="bottom:56px">Road Safety Hackathon 2027 · PanIIT × CoERS, IIT Madras. Not related to other projects of the same name (vinayvishwanath2708-commits/RakshaRide, NKD9344493209/RakshaRide, Prathameshdahe/Raksharider).</div>
   <div class="hazard" style="position:absolute;left:0;right:0;bottom:0"></div>
 </section>
 
@@ -67,7 +71,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
 <section class="slide" data-s="2">
   <div class="bar"><span class="mark"></span>Raksha<em>Ride</em><span class="n">01 / What is new</span></div>
   <h2 style="margin-top:50px">Crash detection is not new.<br>What happens after it is.</h2>
-  <table class="tbl">
+  <table class="tbl" style="font-size:24px;margin-top:24px">
     <tr><th></th><th>Today</th><th>RakshaRide</th></tr>
     <tr><td>Who is told</td><td>Apple / Pixel call emergency services (cars, premium phones); two-wheeler and helmet alerts text family</td><td>The <b>hospital able to treat you</b> (trauma level 1–2 if critical), warned ahead; 2 backups if it declines</td></tr>
     <tr><td>No data</td><td>Alert fails or waits</td><td>A <b>160-character SMS code</b> that the server decodes into a full alert</td></tr>
@@ -75,6 +79,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
     <tr><td>Phone smashed</td><td>Alert lost</td><td><b>₹625 retrofit unit</b> (₹1,100 with SMS): siren, then the SOS with the phone's last position</td></tr>
     <tr><td>The data</td><td>Stays in a WhatsApp group</td><td><b>eDAR (formerly iRAD) export</b> for Odisha's IIT Madras dashboard</td></tr>
   </table>
+  <p class="differ"><b>How we differ from the other Theme 03 entries we read:</b> ₹625 ESP32 bike unit + phone impact record (alerts even if the phone is dropped or silent); ESP-NOW pre-crash warnings (simulated); held-out detection scores (false alarms 15% → 1%, synthetic); bystander first aid in 6 languages.</p>
   <div class="src">Crash detection already won SIH 2019, CoERS ADAS 2023 and Hackcidents 2023; we don't claim it. Sources: Apple support; Google Store; research/prior-art.md §2.2, §4–5.</div>
 </section>
 
@@ -114,7 +119,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">200<span style="font-size:40px">/200</span></div><p>simulated crashes caught</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">0</div><p>false alarms in 600 simulated pothole, dropped-phone and hard-brake traces</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">≈23<span style="font-size:40px">s</span></div><p>crash → hospital alert: 3 s to confirm + the 20 s cancel window</p></div>
-    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">npm test</div><div class="num" style="font-size:88px">377</div><p>automated tests, all passing</p></div>
+    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">npm test</div><div class="num" style="font-size:88px">388</div><p>automated tests, all passing</p></div>
   </div>
   <div class="cols" style="grid-template-columns:1fr 1fr;gap:34px;margin-top:40px">
     <div><div class="k" style="color:var(--green)">New safety pieces</div><ul class="mini" style="padding-left:30px;margin-top:12px">
@@ -122,10 +127,10 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li><b>Locked desks:</b> hospital desks open only with a private desk link (only its hash is stored); alerts can be HMAC-signed by a registered device</li></ul></div>
     <div><div class="k" style="color:var(--signal-ink)">Not yet proven</div><ul class="mini" style="padding-left:30px;margin-top:12px">
       <li>Real falls; a live SMS gateway; the unit on a real board</li>
-      <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 1</li>
+      <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li>
       <li>Impact records not yet tried on a real phone in a real crash; desk links not yet switched on in the live demo</li></ul></div>
   </div>
-  <div class="src">Sources: results/RESULTS.md (synthetic traces); npm test, 377/377 on 19 Dec 2026; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
+  <div class="src">Sources: results/RESULTS.md (synthetic traces); npm test, 388/388 on 22 Dec 2026; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
 </section>
 
 <!-- 6 impact model -->

@@ -9,6 +9,9 @@ fs.rmSync(OUT, { recursive: true, force: true });
 copy(path.join(ROOT, "public"), OUT);
 copy(path.join(ROOT, "lib"), path.join(OUT, "lib"));
 copy(path.join(ROOT, "pitch"), path.join(OUT, "pitch"));
+// The results page (results.html) reads these files as they are; nothing is recomputed here.
+fs.mkdirSync(path.join(OUT, "results"), { recursive: true });
+for (const f of require(path.join(ROOT, "lib", "results-view.js")).FILES) fs.copyFileSync(path.join(ROOT, "results", f), path.join(OUT, "results", f));
 for (const f of fs.readdirSync(path.join(OUT, "pitch"))) if (/\.(mp4|srt)$/.test(f)) fs.rmSync(path.join(OUT, "pitch", f));   // video is linked from the README, not hosted twice
 
 // The deck reads its fonts from ../public/fonts; on Pages the public folder is the site root.
