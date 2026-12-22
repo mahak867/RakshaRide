@@ -1,5 +1,5 @@
 {
-  "_note": "Real hospitals in Odisha (names and locations from Wikipedia/Wikidata and OpenStreetMap Nominatim; see data/odisha-real.json). traumaLevelStatus: official = a government document names this hospital's level; reported = a news report of a state list; assumed = from hospital type, with traumaLevelSource pointing at the list we checked (traumaLevelSourceRole says when that list does NOT name the hospital). caveats: dated reports that a trauma facility was not working (an audit or a news report, each with sourceType and date); notFor / missing say how lib/triage.js uses them. pmRahat.designated: true only with a cited source; null = unverified (official empanelment lists could not be reached from here, see pmRahat.tried). empanelmentLead: PM-JAY / GJAY empanelment leads from lists named in research, always 'lead, not confirmed', never used for routing. coordsApprox: true where a coordinate could not be re-checked. AMRI Bhubaneswar was merged into Manipal Hospitals Bhubaneswar (same hospital, rebranded May 2024). See docs/hospitals.md. Phone numbers deliberately left empty.",
+  "_note": "Real hospitals in Odisha (names and locations from Wikipedia/Wikidata and OpenStreetMap Nominatim; see data/odisha-real.json). traumaLevelStatus: official = a government document names this hospital's level; reported = a news report of a state list; assumed = from hospital type, with traumaLevelSource pointing at the list we checked (traumaLevelSourceRole says when that list does NOT name the hospital). caveats: dated reports that a trauma facility was not working (an audit or a news report, each with sourceType and date); notFor / missing say how lib/triage.js uses them. pmRahat.designated: true only with a cited source; null = unverified (official empanelment lists could not be reached from here, see pmRahat.tried). empanelmentLead: PM-JAY / GJAY empanelment leads from lists named in research, always 'lead, not confirmed', never used for routing. coordsApprox: true where a coordinate could not be re-checked. AMRI Bhubaneswar was merged into Manipal Hospitals Bhubaneswar (same hospital, rebranded May 2024). See docs/hospitals.md. phone stays empty (it drives the SOS screen's call button): official numbers found on hospitals' own pages are recorded in contactCheck, with label, source and checked date, but none is a confirmed 24x7 casualty line, so none is wired to the button. contactCheck facts are 'not checked' where no official page was read.",
   "hospitals": [
     {
       "id": "aiims-bhubaneswar",
@@ -40,6 +40,29 @@
         ],
         "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
         "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": "0674-2476789",
+          "status": "own official page",
+          "source": "https://aiimsbhubaneswar.nic.in/wp-content/uploads/2025/05/Telephone-Directory.pdf",
+          "checked": "2026-12-22",
+          "label": "Help Desk / Reception (hospital enquiry)",
+          "note": "From AIIMS Bhubaneswar's own telephone directory (undated PDF, uploaded May 2025). The same directory lists the Trauma & Emergency department head's office at 0674-2476271. Not an emergency hotline; not confirmed by calling."
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -67,6 +90,25 @@
         "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
         "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
         "checked": "2026-12-17"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -98,6 +140,25 @@
         "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
         "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
         "checked": "2026-12-17"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -135,7 +196,30 @@
           "missing": [],
           "routing": "Not counted as trauma-capable for a critical patient; still capable for a serious one (its assumed level 2 comes from hospital type)."
         }
-      ]
+      ],
+      "contactCheck": {
+        "phone": {
+          "value": "0674-2391983",
+          "status": "own official page",
+          "source": "https://pgimerch.odisha.gov.in/contact-us/",
+          "checked": "2026-12-22",
+          "label": "general phone on the Contact Us page",
+          "note": "Not labelled casualty or emergency on the page. Not confirmed by calling."
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
+      }
     },
     {
       "id": "fm-medical-balasore",
@@ -160,7 +244,26 @@
         ]
       },
       "phone": null,
-      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)"
+      "coordsSource": "Wikipedia/Wikidata (see odisha-real.json)",
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
+      }
     },
     {
       "id": "ims-sum-bhubaneswar",
@@ -207,6 +310,37 @@
         ],
         "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
         "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": "0674-2386281",
+          "status": "own official page",
+          "source": "https://sum.soa.ac.in/bhubaneswar",
+          "checked": "2026-12-22",
+          "label": "'Call Us' (general line, not labelled emergency)",
+          "note": "Page of SUM Hospital, Bhubaneswar (K8 Kalinga Nagar) on the Siksha 'O' Anusandhan site. Not confirmed by calling."
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": true,
+          "status": "own official page",
+          "source": "https://sum.soa.ac.in/bhubaneswar",
+          "checked": "2026-12-22",
+          "label": "'CT Scanning' listed under Diagnostics and Imaging Services",
+          "note": "Listed as a service; hours not stated."
+        },
+        "bloodBank": {
+          "value": true,
+          "status": "own official page",
+          "source": "https://sum.soa.ac.in/bhubaneswar",
+          "checked": "2026-12-22",
+          "label": "'Blood Bank' listed under Clinical Support Department",
+          "note": "Listed as a service; not checked on eRaktKosh."
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -247,6 +381,25 @@
         ],
         "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
         "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -295,6 +448,29 @@
         ],
         "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
         "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": "0674-7111000",
+          "status": "own official page",
+          "source": "https://hospital.kims.ac.in/?p=48",
+          "checked": "2026-12-22",
+          "label": "Emergency Cases (KIMS General Hospital); the page also gives 0674-2304400",
+          "note": "Own contact page. Its tap-to-call link for the ambulance points to a different number from the one it displays, so the page is not fully consistent. Not confirmed by calling."
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -336,6 +512,33 @@
         ],
         "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
         "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": "0674-6661016",
+          "status": "own official page",
+          "source": "https://apollohospitals.com/bhubaneswar/emergency2",
+          "checked": "2026-12-22",
+          "label": "LIFELINE (emergency page); the page also gives 0674-6661066",
+          "note": "Not confirmed by calling."
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked",
+          "note": "The emergency page describes an Emergency Room but gives no hours (checked 2026-12-22)."
+        },
+        "ct": {
+          "value": true,
+          "status": "own official page",
+          "source": "https://apollohospitals.com/bhubaneswar/emergency2",
+          "checked": "2026-12-22",
+          "label": "'24 Hours Laboratory & Radiology services (including CT/ MRI)'"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -396,6 +599,29 @@
         ],
         "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
         "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": true,
+          "status": "own official page",
+          "source": "https://manipalhospitals.com/bhubaneswar/specialities/accident-and-emergency-care",
+          "checked": "2026-12-22",
+          "label": "page title 'Top 24 Hours Emergency Services in Bhubaneshwar'; ambulance 'ready 24/7'",
+          "note": "Own marketing page; no phone number given there."
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -437,6 +663,25 @@
         ],
         "note": "BSKY (Biju Swasthya Kalyan Yojana) was Odisha's state health scheme before GJAY. Being on this undated list is a lead for state-scheme empanelment only: not proof of AB PM-JAY / GJAY empanelment, and not PM-RAHAT designation.",
         "confirmWith": "https://hospitals.pmjay.gov.in/ (NHA finder; not reachable from here)"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -464,6 +709,25 @@
         "source": "https://eparlib.sansad.in/bitstream/123456789/3017720/1/AU2240_qvZ1Ej.pdf",
         "readVia": "read through an automated fetch and summary (research note 09); page, table and paragraph numbers not re-checked by a person",
         "checked": "2026-12-17"
+      },
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
       }
     },
     {
@@ -509,7 +773,26 @@
           "missing": [],
           "routing": "Counted as stabilise-only: not trauma-capable for a critical or serious patient until a newer source shows the ward working."
         }
-      ]
+      ],
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
+      }
     },
     {
       "id": "dhh-jajpur",
@@ -530,7 +813,26 @@
         "checked": "2026-12-19"
       },
       "phone": null,
-      "coordsSource": "Nominatim: 'District Headquarters Hospital Jajpur, Odisha' -> District Headquarters Hospital, Jajpur, NH20, Jajpur, Jajapur, Jajpur, Odisha, 755001, Ind"
+      "coordsSource": "Nominatim: 'District Headquarters Hospital Jajpur, Odisha' -> District Headquarters Hospital, Jajpur, NH20, Jajpur, Jajapur, Jajpur, Odisha, 755001, Ind",
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
+      }
     },
     {
       "id": "dhh-bhadrak",
@@ -580,7 +882,26 @@
           ],
           "routing": "ICU counted as not available: not chosen for a patient who needs an ICU (critical). A serious patient can still go there."
         }
-      ]
+      ],
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
+      }
     },
     {
       "id": "dhh-ganjam",
@@ -605,7 +926,26 @@
         ]
       },
       "phone": null,
-      "coordsSource": "Nominatim: 'hospital, Chhatrapur' -> Old Hospital, Way to Jai guru Satsan Assram, New Police line, Chhatrapur, Ganjam, Odisha, "
+      "coordsSource": "Nominatim: 'hospital, Chhatrapur' -> Old Hospital, Way to Jai guru Satsan Assram, New Police line, Chhatrapur, Ganjam, Odisha, ",
+      "contactCheck": {
+        "phone": {
+          "value": null,
+          "status": "not checked"
+        },
+        "emergency24x7": {
+          "value": null,
+          "status": "not checked"
+        },
+        "ct": {
+          "value": null,
+          "status": "not checked"
+        },
+        "bloodBank": {
+          "value": null,
+          "status": "not checked"
+        },
+        "usedForCallButton": false
+      }
     }
   ]
 }

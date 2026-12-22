@@ -2,13 +2,14 @@
 
 This page records what we know about the 16 hospitals in `data/hospitals.json`, where each fact comes from, the date it was checked, and what is still unverified. Nothing here was confirmed with the hospitals themselves.
 
-Checks: 2026-12-12; the merge, caveats, citation fixes and PM-JAY / GJAY leads: 2026-12-17. Sources marked **news report** are news articles only; we did not read the government order or document behind them.
+Checks: 2026-12-12; the merge, caveats, citation fixes and PM-JAY / GJAY leads: 2026-12-17; PM-JAY finder (team): 2026-12-19; phone numbers and services on hospitals' own pages: 2026-12-22. Sources marked **news report** are news articles only; we did not read the government order or document behind them.
 
 ## Summary
 
 | Field | Official source | Other source | Assumed or unverified |
 |---|---|---|---|
 | Trauma level | 5 (MoHFW trauma care programme annexures) | 4 (news report of an Odisha government list) | 7 (assumed from hospital type) |
+| Phone number | 5 (hospital's own page: AIIMS, Capital Hospital, KIMS, IMS and SUM, Apollo; none is a confirmed 24×7 casualty line and none was confirmed by calling) | 0 | 11 (not checked / none found on an official page) |
 | PM-RAHAT designated | 5 (AB PM-JAY empanelled on the NHA finder, so deemed designated; checked on PM-JAY finder, 19 Dec 2026, by the team: SCB Cuttack, Capital Hospital Bhubaneswar, DHH Khordha, DHH Puri, DHH Jajpur) | 1 (AIIMS Bhubaneswar, its own government website; not found in the team's finder search) | 10 (unverified; KIMS, Apollo, Hi-Tech, Manipal and Ashwini were not found on the finder on 19 Dec 2026, which is not proof they are not empanelled; the finder row for IMS and SUM was its separate Hospital II campus) |
 | PM-JAY / GJAY empanelment | 0 | 7 leads (undated BSKY list; 2 also on a third-party copy of NHA data) | all: **lead, not confirmed**; never used for routing |
 | Dated caveat (facility reported not working) | 2 (CAG audit 2024: DHH Puri, DHH Bhadrak) | 1 (news report: Capital Hospital) | used for routing, see below |
@@ -90,26 +91,26 @@ The CAG report was read through an automated fetch and summary; its table, parag
 
 ## The 16 hospitals
 
-| Hospital | Trauma level | How known | Trauma source | PM-RAHAT | PM-RAHAT source | Checked |
-|---|---|---|---|---|---|---|
-| AIIMS Bhubaneswar | 1 | assumed | [medicaldialogues.in](https://medicaldialogues.in/news/health/hospital-diagnostics/union-health-minister-unveils-trauma-centre-at-aiims-bhubaneswar-124008) | Designated (hospital's own page; NHA list not checked) | [aiimsbhubaneswar.nic.in](https://aiimsbhubaneswar.nic.in/schemes/ayushman-bharat-pm-jay/) | 2026-12-12 |
-| SCB Medical College and Hospital, Cuttack | 1 | official list | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| MKCG Medical College and Hospital, Berhampur | 2 | official list | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| PGIMER and Capital Hospital, Bhubaneswar | 2 | assumed; caveat (news, 30 Oct 2025) | [etvbharat.com](https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| Fakir Mohan Medical College and Hospital, Balasore | 2 | assumed | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| IMS and SUM Hospital, Bhubaneswar | 1 | news report of a state list | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| Hi-Tech Medical College and Hospital, Bhubaneswar | 1 | news report of a state list | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| KIMS Bhubaneswar | 1 | news report of a state list | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| Apollo Hospitals Bhubaneswar | 2 | assumed (not on the 2022 Level I list, which was checked) | none names its level | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) | 1 | news report of a state list, under the name AMRI | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/); rebrand: [odishabytes.com](https://odishabytes.com/amri-bhubaneswar-is-now-manipal-hospitals/) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-17 |
-| Ashwini Hospital, Cuttack | 2 | assumed | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| District HQ Hospital Khordha | 3 | official list | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| District HQ Hospital Puri | 3 | official list (sanctioned); caveat (CAG 2024) | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| District HQ Hospital Jajpur | 3 | assumed | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| District HQ Hospital Bhadrak | 3 | official list (sanctioned); caveat (CAG 2024) | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
-| District HQ Hospital Ganjam | 3 | assumed | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | 2026-12-12 |
+| Hospital | Trauma level | How known | Trauma source | PM-RAHAT | PM-RAHAT source | Phone (hospital's own page; not wired to the call button) | Checked |
+|---|---|---|---|---|---|---|---|
+| AIIMS Bhubaneswar | 1 | assumed | [medicaldialogues.in](https://medicaldialogues.in/news/health/hospital-diagnostics/union-health-minister-unveils-trauma-centre-at-aiims-bhubaneswar-124008) | Designated (hospital's own government page; not found on the finder) | [aiimsbhubaneswar.nic.in](https://aiimsbhubaneswar.nic.in/schemes/ayushman-bharat-pm-jay/) | 0674-2476789 (Help Desk / Reception (hospital enquiry); [aiimsbhubaneswar.nic.in](https://aiimsbhubaneswar.nic.in/wp-content/uploads/2025/05/Telephone-Directory.pdf)) | 2026-12-22 |
+| SCB Medical College and Hospital, Cuttack | 1 | official list | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Designated (AB PM-JAY empanelled on the NHA finder, ID HOSP21G25220997; team check) | [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) | not checked / none found | 2026-12-19 |
+| MKCG Medical College and Hospital, Berhampur | 2 | official list | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | not checked / none found | 2026-12-12 |
+| PGIMER and Capital Hospital, Bhubaneswar | 2 | assumed; caveat (news, 30 Oct 2025) | [etvbharat.com](https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452) | Designated (AB PM-JAY empanelled on the NHA finder, ID HOSP21G25198671; team check) | [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) | 0674-2391983 (general phone on the Contact Us page; [pgimerch.odisha.gov.in](https://pgimerch.odisha.gov.in/contact-us/)) | 2026-12-22 |
+| Fakir Mohan Medical College and Hospital, Balasore | 2 | assumed | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | not checked / none found | 2026-12-12 |
+| IMS and SUM Hospital, Bhubaneswar | 1 | news report of a state list | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | finder search by the team, 19 Dec 2026: not found or a different campus | 0674-2386281 ('Call Us' (general line, not labelled emergency); [sum.soa.ac.in](https://sum.soa.ac.in/bhubaneswar)) | 2026-12-22 |
+| Hi-Tech Medical College and Hospital, Bhubaneswar | 1 | news report of a state list | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | finder search by the team, 19 Dec 2026: not found or a different campus | not checked / none found | 2026-12-19 |
+| KIMS Bhubaneswar | 1 | news report of a state list | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | finder search by the team, 19 Dec 2026: not found or a different campus | 0674-7111000 (Emergency Cases (KIMS General Hospital); the page also gives 0674-2304400; [hospital.kims.ac.in](https://hospital.kims.ac.in/?p=48)) | 2026-12-22 |
+| Apollo Hospitals Bhubaneswar | 2 | assumed (not on the 2022 Level I list, which was checked) | none names its level | Unverified | finder search by the team, 19 Dec 2026: not found or a different campus | 0674-6661016 (LIFELINE (emergency page); the page also gives 0674-6661066; [apollohospitals.com](https://apollohospitals.com/bhubaneswar/emergency2)) | 2026-12-22 |
+| Manipal Hospitals Bhubaneswar (formerly AMRI Hospitals) | 1 | news report of a state list, under the name AMRI | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/); rebrand: [odishabytes.com](https://odishabytes.com/amri-bhubaneswar-is-now-manipal-hospitals/) | Unverified | finder search by the team, 19 Dec 2026: not found or a different campus | not checked / none found | 2026-12-19 |
+| Ashwini Hospital, Cuttack | 2 | assumed | [odishabytes.com](https://odishabytes.com/odisha-approves-seven-more-hospitals-with-trauma-care-facilities/) | Unverified | finder search by the team, 19 Dec 2026: not found or a different campus | not checked / none found | 2026-12-19 |
+| District HQ Hospital Khordha | 3 | official list | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Designated (AB PM-JAY empanelled on the NHA finder, ID HOSP21G26263761; team check) | [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) | not checked / none found | 2026-12-19 |
+| District HQ Hospital Puri | 3 | official list (sanctioned); caveat (CAG 2024) | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Designated (AB PM-JAY empanelled on the NHA finder, ID HOSP21G26129257; team check) | [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) | not checked / none found | 2026-12-19 |
+| District HQ Hospital Jajpur | 3 | assumed | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Designated (AB PM-JAY empanelled on the NHA finder, ID HOSP21G26203015; team check) | [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) | not checked / none found | 2026-12-19 |
+| District HQ Hospital Bhadrak | 3 | official list (sanctioned); caveat (CAG 2024) | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | not checked / none found | 2026-12-12 |
+| District HQ Hospital Ganjam | 3 | assumed | [mohfw-dohfw.gov.in](https://www.mohfw-dohfw.gov.in/static/uploads/2025/11/444e913a7f93a8a4ac9aeaa8658abd62.pdf) | Unverified | tried [hospitals.pmjay.gov.in](https://hospitals.pmjay.gov.in/) (not reachable) | not checked / none found | 2026-12-12 |
 
-The full wording behind each row is in `traumaLevelBasis` and `pmRahat.basis` in `data/hospitals.json`.
+The full wording behind each row is in `traumaLevelBasis`, `pmRahat.basis` and `contactCheck` in `data/hospitals.json`. The PM-RAHAT columns now match `data/hospitals.json` (before 22 Dec 2026 this table still showed the pre-19-Dec status).
 
 **Trauma-level sources**
 
@@ -119,9 +120,28 @@ The full wording behind each row is in `traumaLevelBasis` and `pmRahat.basis` in
   - ETV Bharat, 10 Dec 2024: [state trauma plan](https://etvbharat.com/en/!state/odisha-government-to-strengthen-trauma-care-centres-in-hospitals-national-highways-enn24121005452).
   - Medical Dialogues, 5 Feb 2024: [AIIMS Bhubaneswar trauma centre](https://medicaldialogues.in/news/health/hospital-diagnostics/union-health-minister-unveils-trauma-centre-at-aiims-bhubaneswar-124008).
 
+## Phone numbers and services (checked 22 Dec 2026)
+
+`contactCheck` in `data/hospitals.json` records, per hospital, `phone`, `emergency24x7`, `ct` and `bloodBank`, each with `value`, `status`, `source` and `checked`, or `status: "not checked"`. Only a hospital's own official page counts; phone-directory and listing sites (indiacustomercare, practo, bajajfinservhealth and the like) were seen in search results and not used.
+
+| Hospital | What its own page says | Source |
+|---|---|---|
+| AIIMS Bhubaneswar | Help Desk / Reception 0674-2476789; Trauma & Emergency head's office 0674-2476271 (telephone directory, undated, uploaded May 2025) | [aiimsbhubaneswar.nic.in](https://aiimsbhubaneswar.nic.in/wp-content/uploads/2025/05/Telephone-Directory.pdf) |
+| PGIMER and Capital Hospital | 0674-2391983, a general line (not labelled casualty) | [pgimerch.odisha.gov.in](https://pgimerch.odisha.gov.in/contact-us/) |
+| KIMS Bhubaneswar | Emergency Cases 0674-7111000 or 0674-2304400; the page's tap-to-call ambulance link does not match the number it shows | [hospital.kims.ac.in](https://hospital.kims.ac.in/?p=48) |
+| IMS and SUM Hospital | "Call Us" 0674-2386281 (general); CT scanning and a blood bank listed as services | [sum.soa.ac.in](https://sum.soa.ac.in/bhubaneswar) |
+| Apollo Hospitals Bhubaneswar | Lifeline 0674-6661016 / 6661066; "24 Hours Laboratory & Radiology services (including CT/ MRI)"; ER hours not stated | [apollohospitals.com](https://apollohospitals.com/bhubaneswar/emergency2) |
+| Manipal Hospitals Bhubaneswar | "24 Hours Emergency Services"; ambulance "ready 24/7"; no phone on that page | [manipalhospitals.com](https://manipalhospitals.com/bhubaneswar/specialities/accident-and-emergency-care) |
+
+Every other fact is **not checked**. Tried on 22 Dec 2026 without a usable answer: SCB's site (no numbers on its home page), MKCG's contact page (needs JavaScript), the Ganjam and Khordha district sites (no phone for MKCG or the DHH), Odisha Tourism's hospital list (names only), AIIMS's Trauma & Emergency department page (no level, hours or phone). eRaktKosh (blood banks), NHM Odisha and the NHA finder could not be reached from here. The [GJAY dashboard's facility directory](https://gjaydashboard.odisha.gov.in/Hospital) (8,530 facilities with contact numbers) could be read only in two cached pages and was not reachable live; it is a facility directory, not an empanelment list.
+
+**Why `phone` stays empty.** `phone` drives the call button on the SOS screen (`public/sos.html`). The numbers above are general, enquiry or emergency-department lines from the hospitals' own pages; none is confirmed as a 24×7 casualty line and none was checked by calling. Wiring one to the button is a decision for the team after a call to each hospital; until then the screen keeps saying "call 108 and name this hospital".
+
+**More hospitals.** The brief allowed adding corridor hospitals with an official source and confirmed coordinates. None was added: `tools/geocode.py` needs OpenStreetMap Nominatim over the network, which earlier changes recorded as unreachable from here (see Manipal's `coordsApprox`), and no official page found gives coordinates. The list stays at 16 hospitals.
+
 ## Still unverified, and what was tried
 
-- **PM-RAHAT status for 15 hospitals.** The official lists could not be reached from our environment:
+- **PM-RAHAT status for 10 hospitals** (6 of 16 confirmed). The official lists could not be reached from our environment:
   - NHA hospital finder `https://hospitals.pmjay.gov.in/`
   - Odisha BSKY/GJAY portal `https://bsky.odisha.gov.in/`
   - Odisha health department lists `https://health.odisha.gov.in/` and `https://dmetodisha.gov.in/`
