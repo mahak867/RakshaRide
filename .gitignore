@@ -4,3 +4,4 @@ _site/
 screens/
 # public datasets: raw files stay out of git until their licence allows redistribution (data/public/README.md)
 data/public/*/raw/
+hardware/wokwi/build/
