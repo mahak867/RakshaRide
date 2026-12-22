@@ -204,7 +204,7 @@ This regenerates `results/RESULTS.md`.
 
 **Hardware.** Follow [`hardware/README.md`](hardware/README.md) for parts, wiring, flashing and the bench test. `hardware/compile-all.sh` builds the firmware with `arduino-cli`, and CI compiles it for ESP32 cores 3.3.10 and 4.0.0.
 
-**Rebuild the demo video.** This needs Playwright with Chromium, ffmpeg, and Piper TTS with a voice such as `en_GB-alba-medium`:
+**Rebuild the demo video.** The submitted video's narration is an AI voice (Kokoro-82M, see Credits), added with `python3 pitch/video/make_voiceover.py <model.onnx> <voices.bin> pitch/video/voiceover-script.md vo.wav` and muxed with ffmpeg. The original build needs Playwright with Chromium, ffmpeg, and Piper TTS with a voice such as `en_GB-alba-medium`:
 ```bash
 PORT=8099 GHC_STORE=/tmp/s.json node server/server.js &
 PORT=8099 WORK=/tmp/v PIPER_VOICE=/path/en_GB-alba-medium.onnx node tools/make-demo-video.js
@@ -370,6 +370,7 @@ What the repository uses or follows, with the source and the licence or terms as
 | Piper TTS and a Piper voice (set by `PIPER_VOICE`; the example above is `en_GB-alba-medium`) | Narration of the demo video (build step only, not shipped in the app) | https://github.com/rhasspy/piper | Licence not checked (engine or voice) |
 | Playwright with Chromium | Builds the demo video and checks the live-demo build (`tools/make-demo-video.js`, `tools/test-pages.js`); build step only | https://github.com/microsoft/playwright | Licence not checked |
 | FFmpeg | Joins the demo video's frames and narration; build step only | https://ffmpeg.org/legal.html | Licence not checked |
+| Kokoro-82M text-to-speech model (hexgrad), run with kokoro-onnx; voice `af_heart` | AI narration of the 2-minute demo video (`pitch/video/make_voiceover.py`, script `pitch/video/voiceover-script.md`); the voice is synthetic, not a team member | https://huggingface.co/hexgrad/Kokoro-82M · https://github.com/thewh1teagle/kokoro-onnx | Apache-2.0 (model, as stated on the model page; not checked from here) · kokoro-onnx: MIT (not checked from here) |
 | Arduino core for ESP32 (Espressif), arduino-cli | Compiles the crash-unit and truck-unit firmware | https://github.com/espressif/arduino-esp32 | Licence not checked |
 
 More sources (government guidelines, WHO material, NEMSIS, papers and earlier hackathon entries) are listed with their licence or terms in [`research/public-resources.md`](research/public-resources.md) and [`RESEARCH.md`](RESEARCH.md). Driving-visualisation demos that inspired the truck cab view's layout (romizone/teslaway, standardagents/jevpilot, Uber's streetscape.gl) are credited in section 2; no code was copied from them.
