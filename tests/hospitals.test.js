@@ -128,3 +128,17 @@ test("incident: the destination's PM-RAHAT status travels with the alert, to the
   assert.equal(inc.hospitalId, b.hospitalId); assert.equal(inc.pmRahat.designated, null);
   assert.match(inc.reason, /PM-RAHAT designated: unverified/);
 });
+
+test("data: every contactCheck fact has an official source and a date, or says not checked; phone stays off the call button", () => {
+  for (const h of H) {
+    const c = h.contactCheck;
+    assert.ok(c && c.usedForCallButton === false, h.id);
+    for (const k of ["phone", "emergency24x7", "ct", "bloodBank"]) {
+      const f = c[k];
+      assert.ok(f, `${h.id}.${k}`);
+      if (f.value === null) assert.equal(f.status, "not checked", `${h.id}.${k}`);
+      else { assert.ok(URL_RE.test(f.source), `${h.id}.${k} source`); assert.match(f.checked, /^\d{4}-\d{2}-\d{2}$/); }
+    }
+    assert.equal(h.phone, null, `${h.id}: phone stays empty until a number is confirmed as a 24x7 casualty line`);
+  }
+});
