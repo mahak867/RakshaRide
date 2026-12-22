@@ -38,3 +38,18 @@ events.* Data in Brief 61 (2025) 111681, doi:10.1016/j.dib.2025.111681; data on 
 A stand-up electric scooter logged at 10 Hz with falls staged by pushing the scooter into a foam wall or letting
 it fall over. Not used: a different vehicle, too slow a sample rate to see an impact peak, and not reachable from
 the build machine either.
+
+## Real riding recordings (false-alarm test): scooter-marrakech, uah-driveset
+
+No crashes in either, so every crash alert is a false alarm. Read by `tools/eval-real-rides.js`, which writes
+[`results/REAL-RIDES.md`](../../results/REAL-RIDES.md) (citations, licences, every download attempt, adapter
+assumptions). **Status (2026-12-22): not obtained;** the build machine's network policy refused both hosts.
+
+- **scooter-marrakech:** Goucheg A, Tajer A, Boulghasoul Z. Smartphone IMU/GNSS dataset of urban 50 cc scooter
+  riding in Marrakech, Morocco. Mendeley Data V1, doi:10.17632/ydxdfm547d.1. CC BY 4.0 (dataset page).
+- **uah-driveset:** Romera E, Bergasa LM, Arroyo R. UAH-DriveSet, IEEE ITSC 2016, doi:10.1109/ITSC.2016.7795584.
+  CC BY-NC 4.0 per the authors' reader repository: never commit its files.
+
+To run: download the zip in a browser, then `powershell -ExecutionPolicy Bypass -File tools\fetch-real-data.ps1
+-Dataset scooter-marrakech -Zip <zip>` (Windows) or `sh tools/fetch-real-data.sh scooter-marrakech <zip>`. Commit
+the results page, `results/real-rides.json` and `data/public/<id>/SHA256SUMS`, never `raw/`.
