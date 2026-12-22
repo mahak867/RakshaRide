@@ -24,8 +24,8 @@ No extra libraries are needed, so there is no `libraries.txt`.
    Then find the line `#define WOKWI_SIM 0` and change the `0` to `1`.
 3. **diagram.json tab:** delete what is there and paste all of `hardware/wokwi/diagram.json`.
 4. **Header files:** open the file menu (the small arrow at the right of the tabs), choose **New file...**, name it
-   `crash_logic.h` and paste `hardware/crash-unit/crash_logic.h`. Do the same for `bump_logic.h`, `sms_code.h` and
-   `blindspot_logic.h` (same names, from `hardware/crash-unit/`).
+   `crash_logic.h` and paste `hardware/crash-unit/crash_logic.h`. Do the same for `bump_logic.h`, `sms_code.h`,
+   `blindspot_logic.h` and `v2v_logic.h` (same names, from `hardware/crash-unit/`). Clear the name box first: it may keep the last name you typed.
 5. Press the green **Start** button. The Serial Monitor opens below and shows `MPU6050 ok`, the `# WOKWI_SIM build` line
    and a heartbeat `H,<seconds>` every 5 s.
 6. **Crash (scripted, always works):** click in the Serial Monitor, type `I` and press Enter. Expected:
@@ -51,6 +51,8 @@ Wokwi extension and run **Wokwi: Start Simulator**. The extension and `wokwi-cli
 `wokwi-cli` could run this in CI with a `WOKWI_CLI_TOKEN` secret; that job is not set up.
 
 CI (`hardware/compile-all.sh`) compiles the `WOKWI_SIM 1` build on both ESP32 cores, next to the real-board builds.
+
+**Run on wokwi.com on 22 Dec 2026 (free tier, no changes to these files):** the `WOKWI_SIM 1` sketch compiled and booted (`MPU6050 ok`); typing `I` gave `K,60`, then `C,60,90,40`, a countdown from 16 s, `F,20.29970,85.86260`, the simulated GHC2 SMS and `X,sms_sent`, with the red siren LED lit. Screenshots: [countdown](screens/wokwi-crash-countdown.jpg), [SMS printed](screens/wokwi-sms-sent.jpg). Add `v2v_logic.h` as a fifth tab too (the sketch includes it). On a slow laptop the free simulator ran at about 3–10% of real time, so the 16 s countdown took a few minutes. The sliders were not tried.
 
 **Not checked here:** this was written without opening Wokwi. The part and pin names (`wokwi-esp32-devkit-v1` D21, D22,
 D25, D4, GND.1, GND.2; `wokwi-mpu6050` SDA, SCL, VCC, GND; buzzer pins 1/2), the slider range, the file-menu wording and

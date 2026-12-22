@@ -202,7 +202,7 @@ This regenerates `results/RESULTS.md`.
 
 **Live demo build.** `node tools/build-static.js` writes `_site/`, a static copy that needs no server. `node tools/test-pages.js` checks it in Chromium. The `pages` workflow publishes it on every push to `main` (one-time setup: Settings → Pages → Source: GitHub Actions). On a real deployment behind a proxy, set `RR_TRUST_PROXY=1` so rate limits see the rider's address.
 
-**Hardware.** Follow [`hardware/README.md`](hardware/README.md) for parts, wiring, flashing and the bench test. `hardware/compile-all.sh` builds the firmware with `arduino-cli`, and CI compiles it for ESP32 cores 3.3.10 and 4.0.0.
+**Hardware.** Follow [`hardware/README.md`](hardware/README.md) for parts, wiring, flashing and the bench test. `hardware/compile-all.sh` builds the firmware with `arduino-cli`, and CI compiles it for ESP32 cores 3.3.10 and 4.0.0. No board yet? The same firmware runs in the free Wokwi simulator ([`hardware/wokwi/README.md`](hardware/wokwi/README.md)); on 22 Dec 2026 a scripted crash there went from impact to the SOS SMS text ([screenshot](hardware/wokwi/screens/wokwi-sms-sent.jpg)). This is a simulation, not a bench test.
 
 **Rebuild the demo video.** The submitted video's narration is an AI voice (Kokoro-82M, see Credits), added with `python3 pitch/video/make_voiceover.py <model.onnx> <voices.bin> pitch/video/voiceover-script.md vo.wav` and muxed with ffmpeg. The original build needs Playwright with Chromium, ffmpeg, and Piper TTS with a voice such as `en_GB-alba-medium`:
 ```bash
