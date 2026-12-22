@@ -19,6 +19,7 @@ The organiser's rules ask every team to "report accuracy and failure cases, incl
 ## What would turn "not tested" into a number
 - **Real rides** with the recorder in the rider app (card 06), replayed by `node tools/replay-rides.js`: false alarms per 100 km, speed breakers and potholes passed, and screen-off gaps, on Bhubaneswar roads by day and, where safe, at night and in rain ([TESTING.md](../TESTING.md)). Never stage a crash on a moving bike.
 - **The public fall dataset** (Boubezoul et al. 2019, motorcycle IMU, stunt falls including a slippery straight road), run unchanged through both detectors by `node tools/eval-public.js` once a person downloads it in a browser and checks its licence ([PUBLIC-DATA.md](PUBLIC-DATA.md)).
+- **Public riding recordings, as a false-alarm test** (a 50 cc scooter in Marrakech city traffic, CC BY 4.0, phone on the frame at 100 Hz with GPS speed; UAH-DriveSet, car, CC BY-NC 4.0): no crashes in them, so every alert is a false alarm, reported per hour and per 100 km. `tools/fetch-real-data.ps1` (Windows) or `tools/fetch-real-data.sh` unpacks a downloaded zip and runs `node tools/eval-real-rides.js`; not run yet, the build machine could not download them ([REAL-RIDES.md](REAL-RIDES.md)).
 - **The crash unit on the bench** once it is built: tip-overs and knocks, with the phone switched off, through the SIM800L SMS path to a live gateway.
 - **A signal survey** of the pilot stretch of NH-16 (data, voice/SMS, none) to replace the assumed dead-zone shares in the coverage model.
 
