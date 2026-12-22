@@ -2,6 +2,8 @@
 
 **Detect the crash. Alert even without mobile data. Send the victim to a hospital that can treat them. Let any bystander raise the alarm.**
 
+**Team RakshaRide** · [github.com/mahak867/RakshaRide](https://github.com/mahak867/RakshaRide) · Mahak (team leader), Roshini (developer)
+
 Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency Care that Saves Crash Victims.** It mainly protects **two-wheeler riders**, who are also the focus of Theme 02.
 
 *Theme 03 also covers how well vehicles protect the people inside them. RakshaRide does not make the bike or the helmet any safer; it only records whether the rider wore a helmet (the rider's one tap before the ride, or a bystander's answer, always with who said it) so the trauma team knows, and so eDAR (formerly iRAD) crash data carries helmet use, in the statutory "Seatbelt/ Helmet" wording.*
@@ -24,7 +26,7 @@ Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency 
 
 Evidence: [simulated detector results](results/RESULTS.md) · [failure cases](results/FAILURES.md) · [impact model of minutes to trauma care on NH-16 (simulated)](results/IMPACT.md) · [hospital trauma level and PM-RAHAT checks](docs/hospitals.md). Everything outside the Theme 03 chain (SideSight, pothole scan, navigation feeds, wearables, LiDAR) is an **optional add-on**.
 
-*Name check:* this project is not related to [NKD9344493209/RakshaRide](https://github.com/NKD9344493209/RakshaRide) (a Smart India Hackathon 2026 app) or [Prathameshdahe/Raksharider](https://github.com/Prathameshdahe/Raksharider) (RoadWatch.AI).
+*Name check:* this project is not related to [vinayvishwanath2708-commits/RakshaRide](https://github.com/vinayvishwanath2708-commits/RakshaRide) (another Theme 03 entry with the same name, Flutter/Firebase), [NKD9344493209/RakshaRide](https://github.com/NKD9344493209/RakshaRide) (a Smart India Hackathon 2026 app) or [Prathameshdahe/Raksharider](https://github.com/Prathameshdahe/Raksharider) (RoadWatch.AI).
 
 | | |
 |---|---|
