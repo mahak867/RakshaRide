@@ -78,43 +78,43 @@
     "ideal (model noise 0, height known)": {
       "cases": 36,
       "missed": 0,
-      "maeCm": 0.44,
+      "maeCm": 0.45,
       "maxErrCm": 0.8
     },
     "model noise 0.002": {
       "cases": 36,
       "missed": 0,
-      "maeCm": 0.47,
+      "maeCm": 0.44,
       "maxErrCm": 0.8
     },
     "model noise 0.005": {
       "cases": 36,
       "missed": 0,
-      "maeCm": 0.5,
-      "maxErrCm": 0.9
+      "maeCm": 0.43,
+      "maxErrCm": 0.8
     },
     "phone held 10 cm lower than assumed": {
       "cases": 36,
       "missed": 0,
-      "maeCm": 0.14,
+      "maeCm": 0.13,
       "maxErrCm": 0.3
     },
     "phone held 20 cm higher than assumed": {
       "cases": 36,
       "missed": 0,
-      "maeCm": 1.34,
+      "maeCm": 1.36,
       "maxErrCm": 2.3
     },
     "steep tilt (60°)": {
       "cases": 36,
-      "missed": 0,
-      "maeCm": 0.45,
+      "missed": 2,
+      "maeCm": 0.46,
       "maxErrCm": 0.8
     },
     "shallow tilt (35°)": {
       "cases": 36,
       "missed": 0,
-      "maeCm": 0.44,
+      "maeCm": 0.45,
       "maxErrCm": 0.7
     },
     "flatRoadFalsePotholes": "0/30"

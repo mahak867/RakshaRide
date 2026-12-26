@@ -49,13 +49,13 @@ With the phone broken, the unit sent the SOS itself in 200/200 runs, 15 s after 
 
 | Condition | Cases | Missed | Mean abs. depth error | Worst |
 |---|---|---|---|---|
-| ideal (model noise 0, height known) | 36 | 0 | 0.44 cm | 0.8 cm |
-| model noise 0.002 | 36 | 0 | 0.47 cm | 0.8 cm |
-| model noise 0.005 | 36 | 0 | 0.5 cm | 0.9 cm |
-| phone held 10 cm lower than assumed | 36 | 0 | 0.14 cm | 0.3 cm |
-| phone held 20 cm higher than assumed | 36 | 0 | 1.34 cm | 2.3 cm |
-| steep tilt (60°) | 36 | 0 | 0.45 cm | 0.8 cm |
-| shallow tilt (35°) | 36 | 0 | 0.44 cm | 0.7 cm |
+| ideal (model noise 0, height known) | 36 | 0 | 0.45 cm | 0.8 cm |
+| model noise 0.002 | 36 | 0 | 0.44 cm | 0.8 cm |
+| model noise 0.005 | 36 | 0 | 0.43 cm | 0.8 cm |
+| phone held 10 cm lower than assumed | 36 | 0 | 0.13 cm | 0.3 cm |
+| phone held 20 cm higher than assumed | 36 | 0 | 1.36 cm | 2.3 cm |
+| steep tilt (60°) | 36 | 2 | 0.46 cm | 0.8 cm |
+| shallow tilt (35°) | 36 | 0 | 0.45 cm | 0.7 cm |
 
 A flat road with model noise 0.002 produced a false pothole in 0/30 runs. The biggest error source is the **holding height**: the scale of every centimetre comes from it. That is why the app asks for it and defaults to chest height (1.3 m).
 

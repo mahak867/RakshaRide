@@ -196,3 +196,18 @@ test("hazard API: a depth-sensor report keeps its volume, and the work order car
   assert.equal(row[head.indexOf("volume_l")], String(b.volumeL));
   assert.equal(row[head.indexOf("cold_mix_kg_est")], String(r.json.cluster.evidence.coldMixKgEst));
 });
+
+test("uneven roads: a crowned, sagging or rutted road is not a pothole, and depth is still right on it", () => {
+  const z = 1 / Math.tan(65 * Math.PI / 180);
+  for (const [name, road] of [["crowned", { crownX: 0.03 }], ["sagging", { sagZ: -0.03 }], ["rutted", { waveM: 0.012 }]]) for (let s = 0; s < 3; s++) {
+    assert.equal(PC.measureDepthMap(PC.syntheticDepthMap({ ...road, holes: [], seed: 900 + s })).best, null, name + " empty road");
+    const dm = PC.syntheticDepthMap({ ...road, seed: 910 + s, holes: [{ x: 0, z, rx: 0.2, rz: 0.25, depthCm: 6, profile: ["bowl", "flat", "cone"][s] }] }), b = PC.measureDepthMap(dm).best;
+    assert.ok(b, name); near(b.maxDepthCm, dm.truth[0].maxDepthCm, 1.3, name + " depth");
+    near(b.volumeL, dm.truth[0].volumeL, 0.15 * dm.truth[0].volumeL, name + " volume");
+  }
+});
+
+test("max depth carries a ± range that covers at least the 1 cm sensor error", () => {
+  const b = PC.measureDepthMap(PC.syntheticDepthMap({ seed: 930 })).best, rough = PC.measureDepthMap(PC.syntheticDepthMap({ seed: 930, waveM: 0.015, noiseM: 0.008 })).best;
+  assert.ok(b.depthErrCm >= 1 && b.depthErrCm < 2, String(b.depthErrCm)); assert.ok(rough.depthErrCm >= b.depthErrCm);
+});
