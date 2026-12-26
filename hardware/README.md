@@ -96,8 +96,9 @@ Command-line build, the same as CI: `hardware/compile-all.sh` (needs `arduino-cl
 |---|---|---|
 | unit → phone | `H,<uptime_s>` | heartbeat every 5 s |
 | unit → phone | `K,<g×10>` | impact seen, checking |
-| unit → phone | `X,<reason>` | not a crash or cancelled (`not_moving`, `upright`, `kept_moving`, `cancelled`, `rearmed`, `sms_sent`, `wifi_sent`, …) |
+| unit → phone | `X,<reason>` | not a crash or cancelled (`not_moving`, `upright`, `kept_moving`, `cancelled`, `rode_on` (question withdrawn: the bike is riding again), `rearmed`, `sms_sent`, `wifi_sent`, …) |
 | unit → phone | `C,<g×10>,<tilt°>,<km/h>` | crash confirmed |
+| unit → phone | `Q,<g×10>,<km/h>` | a hard sideways hit while riding, then stopped for 10 s with the bike upright. Not a crash: the phone asks "Are you OK?" (60 s). With no phone the unit beeps for 45 s, then `F` |
 | unit → phone | `F,<lat>,<lon>` | no phone answered: siren on, the unit sends the SOS itself |
 | unit → phone | `P,<k>,<sev>,<g×10>,<km/h>` | road bump, sent 2.5 s after it: `k` = `p` pothole or `s` speed breaker, `sev` 1 low … 3 high |
 | unit → phone | `P,r,<sev>,<g×10>,<km/h>,<metres>` | a rough stretch of road and its length, sent about 1.5 s after it ends |
@@ -157,7 +158,8 @@ and run `node tools/replay-rides.js`. The full protocol is in [TESTING.md](../TE
 | Crash, phone broken at impact | `C`, beeps for 15 s, siren, `F` with the last phone location, SOS sent |
 | Crash, rider presses the button | `X,cancelled`, no SOS |
 | Crash, no phone ever connected | `C` (speed 0, unknown), siren, but **no location**, so the SMS and Wi-Fi fallbacks cannot send one |
-| Pothole hit, bike stays upright | `X,upright` |
+| Pothole hit, rider rides on | `X,kept_moving` |
+| Pothole hit, then stopped within 3 s and still stopped after 10 s, bike upright | `X,upright`, then `Q,63,55`: a question, no alarm |
 | Knock while parked (phone says 0 km/h, or no phone and no vibration) | `X,not_moving`, once |
 | Hard braking, no impact | nothing |
 | Simulated rides with a pothole, a speed breaker, a rough stretch, 8 road joints, a knock and braking (`bump_logic.h`) | `P,p,..`, `P,s,..` and one `P,r,..`; the joints, knock and braking mostly rejected (`results/RESULTS.md` section 5) |

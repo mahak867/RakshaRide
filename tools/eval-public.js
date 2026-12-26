@@ -134,11 +134,12 @@ function runUnit(samples100, trial, withPhone, cfg = {}) {
   const rejected = {}; for (const x of msgs) if (x.m.startsWith("X,")) rejected[x.m.slice(2)] = (rejected[x.m.slice(2)] || 0) + 1;
   // eventAt: when the impact, or the going down, behind the confirmation began
   const crashes = crash.map(c => ({ impactT: c.at, confirmedT: c.t, msg: c.m, route: cand.some(k => k.t === c.at) ? "impact" : "down" }));
-  return { candidates: cand.length, crashes, rejected };
+  const checkins = msgs.filter(x => x.m.startsWith("Q,")).map(x => ({ t: x.at, confirmedT: x.t, joltG: +x.m.split(",")[1] / 10 }));   // "Are you OK?", not an alarm
+  return { candidates: cand.length, crashes, rejected, checkins };
 }
 
-function runPhone(samples50, trial) {
-  const det = new D.CrashDetector(), crashes = [], rejected = {}, checkins = [];   // all routes on, thresholds frozen as in lib/detector.js
+function runPhone(samples50, trial, opts = {}) {
+  const det = new D.CrashDetector(opts), crashes = [], rejected = {}, checkins = [];   // all routes on, thresholds frozen as in lib/detector.js
   let candidates = 0;
   for (const s of samples50) {
     const k = speedAt(s, trial);
@@ -184,6 +185,7 @@ function evaluateTrial(trial, cfg, dir) {
     unitNoPhoneBefore: score(runUnit(u100, trial, false, { downRoute: false }), trial),
     unitWithPhoneBefore: hasSpeed ? score(runUnit(u100, trial, true, { downRoute: false }), trial) : null,
     unitWithPhone: hasSpeed ? score(runUnit(u100, trial, true), trial) : null,
+    phoneBefore: score(runPhone(p50, trial, { upTilt: false }), trial),
     phone: score(runPhone(p50, trial), trial),
   };
 }
@@ -259,7 +261,7 @@ ${ALTERNATIVE.citation} ${ALTERNATIVE.why}
 ## Totals
 | Detector | Falls detected | False alarms on non-fall runs | Other false alarms | Median latency |
 |---|---|---|---|---|
-${[["Crash unit as it was before 26 Dec, no phone", "unitNoPhoneBefore"], ["Crash unit as it was before 26 Dec, with phone speed", "unitWithPhoneBefore"], ["Crash unit, no phone", "unitNoPhone"], ["Crash unit, with phone speed", "unitWithPhone"], ["Phone detector (sensor on the bike)", "phone"]].map(([n, k]) => { const s = res.totals[k]; return `| ${n} | ${s.falls ? `${s.detected}/${s.falls}` : "–"} | ${s.nonFallTrials ? `${s.falseAlarmsOnNonFalls} in ${s.nonFallTrials} runs` : "–"} | ${s.falseAlarms - s.falseAlarmsOnNonFalls} | ${s.medianLatencyMs == null ? "–" : (s.medianLatencyMs / 1000).toFixed(1) + " s"} |`; }).join("\n")}
+${[["Crash unit as it was before 26 Dec, no phone", "unitNoPhoneBefore"], ["Crash unit as it was before 26 Dec, with phone speed", "unitWithPhoneBefore"], ["Crash unit, no phone", "unitNoPhone"], ["Crash unit, with phone speed", "unitWithPhone"], ["Phone detector as it was before 26 Dec (sensor on the bike)", "phoneBefore"], ["Phone detector (sensor on the bike)", "phone"]].map(([n, k]) => { const s = res.totals[k]; return `| ${n} | ${s.falls ? `${s.detected}/${s.falls}` : "–"} | ${s.nonFallTrials ? `${s.falseAlarmsOnNonFalls} in ${s.nonFallTrials} runs` : "–"} | ${s.falseAlarms - s.falseAlarmsOnNonFalls} | ${s.medianLatencyMs == null ? "–" : (s.medianLatencyMs / 1000).toFixed(1) + " s"} |`; }).join("\n")}
 
 ${res.fixture ? "" : `**How the bike-down route came about, and why this is a development result.** The unit's original rule needs a 4 g hit and caught none of the four falls. The unit then got a second route: the bike was riding, went 60° over or more, and lies still. Its angle and time limits are the ones the phone's lean route already used, but **the route was written and corrected while looking at these four falls**, so 4 of 4 shows that it works on real motorcycle motion, not how often it would work on a new fall. A separate check on synthetic traces written before the route is in [UNIT-STRESS.md](UNIT-STRESS.md).
 
@@ -267,7 +269,7 @@ ${res.fixture ? "" : `**How the bike-down route came about, and why this is a de
 - Four staged falls by one stunt rider, on one bike. Too few for a rate.
 - **The speed is assumed** (${[...new Set(res.trials.map(t => t.assumedSpeedKmh).filter(Boolean))].join(", ")} km/h) in the "with phone speed" and phone rows, because the dataset has no speed channel. "No phone" uses no speed at all, only the vibration in the recording.
 - The sensor tops out near 2 g, so **the 4 g impact rule cannot be tested here**.
-- The sideways axis reads about zero even with the bike on its side, so it looks dead in these files. The crash unit copes because it only asks how much gravity is left along "up". The phone detector uses all three axes to judge tilt and stillness, and **caught none of the four**. A phone also rides on the rider, not on the frame, so this row is not a fair test of it, but it is not evidence in its favour either.
+- The sideways axis reads about zero even with the bike on its side, so it looks dead in these files. The crash unit copes because it only asks how much gravity is left along "up". The phone detector used all three axes to judge tilt and stillness and caught none of the four, so later on 26 Dec its lean route was given the unit's two measures as well: still means steady against its own average, and tilt means gravity missing along "up". It now catches all four. **That is a repair for a dead axis, made while looking at these same falls: also a development result.** A healthy phone gains little from it: on the 3,300 synthetic hard cases it changed one run (one "Are you OK?" fewer). A phone also rides on the rider, not on the frame, so this row is not a fair test of a phone in real use.
 - The unit's logic ran in the simulator that matches the firmware line for line. The firmware has not run on a board.
 - Time to alert is counted from the first touch of the ground, and most of it is the bike sliding and coming to rest: the route waits for 2.5 s of stillness.
 `}
@@ -325,7 +327,7 @@ function run(dir) {
   const trials = cfg.trials.map(t => evaluateTrial(t, cfg, dir));
   return {
     ...base, status: "evaluated", fixture: !!cfg.fixture, licence: cfg.licence || undefined, config: { ...cfg, trials: undefined },
-    totals: { unitNoPhoneBefore: totals(trials, "unitNoPhoneBefore"), unitWithPhoneBefore: totals(trials, "unitWithPhoneBefore"), unitNoPhone: totals(trials, "unitNoPhone"), unitWithPhone: totals(trials, "unitWithPhone"), phone: totals(trials, "phone") },
+    totals: { unitNoPhoneBefore: totals(trials, "unitNoPhoneBefore"), unitWithPhoneBefore: totals(trials, "unitWithPhoneBefore"), unitNoPhone: totals(trials, "unitNoPhone"), unitWithPhone: totals(trials, "unitWithPhone"), phoneBefore: totals(trials, "phoneBefore"), phone: totals(trials, "phone") },
     trials,
   };
 }

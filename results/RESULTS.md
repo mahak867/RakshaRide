@@ -8,7 +8,7 @@ Written by `node tools/real-data-summary.js` from what `tools/eval-public.js` an
 
 | Source | Status | Numbers |
 |---|---|---|
-| Public fall dataset (Boubezoul et al., Data in Brief 2019): IMU on a motorcycle, so it tests the frame unit's placement, not a pocket | Evaluated on 11 files, thresholds as shipped | unit, no phone: 4/4 falls, 0 false alarms in 7 non-fall runs, median 13.4 s; unit, with phone speed: 4/4 falls, 0 false alarms in 7 non-fall runs, median 13.4 s; phone logic on the bike's sensor: 0/4 falls, 0 false alarms in 7 non-fall runs, median – |
+| Public fall dataset (Boubezoul et al., Data in Brief 2019): IMU on a motorcycle, so it tests the frame unit's placement, not a pocket | Evaluated on 11 files, thresholds as shipped | unit, no phone: 4/4 falls, 0 false alarms in 7 non-fall runs, median 13.4 s; unit, with phone speed: 4/4 falls, 0 false alarms in 7 non-fall runs, median 13.4 s; phone logic on the bike's sensor: 4/4 falls, 0 false alarms in 7 non-fall runs, median 13.5 s |
 | Own rides, phone recorder (riding only; bench and room tests excluded) | 2 ride(s) | 5.6 km, 0 false alarm(s); 95% upper bound 53.7 per 100 km (rule of three) |
 | Own rides: acceleration only, no speed or distance | 6 short recordings | see [SCOOTY-RIDES.md](SCOOTY-RIDES.md) |
 | Phone room tests: stationary false-alarm check, not crash accuracy | 1 recording(s) | 0 crash alarm(s) over 2 impact(s) of 4 g or more; 2 phone drop(s), landing at 30 g and 28.9 g, 2 rejected |

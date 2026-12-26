@@ -47,7 +47,7 @@ Synthetic, and designed on these same traces (see above). "Check-in only" means 
 | Long stretch of broken road | no | 0 (0%) | 0 (0%) | 0 (0%) | none | – |
 | Phone loose in a pocket or bag | no | 37 (12%) | 24 (8%) | 40 (13%) | +40 check-ins | check-in 40, lean 16, impact (original) 8 |
 | Bike on side stand, phone laid flat | no | 0 (0%) | 0 (0%) | 0 (0%) | none | – |
-| Phone falls out of the holder while riding; rider stops and walks back for it | no | 227 (76%) | 0 (0%) | 237 (79%) | +237 check-ins | check-in 237 |
+| Phone falls out of the holder while riding; rider stops and walks back for it | no | 227 (76%) | 0 (0%) | 236 (79%) | +236 check-ins | check-in 236 |
 | Front wheel hits a kerb; rider stays on | no | 0 (0%) | 0 (0%) | 1 (0%) | +1 check-in | check-in 1 |
 | Low-side slide (skid, bike slides down on its side) | yes | 54 (18%) | 300 (100%) | 0 (0%) | +82% alerts | lean 246, impact (original) 54 |
 | Fall, then the rider gets up and moves after about 10 s | yes | 287 (96%) | 300 (100%) | 0 (0%) | +4% alerts | impact (original) 287, lean 13 |
@@ -55,7 +55,7 @@ Synthetic, and designed on these same traces (see above). "Check-in only" means 
 | Rear-ended; rider thrown, bike stays upright (phone in the holder) | yes | 0 (0%) | 0 (0%) | 250 (83%) | +83% check-ins | check-in 250 |
 | Rear-ended while waiting at a signal (speed here = the car's speed) | yes | 0 (0%) | 0 (0%) | 300 (100%) | +100% check-ins | check-in 300 |
 
-After, should not alert: 24 false alarms in 1800 runs (1%; before 15%), plus 278 check-in prompts (15%). Should alert: 900 of 1500 raised a crash alert (60%; before 37%), and 550 more (37%) a check-in prompt.
+After, should not alert: 24 false alarms in 1800 runs (1%; before 15%), plus 277 check-in prompts (15%). Should alert: 900 of 1500 raised a crash alert (60%; before 37%), and 550 more (37%) a check-in prompt.
 
 **The costs, stated plainly:**
 - **More false alarms from a phone loose in a bag or pocket than from any other no-crash case:** 12% before, 8% after (plus 13% check-ins). A phone that is knocked over and then lies still on its side, as the rider stops, looks like a slide to the lean route. The phone-shift guard and the round 4 guards (loose, ride-on, onset braking) turn many of these into check-ins or remove them; what is left is mostly a phone that sat still in the bag all ride and tips over in a short, low-speed stop that the late GPS has not shown yet. The 20 s countdown is still the guard, and a mount or a zipped pocket avoids it.
@@ -185,7 +185,7 @@ The app's drop guard would have added its "your phone fell" note to the countdow
 
 **Why the original two stages false-alarm:** Every stage passed: the phone hit the road hard (8-30 g) at riding speed, then lay flat and still on the road, usually more than 50° from its holder angle (a holder tilted far back is closer to flat, which is why a few runs end as "stopped upright"). For the phone this is a crash; nothing in the detector separates "my phone fell" from "I fell". It alerts less often at 60 km/h only because the phone slides longer and the GPS speed (about 1 s late) stays above 5.4 km/h past the 6 s window, so the time-out rule throws it out. The app's drop guard (lib/ridemode.js) sees the free fall before the hit and adds a "your phone fell" note to the countdown, but by design it never cancels the alert, because a thrown rider also falls freely.
 
-**With the extra routes (after):** full alert in 0 of 300 runs (0%; 0% at 20 km/h, 0% at 40 km/h, 0% at 60 km/h), "Are you OK?" check-in only in 237 (79%). First route to fire: check-in 237. Since 19 Dec the free-fall guard also covers the original impact route: when the 4 g reading is the landing of a free fall, the rider gets an "Are you OK?" check-in instead of the crash countdown. That moves nearly all of these from a false alarm to a check-in; the SOS still goes if nobody answers, so a real crash in which the phone is thrown from its holder is asked about, not dropped.
+**With the extra routes (after):** full alert in 0 of 300 runs (0%; 0% at 20 km/h, 0% at 40 km/h, 0% at 60 km/h), "Are you OK?" check-in only in 236 (79%). First route to fire: check-in 236. Since 19 Dec the free-fall guard also covers the original impact route: when the 4 g reading is the landing of a free fall, the rider gets an "Are you OK?" check-in instead of the crash countdown. That moves nearly all of these from a false alarm to a check-in; the SOS still goes if nobody answers, so a real crash in which the phone is thrown from its holder is asked about, not dropped.
 
 ### 6. Front wheel hits a kerb; rider stays on  (should not alert)
 At 70-100% of the speed the front wheel strikes a kerb or divider edge: a 3-9 g, 40-80 ms jolt backwards and up, the bike stops within 0.3-0.8 s, the nose dips 5-15 degrees, and the rider puts a foot down, holding the bike at 5-30 degrees of lean. Engine keeps idling; the rider stays put for 10 s.

@@ -8,6 +8,8 @@
    "unitAlone": 12,
    "phone": 9,
    "asked": 3,
+   "unitAsked": 0,
+   "unitAloneAsked": 0,
    "atTrueSpeed": 0
   },
   "collision": {
@@ -17,6 +19,8 @@
    "unitAlone": 0,
    "phone": 0,
    "asked": 8,
+   "unitAsked": 7,
+   "unitAloneAsked": 1,
    "atTrueSpeed": 0
   },
   "ride": {
@@ -713,7 +717,7 @@
       "unit": {
        "hit": false,
        "s": null,
-       "asked": false,
+       "asked": true,
        "why": {
         "upright": 1
        }
@@ -748,7 +752,7 @@
      "unitAlone": {
       "hit": false,
       "s": null,
-      "asked": false,
+      "asked": true,
       "why": {
        "upright": 1
       }
@@ -762,7 +766,7 @@
       "unit": {
        "hit": false,
        "s": null,
-       "asked": false,
+       "asked": true,
        "why": {
         "upright": 1
        }
@@ -918,7 +922,7 @@
       "unit": {
        "hit": false,
        "s": null,
-       "asked": false,
+       "asked": true,
        "why": {
         "upright": 1
        }
@@ -967,7 +971,7 @@
       "unit": {
        "hit": false,
        "s": null,
-       "asked": false,
+       "asked": true,
        "why": {
         "upright": 1
        }
@@ -1016,10 +1020,9 @@
       "unit": {
        "hit": false,
        "s": null,
-       "asked": false,
+       "asked": true,
        "why": {
-        "upright": 1,
-        "not_moving": 2
+        "upright": 1
        }
       },
       "phone": {
@@ -1129,7 +1132,7 @@
       "unit": {
        "hit": false,
        "s": null,
-       "asked": false,
+       "asked": true,
        "why": {
         "upright": 1
        }
@@ -1178,10 +1181,9 @@
       "unit": {
        "hit": false,
        "s": null,
-       "asked": false,
+       "asked": true,
        "why": {
-        "upright": 1,
-        "not_moving": 2
+        "upright": 1
        }
       },
       "phone": {
@@ -1330,7 +1332,8 @@
    "unitAlone": 0,
    "phone": 0,
    "candidates": 1,
-   "checkins": 0
+   "checkins": 0,
+   "unitAsks": 0
   },
   {
    "folder": "3-Riding road",
@@ -1345,7 +1348,8 @@
    "unitAlone": 0,
    "phone": 0,
    "candidates": 1,
-   "checkins": 0
+   "checkins": 0,
+   "unitAsks": 0
   },
   {
    "folder": "7-Riding road",
@@ -1360,7 +1364,8 @@
    "unitAlone": 0,
    "phone": 0,
    "candidates": 1,
-   "checkins": 0
+   "checkins": 0,
+   "unitAsks": 0
   },
   {
    "folder": "8-Riding cobblestones and road",
@@ -1375,7 +1380,8 @@
    "unitAlone": 0,
    "phone": 0,
    "candidates": 3,
-   "checkins": 0
+   "checkins": 0,
+   "unitAsks": 0
   },
   {
    "folder": "15-Riding road and cobblestones",
@@ -1390,7 +1396,8 @@
    "unitAlone": 0,
    "phone": 0,
    "candidates": 2,
-   "checkins": 0
+   "checkins": 0,
+   "unitAsks": 0
   },
   {
    "folder": "1-Static device on hand",
@@ -1405,7 +1412,8 @@
    "unitAlone": 0,
    "phone": 0,
    "candidates": 3,
-   "checkins": 0
+   "checkins": 0,
+   "unitAsks": 0
   }
  ]
 }

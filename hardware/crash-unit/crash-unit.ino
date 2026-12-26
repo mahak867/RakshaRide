@@ -501,7 +501,7 @@ void carryStop() {
 }
 void carryStep(uint32_t now) {
   static rr::State prev = rr::IDLE;
-  if (CARRY_ALWAYS && logic.state == rr::ALARM && prev != rr::ALARM) carryStart(now);   // every confirmed crash
+  if (CARRY_ALWAYS && logic.state == rr::ALARM && prev != rr::ALARM && !logic.asking) carryStart(now);   // every confirmed crash
   prev = logic.state;
   if (carryCancel) { carryCancel = false; carryStop(); }                                // rider pressed cancel / I'm OK
   if (carryOn && now - carryAt > CARRY_MAX_MIN * 60000UL) carryStop();                  // time limit (battery)

@@ -1,6 +1,6 @@
 # E-scooter falls and rides (public data)
 
-Written by `tools/eval-scooter.js`; do not edit by hand. Both detectors ran exactly as they ship: **nothing was tuned on this data.**
+Written by `tools/eval-scooter.js`; do not edit by hand. Both detectors ran exactly as they ship: **no threshold was tuned on this data.**
 
 **Read this first**
 - It is a stand-up electric scooter, not a motorcycle. The falls were staged indoors with no rider, at a standstill (tip-overs) or at about 10 km/h (front collisions into a soft wall). The sensor is on the scooter, not in a pocket.
@@ -12,10 +12,11 @@ Written by `tools/eval-scooter.js`; do not edit by hand. Both detectors ran exac
 | | Falls with usable data | Bike unit, with phone speed | Bike unit alone | Phone detector |
 |---|---|---|---|---|
 | Tip-overs | 13 of 30 staged | **12 of 13** | 12 of 13 | **9 of 13**, and 3 more asked "Are you OK?" |
-| Front collisions, scooter stayed upright | 12 of 15 staged | **0 of 12** | 0 of 12 | **0 of 12**, but 8 asked "Are you OK?" |
+| Front collisions, scooter stayed upright | 12 of 15 staged | **0 of 12**, but 7 asked "Are you OK?" | 0 of 12, 1 asked | **0 of 12**, but 8 asked "Are you OK?" |
 
-- **Missed: every front collision.** The scooter stays upright, and both detectors need the vehicle to lie over before they raise an alarm. The phone asks "Are you OK?" in 8 of 12 and sends the SOS if nobody answers; the bike unit does nothing.
-- **Rides: 0 false alarms** in 5 recordings on roads, a cycle lane and cobblestones, but only 8.5 minutes of them are usable. That is far too little to give a false-alarm rate.
+- **No alarm for any front collision, only a question.** The scooter stays upright, and both detectors need the vehicle to lie over before they raise an alarm. The phone asks "Are you OK?" in 8 of 12 and the bike unit in 7, and each sends the SOS if nobody answers. The rest are not asked about: some recordings end, or the scooter is moved again, before the 10 seconds of standing still that both wait for.
+- **The unit's question was added after this table first read 0 of 12 (26 Dec 2026).** It is the phone's check-in rule with the phone's limits, unchanged: a sideways jolt of 2.5 g or more, stopped within 3 s, still stopped after 10 s. We ran it here once and adjusted nothing afterwards. Without a phone the unit asked in 1: it has to feel a few seconds of riding first, and these run-ups are 1 to 3 s long.
+- **Rides: 0 false alarms and 0 needless questions** in 5 recordings on roads, a cycle lane and cobblestones, but only 8.5 minutes of them are usable. That is far too little to give a false-alarm rate.
 - **The result depends on the assumed speed.** A phone's GPS speed runs 0.5 to 1.5 s late, so we let it fall to zero 1 s after the hit. With other delays, for the 13 tip-overs:
 
 | Speed reaches zero after | Bike unit | Phone alarm | Phone asks first |
@@ -44,16 +45,16 @@ Times are from the hit to the confirmed crash (the 20 s cancel countdown comes a
 | 12-Left overturn | 9.1 s | 9.5 g | yes, 3.5 s | yes, 3.4 s | yes, 3.5 s |
 | 12-Left overturn | 20.9 s | 13.7 g | yes, 3.5 s | yes, 3.5 s | asked "Are you OK?" |
 | 12-Left overturn | 31.6 s | 12.1 g | yes, 3.5 s | yes, 3.5 s | asked "Are you OK?" |
-| 6-Front collisiion | 6.0 s | 15.9 g | **no** | **no** | asked "Are you OK?" |
-| 6-Front collisiion | 28.9 s | 17.1 g | **no** | **no** | asked "Are you OK?" |
+| 6-Front collisiion | 6.0 s | 15.9 g | asked "Are you OK?" | asked "Are you OK?" | asked "Are you OK?" |
+| 6-Front collisiion | 28.9 s | 17.1 g | asked "Are you OK?" | **no** | asked "Are you OK?" |
 | 6-Front collisiion | 53.3 s | 7.7 g | **no** | **no** | **no** |
 | 6-Front collisiion | 74.3 s | 4.6 g | **no** | **no** | asked "Are you OK?" |
-| 13-Front collision | 6.1 s | 7.8 g | **no** | **no** | asked "Are you OK?" |
-| 13-Front collision | 21.7 s | 7.4 g | **no** | **no** | asked "Are you OK?" |
-| 13-Front collision | 39.1 s | 6.2 g | **no** | **no** | asked "Are you OK?" |
+| 13-Front collision | 6.1 s | 7.8 g | asked "Are you OK?" | **no** | asked "Are you OK?" |
+| 13-Front collision | 21.7 s | 7.4 g | asked "Are you OK?" | **no** | asked "Are you OK?" |
+| 13-Front collision | 39.1 s | 6.2 g | asked "Are you OK?" | **no** | asked "Are you OK?" |
 | 13-Front collision | 67.5 s | 7.2 g | **no** | **no** | **no** |
-| 14-Front collision | 5.1 s | 7.1 g | **no** | **no** | asked "Are you OK?" |
-| 14-Front collision | 21.1 s | 13.8 g | **no** | **no** | asked "Are you OK?" |
+| 14-Front collision | 5.1 s | 7.1 g | asked "Are you OK?" | **no** | asked "Are you OK?" |
+| 14-Front collision | 21.1 s | 13.8 g | asked "Are you OK?" | **no** | asked "Are you OK?" |
 | 14-Front collision | 51.4 s | 5.9 g | **no** | **no** | **no** |
 | 14-Front collision | 66.6 s | 4.9 g | **no** | **no** | **no** |
 

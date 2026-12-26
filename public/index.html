@@ -920,11 +920,17 @@ function onUnitMessage(msg) {
   if (k === "B") { blindSpotBanner(f[0], +f[1] || 0); return; }   // SideSight: a truck says we are in its blind spot
   if (k === "H") { lastBeat = Date.now(); unitState(sim ? "simulated unit connected ✓" : "unit connected ✓"); return; }
   if (k === "K") { log(`crash unit: impact ${f[0] / 10} g — checking…`); impactCheck(true); wearImpact(); recordImpact(f[0] / 10, Math.round(sim && !watchId ? simKmh : lastSpeedKmh)); }
-  if (k === "X") { log(`crash unit: ${f[0].replace(/_/g, " ")}`); impactCheck(false); if (!pending) withdrawImpact("not a crash"); }
+  if (k === "X") { log(`crash unit: ${f[0].replace(/_/g, " ")}`); impactCheck(false); if (f[0] === "rode_on" && pending && pending.from === "unit") { stopAlarm(); $("overlay").classList.remove("on"); bbox.unfreeze(); pending = null; }   // the bike is riding again: take the question back
+    if (!pending) withdrawImpact("not a crash"); }
   if (k === "F") log(`crash unit: no phone answered — siren on, unit sends the SOS itself from ${f[0]}, ${f[1]}`);
   if (k === "P") {   // road bump felt by the unit on the frame (hardware/crash-unit/bump_logic.h)
     const t = performance.now(), ev = (bump || unitBump()).unitEvent(msg, t);
     if (ev) { if (ev.lat == null && pos) Object.assign(ev, { lat: pos.lat, lon: pos.lon }); onBump(ev, { source: "unit", demo: !!sim }); }
+  }
+  if (k === "Q") {   // hard sideways hit, then stopped with the bike upright: a question, not a crash (check-in route of crash_logic.h)
+    unitWrite("A");
+    log(`crash unit: sideways jolt ${f[0] / 10} g at ${+f[1]} km/h, then stopped with no fall. Asking "Are you OK?"`);
+    if (!pending) startCountdown({ type: "checkin", checkin: true, route: "checkin", source: "checkin_unanswered", from: "unit", peakG: f[0] / 10, joltG: f[0] / 10, tiltDeg: 0, speedBeforeKmh: +f[1], severity: "serious", score: 0.5 }, CHECKIN_COUNTDOWN);
   }
   if (k === "C") {
     const peakG = f[0] / 10, tiltDeg = +f[1], speedBeforeKmh = +f[2];
