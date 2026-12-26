@@ -67,6 +67,22 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await map.reload(); await map.waitForTimeout(1500);
   ok(/^1 open work order\b/.test(await map.locator("#hzNote").innerText()), "risk map shows the hazard layer: " + (await map.locator("#hzNote").innerText()).slice(0, 60));
   for (const p of ["nav.html", "scan.html", "report.html", "help.html", "helper.html", "sos.html", "pitch/deck.html"]) { const pg = await ctx.newPage(); const resp = await pg.goto(B + p); ok(resp.status() === 200, p + " loads"); await pg.waitForTimeout(300); }
+  // rides are kept on the phone: a page closed mid-ride loses only the last seconds, and the file downloads afterwards
+  const SHOTS = process.env.SHOTS || (process.env.CI ? "screens" : ""); if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const rides = await ctx.newPage(); await rides.goto(B); await rides.waitForTimeout(600);
+  ok(/No rides saved yet/.test(await rides.locator("#rideList").innerText()), "saved rides: empty list says so");
+  await rides.check("#recOn"); await rides.click("#startBtn");
+  await rides.evaluate(() => new Promise(done => { let i = 0; const h = setInterval(() => { window.dispatchEvent(new DeviceMotionEvent("devicemotion", { accelerationIncludingGravity: { x: 0.1, y: 9.8, z: 0.2 }, acceleration: { x: 0, y: 0, z: 0 }, interval: 20 })); if (++i > 340) { clearInterval(h); done(); } }, 20); }));
+  await rides.reload(); await rides.waitForFunction(() => document.querySelector("#rideList .ride"), null, { timeout: 5000 }).catch(() => {});
+  ok(/cut off after .* samples/.test(await rides.locator("#rideList").innerText()), "saved rides: the page closed mid-ride and the ride is still there: " + (await rides.locator("#rideList").innerText()).slice(0, 80).replace(/\s+/g, " "));
+  await rides.click("#rideList button:has-text('Download')"); await rides.waitForTimeout(200);
+  ok(/too short to cut/.test(await rides.locator("#rideMsg").innerText()), "saved rides: a short ride is not sent with its ends showing unless the rider says so");
+  await rides.uncheck("#trimEnds"); const [rideDl] = await Promise.all([rides.waitForEvent("download", { timeout: 3000 }), rides.click("#rideList button:has-text('Download')")]);
+  const rideCsv = fs.readFileSync(await rideDl.path(), "utf8");
+  ok(/^# Fall Guard ride log v1/.test(rideCsv) && rideCsv.split("\n").length > 150, "saved rides: " + rideDl.suggestedFilename() + " downloads with " + (rideCsv.split("\n").length - 3) + " samples");
+  for (const [w, n] of [[360, "phone"], [1280, "desktop"]]) { await rides.setViewportSize({ width: w, height: 900 }); ok(await rides.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "saved rides: no sideways scroll on " + n); if (SHOTS) await rides.locator("#fieldCard").screenshot({ path: path.join(SHOTS, `saved-rides-${n}.png`) }); }
+  await rides.click("#rideList button:has-text('Delete')"); await rides.click("#rideList button:has-text('Tap again')"); await rides.waitForTimeout(400);
+  ok(/No rides saved yet/.test(await rides.locator("#rideList").innerText()), "saved rides: delete needs a second tap and clears the ride"); await rides.close();
   // SideSight: a simulated left-side rider lights the left zone, a parked bike lights nothing
   const truck = await ctx.newPage(); await truck.goto(B + "truck.html?scenario=left_alongside&seed=101&autoplay=1");
   await truck.waitForFunction(() => /\bl[12]\b/.test(document.getElementById("zL").className), null, { timeout: 8000 }).catch(() => {});

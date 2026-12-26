@@ -158,7 +158,8 @@
   </div>
   <div class="card" id="fieldCard">
     <h2 data-n="06">Field test: record a ride</h2>
-    <p class="mute">Help us measure false alarms on real roads. Tick "record", then press <b>Start ride</b> and ride normally. The phone saves its motion sensor and GPS readings on this phone only; nothing is uploaded. Afterwards, download the CSV and add it to <code>data/rides/</code>. Only tap a label when you are stopped, or let a pillion rider do it.</p>
+    <p class="mute">Help us measure false alarms on real roads. Tick "record", then press <b>Start ride</b> and ride normally. The phone saves its motion sensor and GPS readings on this phone only, every few seconds; nothing is uploaded. Keep this page open and the screen on: a phone stops the motion sensor when another app covers the page. Afterwards, share or download the ride below. Only tap a label when you are stopped, or let a pillion rider do it.</p>
+    <p id="inApp" class="mute" hidden>You opened this page inside another app, which may block the ride file. Open it in Chrome or Safari before you ride. <button class="ghost" id="copyLink" type="button">Copy link</button></p>
     <div class="row">
       <label class="row" style="margin:0"><input type="checkbox" id="recOn" style="width:auto"> record this ride</label>
       <select id="recMount" style="width:auto"><option value="pocket">phone in pocket</option><option value="holder">handlebar holder</option><option value="bag">bag / backpack</option><option value="tank">tank bag</option></select>
@@ -169,9 +170,13 @@
       <button class="ghost" data-label="speed_breaker" disabled>Speed breaker</button>
       <button class="ghost" data-label="drop" disabled>Phone dropped</button>
       <button class="ghost" data-label="bump" disabled>Other bump</button>
-      <button id="recSave" disabled>Download ride log (CSV)</button>
+      <button id="recSave" hidden>Download this ride</button>
     </div>
     <div id="recSummary" class="mute" style="margin-top:8px"></div>
+    <h3 style="margin:18px 0 4px">Rides on this phone</h3>
+    <label class="row" style="margin:0 0 6px;text-transform:none;letter-spacing:0;font:500 14px var(--sans);color:var(--ink)"><input type="checkbox" id="trimEnds" style="width:auto" checked> Leave out the first and last 300 m, so the file doesn't show where I live</label>
+    <div id="rideList" aria-live="polite" class="mute">Looking for saved rides…</div>
+    <div id="rideMsg" role="status" class="mute" style="margin-top:6px"></div>
   </div>
 </main>
 
@@ -201,7 +206,7 @@
   <div class="pk-hold pk-exit" id="pkExit"><span>Hold to show the app · or hold with two fingers</span><i></i></div>
 </div>
 
-<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script><script src="lib/voicecancel.js"></script><script src="lib/approach.js"></script>
+<script src="lib/detector.js"></script><script src="lib/triage.js"></script><script src="lib/bump.js"></script><script src="lib/unit-sim.js"></script><script src="lib/ride-log.js"></script><script src="lib/ride-store.js"></script><script src="lib/firstaid.js"></script><script src="lib/requests.js"></script><script src="lib/blackbox.js"></script><script src="lib/ridemode.js"></script><script src="lib/wearable.js"></script><script src="lib/i18n.js"></script><script src="lib/call112.js"></script><script src="lib/impact-record.js"></script><script src="lib/voicecancel.js"></script><script src="lib/approach.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const log = m => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $("log").textContent; };
@@ -622,9 +627,10 @@ $("stopBtn").onclick = () => {
 let lastLog = null;
 function startRecording() {
   rec = new RRRideLog.RideRecorder({ mount: $("recMount").value, device: navigator.userAgent.replace(/[,|]/g, " ").slice(0, 120), ...(benchRide ? { bench: 1, bench_kmh: BENCH_KMH } : {}) });
-  document.querySelectorAll("[data-label]").forEach(b => b.disabled = false); $("recSave").disabled = true; $("recSummary").textContent = "";
+  document.querySelectorAll("[data-label]").forEach(b => b.disabled = false); $("recSave").hidden = true; $("recSummary").textContent = "";
   clearInterval(recTimer);
   recTimer = setInterval(() => { $("recState").textContent = `recording · ${(rec.seconds / 60).toFixed(1)} min · ${rec.rows.length} samples`; }, 1000);
+  keepRide(rec);
   log("ride recording started (stays on this phone)");
 }
 function stopRecording() {
@@ -633,20 +639,71 @@ function stopRecording() {
   lastLog = rec; rec = null;
   const r = RRRideLog.analyze(RRRideLog.parseCSV(lastLog.toCSV()));
   $("recState").textContent = "stopped";
-  $("recSave").disabled = !lastLog.rows.length;
   if (lastLog.meta.bench) {   // replay the way it ran: with the pretend speed, not the GPS speed in the file
     const d = new GHDetector.CrashDetector(); let k = 0, c = 0;
     for (const row of lastLog.rows) { const ev = d.push({ t: row[0], ax: row[1], ay: row[2], az: row[3], speed: GHDetector.benchSpeed(d, BENCH_KMH) }); if (ev && ev.type === "candidate") k++; if (ev && ev.type === "crash") c++; }
     $("recSummary").textContent = `BENCH TEST (not riding, counts towards no km) · ${r.durationMin} min · sensor ${r.sampleHz} Hz · impacts seen ${k} · crash alarms ${c}`;
   } else
   $("recSummary").textContent = `${r.km} km · ${r.durationMin} min · sensor ${r.sampleHz} Hz · impacts seen ${r.candidates} · crash alarms ${r.crashes} · hard brakes ${r.hardBrakes}`;
+  finishRide($("recSummary").textContent);
 }
 document.querySelectorAll("[data-label]").forEach(b => b.onclick = () => { if (rec) { rec.label(b.dataset.label); log(`label: ${b.dataset.label}`); } });
-$("recSave").onclick = () => {
-  if (!lastLog) return;
-  const a = document.createElement("a"), stamp = lastLog.meta.started.slice(0, 16).replace(/[:T]/g, "-");
-  a.href = URL.createObjectURL(new Blob([lastLog.toCSV()], { type: "text/csv" })); a.download = `${lastLog.meta.bench ? "bench" : "ride"}-${stamp}-${lastLog.meta.mount}.csv`; a.click();
-};
+// Only shown when the browser refused to save the ride: it then lives in this page alone.
+$("recSave").onclick = () => { if (lastLog) sendCsv(lastLog.toCSV(), { ...lastLog.meta }, false); };
+
+// ---------- rides kept on this phone (lib/ride-store.js) ----------
+const rideStore = RRRideStore.openIdb().then(db => new RRRideStore.RideStore(db));
+let saveTimer = null, saveFailed = false;
+const rideMsg = t => { $("rideMsg").textContent = t; };
+const saveTrouble = () => { if (!saveFailed) rideMsg("This browser won't save rides. Keep this page open, and download the ride as soon as you stop."); saveFailed = true; };
+function keepRide(r) {
+  saveFailed = false; rideMsg(""); clearInterval(saveTimer);
+  rideStore.then(s => { s.begin(r).catch(saveTrouble); saveTimer = setInterval(() => s.flush().catch(saveTrouble), RRRideStore.FLUSH_MS); }).catch(saveTrouble);
+  navigator.storage?.persist?.().catch(() => {});
+}
+async function finishRide(summary) {
+  clearInterval(saveTimer);
+  try { const kept = await (await rideStore).finish(summary); rideMsg(kept ? "Ride saved on this phone." : "Nothing was recorded, so there is no ride to save."); } catch { saveTrouble(); $("recSave").hidden = !lastLog.rows.length; }
+  listRides();
+}
+// The phone can close a page that is in the background without warning, so save at the moment it is hidden.
+document.addEventListener("visibilitychange", () => { if (document.hidden && rec) rideStore.then(s => s.flush()).catch(saveTrouble); });
+async function listRides() {
+  const box = $("rideList"); let rides;
+  try { rides = await (await rideStore).list(); } catch { box.textContent = "This browser can't keep rides after the page closes. Open the page in Chrome or Safari."; return; }
+  box.textContent = rides.length ? "" : "No rides saved yet. A ride appears here when you press Stop, or if the page closes during one.";
+  for (const r of rides) {
+    const d = document.createElement("div"), t = document.createElement("div"), row = document.createElement("div"); d.className = "ride"; row.className = "row";
+    const when = new Date(r.started).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    t.innerHTML = "<b></b> "; t.firstChild.textContent = when; t.append(r.done ? r.summary : `cut off after ${(r.seconds / 60).toFixed(1)} min, saved up to there · ${r.samples} samples`);
+    const btn = (label, cls, f) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.setAttribute("aria-label", `${label} ride of ${when}`); b.onclick = () => f(b); row.append(b); };
+    btn("Share", "", () => sendRide(r, true)); btn("Download", "ghost", () => sendRide(r, false));
+    btn("Delete", "ghost", async b => {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to delete"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Delete"; }, 4000); return; }
+      try { await (await rideStore).remove(r.id); rideMsg("Ride deleted from this phone."); } catch { rideMsg("That ride could not be deleted. Try again."); } listRides();
+    });
+    d.append(t, row); box.append(d);
+  }
+}
+async function sendRide(r, share) {
+  let text; try { text = await (await rideStore).csv(r.id); } catch { rideMsg("That ride could not be read. Reload the page and try again."); return; }
+  return sendCsv(text, r, share);
+}
+async function sendCsv(text, r, share) {
+  if ($("trimEnds").checked && !r.bench) {
+    try { text = RRRideLog.trimRide(text, 300).text; } catch { rideMsg("This ride is too short to cut 300 m from each end. Untick the box above to send the whole route."); return; }
+  }
+  const file = new File([text], RRRideStore.fileName(r), { type: "text/csv" });
+  if (share && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Fall Guard ride" }); rideMsg("Ride handed to the app you picked."); return; }
+    catch (e) { if (e.name === "AbortError") { rideMsg("Nothing was shared."); return; } }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  rideMsg(`${share ? "This browser can't share files, so it is downloading" : "Downloading"} ${file.name}.`);
+}
+if (RRRideStore.inAppBrowser(navigator.userAgent)) $("inApp").hidden = false;
+$("copyLink").onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); $("copyLink").textContent = "Copied"; } catch { rideMsg("Copy this address: " + location.origin + location.pathname); } };
+listRides();
 
 // ---------- demo replay ----------
 document.querySelectorAll("[data-trace]").forEach(b => b.onclick = () => {
