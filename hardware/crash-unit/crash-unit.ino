@@ -1,5 +1,5 @@
 /*
- * Fall Guard: bike crash unit (ESP32 + MPU6050, about Rs 625)
+ * Fall Guard: bike crash unit (ESP32 + MPU6050, about Rs 810 in shop prices)
  *
  * Mounted on the bike frame, it detects a crash more reliably than a phone in a pocket,
  * and still raises the alarm if the phone is thrown or broken in the crash.
@@ -310,6 +310,11 @@ bool readAccel(float a[3]) {                 // in g, +-16 g range (2048 LSB/g)
   for (int i = 0; i < 3; i++) { int16_t r = (Wire.read() << 8) | Wire.read(); a[i] = r / 2048.0f; }
   return true;
 }
+uint8_t mpuWho() {                           // WHO_AM_I: 0x68 MPU6050, 0x70 MPU6500 (many "MPU6050" boards now carry one)
+  Wire.beginTransmission(MPU); Wire.write(0x75);
+  if (Wire.endTransmission(false) != 0 || Wire.requestFrom((int)MPU, 1) != 1) return 0;
+  return Wire.read();
+}
 void buzz(bool on) { digitalWrite(PIN_BUZZER, on); digitalWrite(PIN_LED, on); }
 
 #if USE_V2V
@@ -554,7 +559,10 @@ void setup() {
   mpuWrite(0x6B, 0x00);   // wake
   mpuWrite(0x1A, 0x03);   // DLPF ~44 Hz: removes engine buzz but keeps the impact peak
   mpuWrite(0x1C, 0x18);   // +-16 g
+  const uint8_t who = mpuWho();
+  if (who && who != 0x68) mpuWrite(0x1D, 0x03);   // MPU6500 family: register 0x1A no longer filters the accelerometer, 0x1D does (~41 Hz)
   float a[3]; mpuOk = readAccel(a);
+  if (mpuOk) { Serial.print("# sensor id 0x"); Serial.println(who, HEX); }
   Serial.println(mpuOk ? "MPU6050 ok" : "MPU6050 NOT FOUND: check SDA 21 / SCL 22 / 3V3");
 #if USE_SIM800
   Serial2.begin(9600, SERIAL_8N1, 16, 17);

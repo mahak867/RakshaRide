@@ -199,7 +199,7 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - From Tocsen: contacts get an SMS even if they do not have the app.
 
 **What Fall Guard adds**
-- A retrofit frame unit for any bike: ₹625, or ₹1,100 with SMS. It keeps the phone's last position and sends a structured SMS if the phone does not answer within 15 s.
+- A retrofit frame unit for any bike: ₹810, or ₹1,240 with SMS. It keeps the phone's last position and sends a structured SMS if the phone does not answer within 15 s.
 - Two sensors in two places.
   - If the rider is thrown, the phone (with the rider) and the unit (with the bike) feel different motions.
   - After a crash, the Bluetooth signal strength between them might show that the rider and bike separated. The US field triage guideline treats rider separation as a reason to go to a trauma centre (section 2.4).
@@ -614,7 +614,7 @@ Flat roads (noise 3–7 mm, 1–7 % spikes): 0/30 false potholes.
 
 | System | Made for two-wheelers | Extra hardware | Who gets the alert | Works without mobile data | Picks a hospital by capability | Warns the hospital | Cost to the rider | In India |
 |---|---|---|---|---|---|---|---|---|
-| **Fall Guard** (prototype) | Yes | Optional frame unit: ₹625, or ₹1,100 with SMS | The chosen hospital desk; bystanders by link or QR; a spoken message for 112 | Yes, by SMS code (the unit's SMS is not yet tested on a board) | Yes: trauma level and arrival time (levels sourced for 2 of 17 hospitals) | Yes: Accept, Arrived, Close | Free web app | Prototype |
+| **Fall Guard** (prototype) | Yes | Optional frame unit: ₹810, or ₹1,240 with SMS | The chosen hospital desk; bystanders by link or QR; a spoken message for 112 | Yes, by SMS code (the unit's SMS is not yet tested on a board) | Yes: trauma level and arrival time (levels sourced for 2 of 17 hospitals) | Yes: Accept, Arrived, Close | Free web app | Prototype |
 | **Apple Crash Detection** | No (Apple names car types) | iPhone 14 or later, or a recent Watch | Emergency services (call with spoken location), then contacts | No, needs a phone network | No | No | Premium phone | Not checked for India; iPhones were about 10% of 2025 shipments |
 | **Pixel Car Crash Detection** | Not confirmed | Pixel 4a or later | Emergency services (112) with location, then contacts | No, needs a SIM and a network | No | No | Premium phone | Yes, since Oct 2023 |
 | **Life360** | Not stated | None | Family; paid dispatch | Needs data | No | No | Subscription | Dispatch not offered |
@@ -695,7 +695,7 @@ We did not find a Smart India Hackathon winner with a pothole project *(not foun
    - Apple and Pixel stop at the control room.
    - Bosch goes to its own service centre.
    - Indian vehicle makers and helmets alert family.
-2. A retrofit unit for any bike that sends a structured SMS when the phone is dead. It costs ₹625–1,100, against ₹7,910 for a smart helmet or the price of a new premium bike.
+2. A retrofit unit for any bike that sends a structured SMS when the phone is dead. It costs ₹810–1,240, against ₹7,910 for a smart helmet or the price of a new premium bike.
 3. A bystander report with no install that feeds the same hospital pre-alert, and shows legal protection and free treatment on screen.
 4. Repairs checked by later riders' sensors, with automatic reopening.
 5. Crashes and near-misses detected by an app, exported in the iRAD style for a state dashboard.

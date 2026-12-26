@@ -76,10 +76,10 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
     <tr><td>Who is told</td><td>Apple / Pixel call emergency services (cars, premium phones); two-wheeler and helmet alerts text family</td><td>The <b>hospital able to treat you</b> (trauma level 1–2 if critical), warned ahead; 2 backups if it declines</td></tr>
     <tr><td>No data</td><td>Alert fails or waits</td><td>A <b>160-character SMS code</b> that the server decodes into a full alert</td></tr>
     <tr><td>Victim has no app</td><td>Nothing happens until someone calls and explains</td><td><b>3-tap bystander report</b>, no app or name, with GPS and a code to read to 112</td></tr>
-    <tr><td>Phone smashed</td><td>Alert lost</td><td><b>₹625 retrofit unit</b> (₹1,100 with SMS): siren, then the SOS with the phone's last position</td></tr>
+    <tr><td>Phone smashed</td><td>Alert lost</td><td><b>₹810 retrofit unit</b> (₹1,240 with SMS): siren, then the SOS with the phone's last position</td></tr>
     <tr><td>The data</td><td>Stays in a WhatsApp group</td><td><b>eDAR (formerly iRAD) export</b> for Odisha's IIT Madras dashboard</td></tr>
   </table>
-  <p class="differ"><b>How we differ from the other Theme 03 entries we read:</b> ₹625 ESP32 bike unit + phone impact record (alerts even if the phone is dropped or silent); ESP-NOW pre-crash warnings (simulated); held-out detection scores (false alarms 15% → 1%, synthetic); bystander first aid in 6 languages.</p>
+  <p class="differ"><b>How we differ from the other Theme 03 entries we read:</b> ₹810 ESP32 bike unit + phone impact record (alerts even if the phone is dropped or silent); ESP-NOW pre-crash warnings (simulated); held-out detection scores (false alarms 15% → 1%, synthetic); bystander first aid in 6 languages.</p>
   <div class="src">Crash detection already won SIH 2019, CoERS ADAS 2023 and Hackcidents 2023; we don't claim it. Sources: Apple support; Google Store; research/prior-art.md §2.2, §4–5.</div>
 </section>
 
@@ -116,7 +116,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
   <div class="bar"><span class="mark"></span>Fall <em>Guard</em><span class="n">03 / Current stage</span></div>
   <div class="eyebrow" style="margin-top:44px">Working proof of concept · runs from the repository</div>
   <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:34px;margin-top:30px">
-    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real motorcycle falls</div><div class="num" style="font-size:88px">4<span style="font-size:40px">/4</span></div><p>staged falls caught by the crash unit's logic, 0/4 before our new rule; 0 false alarms in 7 extreme rides. Rule built on these falls; the phone caught 0</p></div>
+    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real motorcycle falls</div><div class="num" style="font-size:88px">4<span style="font-size:40px">/4</span></div><p>staged falls caught by the unit's logic and now the phone's (0/4 before); 0 false alarms in 7 extreme rides. Rules built on these falls</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">200<span style="font-size:40px">/200</span></div><p>simulated crashes caught by the phone, 0 false alarms in 600 pothole, drop and hard-brake traces</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">≈23<span style="font-size:40px">s</span></div><p>crash → hospital alert: 3 s to confirm + the 20 s cancel window</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real phone data</div><div class="num" style="font-size:88px">0<span style="font-size:40px"> of 11</span></div><p>jolts over 4 g became a false alarm on our own rides, in only 5.6 km. With no GPS speed it can't judge; it now warns</p></div>
@@ -126,12 +126,11 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li><b>Provisional record at impact:</b> sent by the app the moment an impact is felt, withdrawn on I'm OK; a heartbeat every 5 s, and if the phone goes silent for 30 s the server raises the alert itself</li>
       <li><b>Locked desks:</b> hospital desks open only with a private desk link (only its hash is stored); alerts can be HMAC-signed by a registered device</li></ul></div>
     <div><div class="k" style="color:var(--signal-ink)">Not yet proven</div><ul class="mini" style="padding-left:30px;margin-top:12px">
-      <li>Longer rides with speed and distance; the unit on a real board; a live SMS gateway</li>
-      <li><b>E-scooter falls, 25 km/h assumed:</b> tip-overs caught, unit 12/13, phone 9/13; upright collisions, 0/12</li>
-      <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li>
-      <li>Impact records in a real crash; desk links in the live demo</li></ul></div>
+      <li>Longer rides, the unit on a real board, live SMS, impact records in a real crash, desk links in the live demo</li>
+      <li><b>E-scooter falls, 25 km/h assumed:</b> tip-overs caught, unit 12/13, phone 9/13. Upright collisions: no alarm, but the unit asks “Are you OK?” in 7 of 12, the phone in 8</li>
+      <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li></ul></div>
   </div>
-  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/SCOOTER-DATA.md (Sanchez-Iborra et al., Data in Brief 2025, CC BY 4.0); results/BENCH.md (phone drops); results/SCOOTY-RIDES.md and RIDES.md (rides); npm test: 420 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
+  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/SCOOTER-DATA.md (Sanchez-Iborra et al., Data in Brief 2025, CC BY 4.0); results/BENCH.md (phone drops); results/SCOOTY-RIDES.md and RIDES.md (rides); npm test: 436 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
 </section>
 
 <!-- 6 impact model -->
@@ -156,14 +155,14 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
 
 <!-- 7 hardware -->
 <section class="slide" data-s="7">
-  <div class="bar"><span class="mark"></span>Fall <em>Guard</em><span class="n">04 / The ₹625 crash unit (₹1,100 with SMS)</span></div>
+  <div class="bar"><span class="mark"></span>Fall <em>Guard</em><span class="n">04 / The ₹810 crash unit (₹1,240 with SMS)</span></div>
   <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:50px;align-items:start">
     <div>
       <div class="eyebrow">For when the phone dies too</div>
       <div class="box" style="padding:12px;margin-top:22px;box-shadow:none"><img src="../hardware/wiring.svg" style="width:100%;height:320px;object-fit:cover;object-position:50% 40%;display:block" alt="wiring diagram"></div>
       <ul class="mini" style="padding-left:30px;margin-top:22px">
         <li>ESP32 + MPU6050, talking to the app over Bluetooth</li>
-        <li>No phone answer in 15 s: siren, then the SOS by Wi-Fi, or by SMS with the ₹1,100 SIM800L version</li>
+        <li>No phone answer in 15 s: siren, then the SOS by Wi-Fi, or by SMS with the ₹1,240 SIM800L version</li>
         <li>Same two-stage logic as the app, plus a bike-down rule for slides; C++ and JS give <b>identical output</b> in tests</li>
         <li>Compiles in CI for ESP32 cores 3.3 and 4.0 · not yet run on a real board</li>
       </ul>
@@ -195,7 +194,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li style="font-size:28px"><b>eCall:</b> the alert carries what Europe's minimum set of data (EN 15722) asks for; not certified against it</li>
     </ul>
     <ul class="check" style="padding:0;margin:0">
-      <li style="font-size:28px"><b>Cost:</b> ₹0 per rider (web app, no install); server about ₹500/month; SMS about ₹0.15 per SOS; optional unit ₹625, or ₹1,100 with SMS</li>
+      <li style="font-size:28px"><b>Cost:</b> ₹0 per rider (web app, no install); server about ₹500/month; SMS about ₹0.15 per SOS; optional unit ₹810, or ₹1,240 with SMS</li>
       <li style="font-size:28px"><b>6 languages:</b> crash countdown, SOS screen and bystander page in English, Hindi, Odia, Tamil, Telugu, Bengali; non-English text machine-drafted, pending native review</li>
       <li style="font-size:28px"><b>Deployed by:</b> 108/112 control room, 1 trauma centre, CoERS data team; riders via delivery fleets, dealers, helmet QR stickers</li>
     </ul>

@@ -158,4 +158,4 @@ Every other fact is **not checked**. Tried on 22 Dec 2026 without a usable answe
 - **Whether the caveats still hold.** The CAG fieldwork was in 2022 and the Capital Hospital report is from Oct 2025; newer status was not found.
 - **Whether the 2022 Level I listing still applies to Manipal after the rebrand**, and the merged entry's exact coordinate.
 - **MKCG** is recorded as Level II (official, older) although a 2024 report says Level 1.
-- **Next step for a pilot.** Search each hospital on the NHA finder and the Odisha GJAY list from a browser in India. Ask SHAS Odisha for the PM-RAHAT designated list for Khordha, Cuttack and Puri. Ask the Health Department for the current trauma care facility levels. Record each answer here with its date.
+- **Next step for a pilot.** Ask each hospital the questions in [hospital-questions.md](hospital-questions.md). Search each hospital on the NHA finder and the Odisha GJAY list from a browser in India. Ask SHAS Odisha for the PM-RAHAT designated list for Khordha, Cuttack and Puri. Ask the Health Department for the current trauma care facility levels. Record each answer here with its date.
