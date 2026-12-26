@@ -29,12 +29,11 @@ here is how to get them, how to read them, and the checksums of the files that w
 The phone detector is run as it is. The crash unit's bike-down route was developed on the four falls, so the page
 gives the numbers before and after and calls them a development result; there was no fall left over to hold out.
 
-## Considered and not used
+## Considered, and scored separately
 Sanchez-Iborra R, Bernal-Escobedo L, Santa J. *Dataset on personal mobility vehicle's regular riding and fall
 events.* Data in Brief 61 (2025) 111681, doi:10.1016/j.dib.2025.111681; data on Zenodo, doi:10.5281/zenodo.14887437.
-A stand-up electric scooter logged at 10 Hz with falls staged by pushing the scooter into a foam wall or letting
-it fall over. Not used: a different vehicle, too slow a sample rate to see an impact peak, and not reachable from
-the build machine either.
+A stand-up electric scooter with staged falls and no speed in the files. It is scored separately with
+`tools/eval-scooter.js`; results in [`results/SCOOTER-DATA.md`](../../results/SCOOTER-DATA.md).
 
 ## Real riding recordings (false-alarm test): scooter-marrakech, uah-driveset
 
