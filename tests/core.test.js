@@ -427,6 +427,20 @@ test("desk: helping bystanders and track updates refresh the handover; activate 
   assert.equal(other.outcome, undefined); assert.equal(other.timeline.at(-1).what, "closed");
 });
 
+test("desk: the PM-RAHAT police step is recorded in order, only after arrival, and can be undone", () => {
+  const clock = { t: 1.8e12 }, { core } = make(clock);
+  const inc = core.handle("POST", "/api/incidents", {}, { lat: 20.3, lon: 85.84 }).json.incident, step = s => core.handle("POST", `/api/incidents/${inc.id}/tms`, {}, { step: s, by: "ED" }).status;
+  assert.equal(step("raised"), 409); assert.equal(inc.tms, undefined);
+  core.handle("POST", `/api/incidents/${inc.id}/arrived`, {}, {});
+  assert.equal(step("confirmed"), 409); assert.equal(step("nonsense"), 400);
+  assert.equal(step("raised"), 200); assert.equal(inc.tms.at, clock.t); assert.equal(step("raised"), 409);
+  assert.equal(step("life_threatening"), 200); assert.equal(inc.tms.lifeThreatening, true);
+  assert.equal(step("confirmed"), 200); assert.equal(inc.tms.answer.ok, true); assert.equal(step("not_confirmed"), 409);
+  assert.equal(inc.timeline.at(-1).what, "PM-RAHAT: police confirmed the crash on TMS");
+  const seen = JSON.stringify(core.handle("GET", `/api/track/${inc.token}`).json); assert.match(seen, /patient arrived/); assert.doesNotMatch(seen, /TMS/, "the public tracking page does not show the paperwork");
+  assert.equal(step("undo"), 200); assert.equal(inc.tms.answer, null); assert.equal(step("undo"), 200); assert.equal(inc.tms, null); assert.equal(step("undo"), 409);
+});
+
 test("desk: metrics route and the iRAD export use stored incidents only", () => {
   const clock = { t: 1.8e12 }, { core } = make(clock);
   const empty = core.handle("GET", "/api/desk/metrics").json;

@@ -157,6 +157,19 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(/Hospital phone/i.test(await deskF.locator("[data-contact]").first().innerText()) && !/answered when called/.test(await deskF.locator("[data-contact]").first().innerText()), "desk says nobody has called the hospital's number yet");
   const openFit = await demo.evaluate(() => { const d = document.getElementById("hospFrame").contentDocument.documentElement; return [d.scrollWidth, d.clientWidth]; });
   ok(openFit[0] <= openFit[1] + 1, `desk with the search stretch open fits its frame: ${openFit[0]} of ${openFit[1]} px`);
+  // PM-RAHAT police step: arrival, treatment ID raised, 48 h flag, police answer (the desk's own record)
+  await deskF.locator("body").evaluate((_, id) => fetch(`api/incidents/${id}/arrived`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }), silentId);
+  await deskF.locator('[data-act="tms"][data-step="raised"]').click();
+  await deskF.locator('[data-tms="waiting"]').waitFor({ timeout: 5000 }).catch(() => {});
+  const pol = await deskF.locator('[data-tms="waiting"]').innerText().catch(() => "");
+  ok(/Police answer · (24 h 00|23 h 59) min left/i.test(pol) && /Please answer on TMS by/.test(pol) && /no link to TMS/.test(pol), "desk follows the police answer after the treatment ID is raised: " + pol.replace(/\s+/g, " ").slice(0, 120));
+  await deskF.locator('[data-step="life_threatening"]').click(); await demo.waitForTimeout(300);
+  ok(/(48 h 00|47 h 59) min left/i.test(await deskF.locator('[data-tms="waiting"]').innerText()), "life-threatening gives the police 48 h in all");
+  const polFit = await demo.evaluate(() => { const d = document.getElementById("hospFrame").contentDocument.documentElement; return [d.scrollWidth, d.clientWidth]; });
+  ok(polFit[0] <= polFit[1] + 1, `desk with the police step open fits its frame: ${polFit[0]} of ${polFit[1]} px`);
+  if (SHOTS) { await deskF.locator(".rahatbox").first().screenshot({ path: path.join(SHOTS, "police-step.png") }); await deskF.locator(`#rows > tr[id]`).first().screenshot({ path: path.join(SHOTS, "police-step-row.png") }).catch(() => {}); }
+  await deskF.locator('[data-step="confirmed"]').click(); await demo.waitForTimeout(300);
+  ok(await deskF.locator('[data-tms="confirmed"]').count() === 1, "desk records that the police confirmed");
   // "Show crash record": what the desk received for that alert, read from the desk's own feed
   await demo.click("#recBtn");
   await demo.waitForSelector("#recBody dl", { timeout: 5000 }).catch(() => {});

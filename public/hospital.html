@@ -46,6 +46,7 @@
   .route{margin:6px 0 0;font:500 13px/1.45 var(--sans);color:var(--ink-2)}.route ul{margin:4px 0 0;padding-left:18px}.route .cav{color:var(--red)}
   .hst .caps label{display:inline-flex;gap:3px;margin:0 6px 0 0;text-transform:none;letter-spacing:0;font:500 13px var(--sans);color:var(--ink)}
   .rahatbox p{margin:4px 0 0;font:500 13px/1.45 var(--sans);color:var(--ink-2)}
+  .rahatbox .row{margin-top:8px;gap:8px;flex-wrap:wrap}.rahatbox .shorttxt{user-select:all;color:var(--ink)}
   .prep{margin-top:12px;padding:10px 12px;border:1.5px solid var(--ink-3,#999)}.prep ul{margin:6px 0 0;padding-left:18px;font:500 14px/1.5 var(--sans)}.prep .note{margin:6px 0 0}
   .search{margin-top:14px;padding:12px;border:1.5px solid var(--ink);background:var(--paper)}.search p{margin:6px 0 0;font:500 14px/1.5 var(--sans)}.search .say{font:600 17px/1.45 var(--sans);user-select:all}
   .strip{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:12px 0 4px;font:600 12.5px var(--mono)}
@@ -106,6 +107,7 @@
   <li>Non-designated hospitals: provide stabilisation treatment, then refer to the nearest designated hospital (cl. 3.3, 7.10).</li>
   <li>Odisha: empanelled hospitals run a 24×7 help desk for PM-RAHAT patients (State Health Assurance Society directive, 13 Aug 2026, as reported by PTI).</li>
   <li>Do not demand a deposit or wait for police formalities before treating (Supreme Court, Pt. Parmanand Katara v. Union of India, 1989; Motor Vehicles Act s.134A).</li></ul>
+  <p class="mute">After arrival, "Full ATMIST" on an alert has a police clock: note when you raise the treatment ID and when the police answer.</p>
   <p class="mute">Designation status for each hospital, with sources and what is still unverified: docs/hospitals.md in the project repository.</p></div>
 </main>
 <script>
@@ -146,7 +148,7 @@ function render(flashId) {
       <br><button class="ghost" style="margin-top:6px;padding:7px 10px" data-toggle="${i.id}" aria-expanded="${isOpen}">ATMIST ${isOpen ? "▴" : "▾"}</button></td>
     <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>${searchLine(i)}` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span>${hrPill(i)}${i.linkedTo ? `<br><span class="mute">probably the same crash as alert ${esc(i.linkedTo)}</span>` : ""}</td>
     <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : ` <span class="mute" title="straight-line distance × 1.35 at 45 km/h; no road matrix for this place">(estimate)</span>`) : ""}${dispatchText(i)}${ambText(i)}<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span><br>${rahatLine(i)}${routeBlock(i)}</td>
-    <td>${clock(i)}<br>${clock24(i)}<br><span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span>${helpersText(i)}</td><td>${esc(i.status)}${i.riderOk ? `<br><span class="pill low" title="Sent from the rider's tracking link; call back before standing down">rider says OK ${fmt(i.riderOk.at)}</span>` : ""}</td>
+    <td>${clock(i)}<br>${clock24(i)}<br>${policePill(i)}<span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span>${helpersText(i)}</td><td>${esc(i.status)}${i.riderOk ? `<br><span class="pill low" title="Sent from the rider's tracking link; call back before standing down">rider says OK ${fmt(i.riderOk.at)}</span>` : ""}</td>
     <td>${actions(i)}</td></tr>
     ${isOpen ? `<tr><td colspan="8">${card(i)}</td></tr>` : ""}
     <tr><td></td><td colspan="7" class="mute" style="font-size:12px">${(i.timeline || []).map(e => `${fmt(e.at)} ${esc(e.what)}`).join(" → ")}</td></tr>`;
@@ -220,7 +222,7 @@ function card(i) {
       <div><small>ETA · destination</small>${esc(h.eta.text)}${h.eta.hospitalName ? ` · ${esc(h.eta.hospitalName)}` : ""}${h.eta.plan ? ` · ${esc(h.eta.plan)}` : ""}</div>
       ${contactText(i.hospitalId) ? `<div data-contact="${esc(i.hospitalId)}"><small>Hospital phone</small>${esc(contactText(i.hospitalId))}</div>` : ""}
       ${h.ambulance ? `<div><small>Ambulance (SIMULATED)</small>${esc(h.ambulance.text)}</div>` : ""}
-      <div class="rahatbox"><small>PM-RAHAT</small>${rahatLine(i)}<br>${clock24(i)}${TR ? `<p>${esc(rahatPoliceNote)}</p>` : ""}</div></div>
+      <div class="rahatbox"><small>PM-RAHAT</small>${rahatLine(i)}<br>${clock24(i)}${TR ? `<p>${esc(rahatPoliceNote)}</p>` : ""}${policeStep(i)}</div></div>
     ${h.prep ? `<div class="prep"><small>Before arrival (from this alert's data)</small><ul>${h.prep.items.map(x => `<li>${esc(x.text)} <span class="mute">· ${esc(x.basis)}</span></li>`).join("")}</ul><p class="note">${esc(h.prep.note)}</p></div>` : ""}
     ${i.linkedReports && i.linkedReports.length ? `<p class="mute">Bystander report${i.linkedReports.length > 1 ? "s" : ""} linked to this alert: ${i.linkedReports.map(esc).join(", ")} (matched by place and time, so the match may be wrong).</p>` : ""}
     <div class="row" style="margin-top:14px"><button class="red" data-act="activate" data-decision="activate" data-id="${i.id}">Activate trauma team</button>
@@ -351,6 +353,28 @@ function clock24(i) {
   const [cls, text] = c.state === "met" ? ["low", "24 h: arrived in time"] : c.state === "missed" ? ["high", "24 h: arrived after 24 h, covered only if admitted elsewhere first"]
     : c.state === "over" ? ["high", "24 h passed: a first admission now is not covered"] : [c.leftMin > 360 ? "low" : c.leftMin > 60 ? "medium" : "high", `24 h · ${hm(c.leftMin)} left`];
   return `<span class="pill ${cls}" data-clock="rahat24" title="PM-RAHAT: first hospitalisation within 24 h of the crash (${esc(TR.RAHAT.cite24h)})">${text}</span>`;
+}
+// The police step: the desk records it by hand, because the app has no link to TMS.
+const istOf = t => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + " IST";
+const leftWords = m => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`);
+function policeState(i) {
+  const c = TR.policeClock(i.tms, Date.now());
+  return { none: ["", ""], waiting: [c.leftMin > 360 ? "low" : c.leftMin > 60 ? "medium" : "high", `Police answer · ${leftWords(c.leftMin || 0)} left`], timed_out: ["high", "Police did not answer in time"],
+    confirmed: ["low", "Police confirmed"], not_confirmed: ["high", "Police did not confirm"] }[c.state];
+}
+const policePill = i => { if (!TR || !TR.policeClock || !i.tms) return ""; const [cls, text] = policeState(i); return `<span class="pill ${cls}" data-police="${esc(i.id)}">${text}</span><br>`; };
+function policeStep(i) {
+  if (!TR || !TR.policeClock) return "";
+  const b = (step, label, cls = "ghost") => `<button class="${cls}" data-act="tms" data-step="${step}" data-id="${esc(i.id)}">${label}</button>`, c = TR.policeClock(i.tms, Date.now());
+  if (arrivedOf(i) == null) return `<p data-tms="before">When the patient has arrived, note here when you raise the treatment ID, to follow the police answer.</p>`;
+  if (c.state === "none") return `<div class="row" data-tms="none">${b("raised", "Treatment ID raised on TMS")}</div>`;
+  const text = { waiting: `Police have until ${istOf(c.dueAt)} to answer.`, timed_out: `The time ended at ${istOf(c.dueAt)}. The treatment ID may have timed out on TMS: check it there.`,
+    confirmed: `Confirmed, noted at ${i.tms.answer ? istOf(i.tms.answer.at) : ""}.`, not_confirmed: `Not confirmed, noted at ${i.tms.answer ? istOf(i.tms.answer.at) : ""}. Ask your PM-RAHAT help desk what to do next.` }[c.state];
+  const open = c.state === "waiting" || c.state === "timed_out";
+  return `<div data-tms="${c.state}"><p>${policePill(i)}${text}</p>
+    ${open ? `<p>Line for the police station (no patient name):</p><p class="shorttxt">${esc(TR.policeLine(i, istOf))}</p>` : ""}
+    <div class="row">${open ? b("confirmed", "Police confirmed", "green") + b("not_confirmed", "Police did not confirm") + b("life_threatening", i.tms.lifeThreatening ? "Back to 24 h" : "Life-threatening: 48 h") : ""}${b("undo", "Undo last entry")}</div>
+    <p class="mute">Your own record. Fall Guard has no link to TMS or the police.</p></div>`;
 }
 function clock(i) {
   const arr = arrivedOf(i);
@@ -562,6 +586,7 @@ document.addEventListener("click", async e => {
     return;
   }
   const body = { by: by() };
+  if (act === "tms") body.step = el.dataset.step;
   if (el.dataset.act === "activate") body.decision = el.dataset.decision;
   if (el.dataset.act === "close") { const o = $("out-" + id); if (o && o.value) body.neededTraumaTeam = o.value; }
   el.disabled = true;

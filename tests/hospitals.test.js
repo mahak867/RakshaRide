@@ -106,6 +106,19 @@ test("PM-RAHAT 24-hour clock: first hospitalisation within 24 h of the crash (gu
   assert.equal(T.RAHAT.freeLine, "Free treatment up to ₹1.5 lakh for 7 days at designated hospitals (PM-RAHAT)");
 });
 
+test("PM-RAHAT police step: 24 h to answer, 48 h if life-threatening, and a line for the station without the patient's name", () => {
+  const t0 = 1.8e12, h = 3600e3, tms = { at: t0, lifeThreatening: false, answer: null };
+  assert.equal(T.policeClock(null, t0).state, "none");
+  assert.deepEqual(T.policeClock(tms, t0 + 2 * h), { state: "waiting", dueAt: t0 + 24 * h, leftMin: 22 * 60 });
+  assert.equal(T.policeClock(tms, t0 + 24 * h).state, "timed_out");
+  assert.equal(T.policeClock({ ...tms, lifeThreatening: true }, t0 + 30 * h).leftMin, 18 * 60);
+  assert.equal(T.policeClock({ ...tms, answer: { ok: true, at: t0 + h } }, t0 + 90 * h).state, "confirmed");
+  assert.equal(T.policeClock({ ...tms, answer: { ok: false, at: t0 + h } }, t0).state, "not_confirmed");
+  const line = T.policeLine({ id: "ab12", t: t0, lat: 20.3, lon: 85.8, hospitalName: "Test Hospital", name: "Asha", blood: "O+", tms }, t => "T" + (t - t0) / h);
+  assert.match(line, /two-wheeler, T0 at 20\.30000, 85\.80000\. Patient at Test Hospital\. Fall Guard alert ab12\. .*by T24\.$/);
+  assert.doesNotMatch(line, /Asha|O\+/);
+});
+
 test("real data: a critical crash near Khordha goes to the nearest designated trauma centre and the incident says so", () => {
   const r = T.rankHospitals({ lat: 20.19, lon: 85.63 }, H, "critical");
   assert.ok(r.target.traumaLevel <= 2);
