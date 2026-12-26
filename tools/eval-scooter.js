@@ -95,11 +95,11 @@ function evalEvent(s, e, next, lag = LAG) {
 }
 
 function evalRide(s, handling) {
-  const parts = split(s), r = { unit: 0, unitAlone: 0, phone: 0, candidates: 0, checkins: 0 };
+  const parts = split(s), r = { unit: 0, unitAlone: 0, phone: 0, candidates: 0, checkins: 0, unitAsks: 0 };
   for (const p of parts) {
     const v = handling ? p.map(() => SPEED) : rideSpeed(p), sp = p.map((x, i) => ({ ...x, kmh: v[i] }));
     const u = E.resample(sp, 100), q = E.resample(sp, 50), a = E.runUnit(u, {}, true), b = E.runUnit(u, {}, false), c = E.runPhone(q, {});
-    r.unit += a.crashes.length; r.unitAlone += b.crashes.length; r.phone += c.crashes.length; r.candidates += c.candidates; r.checkins += c.checkins.length;
+    r.unitAsks += a.checkins.length + b.checkins.length; r.unit += a.crashes.length; r.unitAlone += b.crashes.length; r.phone += c.crashes.length; r.candidates += c.candidates; r.checkins += c.checkins.length;
   }
   return r;
 }
@@ -132,11 +132,11 @@ function totals(res) {
   const of = k => res.filter(r => r.kind === k), T = {};
   for (const k of ["overturn", "collision"]) {
     const ev = of(k).flatMap(r => r.events), n = f => ev.filter(f).length;
-    T[k] = { staged: of(k).length * REPS, usable: ev.length, unit: n(e => e.assumed.unit.hit), unitAlone: n(e => e.unitAlone.hit), phone: n(e => e.assumed.phone.hit), asked: n(e => e.assumed.phone.asked),
+    T[k] = { staged: of(k).length * REPS, usable: ev.length, unit: n(e => e.assumed.unit.hit), unitAlone: n(e => e.unitAlone.hit), phone: n(e => e.assumed.phone.hit), asked: n(e => e.assumed.phone.asked), unitAsked: n(e => e.assumed.unit.asked), unitAloneAsked: n(e => e.unitAlone.asked),
       atTrueSpeed: n(e => e.true.unit.hit || e.true.phone.hit || e.true.phone.asked) };
   }
   const rides = of("ride");
-  T.ride = { files: rides.length, minutes: +(rides.reduce((x, r) => x + r.recordedS, 0) / 60).toFixed(1), falseAlarms: rides.reduce((x, r) => x + r.unit + r.unitAlone + r.phone, 0), asked: rides.reduce((x, r) => x + r.checkins, 0) };
+  T.ride = { files: rides.length, minutes: +(rides.reduce((x, r) => x + r.recordedS, 0) / 60).toFixed(1), falseAlarms: rides.reduce((x, r) => x + r.unit + r.unitAlone + r.phone, 0), asked: rides.reduce((x, r) => x + r.checkins + r.unitAsks, 0) };
   return T;
 }
 
@@ -147,7 +147,7 @@ function markdown(res, T, sens) {
   const o = T.overturn, c = T.collision;
   return `# E-scooter falls and rides (public data)
 
-Written by \`tools/eval-scooter.js\`; do not edit by hand. Both detectors ran exactly as they ship: **nothing was tuned on this data.**
+Written by \`tools/eval-scooter.js\`; do not edit by hand. Both detectors ran exactly as they ship: **no threshold was tuned on this data.**
 
 **Read this first**
 - It is a stand-up electric scooter, not a motorcycle. The falls were staged indoors with no rider, at a standstill (tip-overs) or at about 10 km/h (front collisions into a soft wall). The sensor is on the scooter, not in a pocket.
@@ -159,10 +159,11 @@ Written by \`tools/eval-scooter.js\`; do not edit by hand. Both detectors ran ex
 | | Falls with usable data | Bike unit, with phone speed | Bike unit alone | Phone detector |
 |---|---|---|---|---|
 | Tip-overs | ${o.usable} of ${o.staged} staged | **${o.unit} of ${o.usable}** | ${o.unitAlone} of ${o.usable} | **${o.phone} of ${o.usable}**, and ${o.asked} more asked "Are you OK?" |
-| Front collisions, scooter stayed upright | ${c.usable} of ${c.staged} staged | **${c.unit} of ${c.usable}** | ${c.unitAlone} of ${c.usable} | **${c.phone} of ${c.usable}**, but ${c.asked} asked "Are you OK?" |
+| Front collisions, scooter stayed upright | ${c.usable} of ${c.staged} staged | **${c.unit} of ${c.usable}**, but ${c.unitAsked} asked "Are you OK?" | ${c.unitAlone} of ${c.usable}, ${c.unitAloneAsked} asked | **${c.phone} of ${c.usable}**, but ${c.asked} asked "Are you OK?" |
 
-- **Missed: every front collision.** The scooter stays upright, and both detectors need the vehicle to lie over before they raise an alarm. The phone asks "Are you OK?" in ${c.asked} of ${c.usable} and sends the SOS if nobody answers; the bike unit does nothing.
-- **Rides: ${T.ride.falseAlarms} false alarms** in ${T.ride.files} recordings on roads, a cycle lane and cobblestones, but only ${T.ride.minutes} minutes of them are usable. That is far too little to give a false-alarm rate.
+- **No alarm for any front collision, only a question.** The scooter stays upright, and both detectors need the vehicle to lie over before they raise an alarm. The phone asks "Are you OK?" in ${c.asked} of ${c.usable} and the bike unit in ${c.unitAsked}, and each sends the SOS if nobody answers. The rest are not asked about: some recordings end, or the scooter is moved again, before the 10 seconds of standing still that both wait for.
+- **The unit's question was added after this table first read 0 of ${c.usable} (26 Dec 2026).** It is the phone's check-in rule with the phone's limits, unchanged: a sideways jolt of 2.5 g or more, stopped within 3 s, still stopped after 10 s. We ran it here once and adjusted nothing afterwards. Without a phone the unit asked in ${c.unitAloneAsked}: it has to feel a few seconds of riding first, and these run-ups are 1 to 3 s long.
+- **Rides: ${T.ride.falseAlarms} false alarms and ${T.ride.asked} needless questions** in ${T.ride.files} recordings on roads, a cycle lane and cobblestones, but only ${T.ride.minutes} minutes of them are usable. That is far too little to give a false-alarm rate.
 - **The result depends on the assumed speed.** A phone's GPS speed runs 0.5 to 1.5 s late, so we let it fall to zero 1 s after the hit. With other delays, for the ${o.usable} tip-overs:
 
 | Speed reaches zero after | Bike unit | Phone alarm | Phone asks first |

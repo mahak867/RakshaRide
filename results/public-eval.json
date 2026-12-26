@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T01:21:25.210Z",
+  "generated": "2026-12-26T15:15:46.322Z",
   "dataset": {
     "citation": "Boubezoul A, Dufour F, Bouaziz S, Larnaudie B, Espié S. Dataset on powered two wheelers fall and critical events detection. Data in Brief, 2019, article 103828. doi:10.1016/j.dib.2019.103828 (PMC6660605, PMID 31372464). Corrigendum: Data in Brief 30 (2020) 105577.",
     "doi": "10.1016/j.dib.2019.103828",
@@ -60,13 +60,21 @@
       "falseAlarmsOnNonFalls": 0,
       "medianLatencyMs": 13362
     },
-    "phone": {
+    "phoneBefore": {
       "falls": 4,
       "detected": 0,
       "nonFallTrials": 7,
       "falseAlarms": 0,
       "falseAlarmsOnNonFalls": 0,
       "medianLatencyMs": null
+    },
+    "phone": {
+      "falls": 4,
+      "detected": 4,
+      "nonFallTrials": 7,
+      "falseAlarms": 0,
+      "falseAlarmsOnNonFalls": 0,
+      "medianLatencyMs": 13512
     }
   },
   "trials": [
@@ -91,7 +99,7 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": false,
@@ -100,7 +108,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": false,
@@ -109,7 +117,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": true,
@@ -118,15 +126,24 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
-      "phone": {
+      "phoneBefore": {
         "detected": false,
         "latencyMs": null,
         "falseAlarms": 0,
         "candidates": 0,
         "rejected": {},
         "route": null,
+        "checkins": 0
+      },
+      "phone": {
+        "detected": true,
+        "latencyMs": 7668,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "lean",
         "checkins": 0
       }
     },
@@ -151,7 +168,7 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": false,
@@ -160,7 +177,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": false,
@@ -169,7 +186,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": true,
@@ -178,15 +195,24 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
-      "phone": {
+      "phoneBefore": {
         "detected": false,
         "latencyMs": null,
         "falseAlarms": 0,
         "candidates": 0,
         "rejected": {},
         "route": null,
+        "checkins": 0
+      },
+      "phone": {
+        "detected": true,
+        "latencyMs": 13512,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "lean",
         "checkins": 0
       }
     },
@@ -211,7 +237,7 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": false,
@@ -220,7 +246,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": false,
@@ -229,7 +255,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": true,
@@ -238,15 +264,24 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
-      "phone": {
+      "phoneBefore": {
         "detected": false,
         "latencyMs": null,
         "falseAlarms": 0,
         "candidates": 0,
         "rejected": {},
         "route": null,
+        "checkins": 0
+      },
+      "phone": {
+        "detected": true,
+        "latencyMs": 7724,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "lean",
         "checkins": 0
       }
     },
@@ -271,7 +306,7 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": false,
@@ -280,7 +315,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": false,
@@ -289,7 +324,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": true,
@@ -298,15 +333,24 @@
         "candidates": 0,
         "rejected": {},
         "route": "down",
-        "checkins": null
+        "checkins": 0
       },
-      "phone": {
+      "phoneBefore": {
         "detected": false,
         "latencyMs": null,
         "falseAlarms": 0,
         "candidates": 0,
         "rejected": {},
         "route": null,
+        "checkins": 0
+      },
+      "phone": {
+        "detected": true,
+        "latencyMs": 14894,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "lean",
         "checkins": 0
       }
     },
@@ -331,7 +375,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": null,
@@ -340,7 +384,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": null,
@@ -349,7 +393,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": null,
@@ -358,7 +402,16 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
+      },
+      "phoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
       },
       "phone": {
         "detected": null,
@@ -391,7 +444,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": null,
@@ -400,7 +453,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": null,
@@ -409,7 +462,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": null,
@@ -418,7 +471,16 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
+      },
+      "phoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
       },
       "phone": {
         "detected": null,
@@ -451,7 +513,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": null,
@@ -460,7 +522,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": null,
@@ -469,7 +531,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": null,
@@ -478,7 +540,16 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
+      },
+      "phoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
       },
       "phone": {
         "detected": null,
@@ -511,7 +582,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": null,
@@ -520,7 +591,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": null,
@@ -529,7 +600,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": null,
@@ -538,7 +609,16 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
+      },
+      "phoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
       },
       "phone": {
         "detected": null,
@@ -571,7 +651,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": null,
@@ -580,7 +660,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": null,
@@ -589,7 +669,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": null,
@@ -598,7 +678,16 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
+      },
+      "phoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
       },
       "phone": {
         "detected": null,
@@ -631,7 +720,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": null,
@@ -640,7 +729,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": null,
@@ -649,7 +738,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": null,
@@ -658,7 +747,16 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
+      },
+      "phoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
       },
       "phone": {
         "detected": null,
@@ -691,7 +789,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitNoPhoneBefore": {
         "detected": null,
@@ -700,7 +798,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhoneBefore": {
         "detected": null,
@@ -709,7 +807,7 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
       },
       "unitWithPhone": {
         "detected": null,
@@ -718,7 +816,16 @@
         "candidates": 0,
         "rejected": {},
         "route": null,
-        "checkins": null
+        "checkins": 0
+      },
+      "phoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
       },
       "phone": {
         "detected": null,

@@ -9,7 +9,9 @@ const msgs = lines => lines.filter(l => !/ (H,|BUZZ )/.test(l)).map(l => l.split
 const down = require("./fixtures/bike-down.js");
 const SCENARIOS = {
   crash_phone_takes_over: ["crash", { reply: { C: "A" } }],
-  pothole: ["pothole", {}],
+  pothole: ["pothole", { rideOn: true }],
+  pothole_then_stopped: ["pothole", { after: 12000 }],
+  pothole_then_stopped_no_answer: ["pothole", { after: 70000, phoneUntil: 9000 }],
   dropped_while_parked: ["drop", {}],
   hard_brake: ["brake", {}],
   crash_phone_broken: ["crash", { phoneUntil: 4500, noise: 3, after: 25000 }],
@@ -27,8 +29,31 @@ test("crash with the phone connected: unit confirms, phone takes over, no SOS fr
 });
 
 test("pothole and hard braking are not crashes", () => {
-  assert.deepStrictEqual(msgs(U.runScenario(U.scenario(...SCENARIOS.pothole))), ["K,63", "X,upright"]);
+  assert.deepStrictEqual(msgs(U.runScenario(U.scenario(...SCENARIOS.pothole))), ["K,63", "X,kept_moving"], "rode on");
+  assert.ok(!msgs(U.runScenario(U.scenario("pothole", { after: 70000 }))).some(m => /^C/.test(m)), "stopped after it: never a crash");
   assert.deepStrictEqual(msgs(U.runScenario(U.scenario(...SCENARIOS.hard_brake))), []);
+});
+
+// The ask-first route, for a rider thrown off a bike that stays upright (same rule and limits as the phone's check-in route).
+test("a hard hit, then stopped and still upright: the unit asks, it does not alarm", () => {
+  const m = msgs(U.runScenario(U.scenario(...SCENARIOS.pothole_then_stopped)));
+  assert.deepStrictEqual(m, ["K,63", "X,upright", "Q,63,55"]);
+  assert.ok(!msgs(U.runScenario(U.scenario("pothole", { after: 12000, phone: false }))).some(x => /^Q/.test(x)), "never ridden as far as the unit knows: no question");
+});
+
+test("asked and nobody answers: beeps for 45 s, then the unit sends the SOS; the button or riding off again stops it", () => {
+  const out = U.runScenario(U.scenario("pothole", { after: 70000, phoneUntil: 9000 }));
+  const q = out.find(l => / Q,/.test(l)), sos = out.find(l => / SOS /.test(l));
+  assert.ok(q && sos, out.filter(l => !/BUZZ|H,/.test(l)).join("\n"));
+  const wait = +sos.split(" ")[0] - +q.split(" ")[0];
+  assert.ok(wait >= 45000 && wait <= 45040, `45 s to answer, got ${wait}`);
+  assert.match(sos, / serious/);
+  const sent = [], u = new U.CrashUnit(x => { if (!x.startsWith("H")) sent.push(x); });
+  const ride = (from, s, kmh, hit) => { for (let t = from; t < from + s * 1000; t += 10) { if (t % 1000 === 0) u.onPhoneMessage(t, `S,${kmh},20.3,85.8,1765000000`); u.step(t, hit && t < from + 60 ? 3.5 : 0, 1 + (kmh ? 0.3 * Math.sin(t) : 0), 0, false); } return from + s * 1000; };
+  let t = ride(1000, 12, 40); t = ride(t, 1, 40, true); t = ride(t, 12, 0);
+  assert.match(sent.at(-1), /^Q,3\d,40$/); assert.strictEqual(u.asking, true);
+  ride(t, 3, 30);
+  assert.strictEqual(sent.at(-1), "X,rode_on");
 });
 
 test("a knock while parked is rejected once, not once per sample", () => {

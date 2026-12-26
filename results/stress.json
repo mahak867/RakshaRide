@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T01:19:35.785Z",
+  "generated": "2026-12-26T15:15:15.387Z",
   "note": "synthetic hard cases, not real data; the extra routes (after) were designed on these same traces",
   "detector": "before: lib/detector.js DEFAULTS with the extra routes off; after: as shipped, with ROUTE_DEFAULTS",
   "thresholds": {
@@ -27,6 +27,8 @@
     "maxFallMs": 1500,
     "landingG": 2,
     "landingMs": 500,
+    "upTilt": true,
+    "stillDevG": 0.1,
     "routeQuietMs": 30000,
     "dropGuard": true,
     "dropWindowMs": 1500,
@@ -52,7 +54,7 @@
     60
   ],
   "runsPerSpeed": 100,
-  "seconds": 62,
+  "seconds": 60.4,
   "cases": [
     {
       "name": "speed_breaker",
@@ -424,9 +426,9 @@
       },
       "after": {
         "alert": 0,
-        "checkin": 237,
+        "checkin": 236,
         "byRoute": {
-          "checkin": 237
+          "checkin": 236
         },
         "bySpeed": {
           "20": {
@@ -439,7 +441,7 @@
           },
           "60": {
             "alert": 0,
-            "checkin": 46
+            "checkin": 45
           }
         },
         "medianConfirmS": 5
