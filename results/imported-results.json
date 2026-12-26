@@ -1,5 +1,14 @@
 {
   "generated": "2026-12-26",
+  "rides": {
+    "files": 2,
+    "km": 5.59,
+    "falseAlarms": 0,
+    "ruleOfThree": {
+      "perKm": 0.5366726296958855,
+      "per100Km": 53.66726296958855
+    }
+  },
   "bench": {
     "serialFiles": 0,
     "trials": 0,

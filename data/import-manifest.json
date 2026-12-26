@@ -7,6 +7,22 @@
         "data/room/room-2026-12-26-hand-drop.csv"
       ],
       "importedOn": "2026-12-26"
+    },
+    {
+      "sourceSha256": "46b8a1ff85d4d69fd544ce1080cfa623a38d4098c25c52c4da219c75fbc51626",
+      "kind": "ride",
+      "importedAs": [
+        "data/rides/ride-2026-12-26-android.csv"
+      ],
+      "importedOn": "2026-12-26"
+    },
+    {
+      "sourceSha256": "9b6a111333cf954757780f49f54bed9a02df6beb4ead551bf6d71f4e2f224574",
+      "kind": "ride",
+      "importedAs": [
+        "data/rides/ride-2026-12-26-iphone.csv"
+      ],
+      "importedOn": "2026-12-26"
     }
   ]
 }

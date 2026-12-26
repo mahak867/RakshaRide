@@ -156,3 +156,24 @@ test("I'm OK message: short, says what happened, carries a map link, no medical 
   assert.match(s, /^It's me: my phone sent a crash alert .*\(to SCB/); assert.match(s, /told the hospital/); assert.doesNotMatch(s, /maps/);
   assert.match(riderOkMessage({ kind: "sent" }), /If the hospital calls you, please tell them/, "never claims the hospital was told when it was not");
 });
+
+test("GPS check: no riding speed is said out loud, a phone standing still is not a fault", () => {
+  const { gpsCheck } = require("../lib/ridemode.js"), t0 = 1e6;
+  assert.equal(gpsCheck({ now: t0 + 5000, startedAt: t0 }).ok, true, "a first fix may take a few seconds");
+  const none = gpsCheck({ now: t0 + 15000, startedAt: t0 }); assert.equal(none.state, "none"); assert.match(none.text, /NOT working/); assert.match(none.text, /SOS button/);
+  assert.equal(gpsCheck({ now: t0 + 1000, startedAt: t0, error: 1 }).state, "denied", "a refusal is told at once");
+  assert.equal(gpsCheck({ now: t0, startedAt: t0, supported: false }).ok, false);
+  for (const q of [{ now: t0 + 15000, startedAt: t0 }, { now: t0 + 1000, startedAt: t0, error: 1 }]) {   // two real iPhone rides came back with no location at all
+    assert.match(gpsCheck({ ...q, ios: true }).text, /Location Services.*While Using the App.*SOS button/); assert.doesNotMatch(gpsCheck(q).text, /iPhone/);
+  }
+  assert.equal(gpsCheck({ now: t0 + 60000, startedAt: t0, speedAt: t0 + 59000, speed: 11 }).ok, true);
+  assert.equal(gpsCheck({ now: t0 + 60000, startedAt: t0, speedAt: t0 + 30000, speed: 0 }).ok, true, "quiet at a red light");
+  assert.equal(gpsCheck({ now: t0 + 60000, startedAt: t0, speedAt: t0 + 30000, speed: 11 }).state, "lost");
+});
+
+test("why it matters: the same hit at riding speed starts a check, and with no speed at all it is taken for a dropped phone", () => {
+  const D = require("../lib/detector.js"), hit = speed => { const d = new D.CrashDetector(); let out = [];
+    for (let t = 0; t < 5000; t += 20) { const e = d.push({ t, ax: 0, ay: t === 4000 ? 60 : 9.81, az: 0, speed }); if (e) out.push(e); } return out; };
+  const none = hit(null); assert.ok(none.some(e => e.type === "rejected" && /dropped phone/.test(e.reason))); assert.ok(!none.some(e => e.type === "candidate"));
+  assert.ok(!hit(11).some(e => e.type === "rejected" && /dropped phone/.test(e.reason)));
+});
