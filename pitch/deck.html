@@ -116,7 +116,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
   <div class="bar"><span class="mark"></span>Fall <em>Guard</em><span class="n">03 / Current stage</span></div>
   <div class="eyebrow" style="margin-top:44px">Working proof of concept · runs from the repository</div>
   <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:34px;margin-top:30px">
-    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real motorcycle falls</div><div class="num" style="font-size:88px">4<span style="font-size:40px">/4</span></div><p>staged falls caught, by the crash unit's logic and now by the phone's (0/4 before); 0 false alarms in 7 extreme rides. Both rules were built on these falls</p></div>
+    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real motorcycle falls</div><div class="num" style="font-size:88px">4<span style="font-size:40px">/4</span></div><p>staged falls caught by the unit's logic and now the phone's (0/4 before); 0 false alarms in 7 extreme rides. Rules built on these falls</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">200<span style="font-size:40px">/200</span></div><p>simulated crashes caught by the phone, 0 false alarms in 600 pothole, drop and hard-brake traces</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">≈23<span style="font-size:40px">s</span></div><p>crash → hospital alert: 3 s to confirm + the 20 s cancel window</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real phone data</div><div class="num" style="font-size:88px">0<span style="font-size:40px"> of 11</span></div><p>jolts over 4 g became a false alarm on our own rides, in only 5.6 km. With no GPS speed it can't judge; it now warns</p></div>
@@ -126,10 +126,9 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li><b>Provisional record at impact:</b> sent by the app the moment an impact is felt, withdrawn on I'm OK; a heartbeat every 5 s, and if the phone goes silent for 30 s the server raises the alert itself</li>
       <li><b>Locked desks:</b> hospital desks open only with a private desk link (only its hash is stored); alerts can be HMAC-signed by a registered device</li></ul></div>
     <div><div class="k" style="color:var(--signal-ink)">Not yet proven</div><ul class="mini" style="padding-left:30px;margin-top:12px">
-      <li>Longer rides with speed and distance; the unit on a real board; a live SMS gateway</li>
+      <li>Longer rides, the unit on a real board, live SMS, impact records in a real crash, desk links in the live demo</li>
       <li><b>E-scooter falls, 25 km/h assumed:</b> tip-overs caught, unit 12/13, phone 9/13. Upright collisions: no alarm, but the unit asks “Are you OK?” in 7 of 12, the phone in 8</li>
-      <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li>
-      <li>Impact records in a real crash; desk links in the live demo</li></ul></div>
+      <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li></ul></div>
   </div>
   <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/SCOOTER-DATA.md (Sanchez-Iborra et al., Data in Brief 2025, CC BY 4.0); results/BENCH.md (phone drops); results/SCOOTY-RIDES.md and RIDES.md (rides); npm test: 436 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
 </section>

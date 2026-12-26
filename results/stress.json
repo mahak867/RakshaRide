@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T15:15:15.387Z",
+  "generated": "2026-12-26T15:31:05.633Z",
   "note": "synthetic hard cases, not real data; the extra routes (after) were designed on these same traces",
   "detector": "before: lib/detector.js DEFAULTS with the extra routes off; after: as shipped, with ROUTE_DEFAULTS",
   "thresholds": {
@@ -54,7 +54,7 @@
     60
   ],
   "runsPerSpeed": 100,
-  "seconds": 60.4,
+  "seconds": 58.4,
   "cases": [
     {
       "name": "speed_breaker",
