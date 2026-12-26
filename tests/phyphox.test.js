@@ -71,6 +71,14 @@ test("importer: a phyphox zip is filed as a room test, dropped phones are reject
   assert.ok(!fs.existsSync(path.join(root, "data", "rides")), "never filed as a ride");
 });
 
+test("importer: a phyphox recording with no drop in it is skipped, never filed as a phone standing still", () => {
+  const root = scratch(), f = path.join(root, "ride.csv"); fs.writeFileSync(f, rawCsv(0));
+  const [r] = I.importFiles([f], { root });
+  assert.strictEqual(r.status, "skipped");
+  assert.match(r.why, /no speed/);
+  assert.ok(!fs.existsSync(path.join(root, "data", "room")));
+});
+
 test("REAL recording (iPhone, phyphox, 26 Dec 2026): both hand drops pass 4 g and both are rejected", () => {
   const log = L.parseCSV(fs.readFileSync(path.join(__dirname, "..", "data", "room", "room-2026-12-26-hand-drop.csv"), "utf8"));
   const drops = P.findDrops(log.rows), det = new D.CrashDetector(), events = [];

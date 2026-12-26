@@ -283,6 +283,7 @@ function importFiles(inputs, opts = {}) {
     try {
       if (kind === "phyphox") {   // no speed and no GPS in the file, so it is always filed as a stationary test
         const date = dateOf(phy.started, file), drops = P.findDrops(phy.rows);
+        if (!drops.length) { log.push({ file: name, status: "skipped", why: "no drop in this phyphox recording. If it is a ride, it can't be used: phyphox saved no speed, so record rides with Fall Guard's own ride log" }); continue; }   // never file a ride as "nobody was riding"
         made.push(write("room", uniqueName(path.join(root, "data", "room"), `${fx}room-${date}-hand-drop`, ".csv"), addHeader(text, { source_sha256: hash.slice(0, 16) })));
         log.push({ file: name, status: "imported", kind: "phyphox recording (stationary)", to: made, why: `${(phy.rows[phy.rows.length - 1].t / 1000).toFixed(1)} s, ${drops.length} drop(s) found` });
       } else if (kind === "ride") {
