@@ -191,6 +191,18 @@ test("simulated unit: the pothole and speed-breaker buttons produce real P messa
 });
 
 const gxx = spawnSync("g++", ["--version"]).status === 0;
+test("a fast phone does not lose bumps: 500 samples a second finds about what 50 does, and slow phones are untouched", () => {
+  const n = { slow: 0, fast: 0, old: 0 };
+  for (let i = 0; i < 12; i++) {
+    const ev = [{ type: "pothole", x: 70, depthCm: 6 + (i % 5), lengthCm: 60 }], o = { speedKmh: [25, 35, 45][i % 3] };
+    const slow = ride(400 + i, ev, { ...o, hz: 50 }), fast = ride(400 + i, ev, { ...o, hz: 500 }), kinds = r => r.filter(e => e.kind !== "rough_patch").length;
+    n.slow += kinds(detect(slow)); n.fast += kinds(detect(fast)); n.old += kinds(detect(fast, { minStepMs: 0 }));
+    assert.deepEqual(detect(slow), detect(slow, { minStepMs: 0 }));
+  }
+  assert.ok(n.fast >= 9 && Math.abs(n.fast - n.slow) <= 3, JSON.stringify(n));
+  assert.ok(n.old < n.fast, `the old reading should lose bumps: ${JSON.stringify(n)}`);
+});
+
 test("C++ bump logic and the JS port print the same thing", { skip: !gxx && "g++ not installed" }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bump-")), bin = path.join(dir, "bump_replay");
   try {

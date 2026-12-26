@@ -59,3 +59,11 @@ test("smooth distortion of the depth model is not reported as a pothole", () => 
     assert.ok(b && Math.abs(b.maxDepthCm - 6) < 1.5, `phase ${k}: ${b?.maxDepthCm}`);
   }
 });
+
+test("a shallow shape at the picture's edge is not called a pothole, and the rider is asked for another photo", () => {
+  const cam = S.camera({ W: 160, H: 120, heightM: 1.3, pitchDeg: 50, vfovDeg: 60 });
+  const p = S.pixelToGround(cam, 0, 100), at = depthCm => S.syntheticDisparity(cam, { cx: p.X, cz: p.Z, rx: 0.2, rz: 0.2, depthCm });
+  assert.ok(S.analyze(at(4), cam, { strict: false }).best, "the old rules reported it");
+  const r = S.analyze(at(4), cam); assert.equal(r.best, null); assert.equal(r.cutOff, true);
+  assert.ok(S.analyze(at(9), cam).best, "a deep one at the edge is still reported");
+});

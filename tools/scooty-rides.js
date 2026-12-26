@@ -85,7 +85,7 @@ ${bad ? `**${bad} of ${sum(r => r.stops.tried)} stops would have raised a false 
 ## What this does not show
 - **It says nothing about catching a crash.** Nobody fell, and nobody should on purpose.
 - **There is no rate per km,** because distance was not recorded. ${min.toFixed(1)} minutes is a small sample.
-- **Road reports (potholes, speed breakers) are not scored here:** no bumps were marked during the rides, and that detector needs the real speed. It also gives different counts at different sample rates on the same ride, which is not fixed yet.
+- **Road reports (potholes, speed breakers) are not scored here:** no bumps were marked during the rides, and that detector needs the real speed. How much its counts depend on the sample rate, before and after a fix, is in [POTHOLES.md](POTHOLES.md).
 
 Rides with speed and distance, recorded in the rider app (card 06), are reported in [RIDES.md](RIDES.md). How to record one: [TESTING.md](../TESTING.md).
 `;
