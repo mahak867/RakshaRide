@@ -47,6 +47,9 @@
   .hst .caps label{display:inline-flex;gap:3px;margin:0 6px 0 0;text-transform:none;letter-spacing:0;font:500 13px var(--sans);color:var(--ink)}
   .rahatbox p{margin:4px 0 0;font:500 13px/1.45 var(--sans);color:var(--ink-2)}
   .prep{margin-top:12px;padding:10px 12px;border:1.5px solid var(--ink-3,#999)}.prep ul{margin:6px 0 0;padding-left:18px;font:500 14px/1.5 var(--sans)}.prep .note{margin:6px 0 0}
+  .search{margin-top:14px;padding:12px;border:1.5px solid var(--ink);background:var(--paper)}.search p{margin:6px 0 0;font:500 14px/1.5 var(--sans)}.search .say{font:600 17px/1.45 var(--sans);user-select:all}
+  .strip{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:12px 0 4px;font:600 12.5px var(--mono)}
+  .strip span{border-bottom:3px dashed var(--ink);padding-bottom:4px}.strip span:last-child{text-align:right}.strip b{background:var(--ink);color:var(--paper);padding:5px 9px}
   /* Narrow screens (a phone, or the hospital frame of the judge demo): each incoming alert becomes a stacked block
      with its column names as labels, instead of an 8-column table wider than the screen. Desktop width is unchanged. */
   @media (max-width:960px){
@@ -69,7 +72,7 @@
   }
   @media (max-width:760px){.atmist dd{font-size:18px}.atmist dt{font-size:30px}.atmist dl{grid-template-columns:46px 1fr}.extra{font-size:17px}}
 </style>
-<script src="lib/triage.js"></script><script src="lib/i18n.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script>
+<script src="lib/triage.js"></script><script src="lib/i18n.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script><script src="lib/lastseen.js"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Trauma pre-alert</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html" class="on">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav><select id="hosp" ><option value="">All hospitals</option></select></header>
@@ -141,7 +144,7 @@ function render(flashId) {
     <td>${fmt(i.t)}</td><td><span class="pill ${esc(i.severity)}">${esc(i.severity)}</span></td>
     <td class="actcell">${a ? `<span class="pill ${tier}">${esc(a.label)}</span>${i.team ? `<br><span class="mute">${i.team.status === "activated" ? "Team activated" : "Stood down"} · ${esc(i.team.by)} ${fmt(i.team.at)}</span>` : ""}` : `<span class="mute">not available</span>`}
       <br><button class="ghost" style="margin-top:6px;padding:7px 10px" data-toggle="${i.id}" aria-expanded="${isOpen}">ATMIST ${isOpen ? "▴" : "▾"}</button></td>
-    <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span>${hrPill(i)}${i.linkedTo ? `<br><span class="mute">probably the same crash as alert ${esc(i.linkedTo)}</span>` : ""}</td>
+    <td>${i.hasPhoto ? `<a href="api/incidents/${i.id}/photo" target="_blank"><img src="api/incidents/${i.id}/photo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;float:left;margin-right:8px"></a>` : ""}${esc(i.patient?.name || (i.via === "bystander" ? `Bystander report · ${i.injured || 1} injured` : "Unknown"))}${i.notes ? `<br><span class="pill critical">${esc(i.notes)}</span>${searchLine(i)}` : ""}${i.patient?.age ? ", " + esc(i.patient.age) : ""}<br><span class="mute">${i.blood ? "Blood " + esc(i.blood) : ""}${i.patient?.conditions ? " · " + esc(i.patient.conditions) : ""}</span>${hrPill(i)}${i.linkedTo ? `<br><span class="mute">probably the same crash as alert ${esc(i.linkedTo)}</span>` : ""}</td>
     <td>${esc(i.hospitalName)} · ${i.etaMin ?? "?"} min${i.etaMin != null ? (i.etaSource === "road" ? " by road" : ` <span class="mute" title="straight-line distance × 1.35 at 45 km/h; no road matrix for this place">(estimate)</span>`) : ""}${dispatchText(i)}${ambText(i)}<br><span class="mute">${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"} · <a href="https://maps.google.com/?q=${i.lat},${i.lon}" target="_blank">map</a></span><br>${rahatLine(i)}${routeBlock(i)}</td>
     <td>${clock(i)}<br>${clock24(i)}<br><span class="mute">via ${esc(i.via)}${i.bystanders ? ` · ${i.bystanders} bystander` : ""}</span>${helpersText(i)}</td><td>${esc(i.status)}${i.riderOk ? `<br><span class="pill low" title="Sent from the rider's tracking link; call back before standing down">rider says OK ${fmt(i.riderOk.at)}</span>` : ""}</td>
     <td>${actions(i)}</td></tr>
@@ -179,6 +182,21 @@ function actions(i) {
   if (i.status === "arrived") { const v = outcomeSel[i.id] || ""; return `<label for="out-${i.id}">Trauma team needed?</label><select id="out-${i.id}" data-outcome="${i.id}" style="margin-bottom:8px">${[["", "Not recorded"], ["yes", "Yes"], ["no", "No"]].map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select><button class="ghost" data-act="close" data-id="${i.id}">Close</button>`; }
   return i.outcome ? `<span class="mute">outcome: team ${i.outcome.neededTraumaTeam ? "needed" : "not needed"}</span>` : "";
 }
+// Where to look when the phone went silent (lib/lastseen.js): the last place it sent and a stretch of road each way.
+const LSN = window.RRLastSeen || null;
+function searchBlock(i) {
+  const e = LSN && i.status !== "arrived" && i.status !== "closed" ? LSN.forIncident(i) : null; if (!e) return "";
+  const w = LSN.words(e, Date.now());
+  return `<div class="search" data-search="${esc(i.id)}"><small class="eyebrow">Where to search</small>
+    ${e.eachWayM != null ? `<div class="strip" aria-hidden="true"><span>${e.eachWayM} m</span><b>last place</b><span>${e.eachWayM} m</span></div>` : ""}
+    <p class="say">${esc(w.short)}</p><p class="mute">${esc(w.why)} ${esc(w.limits)}</p>
+    <p><a href="https://maps.google.com/?q=${+e.lat},${+e.lon}" target="_blank" rel="noopener">Open the last place on a map</a></p></div>`;
+}
+function searchLine(i) {
+  const e = LSN && i.status !== "arrived" && i.status !== "closed" ? LSN.forIncident(i) : null;
+  return e ? `<br><span class="mute">${e.eachWayM != null ? `search about ${e.eachWayM} m of road each way` : "search both ways from the last place"} (open ATMIST)</span>` : "";
+}
+const contactText = id => (TR && TR.contactOf && hospById[id] ? TR.contactOf(hospById[id]).text : "");
 function card(i) {
   const a = actOf(i), h = hoOf(i);
   if (!a || !h) return `<p class="mute">Handover not available on this page (lib/handover.js did not load).</p>`;
@@ -189,6 +207,7 @@ function card(i) {
   return `<div class="atmist">
     <div class="act ${a.tier}"><small class="eyebrow" style="color:inherit">Suggested response</small><h3>${esc(a.label)}</h3>${reasons}${checksBlock(a)}
       <p class="note">Unknown: ${esc(a.missing.join(", "))}. ${esc(a.note)}</p></div>
+    ${searchBlock(i)}
     <dl>
       <dt>A</dt><dd><small>Age</small>${esc(h.age.text)}</dd>
       <dt>T</dt><dd><small>Time of injury</small>${esc(h.time.clockIst)} IST · ${since} min ago</dd>
@@ -199,6 +218,7 @@ function card(i) {
     </dl>
     <div class="extra"><div><small>Blood group</small>${esc(h.blood)}</div><div><small>Known conditions (rider's profile)</small>${esc(h.conditions)}</div>
       <div><small>ETA · destination</small>${esc(h.eta.text)}${h.eta.hospitalName ? ` · ${esc(h.eta.hospitalName)}` : ""}${h.eta.plan ? ` · ${esc(h.eta.plan)}` : ""}</div>
+      ${contactText(i.hospitalId) ? `<div data-contact="${esc(i.hospitalId)}"><small>Hospital phone</small>${esc(contactText(i.hospitalId))}</div>` : ""}
       ${h.ambulance ? `<div><small>Ambulance (SIMULATED)</small>${esc(h.ambulance.text)}</div>` : ""}
       <div class="rahatbox"><small>PM-RAHAT</small>${rahatLine(i)}<br>${clock24(i)}${TR ? `<p>${esc(rahatPoliceNote)}</p>` : ""}</div></div>
     ${h.prep ? `<div class="prep"><small>Before arrival (from this alert's data)</small><ul>${h.prep.items.map(x => `<li>${esc(x.text)} <span class="mute">· ${esc(x.basis)}</span></li>`).join("")}</ul><p class="note">${esc(h.prep.note)}</p></div>` : ""}
@@ -398,7 +418,7 @@ function renderStatus() {
     <span class="caps" data-caps>${esc(D("desk.notAvailable"))} ${(reqRules && reqRules.capabilities || ["ct", "icu", "ot"]).map(k => `<label><input type="checkbox" data-cap="${k}"${(st.unavailable || []).includes(k) ? " checked" : ""}>${esc(D("desk.cap." + k))}</label>`).join("")}</span>
     <input type="text" id="stNote" maxlength="120" placeholder="Note (optional)" value="${esc(st.note || "")}" style="width:200px" aria-label="Status note">
     <button type="button" class="ghost" id="stSave">Save status</button>
-    <span class="mute" style="flex-basis:100%">${st.at ? `Set by ${esc(st.by)} at ${fmt(st.at)}. ` : "Not set yet: counted as accepting. "}"Diverting" takes this hospital out of new requests until you switch back${reqRules ? ` (a status is ignored after ${Math.round(reqRules.statusTtlMs / 3600e3)} h)` : ""}. ${esc(D("desk.notAvailableNote"))}</span></div>`;
+    <span class="mute" style="flex-basis:100%">${st.at ? `Set by ${esc(st.by)} at ${fmt(st.at)}. ` : "Not set yet: counted as accepting. "}"Diverting" takes this hospital out of new requests until you switch back${reqRules ? ` (a status is ignored after ${Math.round(reqRules.statusTtlMs / 3600e3)} h)` : ""}. ${esc(D("desk.notAvailableNote"))}</span>${contactText(h) ? `<span class="mute" style="flex-basis:100%">Phone we hold for you: ${esc(contactText(h))}</span>` : ""}</div>`;
 }
 async function saveStatus(mode) {
   const h = $("hosp").value; if (!h) return;

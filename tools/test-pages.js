@@ -149,6 +149,14 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   // the desk in its demo frame fits the frame: nothing cut off on the right (the alert table stacks at narrow widths)
   const deskFit = await demo.evaluate(() => { const d = document.getElementById("hospFrame").contentDocument.documentElement, r = d.querySelector("#rows > tr[id]"); return { sw: d.scrollWidth, cw: d.clientWidth, right: r ? Math.round(r.getBoundingClientRect().right) : null }; });
   ok(deskFit.sw <= deskFit.cw + 1 && deskFit.right != null && deskFit.right <= deskFit.cw + 1, `hospital desk fits its demo frame: content ${deskFit.sw} px, frame ${deskFit.cw} px, alert row ends at ${deskFit.right} px`);
+  // where to search (lib/lastseen.js): in the opened handover of that alert, and still inside the frame
+  const deskF = demo.frameLocator("#hospFrame"), silentId = (/received alert (\w[\w-]*)/.exec(dieText) || [])[1];
+  await deskF.locator(`[data-toggle="${silentId}"]`).click();
+  const search = await deskF.locator(`[data-search="${silentId}"]`).innerText().catch(() => "");
+  ok(/WHERE TO SEARCH/i.test(search) && /Search about \d+ m of road each way/.test(search) && /estimate/.test(search), "desk shows the last place and the stretch to search: " + search.replace(/\s+/g, " ").slice(0, 150));
+  ok(/Hospital phone/i.test(await deskF.locator("[data-contact]").first().innerText()) && !/answered when called/.test(await deskF.locator("[data-contact]").first().innerText()), "desk says nobody has called the hospital's number yet");
+  const openFit = await demo.evaluate(() => { const d = document.getElementById("hospFrame").contentDocument.documentElement; return [d.scrollWidth, d.clientWidth]; });
+  ok(openFit[0] <= openFit[1] + 1, `desk with the search stretch open fits its frame: ${openFit[0]} of ${openFit[1]} px`);
   // "Show crash record": what the desk received for that alert, read from the desk's own feed
   await demo.click("#recBtn");
   await demo.waitForSelector("#recBody dl", { timeout: 5000 }).catch(() => {});
