@@ -41,7 +41,7 @@ Fall Guard turns a rider's phone into a crash detector that alerts the right hos
 **Novelty**
 We do not claim crash detection as new: crash detectors, including two-wheeler fall detection, already won Smart India Hackathon 2019, the CoERS ADAS hackathon 2023 and IIT Madras Hackcidents 2023. What is new is what happens after detection.
 - **The right hospital, warned ahead:** Apple and Pixel phones call emergency services after a car crash, on premium phones (Pixel in India since October 2023). Indian two-wheeler and helmet alerts text family. None of the products we surveyed picks a hospital that can treat the injury and warns it ahead. Fall Guard routes a critical patient to trauma level 1 or 2 by arrival time, asks that hospital to accept within 90 seconds with two backups, and gives it a handover and the crash black box before arrival.
-- **A retrofit unit when the phone is smashed:** a ₹810 open-hardware unit (about ₹1,240 with the SMS module) for any bike, against a new premium bike or a ₹7,910 smart helmet. Its firmware logic matches the app's simulator exactly in tests; it has not yet run on a board.
+- **A retrofit unit when the phone is smashed:** an ₹810 open-hardware unit (about ₹1,240 with the SMS module) for any bike, against a new premium bike or a ₹7,910 smart helmet. Its firmware logic matches the app's simulator exactly in tests; it has not yet run on a board.
 - **Victims without the app:** a passer-by with no app raises the same hospital alert in three taps.
 - **No-data alerts:** a compact SMS code the server decodes (not yet tested on a live gateway).
 - **State data:** the output is in the eDAR (formerly iRAD) format for state dashboards, not just a family WhatsApp group.

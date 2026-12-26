@@ -116,7 +116,7 @@ What the repository does today (a prototype; everything here is tested in Node a
 - **The victim needs no app.** Any passer-by can raise the same hospital alert from a 3-tap web page (link or helmet QR), with no name, and is shown the Good Samaritan protection (MV Act s.134A) (`public/report.html`).
 - **A structured handover before arrival.** The hospital desk gets an ATMIST and an SBAR handover with the crash black box (last 15 s of g-force and speed), blood group and helmet use with who reported it (`lib/handover.js`, `lib/blackbox.js`).
 - **Data in the state's format.** An eDAR (formerly iRAD) CSV export, its fields mapped to the iRAD User Manual and the CMV (Fifth Amendment) Rules 2022 forms ([docs/edar.md](docs/edar.md)); nothing is uploaded automatically.
-- **A retrofit unit and a no-data path.** A ₹810 crash unit (about ₹1,240 with the SMS module) sends a checksummed SMS code that a spare Android phone running a free forwarder app passes to the server (`docs/sms-gateway.md`; not yet tested with a live SMS). With no signal at all, a passer-by's Chrome on Android can read the unit's record over Bluetooth and upload it later (assisted carry-out, not a mesh; not yet tested on hardware).
+- **A retrofit unit and a no-data path.** An ₹810 crash unit (about ₹1,240 with the SMS module) sends a checksummed SMS code that a spare Android phone running a free forwarder app passes to the server (`docs/sms-gateway.md`; not yet tested with a live SMS). With no signal at all, a passer-by's Chrome on Android can read the unit's record over Bluetooth and upload it later (assisted carry-out, not a mesh; not yet tested on hardware).
 
 ## 3. How it works
 ```
