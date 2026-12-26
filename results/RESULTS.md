@@ -10,7 +10,7 @@ Written by `node tools/real-data-summary.js` from what `tools/eval-public.js` an
 |---|---|---|
 | Public fall dataset (Boubezoul et al., Data in Brief 2019): IMU on a motorcycle, so it tests the frame unit's placement, not a pocket | Evaluated on 11 files, thresholds as shipped | unit, no phone: 4/4 falls, 0 false alarms in 7 non-fall runs, median 13.4 s; unit, with phone speed: 4/4 falls, 0 false alarms in 7 non-fall runs, median 13.4 s; phone logic on the bike's sensor: 0/4 falls, 0 false alarms in 7 non-fall runs, median – |
 | Own rides, phone recorder (riding only; bench and room tests excluded) | **None received yet** | – |
-| Own scooty rides, phyphox app: acceleration only, no speed or distance | 2 short rides | see [SCOOTY-RIDES.md](SCOOTY-RIDES.md) |
+| Own scooty rides: acceleration only, no speed or distance | 5 short recordings | see [SCOOTY-RIDES.md](SCOOTY-RIDES.md) |
 | Phone room tests: stationary false-alarm check, not crash accuracy | 1 recording(s) | 0 crash alarm(s) over 2 impact(s) of 4 g or more; 2 phone drop(s), landing at 30 g and 28.9 g, 2 rejected |
 | Crash unit on the bench (ESP32 Serial Monitor): hand-made knocks and tip-overs, not crashes | **None received yet** | – |
 | Phone bench mode (pretend 40 km/h, no real ride) | **None received yet** | – |

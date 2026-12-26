@@ -1,6 +1,6 @@
 # Real rides with speed and distance: none yet
 
-**No ride with speed and GPS has been recorded yet.** Two short scooty rides recorded with acceleration only are in [SCOOTY-RIDES.md](SCOOTY-RIDES.md). There are no ride logs in `data/rides/`, so there are no per-kilometre numbers
+**No ride with speed and GPS has been recorded yet.** Five short scooty recordings with acceleration only are in [SCOOTY-RIDES.md](SCOOTY-RIDES.md). There are no ride logs in `data/rides/`, so there are no per-kilometre numbers
 (distance, false alarms per 100 km, how labelled potholes and speed breakers were handled). The detector results in
 [RESULTS.md](RESULTS.md) are on simulated traces unless marked REAL.
 

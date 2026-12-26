@@ -83,6 +83,20 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   for (const [w, n] of [[360, "phone"], [1280, "desktop"]]) { await rides.setViewportSize({ width: w, height: 900 }); ok(await rides.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "saved rides: no sideways scroll on " + n); if (SHOTS) await rides.locator("#fieldCard").screenshot({ path: path.join(SHOTS, `saved-rides-${n}.png`) }); }
   await rides.click("#rideList button:has-text('Delete')"); await rides.click("#rideList button:has-text('Tap again')"); await rides.waitForTimeout(400);
   ok(/No rides saved yet/.test(await rides.locator("#rideList").innerText()), "saved rides: delete needs a second tap and clears the ride"); await rides.close();
+  // a ride with no GPS speed (location refused, or fixes that carry no speed) must not look protected
+  const motion = (pg, ms) => pg.evaluate(ms => new Promise(done => { const t0 = Date.now(), h = setInterval(() => { window.dispatchEvent(new DeviceMotionEvent("devicemotion", { accelerationIncludingGravity: { x: 0.1, y: 9.8, z: 0.2 }, acceleration: { x: 0, y: 0, z: 0 }, interval: 20 })); if (Date.now() - t0 > ms) { clearInterval(h); done(); } }, 20); }), ms);
+  const noGps = await b.newContext({ permissions: [], viewport: { width: 360, height: 780 } }), ng = await noGps.newPage(); await ng.goto(B); await ng.waitForTimeout(600);
+  ok(!(await ng.locator("#gpsBanner").isVisible()), "GPS warning: hidden before a ride"); await ng.click("#startBtn"); await motion(ng, 1500);
+  ok(/NOT working/.test(await ng.locator("#pkDet").innerText()), "GPS warning: the ride screen says so when location is blocked: " + (await ng.locator("#pkDet").innerText()));
+  if (SHOTS) await ng.screenshot({ path: path.join(SHOTS, "gps-warning-ride-screen.png") });
+  await ng.evaluate(() => { exitPocket(); scrollTo(0, 0); }); await ng.waitForTimeout(200);
+  ok(/Location is blocked/.test(await ng.locator("#gpsBanner").innerText()) && await ng.locator("#gpsBanner").isVisible(), "GPS warning: the main screen says why");
+  ok(await ng.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "GPS warning: no sideways scroll on a 360 px phone");
+  if (SHOTS) { await ng.screenshot({ path: path.join(SHOTS, "gps-warning-phone.png") }); await ng.setViewportSize({ width: 1280, height: 800 }); await ng.screenshot({ path: path.join(SHOTS, "gps-warning-desktop.png") }); }
+  await ng.click("#stopBtn"); ok(!(await ng.locator("#gpsBanner").isVisible()), "GPS warning: gone when the ride ends"); await noGps.close();
+  const ns = await ctx.newPage(); await ns.goto(B); await ns.waitForTimeout(600); await ns.click("#startBtn"); await motion(ns, 1500);
+  ok(!/NOT working/.test(await ns.locator("#pkDet").innerText()), "GPS warning: a first fix gets 15 s"); await motion(ns, 15500);
+  ok(/No GPS speed/.test(await ns.locator("#pkDet").innerText()), "GPS warning: shown when fixes carry no speed"); await ns.close();
   // SideSight: a simulated left-side rider lights the left zone, a parked bike lights nothing
   const truck = await ctx.newPage(); await truck.goto(B + "truck.html?scenario=left_alongside&seed=101&autoplay=1");
   await truck.waitForFunction(() => /\bl[12]\b/.test(document.getElementById("zL").className), null, { timeout: 8000 }).catch(() => {});

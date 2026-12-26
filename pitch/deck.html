@@ -119,7 +119,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
     <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real motorcycle falls</div><div class="num" style="font-size:88px">4<span style="font-size:40px">/4</span></div><p>staged falls caught by the crash unit's logic, 0/4 before our new rule; 0 false alarms in 7 extreme rides. Rule built on these falls; the phone caught 0</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">200<span style="font-size:40px">/200</span></div><p>simulated crashes caught by the phone, 0 false alarms in 600 pothole, drop and hard-brake traces</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">≈23<span style="font-size:40px">s</span></div><p>crash → hospital alert: 3 s to confirm + the 20 s cancel window</p></div>
-    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real phone data</div><div class="num" style="font-size:88px">0<span style="font-size:40px"> false</span></div><p>impact triggers in two short scooty rides (4.3 min, peak 3.50 g), and 2/2 hand drops rejected at 30.0 g and 28.9 g. No crash in this data</p></div>
+    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real phone data</div><div class="num" style="font-size:88px">5.3<span style="font-size:40px"> g</span></div><p>hardest bump in 20 min of our own scooty rides, over the 4 g trigger. No alarm, but the phone had no GPS speed to judge it by, so the app now warns the rider. 2/2 hand drops rejected</p></div>
   </div>
   <div class="cols" style="grid-template-columns:1fr 1fr;gap:34px;margin-top:40px">
     <div><div class="k" style="color:var(--green)">New safety pieces</div><ul class="mini" style="padding-left:30px;margin-top:12px">
@@ -131,7 +131,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li>
       <li>Impact records in a real crash; desk links in the live demo</li></ul></div>
   </div>
-  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/SCOOTER-DATA.md (Sanchez-Iborra et al., Data in Brief 2025, CC BY 4.0); results/BENCH.md (phone drops); results/SCOOTY-RIDES.md (rides); npm test: 414 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
+  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/SCOOTER-DATA.md (Sanchez-Iborra et al., Data in Brief 2025, CC BY 4.0); results/BENCH.md (phone drops); results/SCOOTY-RIDES.md (rides); npm test: 417 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
 </section>
 
 <!-- 6 impact model -->

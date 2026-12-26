@@ -24,6 +24,7 @@
       <div class="stat"><div class="k">Road risk here</div><div id="risk" class="big" style="font-size:30px;padding-top:12px">–</div></div>
       <div class="stat"><div class="k">Status</div><div id="status" style="font:700 20px var(--sans);padding-top:16px">Not riding</div></div>
     </div>
+    <div id="gpsBanner" class="banner warn" role="alert"></div>
     <div id="bsBanner" class="banner warn" role="alert" hidden></div>
   <div id="apBanner" class="banner warn" role="alert" hidden></div>
     <div id="rideHint" class="banner warn">Tap <b>Start ride</b> to begin: the browser needs one tap before it can use the motion sensor and keep the screen on.</div>
@@ -574,7 +575,7 @@ async function reportNearMiss() { if (pos) fetch("api/near-miss", { method: "POS
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); if (vc) { vcSpeaking(t); u.onend = () => vc && vc.speaking(Date.now(), false); } u.lang = (RRFirstAid.LANGS[profile.lang] || RRFirstAid.LANGS.en).voice; speechSynthesis.speak(u); } catch {} }
 
 // ---------- real ride: sensors ----------
-let lastGpsSpeed = null;
+let lastGpsSpeed = null, gpsSpeedAt = null, gpsError = null, gpsSaid = "";
 let rec = null, recTimer = null;
 function onMotion(ev) {
   const a = ev.accelerationIncludingGravity; if (!a || a.x == null) return;
@@ -600,15 +601,16 @@ $("startBtn").onclick = async () => {
   unlockAudio();
   window.addEventListener("devicemotion", onMotion);
   startBumps();
+  lastGpsSpeed = null; gpsSpeedAt = null; gpsError = null; gpsSaid = "";   // a speed from an earlier ride is no use to this one
   watchId = navigator.geolocation?.watchPosition(g => {
     const prev = pos;
     pos = { lat: g.coords.latitude, lon: g.coords.longitude };
     storeFix(pos);
     bumpFix(prev, g.coords);
-    lastGpsSpeed = g.coords.speed; if (rec) rec.gps(pos.lat, pos.lon, g.coords.speed); lastSpeedKmh = (g.coords.speed || 0) * 3.6;
+    lastGpsSpeed = g.coords.speed; gpsError = null; if (g.coords.speed != null) gpsSpeedAt = Date.now(); if (rec) rec.gps(pos.lat, pos.lon, g.coords.speed); lastSpeedKmh = (g.coords.speed || 0) * 3.6;
     $("speed").textContent = Math.round(lastSpeedKmh); checkRisk();
     if (activeToken) postTrack(activeToken);
-  }, err => log("GPS: " + err.message), { enableHighAccuracy: true });
+  }, err => { gpsError = err.code; log("GPS: " + err.message); paintGps(); }, { enableHighAccuracy: true });
   $("status").textContent = benchRide ? "Riding (BENCH TEST)" : "Riding"; $("startBtn").disabled = true; $("stopBtn").disabled = false;
   if ($("recOn").checked) startRecording();
   startRideMode();
@@ -1115,7 +1117,7 @@ function startRideMode() {
 }
 function stopRideMode() {
   if (!riding) return;
-  riding = false; clearInterval(pkTick); exitPocket(); $("pocketBtn").hidden = true; wearPhase("rest");
+  riding = false; paintGps(); clearInterval(pkTick); exitPocket(); $("pocketBtn").hidden = true; wearPhase("rest");
   if (wakeLock) wakeLock.release().catch(() => {}); wakeLock = null; wakeState = "off";
   const paused = pause.totalMs(Date.now()), mins = Math.round((Date.now() - rideStartedAt) / 60000);
   log(`ride ended after ${mins} min` + (pause.gaps.length ? `; detection on the phone was off ${pause.gaps.length} time(s), ${RM.fmtDuration(paused)} in all (screen off or app in the background)` : "; detection stayed on the whole ride"));
@@ -1161,13 +1163,23 @@ function enterPocket() { if (!riding) return; pocketOn = true; $("pocket").hidde
 function exitPocket() { pocketOn = false; $("pocket").hidden = true; document.body.classList.remove("pocket-on"); }
 $("pocketBtn").onclick = () => enterPocket();
 const unitConnected = () => !!(unitRx || sim) && Date.now() - lastBeat < 15000;
+// No GPS speed means the detector takes every hit for a dropped phone, so the rider has to be told, on both screens.
+function paintGps() {
+  const g = riding && !benchRide ? RM.gpsCheck({ now: Date.now(), startedAt: rideStartedAt, speedAt: gpsSpeedAt, speed: lastGpsSpeed, error: gpsError, supported: !!navigator.geolocation }) : { ok: true, state: "off", text: "" };
+  const el = $("gpsBanner"); if (el.textContent !== g.text) el.textContent = g.text; el.classList.toggle("on", !g.ok);
+  if (!g.ok && gpsSaid !== g.state) { gpsSaid = g.state; log("no GPS speed (" + g.state + "): crash detection on this phone is not working"); speak("Warning. No GPS speed. Crash detection is not working."); }
+  if (g.ok && g.state === "ok" && gpsSaid) { gpsSaid = ""; log("GPS speed is back: crash detection is working again"); }
+  return g;
+}
 function renderPocket() {
   if (!riding) return;
+  const gps = paintGps();
   const secs = Math.floor((Date.now() - rideStartedAt) / 1000), h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60;
   $("pkClock").textContent = (h ? `${h}:${String(m).padStart(2, "0")}` : m) + ":" + String(secs % 60).padStart(2, "0");
   $("pkSpeed").textContent = Math.round(lastSpeedKmh);
   const noSensor = Date.now() - (lastMotionAt || rideStartedAt) > 3000;
   const [txt, cls] = noSensor ? ["No motion sensor readings: crash detection is not running", "bad"]
+    : !gps.ok ? [`${gps.state === "lost" ? "GPS speed lost" : "No GPS speed"}: crash detection is NOT working. Hold below to show the app and see why`, "bad"]
     : calibState === "waiting" ? ["Put the phone in your pocket or mount…", "wait"]
     : calibState === "running" ? ["Hold still: learning how the phone sits (3 s)", "wait"]
     : detChecking ? ["Checking an impact…", "warn"]
