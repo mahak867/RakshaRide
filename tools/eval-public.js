@@ -34,11 +34,11 @@ const DATASET = {
   citation: "Boubezoul A, Dufour F, Bouaziz S, Larnaudie B, Espié S. Dataset on powered two wheelers fall and critical events detection. Data in Brief, 2019, article 103828. doi:10.1016/j.dib.2019.103828 (PMC6660605, PMID 31372464). Corrigendum: Data in Brief 30 (2020) 105577.",
   doi: "10.1016/j.dib.2019.103828",
   hosting: "Supplementary material of the article itself (\"Data is with this data article as supplementary material\"); no separate repository is named.",
-  licence: "Not confirmed. Data in Brief is an open-access journal and normally publishes under CC BY 4.0, but we could not read this article's licence line (see the access record). Until it is confirmed, no data from it is stored in this repository.",
+  licence: "CC BY 4.0 (stated in the article's own text; no separate licence is given for the data files). The raw files are not committed here; config.json and SHA256SUMS are.",
   describedInArticle: [
     "3D inertial measurement unit (3 accelerometers, 3 gyroscopes; a Bosch automotive sensor) mounted on the motorcycle; lateral, longitudinal and vertical acceleration and roll, yaw and pitch rates",
     "1 kHz sampling, 4 µs time stamps; text files",
-    "accelerometer range reported as ±1.8 g (to be checked against the files: see the pre-analysis)",
+    "accelerometer range reported as ±1.8 g",
     "falls by a stunt rider in four scenarios: slippery straight road, intentional leaning, roundabout, curve (Table 1 gives one fall start and fall time each)",
     "near-falls by professional riders on a track: extreme braking, hard acceleration, zigzags, fall-like manoeuvres",
     "the mounting position on the bike is shown in a figure we could not see; no speed channel is described",
@@ -54,6 +54,7 @@ const DATASET = {
     "2026-12-12: from this project's build machine, ncbi.nlm.nih.gov, doi.org, hal.science, data.mendeley.com and zenodo.org were all refused by the machine's own network policy (HTTP 403 at the proxy), so no file could be downloaded here. This is a limit of the build environment, not of the publisher.",
     "2026-12-12: the PMC copy of the article could be read through a web reader (text only, no supplementary files, no licence line); ScienceDirect refuses automated readers; HAL served a bot check.",
     "2026-12-22: tried again: pmc.ncbi.nlm.nih.gov and data.mendeley.com still refused by the build machine's network policy (HTTP 403). Real riding recordings for a false-alarm test are tracked in results/REAL-RIDES.md (tools/eval-real-rides.js); none could be downloaded here either.",
+    "2026-12-26: obtained. The article and its supplementary files were downloaded from the US National Library of Medicine's public PMC Open Access store (pmc-oa-opendata on Amazon S3).",
   ],
 };
 
@@ -119,10 +120,10 @@ function speedAt(s, trial) {
 }
 
 // ---------- the two detectors ----------
-function runUnit(samples100, trial, withPhone) {
+function runUnit(samples100, trial, withPhone, cfg = {}) {
   const msgs = [];
   let now = 0;
-  const unit = new U.CrashUnit(m => msgs.push({ t: now, m }));
+  const unit = new U.CrashUnit(m => msgs.push({ t: now, m, at: unit.eventAt }), cfg);
   let nextS = 0;
   for (const s of samples100) {
     now = s.t;
@@ -131,8 +132,8 @@ function runUnit(samples100, trial, withPhone) {
   }
   const cand = msgs.filter(x => x.m.startsWith("K,")), crash = msgs.filter(x => x.m.startsWith("C,"));
   const rejected = {}; for (const x of msgs) if (x.m.startsWith("X,")) rejected[x.m.slice(2)] = (rejected[x.m.slice(2)] || 0) + 1;
-  // the impact that led to each confirmation is the last K before it
-  const crashes = crash.map(c => ({ impactT: (cand.filter(k => k.t <= c.t).pop() || c).t, confirmedT: c.t, msg: c.m }));
+  // eventAt: when the impact, or the going down, behind the confirmation began
+  const crashes = crash.map(c => ({ impactT: c.at, confirmedT: c.t, msg: c.m, route: cand.some(k => k.t === c.at) ? "impact" : "down" }));
   return { candidates: cand.length, crashes, rejected };
 }
 
@@ -172,14 +173,16 @@ function evaluateTrial(trial, cfg, dir) {
   const clipped = range ? raw.filter(s => s.a.some(v => Math.abs(v) >= 0.98 * range)).length : null;
   const u100 = resample(raw, 100), p50 = resample(raw, 50);
   const hasSpeed = raw.some(s => s.kmh != null) || trial.assumedSpeedKmh != null;
-  const speedNote = raw.some(s => s.kmh != null) ? "dataset speed" : trial.assumedSpeedKmh != null ? `assumed ${trial.assumedSpeedKmh} km/h until the impact` : "no speed";
+  const speedNote = raw.some(s => s.kmh != null) ? "dataset speed" : trial.assumedSpeedKmh != null ? `assumed ${trial.assumedSpeedKmh} km/h${trial.impactMs != null ? " until the fall" : " throughout"}` : "no speed";
   return {
-    file: trial.file, kind: trial.kind, scenario: trial.scenario || "", impactMs: trial.impactMs ?? null, speed: speedNote,
+    file: trial.file, kind: trial.kind, assumedSpeedKmh: trial.assumedSpeedKmh ?? null, scenario: trial.scenario || "", impactMs: trial.impactMs ?? null, speed: speedNote,
     samples: raw.length, durationS: raw.length ? +((raw[raw.length - 1].t - raw[0].t) / 1000).toFixed(1) : 0,
     rateHz: raw.length > 1 ? Math.round((raw.length - 1) / ((raw[raw.length - 1].t - raw[0].t) / 1000)) : null,
     peakG: +peak.toFixed(2), peakG100: +u100.reduce((m, s) => Math.max(m, Math.hypot(...s.a)), 0).toFixed(2),
     clippedSamples: clipped, clippedShare: clipped == null ? null : +(clipped / raw.length).toFixed(4),
     unitNoPhone: score(runUnit(u100, trial, false), trial),
+    unitNoPhoneBefore: score(runUnit(u100, trial, false, { downRoute: false }), trial),
+    unitWithPhoneBefore: hasSpeed ? score(runUnit(u100, trial, true, { downRoute: false }), trial) : null,
     unitWithPhone: hasSpeed ? score(runUnit(u100, trial, true), trial) : null,
     phone: score(runPhone(p50, trial), trial),
   };
@@ -212,7 +215,7 @@ Generated by \`node tools/eval-public.js\` on ${res.generated.slice(0, 10)}. **S
 - **Citation:** ${d.citation}
 - **Where the data is:** ${d.hosting}
 - **Licence:** ${res.licence || d.licence}
-- **What the article says it contains** (read from the PMC copy of the article through a summarising web reader, so check each point against the article itself; the files themselves ${res.status === "evaluated" ? "were checked by this tool, see below" : "have not been seen"}):
+- **What the article says it contains** (${res.status === "evaluated" ? "the files themselves were checked by this tool, see below" : "the files themselves have not been seen"}):
 ${d.describedInArticle.map(x => `  - ${x}`).join("\n")}
 - **Falls in Table 1** (${d.table1Note}):
 
@@ -248,7 +251,7 @@ ${ALTERNATIVE.citation} ${ALTERNATIVE.why}
   const row = (t, k) => t[k] ? `${t.kind === "fall" ? yes(t[k].detected) + lat(t[k]) + (t[k].route ? `, ${t[k].route} route` : "") : "–"} / ${t[k].falseAlarms}${t[k].checkins ? ` (+${t[k].checkins} check-in)` : ""}` : "not run";
   return head + `
 ## How it was run
-- Files: ${tr.length} (checksums in \`SHA256SUMS\`). Thresholds as shipped, no tuning.
+- Files: ${tr.length} (checksums in \`SHA256SUMS\`). Phone detector: thresholds as shipped, nothing changed. Crash unit: see "How the bike-down route came about" below.
 - Crash unit: block-averaged to 100 Hz, in g, fed to \`lib/unit-sim.js\` (identical to \`crash_logic.h\`). "No phone" uses the unit's road-vibration gate (|a| must vary by 0.06 g or more over 2 s; vibration above about 44 Hz is averaged away, as the real unit's filter does); "with phone" sends the speed once a second as the phone would.
 - Phone detector: block-averaged to 50 Hz, in m/s², fed to \`lib/detector.js\` with all its routes on (impact, lean, and the check-in prompt, which is counted apart and is not an alert). **The dataset's sensor is on the motorcycle, not in a pocket**, so this shows how the phone's logic treats bike motion, not how a phone on a rider would fare.
 - A fall counts as detected when a crash is confirmed for an impact between 2 s before and 10 s after the impact time in the config (Table 1's fall start). Latency is confirmation minus that impact time. Any other confirmed crash is a false alarm.
@@ -256,8 +259,18 @@ ${ALTERNATIVE.citation} ${ALTERNATIVE.why}
 ## Totals
 | Detector | Falls detected | False alarms on non-fall runs | Other false alarms | Median latency |
 |---|---|---|---|---|
-${[["Crash unit, no phone", "unitNoPhone"], ["Crash unit, with phone speed", "unitWithPhone"], ["Phone detector (sensor on the bike)", "phone"]].map(([n, k]) => { const s = res.totals[k]; return `| ${n} | ${s.falls ? `${s.detected}/${s.falls}` : "–"} | ${s.nonFallTrials ? `${s.falseAlarmsOnNonFalls} in ${s.nonFallTrials} runs` : "–"} | ${s.falseAlarms - s.falseAlarmsOnNonFalls} | ${s.medianLatencyMs == null ? "–" : (s.medianLatencyMs / 1000).toFixed(1) + " s"} |`; }).join("\n")}
+${[["Crash unit as it was before 26 Dec, no phone", "unitNoPhoneBefore"], ["Crash unit as it was before 26 Dec, with phone speed", "unitWithPhoneBefore"], ["Crash unit, no phone", "unitNoPhone"], ["Crash unit, with phone speed", "unitWithPhone"], ["Phone detector (sensor on the bike)", "phone"]].map(([n, k]) => { const s = res.totals[k]; return `| ${n} | ${s.falls ? `${s.detected}/${s.falls}` : "–"} | ${s.nonFallTrials ? `${s.falseAlarmsOnNonFalls} in ${s.nonFallTrials} runs` : "–"} | ${s.falseAlarms - s.falseAlarmsOnNonFalls} | ${s.medianLatencyMs == null ? "–" : (s.medianLatencyMs / 1000).toFixed(1) + " s"} |`; }).join("\n")}
 
+${res.fixture ? "" : `**How the bike-down route came about, and why this is a development result.** The unit's original rule needs a 4 g hit and caught none of the four falls. The unit then got a second route: the bike was riding, went 60° over or more, and lies still. Its angle and time limits are the ones the phone's lean route already used, but **the route was written and corrected while looking at these four falls**, so 4 of 4 shows that it works on real motorcycle motion, not how often it would work on a new fall. A separate check on synthetic traces written before the route is in [UNIT-STRESS.md](UNIT-STRESS.md).
+
+**What limits this test:**
+- Four staged falls by one stunt rider, on one bike. Too few for a rate.
+- **The speed is assumed** (${[...new Set(res.trials.map(t => t.assumedSpeedKmh).filter(Boolean))].join(", ")} km/h) in the "with phone speed" and phone rows, because the dataset has no speed channel. "No phone" uses no speed at all, only the vibration in the recording.
+- The sensor tops out near 2 g, so **the 4 g impact rule cannot be tested here**.
+- The sideways axis reads about zero even with the bike on its side, so it looks dead in these files. The crash unit copes because it only asks how much gravity is left along "up". The phone detector uses all three axes to judge tilt and stillness, and **caught none of the four**. A phone also rides on the rider, not on the frame, so this row is not a fair test of it, but it is not evidence in its favour either.
+- The unit's logic ran in the simulator that matches the firmware line for line. The firmware has not run on a board.
+- Time to alert is counted from the first touch of the ground, and most of it is the bike sliding and coming to rest: the route waits for 2.5 s of stillness.
+`}
 ## Per trial
 Cells: detected (latency, and for the phone which route confirmed it) / false alarms (+ check-in prompts, phone only).
 
@@ -266,7 +279,7 @@ Cells: detected (latency, and for the phone which route confirmed it) / false al
 ${tr.map(t => `| ${t.file} | ${t.kind}${t.scenario ? ": " + t.scenario : ""} | ${t.speed} | ${t.rateHz} Hz | ${t.peakG} / ${t.peakG100} g | ${t.clippedShare == null ? "–" : (100 * t.clippedShare).toFixed(2) + "%"} | ${row(t, "unitNoPhone")} | ${row(t, "unitWithPhone")} | ${row(t, "phone")} |`).join("\n")}
 
 ## Why the misses happened
-${tr.filter(t => t.kind === "fall").map(t => `- **${t.file}**: ${[["unit, no phone", t.unitNoPhone], ["unit, with phone", t.unitWithPhone], ["phone", t.phone]].filter(([, s]) => s && !s.detected).map(([n, s]) => `${n}: ${t.peakG100 < 4 ? `peak ${t.peakG100} g never reached the 4 g gate` : s.candidates ? `impact seen, then ${why(s) || "no verdict before the trace ended"}` : why(s) || "no impact"}`).join("; ") || "caught by every run"}`).join("\n") || "- No fall trials in the config."}
+${tr.filter(t => t.kind === "fall").map(t => `- **${t.file}**: ${[["unit before 26 Dec, with or without a phone", t.unitNoPhoneBefore.detected || (t.unitWithPhoneBefore || {}).detected ? null : t.unitNoPhoneBefore], ["unit, no phone", t.unitNoPhone], ["unit, with phone", t.unitWithPhone], ["phone", t.phone]].filter(([, s]) => s && !s.detected).map(([n, s]) => `${n}: ${t.peakG100 < 4 ? `peak ${t.peakG100} g never reached the 4 g gate${n === "phone" && !res.fixture ? ", and its lean route did not confirm either (dead sideways axis, see above)" : ""}` : s.candidates ? `impact seen, then ${why(s) || "no verdict before the trace ended"}` : why(s) || "no impact"}`).join("; ") || "caught by every run"}`).join("\n") || "- No fall trials in the config."}
 `;
 }
 
@@ -312,7 +325,7 @@ function run(dir) {
   const trials = cfg.trials.map(t => evaluateTrial(t, cfg, dir));
   return {
     ...base, status: "evaluated", fixture: !!cfg.fixture, licence: cfg.licence || undefined, config: { ...cfg, trials: undefined },
-    totals: { unitNoPhone: totals(trials, "unitNoPhone"), unitWithPhone: totals(trials, "unitWithPhone"), phone: totals(trials, "phone") },
+    totals: { unitNoPhoneBefore: totals(trials, "unitNoPhoneBefore"), unitWithPhoneBefore: totals(trials, "unitWithPhoneBefore"), unitNoPhone: totals(trials, "unitNoPhone"), unitWithPhone: totals(trials, "unitWithPhone"), phone: totals(trials, "phone") },
     trials,
   };
 }

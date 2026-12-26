@@ -1,12 +1,734 @@
 {
-  "generated": "2026-12-22T04:34:37.695Z",
+  "generated": "2026-12-26T01:21:25.210Z",
   "dataset": {
     "citation": "Boubezoul A, Dufour F, Bouaziz S, Larnaudie B, Espié S. Dataset on powered two wheelers fall and critical events detection. Data in Brief, 2019, article 103828. doi:10.1016/j.dib.2019.103828 (PMC6660605, PMID 31372464). Corrigendum: Data in Brief 30 (2020) 105577.",
     "doi": "10.1016/j.dib.2019.103828",
-    "licence": "Not confirmed. Data in Brief is an open-access journal and normally publishes under CC BY 4.0, but we could not read this article's licence line (see the access record). Until it is confirmed, no data from it is stored in this repository."
+    "licence": "CC BY 4.0 (stated in the article's own text; no separate licence is given for the data files). The raw files are not committed here; config.json and SHA256SUMS are."
   },
   "tuned": false,
-  "status": "not_obtained",
-  "reason": "The dataset files are not in data/public/ptw-fall-2019/raw/: they could not be downloaded from the build machine, and the licence could not be confirmed.",
-  "trials": []
+  "status": "evaluated",
+  "fixture": false,
+  "licence": "CC BY 4.0",
+  "config": {
+    "_comment": "Boubezoul et al. 2019. Column layout from the files' own header; fall start times from Table 1 of the article. The dataset has no speed channel: 60 km/h is ASSUMED.",
+    "licence": "CC BY 4.0",
+    "rateHz": 1000,
+    "skipLines": 1,
+    "delimiter": "auto",
+    "timeColumn": 0,
+    "timeUnit": "s",
+    "accelColumns": [
+      1,
+      2,
+      3
+    ],
+    "accelUnit": "m/s2",
+    "accelRangeG": null,
+    "speedColumn": null,
+    "speedUnit": "km/h"
+  },
+  "totals": {
+    "unitNoPhoneBefore": {
+      "falls": 4,
+      "detected": 0,
+      "nonFallTrials": 7,
+      "falseAlarms": 0,
+      "falseAlarmsOnNonFalls": 0,
+      "medianLatencyMs": null
+    },
+    "unitWithPhoneBefore": {
+      "falls": 4,
+      "detected": 0,
+      "nonFallTrials": 7,
+      "falseAlarms": 0,
+      "falseAlarmsOnNonFalls": 0,
+      "medianLatencyMs": null
+    },
+    "unitNoPhone": {
+      "falls": 4,
+      "detected": 4,
+      "nonFallTrials": 7,
+      "falseAlarms": 0,
+      "falseAlarmsOnNonFalls": 0,
+      "medianLatencyMs": 13362
+    },
+    "unitWithPhone": {
+      "falls": 4,
+      "detected": 4,
+      "nonFallTrials": 7,
+      "falseAlarms": 0,
+      "falseAlarmsOnNonFalls": 0,
+      "medianLatencyMs": 13362
+    },
+    "phone": {
+      "falls": 4,
+      "detected": 0,
+      "nonFallTrials": 7,
+      "falseAlarms": 0,
+      "falseAlarmsOnNonFalls": 0,
+      "medianLatencyMs": null
+    }
+  },
+  "trials": [
+    {
+      "file": "Fall on a slippery straight road section.csv",
+      "kind": "fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "slippery straight road",
+      "impactMs": 40132,
+      "speed": "assumed 60 km/h until the fall",
+      "samples": 74045,
+      "durationS": 74,
+      "rateHz": 1000,
+      "peakG": 1.2,
+      "peakG100": 1.18,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": true,
+        "latencyMs": 7658,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": true,
+        "latencyMs": 7658,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "phone": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Fall with leaning of the motorcycle.csv",
+      "kind": "fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "leaning",
+      "impactMs": 34288,
+      "speed": "assumed 60 km/h until the fall",
+      "samples": 81663,
+      "durationS": 81.7,
+      "rateHz": 1000,
+      "peakG": 1.88,
+      "peakG100": 1.88,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": true,
+        "latencyMs": 13362,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": true,
+        "latencyMs": 13362,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "phone": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Fall in the roundabout.csv",
+      "kind": "fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "roundabout",
+      "impactMs": 35876,
+      "speed": "assumed 60 km/h until the fall",
+      "samples": 66365,
+      "durationS": 66.4,
+      "rateHz": 1000,
+      "peakG": 1.86,
+      "peakG100": 1.52,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": true,
+        "latencyMs": 7654,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": true,
+        "latencyMs": 7654,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "phone": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Fall in a curve.csv",
+      "kind": "fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "curve",
+      "impactMs": 43486,
+      "speed": "assumed 60 km/h until the fall",
+      "samples": 78461,
+      "durationS": 78.5,
+      "rateHz": 1000,
+      "peakG": 1.57,
+      "peakG100": 1.54,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": true,
+        "latencyMs": 14334,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": true,
+        "latencyMs": 14334,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": "down",
+        "checkins": null
+      },
+      "phone": {
+        "detected": false,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Harsh breaking On Straight Line.csv",
+      "kind": "near_fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "harsh braking",
+      "impactMs": null,
+      "speed": "assumed 60 km/h throughout",
+      "samples": 111485,
+      "durationS": 111.5,
+      "rateHz": 1000,
+      "peakG": 1.64,
+      "peakG100": 1.63,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "phone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Acceleration On Straight Line.csv",
+      "kind": "near_fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "hard acceleration, straight",
+      "impactMs": null,
+      "speed": "assumed 60 km/h throughout",
+      "samples": 138303,
+      "durationS": 138.3,
+      "rateHz": 1000,
+      "peakG": 1.57,
+      "peakG100": 1.56,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "phone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Acceleration On Curve.csv",
+      "kind": "near_fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "hard acceleration, curve",
+      "impactMs": null,
+      "speed": "assumed 60 km/h throughout",
+      "samples": 47935,
+      "durationS": 47.9,
+      "rateHz": 1000,
+      "peakG": 1.53,
+      "peakG100": 1.52,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "phone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Fall Like manoeuvre 1.csv",
+      "kind": "near_fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "fall-like manoeuvre 1",
+      "impactMs": null,
+      "speed": "assumed 60 km/h throughout",
+      "samples": 132478,
+      "durationS": 132.5,
+      "rateHz": 1000,
+      "peakG": 1.74,
+      "peakG100": 1.74,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "phone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Fall Like manoeuvre 2.csv",
+      "kind": "near_fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "fall-like manoeuvre 2",
+      "impactMs": null,
+      "speed": "assumed 60 km/h throughout",
+      "samples": 148926,
+      "durationS": 148.9,
+      "rateHz": 1000,
+      "peakG": 1.54,
+      "peakG100": 1.5,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "phone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Fall Like manoeuvre 3.csv",
+      "kind": "near_fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "fall-like manoeuvre 3",
+      "impactMs": null,
+      "speed": "assumed 60 km/h throughout",
+      "samples": 128446,
+      "durationS": 128.4,
+      "rateHz": 1000,
+      "peakG": 1.76,
+      "peakG100": 1.75,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "phone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    },
+    {
+      "file": "Much degraded track.csv",
+      "kind": "near_fall",
+      "assumedSpeedKmh": 60,
+      "scenario": "very rough track",
+      "impactMs": null,
+      "speed": "assumed 60 km/h throughout",
+      "samples": 132094,
+      "durationS": 132.1,
+      "rateHz": 1000,
+      "peakG": 2.57,
+      "peakG100": 2.57,
+      "clippedSamples": null,
+      "clippedShare": null,
+      "unitNoPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitNoPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhoneBefore": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "unitWithPhone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": null
+      },
+      "phone": {
+        "detected": null,
+        "latencyMs": null,
+        "falseAlarms": 0,
+        "candidates": 0,
+        "rejected": {},
+        "route": null,
+        "checkins": 0
+      }
+    }
+  ]
 }

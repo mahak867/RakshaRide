@@ -50,7 +50,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
 .cmp td{padding:16px 14px}.cmp td:first-child{font-weight:800!important}
 .dark .bars b{font-size:20px;color:rgba(243,239,230,.6)}
 .slide::after{content:"github.com/mahak867/Fall-Guard · Team Fall Guard";position:absolute;left:130px;bottom:10px;font:500 14px var(--mono);color:var(--ink-3)}
-.dark.slide::after{color:rgba(243,239,230,.55)}.orange.slide::after{color:var(--ink)}.slide[data-s="1"]::after{bottom:30px}
+.dark.slide::after{color:rgba(243,239,230,.55)}.orange.slide::after{color:var(--ink)}.slide[data-s="1"]::after{bottom:30px}.slide[data-s="10"]::after{content:none}
 .differ{font:500 24px/1.35 var(--sans);color:var(--ink);margin:22px 0 0;max-width:1660px}.differ b{color:var(--signal-ink)}
 @media print{@page{size:1920px 1080px;margin:0}html,body{background:none}.slide{margin:0;break-after:page}}
 </style></head>
@@ -116,8 +116,8 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
   <div class="bar"><span class="mark"></span>Fall <em>Guard</em><span class="n">03 / Current stage</span></div>
   <div class="eyebrow" style="margin-top:44px">Working proof of concept · runs from the repository</div>
   <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:34px;margin-top:30px">
-    <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">200<span style="font-size:40px">/200</span></div><p>simulated crashes caught</p></div>
-    <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">0</div><p>false alarms in 600 simulated pothole, dropped-phone and hard-brake traces</p></div>
+    <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real motorcycle falls</div><div class="num" style="font-size:88px">4<span style="font-size:40px">/4</span></div><p>staged falls caught by the crash unit's logic, 0/4 before our new rule; 0 false alarms in 7 extreme rides. Developed on these falls</p></div>
+    <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">200<span style="font-size:40px">/200</span></div><p>simulated crashes caught by the phone, 0 false alarms in 600 pothole, drop and hard-brake traces</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--signal-ink)">Simulated</div><div class="num" style="font-size:88px">≈23<span style="font-size:40px">s</span></div><p>crash → hospital alert: 3 s to confirm + the 20 s cancel window</p></div>
     <div class="box" style="padding:26px"><div class="k" style="color:var(--green)">Real phone data</div><div class="num" style="font-size:88px">2<span style="font-size:40px">/2</span></div><p>hand drops of an iPhone rejected, though they landed at 30.0 g and 28.9 g. Not a ride, not a crash</p></div>
   </div>
@@ -126,11 +126,11 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li><b>Provisional record at impact:</b> sent by the app the moment an impact is felt, withdrawn on I'm OK; a heartbeat every 5 s, and if the phone goes silent for 30 s the server raises the alert itself</li>
       <li><b>Locked desks:</b> hospital desks open only with a private desk link (only its hash is stored); alerts can be HMAC-signed by a registered device</li></ul></div>
     <div><div class="k" style="color:var(--signal-ink)">Not yet proven</div><ul class="mini" style="padding-left:30px;margin-top:12px">
-      <li>Real rides and real falls; a live SMS gateway; the unit on a real board</li>
+      <li>Real rides; real falls on the phone (it caught 0 of those 4, from a bike-mounted sensor); a live SMS gateway; the unit on a real board</li>
       <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li>
       <li>Impact records not yet tried on a real phone in a real crash; desk links not yet switched on in the live demo</li></ul></div>
   </div>
-  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/BENCH.md (phone drops, 26 Dec 2026); npm test: 394 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
+  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/BENCH.md (phone drops); npm test: 397 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
 </section>
 
 <!-- 6 impact model -->
@@ -163,7 +163,7 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <ul class="mini" style="padding-left:30px;margin-top:22px">
         <li>ESP32 + MPU6050, talking to the app over Bluetooth</li>
         <li>No phone answer in 15 s: siren, then the SOS by Wi-Fi, or by SMS with the ₹1,100 SIM800L version</li>
-        <li>Same two-stage logic as the app; C++ and JS give <b>identical output</b> in tests</li>
+        <li>Same two-stage logic as the app, plus a bike-down rule for slides; C++ and JS give <b>identical output</b> in tests</li>
         <li>Compiles in CI for ESP32 cores 3.3 and 4.0 · not yet run on a real board</li>
       </ul>
     </div>

@@ -75,7 +75,7 @@ Its rules:
 
 ## Phone drop test with phyphox (indoor, five minutes)
 [phyphox](https://phyphox.org) is a free sensor app from RWTH Aachen University. It records the raw accelerometer at the phone's full rate, so it is a check on the detector that does not depend on our own recorder.
-1. In phyphox open **Acceleration (with g)**, not "Acceleration (without g)": without gravity, free fall can't be told from lying still, and the importer refuses the file.
+1. In phyphox open **Acceleration (with g)**, not "Acceleration (without g)": without gravity, free fall can't be told from lying still, and the importer refuses the file. Use it for drops only. The export has no speed, so a ride recorded with phyphox is skipped: record rides in the app, as in **Ride logs (phone)** above.
 2. Press play, hold the phone 30 to 50 cm above a thick cushion or mattress, let go, and leave it for 5 s. Repeat.
 3. Pause, then **Export data** as CSV, and run `node tools/import-results.js <the zip>`.
 
@@ -101,7 +101,7 @@ The public fall dataset is run with `node tools/eval-public.js` (see [data/publi
 
 ## Automated checks
 ```bash
-npm test                                                  # 394 unit, API, detector, importer and firmware-parity tests
+npm test                                                  # 397 unit, API, detector, importer and firmware-parity tests
 node tools/evaluate.js                                    # regenerates results/RESULTS.md (simulation)
 node tools/latency.js                                     # regenerates results/LATENCY.md (SOS → desk → accept → rider, localhost)
 node tools/build-static.js && node tools/test-pages.js    # builds and checks the GitHub Pages live demo in Chromium

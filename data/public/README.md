@@ -12,13 +12,10 @@ here is how to get them, how to read them, and the checksums of the files that w
   not been able to read what it corrects.
 - **Where:** the data is the article's supplementary material (the article says "Data is with this data article
   as supplementary material"); no separate repository is named.
-- **Licence:** **not confirmed.** Data in Brief is an open-access journal and normally publishes under CC BY 4.0,
-  but we could not read this article's licence line. Check it on the publisher's page before committing any of
-  the files or a converted subset. If it is CC BY 4.0, a converted subset may be committed with this citation
-  and a note of the changes made.
-- **Status (2026-12-12): not obtained.** The build machine's network policy refused every host that serves it
-  (ncbi.nlm.nih.gov, doi.org, hal.science), so no file was downloaded and no result from it exists. See
-  [`results/PUBLIC-DATA.md`](../../results/PUBLIC-DATA.md) for the access record and what we expect.
+- **Licence:** CC BY 4.0, stated in the article's own text; no separate licence is given for the data files.
+- **Status (2026-12-26): obtained and run**, from the US National Library of Medicine's PMC Open Access store.
+  The raw files (about 50 MB) stay out of git; `config.json` and `SHA256SUMS` say exactly which files were used.
+  Results and limits: [`results/PUBLIC-DATA.md`](../../results/PUBLIC-DATA.md).
 
 ### To run it
 1. Open the article through its DOI, check the licence, and download the supplementary files.
@@ -29,8 +26,8 @@ here is how to get them, how to read them, and the checksums of the files that w
 4. `node tools/eval-public.js` writes `results/PUBLIC-DATA.md`, `results/public-eval.json` and
    `ptw-fall-2019/SHA256SUMS`. Commit the config and the checksums; commit raw files only if the licence allows.
 
-The detectors are run as they are: no threshold is tuned on this data. If that ever changes, report the before
-and after numbers and keep a held-out split.
+The phone detector is run as it is. The crash unit's bike-down route was developed on the four falls, so the page
+gives the numbers before and after and calls them a development result; there was no fall left over to hold out.
 
 ## Considered and not used
 Sanchez-Iborra R, Bernal-Escobedo L, Santa J. *Dataset on personal mobility vehicle's regular riding and fall

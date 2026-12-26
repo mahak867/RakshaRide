@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T15:04:24.163Z",
+  "generated": "2026-12-26T01:18:33.747Z",
   "note": "synthetic data only",
   "phone": {
     "crash": {
@@ -90,7 +90,7 @@
     "model noise 0.005": {
       "cases": 36,
       "missed": 0,
-      "maeCm": 0.49,
+      "maeCm": 0.5,
       "maxErrCm": 0.9
     },
     "phone held 10 cm lower than assumed": {
@@ -141,5 +141,5 @@
       "rate": 0
     }
   },
-  "smsChars": 113
+  "smsChars": 118
 }
