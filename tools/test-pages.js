@@ -88,11 +88,12 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   const noGps = await b.newContext({ permissions: [], viewport: { width: 360, height: 780 } }), ng = await noGps.newPage(); await ng.goto(B); await ng.waitForTimeout(600);
   ok(!(await ng.locator("#gpsBanner").isVisible()), "GPS warning: hidden before a ride"); await ng.click("#startBtn"); await motion(ng, 1500);
   ok(/NOT working/.test(await ng.locator("#pkDet").innerText()), "GPS warning: the ride screen says so when location is blocked: " + (await ng.locator("#pkDet").innerText()));
+  ok(!(await ng.locator("#rr-demo-banner").isVisible()), "ride screen: the live-demo note does not cover the SOS and exit buttons");
   if (SHOTS) await ng.screenshot({ path: path.join(SHOTS, "gps-warning-ride-screen.png") });
   await ng.evaluate(() => { exitPocket(); scrollTo(0, 0); }); await ng.waitForTimeout(200);
   ok(/Location is blocked/.test(await ng.locator("#gpsBanner").innerText()) && await ng.locator("#gpsBanner").isVisible(), "GPS warning: the main screen says why");
   ok(await ng.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "GPS warning: no sideways scroll on a 360 px phone");
-  if (SHOTS) { await ng.screenshot({ path: path.join(SHOTS, "gps-warning-phone.png") }); await ng.setViewportSize({ width: 1280, height: 800 }); await ng.screenshot({ path: path.join(SHOTS, "gps-warning-desktop.png") }); }
+  if (SHOTS) { await ng.screenshot({ path: path.join(SHOTS, "gps-warning-phone.png"), fullPage: false }); await ng.setViewportSize({ width: 1280, height: 800 }); await ng.screenshot({ path: path.join(SHOTS, "gps-warning-desktop.png") }); }
   await ng.click("#stopBtn"); ok(!(await ng.locator("#gpsBanner").isVisible()), "GPS warning: gone when the ride ends"); await noGps.close();
   const ns = await ctx.newPage(); await ns.goto(B); await ns.waitForTimeout(600); await ns.click("#startBtn"); await motion(ns, 1500);
   ok(!/NOT working/.test(await ns.locator("#pkDet").innerText()), "GPS warning: a first fix gets 15 s"); await motion(ns, 15500);

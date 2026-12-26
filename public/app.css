@@ -108,6 +108,7 @@ header select{font-size:13px;padding:7px 9px;max-width:220px}
 .unit-led.on{background:var(--signal,#ff4f00);box-shadow:0 0 0 4px rgba(255,79,0,.25)}
 
 /* ---------- ride mode pocket screen (index.html): near-black for OLED, large type, every control needs a hold ---------- */
+.pocket-on #rr-demo-banner{display:none!important}
 #pocket{position:fixed;inset:0;z-index:8;background:#000;color:#8f8a80;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
   font-family:var(--sans);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 #pocket[hidden]{display:none!important}
