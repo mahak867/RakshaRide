@@ -15,6 +15,14 @@
         "data/rides/ride-2026-12-26-android.csv"
       ],
       "importedOn": "2026-12-26"
+    },
+    {
+      "sourceSha256": "9b6a111333cf954757780f49f54bed9a02df6beb4ead551bf6d71f4e2f224574",
+      "kind": "ride",
+      "importedAs": [
+        "data/rides/ride-2026-12-26-iphone.csv"
+      ],
+      "importedOn": "2026-12-26"
     }
   ]
 }

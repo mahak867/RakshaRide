@@ -165,7 +165,7 @@ Status: **checked** means the linked page was re-read on 12 Dec 2026 (a stored c
 | Server about ₹500 a month; SMS about ₹0.15 per SOS | Our own estimates | Our estimate, no quote attached |
 | 59% of Good Samaritans detained by police (Round 2 only) | SaveLIFE (assumed) | **Unverified:** not in the GRSP summary of the survey; not used in the submission |
 | Other Round 2 figures: the 40- and 30-minute waits, a BBMP complaint reopened 15 times, Mumbai's 64% resolved, Odisha's ₹89.7 crore, 1,366 ambulances, 69 NH-16 blackspots | News and forum search summaries | **Unverified;** background only, not used in the submission |
-| Every detector, unit, depth and road-bump result | [results/RESULTS.md](results/RESULTS.md), [research/prior-art.md](research/prior-art.md) section 2.11 | **Simulated data, except the rows marked REAL** (public falls, phone drops, seven short rides). Longer rides with speed and bench logs are still being collected ([TESTING.md](TESTING.md)) |
+| Every detector, unit, depth and road-bump result | [results/RESULTS.md](results/RESULTS.md), [research/prior-art.md](research/prior-art.md) section 2.11 | **Simulated data, except the rows marked REAL** (public falls, phone drops, eight short rides). Longer rides with speed and bench logs are still being collected ([TESTING.md](TESTING.md)) |
 
 ---
 

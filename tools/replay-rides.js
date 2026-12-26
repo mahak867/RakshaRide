@@ -30,8 +30,8 @@ function bumps(ride) {
 // Rule of three: with 0 events in N km, the 95% upper bound on the rate is about 3 per N km.
 function ruleOfThree(km) { return km > 0 ? { perKm: 3 / km, per100Km: 300 / km } : null; }
 
-// Under this distance no rate is given at all: a few kilometres with no alarm say nothing about 100 km.
-const MIN_KM_FOR_RATE = 50;
+// Under this distance not even an upper bound is given; from here on the bound is printed, however wide it is.
+const MIN_KM_FOR_RATE = 5;
 
 // Why a log must not be counted as riding (or null if it may).
 function notRiding(log, file, { allowFixtures = false } = {}) {
@@ -70,9 +70,16 @@ Rides recorded without speed or GPS are in [SCOOTY-RIDES.md](SCOOTY-RIDES.md) an
 ## Summary
 | Rides | Distance | Time | Crash alarms on normal riding | False alarms per 100 km |
 |---|---|---|---|---|
-| ${rides.length} | ${km.toFixed(1)} km | ${min.toFixed(0)} min | ${fa} | ${rate ? (100 * fa / km).toFixed(2) : "too little riding for a rate"} |
-${fa === 0 && r3 ? `\n**0 false alarms in ${km.toFixed(1)} km.** That does not mean the rate is zero: by the rule of three, the 95% upper bound is about 3 false alarms per ${km.toFixed(1)} km, i.e. ${r3.per100Km.toFixed(1)} per 100 km. More kilometres shrink that bound.\n` : `\n**${fa} false alarm${fa === 1 ? "" : "s"} in ${km.toFixed(1)} km. That is far too little riding to give a rate, so none is given** (we want at least ${MIN_KM_FOR_RATE} km first).\n`}
+| ${rides.length} | ${km.toFixed(1)} km | ${min.toFixed(0)} min | ${fa} | ${r3 && fa === 0 ? `not known yet; at most about ${r3.per100Km.toFixed(0)} (95% upper bound)` : rate ? (100 * fa / km).toFixed(2) : "too little riding for a rate"} |
+${fa === 0 && r3 ? `\n**0 false alarms in ${km.toFixed(1)} km.** That does not mean the rate is zero: by the rule of three, the 95% upper bound is about 3 false alarms per ${km.toFixed(1)} km, i.e. ${r3.per100Km.toFixed(0)} per 100 km.${km < 100 ? " That is a wide bound from very little riding" : " More riding shrinks it"}, and it says nothing about catching a real crash.\n` : `\n**${fa} false alarm${fa === 1 ? "" : "s"} in ${km.toFixed(1)} km. That is far too little riding to give a rate, so none is given** (we want at least ${MIN_KM_FOR_RATE} km first).\n`}
 Every crash the detector raises on a normal ride is a false alarm, unless the rider labelled a real crash at that moment. On a false alarm the rider still has the 20 s "I'm OK" countdown, so nothing is sent unless they ignore it.
+
+## Jolts over the impact trigger, with the real speed
+Each jolt of 4 g or more while riding starts a crash check. This is what the check decided.
+
+| Ride | At (s) | Highest g | Speed then (km/h) | What the detector decided |
+|---|---|---|---|---|
+${rides.flatMap(r => r.jolts.map(j => `| ${r.file} | ${j.t} | ${j.peakG.toFixed(2)} | ${j.speedKmh ?? "none"} | ${j.verdict} |`)).join("\n") || "| (none) | | | | |"}
 
 ## Labelled events
 | Label | Count | Impact seen (stage 1) | Flagged as crash (should be 0, except real crashes) |

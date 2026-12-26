@@ -41,3 +41,9 @@ test("the real 5.29 g bump: taken for a dropped phone without a speed, checked a
   assert.ok(types(null).length && types(null).every(t => /dropped phone/.test(t)));
   for (const k of [20, 30, 45, 60]) assert.deepEqual(types(k), ["candidate", "rejected: rider kept moving after the impact"]);
 });
+
+test("the real ride with GPS speed: every jolt over 4 g is checked at a real speed and none becomes an alarm", () => {
+  const L = require("../lib/ride-log.js"), a = L.analyze(L.parseCSV(fs.readFileSync(require("path").join(__dirname, "../data/rides/ride-2026-12-26-iphone.csv"), "utf8")));
+  assert.equal(a.km, 4.93); assert.equal(a.crashes, 0); assert.equal(a.jolts.length, 11);
+  assert.ok(a.jolts.every(j => j.peakG >= 4 && j.speedKmh > 10 && /^rejected/.test(j.verdict)), JSON.stringify(a.jolts));
+});
