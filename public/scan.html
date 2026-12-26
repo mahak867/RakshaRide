@@ -421,7 +421,7 @@ function showDepth(r, ctx) {
   if (r.error) { dsStatus(r.error); $("dsOut").hidden = true; return; }
   drawMap(r, ctx);
   const set = (id, t) => { $(id).textContent = t; };
-  set("dsW", b ? b.widthCm + " cm" : "–"); set("dsL", b ? b.lengthCm + " cm" : "–"); set("dsD", b ? b.maxDepthCm + (b.depthErrCm ? " ± " + b.depthErrCm : "") + " cm" : "–"); set("dsMD", b ? b.meanDepthCm + " cm" : "–");
+  set("dsW", b ? b.widthCm + " cm" : "–"); set("dsL", b ? b.lengthCm + " cm" : "–"); set("dsD", b ? b.maxDepthCm + " cm" : "–"); if (b?.depthErrCm) $("dsD").append(Object.assign(document.createElement("small"), { textContent: ` ±${b.depthErrCm}`, style: "font-size:.55em;white-space:nowrap" })); set("dsMD", b ? b.meanDepthCm + " cm" : "–");
   set("dsA", b ? (b.areaCm2 / 1e4).toFixed(2) + " m²" : "–"); set("dsV", b ? b.volumeL + " L" : "–"); set("dsM", b ? b.coldMixKg + " kg" : "–");
   $("dsSev").hidden = !b; if (b) { $("dsSev").className = "pill " + r.severity; $("dsSev").textContent = r.severity; }
   for (const w of r.warnings) $("dsWarn").append(Object.assign(document.createElement("p"), { className: "warn mute", textContent: w }));
