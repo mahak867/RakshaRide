@@ -113,8 +113,8 @@ NH-16 model: 39.6% to 72.1% within 60 min, about 34 min sooner. A 90-day pilot o
 
 25
 00:01:49,000 --> 00:01:55,000
-Tested on recorded falls, not yet on real rides.
-Public motorcycle falls: the bike unit catches 4 of 4 (its rule was built on them), the phone 0. E-scooter falls, 25 km/h assumed: unit 12 of 13 tip-overs, but 0 of 12 upright collisions. Two phone drops rejected.
+Tested on recorded falls and two short real rides.
+Public motorcycle falls: the bike unit catches 4 of 4 (its rule was built on them), the phone 0. E-scooter falls, 25 km/h assumed: unit 12 of 13 tip-overs, but 0 of 12 upright collisions. Two scooty rides, 4.3 min: no impact trigger.
 
 26
 00:01:55,000 --> 00:02:00,000
