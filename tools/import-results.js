@@ -2,12 +2,13 @@
 /*
  * Imports the files testers send back and regenerates the results that come from them.
  *
- *   node tools/import-results.js [files or folders...] [--trim-m 300] [--as room|ride|bench] [--dry-run]
+ *   node tools/import-results.js [files or folders...] [--trim-m 300] [--as room|ride|bench] [--mount "..."] [--dry-run]
  *
  * With no paths it reads /mnt/project-files/uploads/hearth and data/incoming/. Files may have no extension:
  * each one is recognised by its content.
  *   - Ride logs from the rider app's recorder (first line "# Fall Guard ride log v1 ...", or the old name)
- *       real ride               -> data/rides/ride-<date>-<mount>.csv   (optionally minus the first/last N metres)
+ *       real ride               -> data/rides/ride-<date>-<mount>.csv   (optionally minus the first/last N metres;
+ *                                                                    GPS columns ALWAYS removed, distance kept in the header)
  *       recorded standing still -> data/room/room-<date>-<mount>.csv     (room test; GPS columns removed)
  *       bench mode (bench=1)    -> data/bench/phone-bench-<date>.csv     (pretend speed; GPS columns removed)
  *   - phyphox "Acceleration (with g)" exports, the .zip or its Raw Data.csv (tools/phyphox.js)
@@ -16,7 +17,8 @@
  *                               -> data/bench/unit-serial-<date>.txt (+ unit-log-<date>.csv)
  *   - Drill tables "run,arm,seconds,error_m,notes" -> data/drill/drill-<date>.csv
  * Then it writes results/RIDES.md (tools/replay-rides.js), results/BENCH.md and results/DRILL.md.
- * No results file ever holds a GPS position.
+ * No imported file and no results file ever holds a GPS position: a route can show where the rider lives.
+ * --mount replaces the mount in the file's header when the rider says the page's setting was wrong or left alone.
  *
  * Test fixtures (a file name containing "fixture", a "fixture=1" header or a "# FIXTURE" line) are refused,
  * so they cannot reach the real results. Tests import them with --allow-fixtures into a scratch --root only.
@@ -63,7 +65,7 @@ function addHeader(text, extra) {
   return lines.join("\n");
 }
 
-// Blank the lat and lon columns (room and bench tests are recorded where the tester lives).
+// Blank the lat and lon columns (tests are recorded where the tester lives, and a ride can pass the rider's home).
 function dropGps(text) {
   return text.split(/\r?\n/).map(l => {
     if (!l || l[0] === "#" || l.startsWith("t_ms")) return l;
@@ -265,12 +267,14 @@ function importFiles(inputs, opts = {}) {
       } else if (kind === "ride") {
         let { kind: k, a, meta: m } = classifyRide(text);
         if (opts.as && ["ride", "room", "bench"].includes(opts.as)) k = opts.as;
+        if (opts.mount) { text = text.replace(/(\| mount=)[^|\n]*?(?=\s*(\||\n))/, "$1" + opts.mount.replace(/[|\n]/g, " ")); m = { ...m, mount: opts.mount }; }
         const date = dateOf(m.started, file), extra = { source_sha256: hash.slice(0, 16) };
         if (k === "ride") {
           let out = text, note = "";
           if (trimM > 0) { const t = L.trimRide(text, trimM); out = t.text; extra.trimmed_m = trimM; note = `, first and last ${trimM} m cut (${t.keptM} of ${t.totalM} m kept)`; }
           const dir = path.join(root, "data", "rides");
-          made.push(write("rides", uniqueName(dir, `${fx}ride-${date}-${slug(m.mount)}`, ".csv"), addHeader(out, extra)));
+          extra.gps_removed = 1; extra.distance_m = Math.round(L.analyze(L.parseCSV(out)).km * 1000);
+          made.push(write("rides", uniqueName(dir, `${fx}ride-${date}-${slug(m.mount)}`, ".csv"), addHeader(dropGps(out), extra)));
           log.push({ file: name, status: "imported", kind: "ride", to: made, why: `${a.km} km, max ${a.maxKmh} km/h${note}` });
         } else {
           extra.gps_removed = 1;
@@ -285,7 +289,7 @@ function importFiles(inputs, opts = {}) {
         if (s.unitLog) { const a = L.analyze(L.parseCSV(s.unitLog)); unitRide = a.km >= UNIT_RIDE_MIN_KM; }
         made.push(write("bench", uniqueName(bdir, `${fx}unit-serial-${date}`, ".txt"), `# source_sha256=${hash.slice(0, 16)}\n` + text.replace(/^(\s*(?:\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\s*->\s*)?(?:#\s*)?F,)[^\r\n]*/gm, "$1location_removed")));
         if (s.unitLog) {
-          const t = addHeader(unitRide ? s.unitLog : dropGps(s.unitLog), unitRide ? { source_sha256: hash.slice(0, 16) } : { source_sha256: hash.slice(0, 16), gps_removed: 1 });
+          const t = addHeader(dropGps(s.unitLog), { source_sha256: hash.slice(0, 16), gps_removed: 1, ...(unitRide ? { distance_m: Math.round(L.analyze(L.parseCSV(s.unitLog)).km * 1000) } : {}) });
           made.push(unitRide ? write("rides", uniqueName(path.join(root, "data", "rides"), `${fx}ride-${date}-frame`, ".csv"), t)
                              : write("bench", uniqueName(bdir, `${fx}unit-log-${date}`, ".csv"), t));
         }
@@ -427,6 +431,7 @@ function parseArgs(argv) {
     if (a === "--trim-m") o.trimM = +argv[++i];
     else if (a === "--root") o.root = argv[++i];
     else if (a === "--as") o.as = argv[++i];
+    else if (a === "--mount") o.mount = argv[++i];
     else if (a === "--dry-run") o.dryRun = true;
     else if (a === "--allow-fixtures") o.allowFixtures = true;
     else if (a === "--reports-only") o.reportsOnly = true;

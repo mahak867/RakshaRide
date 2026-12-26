@@ -1,5 +1,11 @@
 {
   "generated": "2026-12-26",
+  "rides": {
+    "files": 1,
+    "km": 0.66,
+    "falseAlarms": 0,
+    "ruleOfThree": null
+  },
   "bench": {
     "serialFiles": 0,
     "trials": 0,

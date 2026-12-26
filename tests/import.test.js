@@ -60,7 +60,10 @@ test("imports fixtures into a scratch folder: rides, room test, bench mode, unit
   assert.match(by("fixture-drill.csv").to[0].replace(/\\/g, "/"), /^data\/drill\/fixture-drill-/);
   assert.strictEqual(by("notes.txt").status, "skipped");
 
-  // room and bench files lose their GPS columns; the stored ride keeps its track for replay
+  // every stored file loses its GPS columns; a ride keeps the distance they gave
+  const kept = L.parseCSV(read(path.join(root, by("fixture-ride-a").to[0])));
+  assert.ok(kept.rows.every(r => r.lat == null && r.lon == null), "no positions left in the ride");
+  assert.strictEqual(L.analyze(kept).km, L.analyze(L.parseCSV(fixtureRide())).km);
   const room = read(path.join(root, by("fixture-room-test").to[0]));
   assert.match(room.split("\n")[0], /gps_removed=1/);
   assert.ok(!/1\.000000/.test(room), "no positions left in the room test");
@@ -71,10 +74,10 @@ test("imports fixtures into a scratch folder: rides, room test, bench mode, unit
     assert.match(md, /FIXTURE DATA/);
     assert.ok(!/\d+\.\d{4,}\s*,\s*-?\d+\.\d{4,}/.test(md), "no GPS points in a results page");
   }
-  // rides: about 3 km, 0 false alarms, rule-of-three bound printed
+  // rides: about 3 km, 0 false alarms, and no rate from so little riding
   assert.ok(rep.rides.km > 2.8 && rep.rides.km < 3.2, String(rep.rides.km));
   assert.strictEqual(rep.rides.falseAlarms, 0);
-  assert.match(rides, /0 false alarms in 3\.\d km.*rule of three.*per 100 km/s);
+  assert.match(rides, /0 false alarms in 3\.\d km.*too little riding to give a rate/s);
   // bench: verdicts counted from the Serial Monitor text
   assert.deepStrictEqual(rep.bench.outcomes, { crash: 2, upright: 2, kept_moving: 1, not_moving: 1, open: 0 });
   assert.match(bench, /siren and unit SOS \(`F`\) in 1\/2, cancelled with the button in 1/);

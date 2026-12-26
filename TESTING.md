@@ -16,14 +16,14 @@ potholes, speed breakers and phone drops.
 1. Open card **06 Field test**, tick **Record this ride**, pick where the phone is: pocket, handlebar holder, bag or tank bag.
 2. Tap **Start ride**. Ride normally. The pillion taps **Pothole**, **Speed breaker**, **Bump** right after each one.
 3. Tap **Stop**, then **Download CSV**. The app shows a quick summary straight away.
-4. Put the CSV in `data/rides/` and run:
+4. Run (add `--trim-m 300` if you started at home):
    ```bash
-   node tools/replay-rides.js
+   node tools/import-results.js ride.csv --mount "holder"
    ```
    This writes [results/RIDES.md](results/RIDES.md): distance, time, crash alarms on normal riding, false alarms per 100 km,
    and for each label how often the detector saw an impact and whether it wrongly called a crash.
-5. Commit the CSVs and RIDES.md. Ride logs contain GPS positions: only commit your own rides, and trim the first and
-   last 300 m (your home) if you want.
+5. Commit the imported file in `data/rides/` and RIDES.md, never the original: a ride log contains GPS positions. The
+   import blanks every latitude and longitude and keeps speed, distance and motion, so no route or home is published.
 
 ## Coverage to aim for before submission
 | Condition | Minimum | Why |

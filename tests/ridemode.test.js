@@ -163,6 +163,9 @@ test("GPS check: no riding speed is said out loud, a phone standing still is not
   const none = gpsCheck({ now: t0 + 15000, startedAt: t0 }); assert.equal(none.state, "none"); assert.match(none.text, /NOT working/); assert.match(none.text, /SOS button/);
   assert.equal(gpsCheck({ now: t0 + 1000, startedAt: t0, error: 1 }).state, "denied", "a refusal is told at once");
   assert.equal(gpsCheck({ now: t0, startedAt: t0, supported: false }).ok, false);
+  for (const q of [{ now: t0 + 15000, startedAt: t0 }, { now: t0 + 1000, startedAt: t0, error: 1 }]) {   // two real iPhone rides came back with no location at all
+    assert.match(gpsCheck({ ...q, ios: true }).text, /Location Services.*While Using the App.*SOS button/); assert.doesNotMatch(gpsCheck(q).text, /iPhone/);
+  }
   assert.equal(gpsCheck({ now: t0 + 60000, startedAt: t0, speedAt: t0 + 59000, speed: 11 }).ok, true);
   assert.equal(gpsCheck({ now: t0 + 60000, startedAt: t0, speedAt: t0 + 30000, speed: 0 }).ok, true, "quiet at a red light");
   assert.equal(gpsCheck({ now: t0 + 60000, startedAt: t0, speedAt: t0 + 30000, speed: 11 }).state, "lost");

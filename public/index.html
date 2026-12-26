@@ -1165,7 +1165,7 @@ $("pocketBtn").onclick = () => enterPocket();
 const unitConnected = () => !!(unitRx || sim) && Date.now() - lastBeat < 15000;
 // No GPS speed means the detector takes every hit for a dropped phone, so the rider has to be told, on both screens.
 function paintGps() {
-  const g = riding && !benchRide ? RM.gpsCheck({ now: Date.now(), startedAt: rideStartedAt, speedAt: gpsSpeedAt, speed: lastGpsSpeed, error: gpsError, supported: !!navigator.geolocation }) : { ok: true, state: "off", text: "" };
+  const g = riding && !benchRide ? RM.gpsCheck({ now: Date.now(), startedAt: rideStartedAt, speedAt: gpsSpeedAt, speed: lastGpsSpeed, error: gpsError, supported: !!navigator.geolocation, ios: /iPhone|iPad|iPod/.test(navigator.userAgent) }) : { ok: true, state: "off", text: "" };
   const el = $("gpsBanner"); if (el.textContent !== g.text) el.textContent = g.text; el.classList.toggle("on", !g.ok);
   if (!g.ok && gpsSaid !== g.state) { gpsSaid = g.state; log("no GPS speed (" + g.state + "): crash detection on this phone is not working"); speak("Warning. No GPS speed. Crash detection is not working."); }
   if (g.ok && g.state === "ok" && gpsSaid) { gpsSaid = ""; log("GPS speed is back: crash detection is working again"); }
