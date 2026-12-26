@@ -138,7 +138,7 @@ Details, sources and simulated results: research/prior-art.md section 2.11.
 
 ## Where we are new, and where we are not
 - **Not new: crash detection.** Apple and Pixel phones call emergency services after car crashes, on premium phones. Indian two-wheeler makers and smart helmets detect crashes and text family. Crash detectors, including two-wheeler fall detection, won Smart India Hackathon 2019, the CoERS ADAS hackathon 2023 and Hackcidents 2023 (the table above). We do not claim detection as new.
-- **New: what happens after detection.** None of the products we surveyed picks a hospital that can treat the injury and warns that hospital ahead, works from a low-cost retrofit unit when the phone is smashed (₹625, or about ₹1,100 with the SMS module), or lets a passer-by without the app raise the same alert. "Not found" means not found in our survey (research/prior-art.md section 5).
+- **New: what happens after detection.** None of the products we surveyed picks a hospital that can treat the injury and warns that hospital ahead, works from a low-cost retrofit unit when the phone is smashed (₹810, or about ₹1,240 with the SMS module), or lets a passer-by without the app raise the same alert. "Not found" means not found in our survey (research/prior-art.md section 5).
 - **Closest overlaps to watch:** the Hackcidents 2023 winner shared location and victim details with hospitals, police and family, but did not pick a hospital by what it can treat; Cipher's BIMSTEC 2026 entry may have targeted RoadSoS (unconfirmed).
 
 ## Number check
@@ -161,7 +161,7 @@ Status: **checked** means the linked page was re-read on 12 Dec 2026 (a stored c
 | Apple and Pixel call emergency services after a car crash; Pixel in India since Oct 2023 | [Apple support](https://support.apple.com/en-mk/104959); [Google Store](https://store.google.com/magazine/car-crash-detection); [9to5Google](https://9to5google.com/2023/10/31/google-pixel-car-crash-detection-new-countries/) | Checked. Apple's page now describes a 10 s alert and then a 30 s countdown before the call (research/prior-art.md says 20 s), so we quote no Apple timing. None of the pages names 112 for India |
 | ₹25,000 Rah-Veer award per incident | [MoRTH guidelines, 21 Apr 2025](https://morth.nic.in/sites/default/files/Scheme-Guidelines-on-RahVeer.pdf) | Not re-checked |
 | ₹7,910 Axor x Altor Apex smart helmet | DriveSpark 2025 (research/prior-art.md section 2.2) | Not re-checked |
-| Crash unit ₹625, about ₹1,100 with SMS | Our own parts list ([hardware/README.md](hardware/README.md#parts)), approximate retail prices | Our estimate |
+| Crash unit ₹810, about ₹1,240 with SMS | Our own parts list ([hardware/PARTS.md](hardware/PARTS.md)), shop prices read 21 to 26 Dec 2026 | Our estimate |
 | Server about ₹500 a month; SMS about ₹0.15 per SOS | Our own estimates | Our estimate, no quote attached |
 | 59% of Good Samaritans detained by police (Round 2 only) | SaveLIFE (assumed) | **Unverified:** not in the GRSP summary of the survey; not used in the submission |
 | Other Round 2 figures: the 40- and 30-minute waits, a BBMP complaint reopened 15 times, Mumbai's 64% resolved, Odisha's ₹89.7 crore, 1,366 ambulances, 69 NH-16 blackspots | News and forum search summaries | **Unverified;** background only, not used in the submission |

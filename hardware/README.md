@@ -1,6 +1,6 @@
 # Crash unit (ESP32)
 
-This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or about ₹1,100 with the SMS module (see Parts). Only the SMS version can send an alert with no phone and no Wi-Fi. It detects crashes with the same two-stage logic as the app (`lib/detector.js`), plus a bike-down route for slides without a hard hit, and talks to the rider app over Bluetooth Low Energy.
+This is a bike-mounted unit that costs about ₹810 (Bluetooth and Wi-Fi), or about ₹1,240 with the SMS module (see Parts). Only the SMS version can send an alert with no phone and no Wi-Fi. It detects crashes with the same two-stage logic as the app (`lib/detector.js`), plus a bike-down route for slides without a hard hit, and talks to the rider app over Bluetooth Low Energy.
 
 **Status:**
 - The firmware compiles for ESP32 Arduino core 3.3.10 and 4.0.0, in all seven configurations (see `compile-all.sh`), including ESP-NOW V2V (`USE_V2V 1`, below) and the Wokwi simulator build.
@@ -35,18 +35,22 @@ This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or ab
 | `compile-all.sh` | Compiles the firmware in its seven configurations with `arduino-cli` |
 | `wokwi/` | Runs the firmware in the Wokwi simulator (`WOKWI_SIM 1`): parts and wiring, steps |
 | `wiring.svg` | The wiring diagram |
+| `PARTS.md` | What to buy, with the shop, the price and the date it was read |
+| `BENCH-TEST.md` | The test plan for the first real unit. Nothing in it has been run yet |
 
 ## Parts
-| Part | Approx. ₹ |
+About **₹810** for the base unit and **₹1,240** with SMS, at shop prices read in December 2026. The full list, with links, dates and the cheaper and dearer choices, is in [PARTS.md](PARTS.md).
+
+| Part | ₹ |
 |---|---|
-| ESP32 DevKit v1 (ESP32-WROOM-32) | 350 |
-| MPU6050 module (GY-521) | 120 |
-| 3.3 V active buzzer (a 5 V buzzer needs an NPN transistor such as a 2N2222 plus a 1 kΩ resistor) | 20 |
-| Push button (or use the on-board BOOT button) | 5 |
-| 12 V→5 V buck converter from the bike battery, or a USB power bank | 80 |
-| Small box, foam and cable ties | 50 |
-| **Base total** | **≈ 625** |
-| Optional: SIM800L with its own 4 V / 2 A buck converter, plus a SIM | 450 |
+| ESP32 DevKit (ESP32-WROOM-32, 38 pin) | 459 |
+| MPU6050 module | 154 |
+| Active buzzer module, 3.3 to 5 V | 27 |
+| Push buttons, pack of 10 (or use the on-board BOOT button) | 53 |
+| LM2596 12 V to 5 V converter (or a USB power bank) | 63 |
+| Plain box, foam and cable ties | 50 (our estimate) |
+| **Base total** | **806** |
+| Optional: SIM800L V2 module (2G only, so not on a Jio SIM), plus a SIM | 435 |
 
 ## Wiring
 | From | To ESP32 |
@@ -60,7 +64,7 @@ This is a bike-mounted unit that costs about ₹625 (Bluetooth and Wi-Fi), or ab
 | Button | GPIO0 → GND (or just use BOOT) |
 | SIM800L TX | GPIO16 |
 | SIM800L RX | GPIO17 |
-| SIM800L GND | GND (common ground; the SIM800L has its own supply) |
+| SIM800L V2 5V, GND | the converter's 5 V output and common ground, not the ESP32's pins (a bare SIM800L needs its own 4 V supply instead) |
 
 Mount the board flat and rigid under the seat or on the frame. Do not use the handlebar, which shakes too much. Any fixed orientation works, because the unit learns the riding attitude by itself.
 
@@ -109,6 +113,8 @@ Command-line build, the same as CI: `hardware/compile-all.sh` (needs `arduino-cl
 | laptop → unit (USB only) | `D,1` / `D,0` | start / stop raw data logging (see below) |
 
 ## Bench test (no phone, no bike)
+This is the quick check. The full plan, with how many times to repeat each test and what counts as a pass, is in [BENCH-TEST.md](BENCH-TEST.md).
+
 Open the Serial Monitor at 115200 baud, line ending "Newline".
 
 1. Type `S,40,20.2997,85.8626,1765000000`. The unit now believes it is moving at 40 km/h at Rasulgarh. The speed goes stale after 3 s, so type it again before each test.
@@ -119,7 +125,7 @@ Open the Serial Monitor at 115200 baud, line ending "Newline".
 3. **Cancel:** repeat the crash and press BOOT during the beeping. Expected: `X,cancelled`.
 4. **Pothole:**
    - Rap the board but keep it upright and still.
-   - Expected: `X,upright`, or `X,kept_moving` if you keep sending a speed above 5 km/h.
+   - Expected: `X,upright`, then after about 10 s `Q,..` ("Are you OK?", beeping) if the hit was sideways or hard and the board stays still. `X,kept_moving` if you keep sending a speed above 5 km/h.
 5. **Knock while parked:**
    - Type `S,0,20.2997,85.8626,1765000000` and rap the board.
    - Expected: `X,not_moving`, once.
@@ -169,7 +175,7 @@ The C++ firmware logic and the JavaScript simulator give identical output on all
 ## Known limits (honest list)
 - **Not field tested.** The thresholds (4 g impact, 50° tilt, 2.5 s still) come from the literature and the app's detector, not from rides on Indian roads. Expect to tune them after the first rides.
 - **Road bumps are tuned on simulated rides only.** The bike and road model is a pair of quarter-cars, not a real scooter on an Indian road. Expect to re-tune the thresholds from recorded rides.
-- **Location comes from the phone.** The unit has no GPS of its own. It sends the last position the phone gave it: the phone streams `S,<km/h>,<lat>,<lon>,<epoch_s>` every second and the unit keeps the last fix, so if the phone dies in the crash the SOS still carries where it was a moment before. If no phone was ever connected on that ride, it has no position to send. A NEO-6M GPS module (about ₹250) is the next step.
+- **Location comes from the phone.** The unit has no GPS of its own. It sends the last position the phone gave it: the phone streams `S,<km/h>,<lat>,<lon>,<epoch_s>` every second and the unit keeps the last fix, so if the phone dies in the crash the SOS still carries where it was a moment before. If no phone was ever connected on that ride, it has no position to send. A NEO-6M GPS module (₹339) is the next step.
 - **Engine idling while parked** may count as "moving" when no phone is connected, because the fallback motion check uses vibration.
 - **No check-in route.** Since 26 Dec 2026 the unit has a **bike-down route**: the bike was riding, went 60° over or more, and lies still, with no 4 g hit needed. It learns which way is up by itself, so the unit can be mounted any way round. It took the unit from 0 to 4 of 4 real motorcycle falls, the same falls it was developed on ([PUBLIC-DATA.md](../results/PUBLIC-DATA.md); synthetic cases: [UNIT-STRESS.md](../results/UNIT-STRESS.md)). A rider thrown from a bike that stays upright is still missed: the phone's "Are you OK?" check-in needs a prompt on the phone, so it stays phone-only. With no phone connected, a bike that is knocked over while its engine shakes it can look like a fall; the button cancels it.
 - **A bike falling over at very low speed** (below 15 km/h, for example while turning in traffic) is ignored on purpose, to avoid false alarms.
