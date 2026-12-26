@@ -184,6 +184,12 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
       g.scrollTop += Math.max(0, l.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom + 16);
     });
     await shot(p, "29-phone-silent-alert.png");
+    // the same alert on a full-width desk and at phone width: where to search (lib/lastseen.js)
+    const d = await ctx.newPage(); await d.setViewportSize(DESK); await d.goto(B + "hospital.html"); await wait(1200);
+    await d.evaluate(() => [...document.querySelectorAll("#rows tr[id]")].find(t => /phone went silent after impact/.test(t.textContent)).querySelector("[data-toggle]").click());
+    await d.waitForSelector("[data-search]", { timeout: 5000 }); await d.locator("[data-search]").scrollIntoViewIfNeeded(); await wait(300);
+    await shot(d.locator(".atmist").first(), "30a-search-stretch.png");
+    await d.setViewportSize({ width: 390, height: 844 }); await wait(400); await shot(d.locator("[data-search]"), "30b-search-stretch-phone.png"); await d.close();
     await p.frameLocator("#riderFrame").locator("#deadRevive").click().catch(() => {}); await p.close();
   });
 

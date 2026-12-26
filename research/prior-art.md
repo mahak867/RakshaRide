@@ -701,6 +701,7 @@ We did not find a Smart India Hackathon winner with a pothole project *(not foun
 5. Crashes and near-misses detected by an app, exported in the iRAD style for a state dashboard.
 
 **Where we are not new** (say so before a judge does)
+- Ideas we took from this year's other public entries on 26 Dec 2026, with our own method and code: the last-seen place with a search stretch (LastSeen) and showing when a hospital contact was last checked (RakshakRoute-108). Looked at and left out: RAHAT-Setu's police view and KavachLoop's many-ride simulation, because the PM-RAHAT box, the e-DAR export and our held-out stress runs already cover most of both.
 - Phone crash detection: Apple, Pixel, Sentiance; hackathon winners since 2019; RoadSoS in 2026.
 - Blackspot warnings: Google Maps, Mappls, Sanjaya, iRASTE.
 - Pothole detection from motion: 2008 research, Ather fleet alerts, NHAI dashcams, the rival ESP32 entry.
