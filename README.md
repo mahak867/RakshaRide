@@ -2,14 +2,14 @@
 
 **Detect the crash. Alert even without mobile data. Send the victim to a hospital that can treat them. Let any bystander raise the alarm.**
 
-**Team Fall Guard** · [github.com/mahak867/Fall-Guard](https://github.com/mahak867/Fall-Guard) · Mahak (team leader), Roshini (developer)
+**Team Fall Guard** · [github.com/mahak867/FallGuard](https://github.com/mahak867/FallGuard) · Mahak (team leader), Roshini (developer)
 
 Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency Care that Saves Crash Victims.** It mainly protects **two-wheeler riders**, who are also the focus of Theme 02.
 
 *Theme 03 also covers how well vehicles protect the people inside them. Fall Guard does not make the bike or the helmet any safer; it only records whether the rider wore a helmet (the rider's one tap before the ride, or a bystander's answer, always with who said it) so the trauma team knows, and so eDAR (formerly iRAD) crash data carries helmet use, in the statutory "Seatbelt/ Helmet" wording.*
 
 ### Judge in 3 minutes
-**[Open the judge demo](https://mahak867.github.io/Fall-Guard/demo.html)**: the rider app and the hospital desk side by side in one browser tab. Everything is SIMULATED: no real SMS or hospital is contacted.
+**[Open the judge demo](https://mahak867.github.io/FallGuard/demo.html)**: the rider app and the hospital desk side by side in one browser tab. Everything is SIMULATED: no real SMS or hospital is contacted.
 1. In the rider app (left), card **02 Demo controls**: press **Simulate crash**.
 2. Let the 20 s countdown run out, or press **Send now**: the app picks a trauma hospital and asks it plus 2 backups.
 3. On the hospital desk (right), the alert arrives live: open **ATMIST** for the handover and press **Accept**.
@@ -17,7 +17,7 @@ Road Safety Hackathon 2027 (PanIIT × CoERS, IIT Madras). **Theme 03: Emergency 
 5. Two more checks under the guide. **Phone dies after impact**: the phone sends its impact record and goes dark; the server raises the alert itself and the desk shows "phone went silent after impact" (the silence window is cut to 5 s for the demo and labelled so; the real setting is 30 s). **Show crash record**: exactly what the desk received for the current alert (place, time, peak g, speed, severity, suggested trauma response, hospital and ETA, ATMIST handover, black box), read from the desk's own feed.
 
 ### Results at a glance (best and worst, all simulated unless it says otherwise)
-**[How well it works](https://mahak867.github.io/Fall-Guard/results.html)**: every table below on one page of the live demo (held-out crash detection, hard cases, approach warning, hospital choice, minutes to trauma care, alert speed, failure conditions), read straight from the files in [`results/`](results/) and labelled SIMULATED.
+**[How well it works](https://mahak867.github.io/FallGuard/results.html)**: every table below on one page of the live demo (held-out crash detection, hard cases, approach warning, hospital choice, minutes to trauma care, alert speed, failure conditions), read straight from the files in [`results/`](results/) and labelled SIMULATED.
 - **Best (synthetic):** 200/200 simulated crashes caught and 0/600 false alarms on simulated potholes, dropped phones and hard braking; impact → confirmed in 3.2 s ([RESULTS.md](results/RESULTS.md) section 1).
 - **Worst (synthetic hard cases, held-out traces, after tuning round 3 on 19 Dec):** a rider thrown from a bike that stays upright gets no crash alert, only an "Are you OK?" check-in (83%), and so does a rider rear-ended at a signal (100%); a phone loose in a bag still raises a false alarm 6% of the time (14% before tuning round 4), and gets a check-in in 14% more; a phone falling out of its holder is now a check-in, not an alarm ([STRESS-HELDOUT.md](results/STRESS-HELDOUT.md)).
 - **Impact model, not an outcome:** median minutes from crash to trauma care on NH-16, 78.1 today → 43.9 with phone alert, crash unit and bystander report; with the assumed transfer share at 0, the phone alert's gain falls from 28.3 to 5.7 min ([IMPACT.md](results/IMPACT.md)).
@@ -31,8 +31,8 @@ Evidence: [simulated detector results](results/RESULTS.md) · [failure cases](re
 
 | | |
 |---|---|
-| **Live demo (try it, no install)** | **[https://mahak867.github.io/Fall-Guard/](https://mahak867.github.io/Fall-Guard/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/Fall-Guard/hospital.html) in a second tab to watch alerts arrive. Our numbers on one page: [results](https://mahak867.github.io/Fall-Guard/results.html). |
-| Source code | [github.com/mahak867/Fall-Guard](https://github.com/mahak867/Fall-Guard) (the ZIP on Google Drive is a copy of this repository) |
+| **Live demo (try it, no install)** | **[https://mahak867.github.io/FallGuard/](https://mahak867.github.io/FallGuard/)**: the full app runs in your browser. Open the [hospital desk](https://mahak867.github.io/FallGuard/hospital.html) in a second tab to watch alerts arrive. Our numbers on one page: [results](https://mahak867.github.io/FallGuard/results.html). |
+| Source code | [github.com/mahak867/FallGuard](https://github.com/mahak867/FallGuard) (the ZIP on Google Drive is a copy of this repository) |
 | Demo video (2 min) | [`pitch/Fall-Guard-demo.mp4`](pitch/Fall-Guard-demo.mp4) · captions [`.srt`](pitch/Fall-Guard-demo.srt) |
 | Pitch deck | [`pitch/deck.html`](pitch/deck.html) (open in a browser; arrow keys) · [`pitch/Fall-Guard-deck.pdf`](pitch/Fall-Guard-deck.pdf) |
 | Results (simulated) | [`results/RESULTS.md`](results/RESULTS.md) · impact model [`results/IMPACT.md`](results/IMPACT.md) · SideSight add-on [`results/BLINDSPOT.md`](results/BLINDSPOT.md) · pre-crash approach warnings, ESP-NOW unit to unit [`results/APPROACH.md`](results/APPROACH.md) · alert latency and burst capacity, measured on localhost [`results/LATENCY.md`](results/LATENCY.md) · hard cases where the crash detector misses or false-alarms (slides, rear-end hits, dropped phones) [`results/STRESS.md`](results/STRESS.md) · failure cases incl. night, rain and rural roads (mostly not tested) [`results/FAILURES.md`](results/FAILURES.md) · REAL DATA false-alarm test on public riding recordings (not run yet: files not obtained) [`results/REAL-RIDES.md`](results/REAL-RIDES.md) |
@@ -324,7 +324,7 @@ Kept apart from the synthetic table above; the status of each source is in the "
 - **Our own rides, room tests, crash-unit bench tests and the "missing minutes" drill:** none received yet. `tools/import-results.js` turns the returned files into `results/RIDES.md`, `BENCH.md` and `DRILL.md`, keeping bench and room tests out of the riding km.
 
 ## 7. Demo and pitch
-- **Live demo:** [https://mahak867.github.io/Fall-Guard/](https://mahak867.github.io/Fall-Guard/). Everything runs in your browser; nothing is sent anywhere.
+- **Live demo:** [https://mahak867.github.io/FallGuard/](https://mahak867.github.io/FallGuard/). Everything runs in your browser; nothing is sent anywhere.
 - **Demo video:** [`pitch/Fall-Guard-demo.mp4`](pitch/Fall-Guard-demo.mp4) (2 min, captions in [`pitch/Fall-Guard-demo.srt`](pitch/Fall-Guard-demo.srt)). It opens with a 30-second 3D visualisation, labelled SIMULATED on every frame: ESP-NOW beacons between a bike and a truck closing behind it trigger the pre-crash warning, then a slide, the 20-second countdown on the phone, the SOS, the hospital accepting and a simulated 108 unit routed to the rider, then a pothole scan with its fill volume. It is drawn by `pitch/video/scene3d.py` (numpy and Pillow, no game engine) and follows what the code does. The rest is real footage of the web app, and everything shown runs from this repository. It does not show SideSight.
 - **Pitch deck (10 slides):** [`pitch/deck.html`](pitch/deck.html) (PDF: [`pitch/Fall-Guard-deck.pdf`](pitch/Fall-Guard-deck.pdf)).
 - **Idea submission text:** [`SUBMISSION.md`](SUBMISSION.md).

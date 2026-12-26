@@ -34,7 +34,7 @@ S = [
   ("32-nearby-helper.png", "08 · NEARBY HELPERS", "Opted-in helpers near the crash are pinged.", "Anyone trained in first aid, or willing to stop, can opt in. Demo data.", 3, "phone"),
   (None, "ROAD SAFETY IMPACT · SIMULATED MODEL, NOT AN OUTCOME", "More critical riders reach\ntrauma care within the hour.", "NH-16 model: 39.6% to 72.1% within 60 min, about 34 min sooner. A 90-day pilot on NH-16 measures crash-to-alert and crash-to-hospital time.", 6, "dark"),
   (None, "WHERE IT FAILS", "Tested in simulation,\nnot yet on real roads.", "Real data so far: two iPhone drops, 30.0 g and 28.9 g, both rejected as a dropped phone. In simulation, a phone loose in a bag false-alarms in 6% of runs. Real rides, night and rain are not tested.", 6, "dark"),
-  (None, "TRY IT", "Fall Guard", "Live demo: mahak867.github.io/Fall-Guard\nCode: github.com/mahak867/Fall-Guard", 5, "dark"),
+  (None, "TRY IT", "Fall Guard", "Live demo: mahak867.github.io/FallGuard\nCode: github.com/mahak867/FallGuard", 5, "dark"),
 ]
 
 def wrap(d, text, font, width):
