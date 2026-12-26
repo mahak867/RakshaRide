@@ -129,8 +129,8 @@ test("parsers reject bad and oversized input", () => {
   assert.throws(() => PC.parseOBJ("# nothing\n"), /no vertices/);
   assert.throws(() => PC.parseFile("scan.las", ""), /\.ply, \.obj or \.json/);
   assert.throws(() => PC.backproject({ depth: new Float32Array(4), width: 2048, height: 2048, fx: 1, fy: 1, cx: 0, cy: 0 }), /size out of range/);
-  assert.throws(() => PC.parseDepthJSON({ format: "other" }), /raksharide-depth/);
-  assert.throws(() => PC.parseDepthJSON({ format: "raksharide-depth", version: 1, kind: "depthmap", width: 4, height: 4, intrinsics: {}, depth: [1, 2] }), /wrong length/);
+  assert.throws(() => PC.parseDepthJSON({ format: "other" }), /fallguard-depth/);
+  assert.throws(() => PC.parseDepthJSON({ format: "fallguard-depth", version: 1, kind: "depthmap", width: 4, height: 4, intrinsics: {}, depth: [1, 2] }), /wrong length/);
   assert.equal(PC.measure(new Float64Array(30)).error.startsWith("Too few"), true);
 });
 
@@ -144,7 +144,7 @@ test("the JSON depth-map format round-trips and measures like the original", () 
   assert.equal(a.volumeL, b.volumeL); assert.equal(a.widthCm, b.widthCm);
   // the "points" form, as the iOS module writes it after merging frames
   const cl = PC.syntheticCloud({ seed: 9 }), f = new Uint8Array(Float32Array.from(cl.points).buffer);
-  const pj = PC.parseDepthJSON({ format: "raksharide-depth", version: 1, kind: "points", up: [0, 1, 0], points: { encoding: "float32le-base64", data: Buffer.from(f).toString("base64") } });
+  const pj = PC.parseDepthJSON({ format: "fallguard-depth", version: 1, kind: "points", up: [0, 1, 0], points: { encoding: "float32le-base64", data: Buffer.from(f).toString("base64") } });
   assert.equal(pj.points.length, cl.points.length);
   near(PC.measureLoaded(pj).best.volumeL, cl.truth[0].volumeL, 0.08 * cl.truth[0].volumeL, "points JSON volume");
 });

@@ -1,6 +1,6 @@
 1
 00:00:00,000 --> 00:00:05,000
-RakshaRide
+Fall Guard
 Ride. If you fall, help finds you. Crash detection, hospital handover and bystander help for two-wheeler riders.
 
 2
@@ -14,7 +14,7 @@ Riders don't only die on impact. They die waiting for help to find them.
 
 4
 00:00:12,500 --> 00:00:16,500
-Before the crash: unit-to-unit beacons over ESP-NOW show a truck closing from behind. The rider is warned in time and keeps left. (Only vehicles with a RakshaRide unit.)
+Before the crash: unit-to-unit beacons over ESP-NOW show a truck closing from behind. The rider is warned in time and keeps left. (Only vehicles with a Fall Guard unit.)
 
 5
 00:00:16,500 --> 00:00:19,000
@@ -38,7 +38,7 @@ For the road authority: a pothole scan gives its size and fill volume, about 11 
 
 10
 00:00:39,000 --> 00:00:43,000
-Start a ride. RakshaRide watches for crashes.
+Start a ride. Fall Guard watches for crashes.
 Detection arms above 15 km/h. A phone that falls from its holder can still start the countdown; the rider cancels it.
 
 11
@@ -109,14 +109,14 @@ Anyone trained in first aid, or willing to stop, can opt in. Demo data.
 24
 00:01:43,000 --> 00:01:49,000
 More critical riders reach trauma care within the hour.
-NH-16 model: 39.6% to 72.2% within 60 min, about 34 min sooner. A 90-day pilot on NH-16 measures crash-to-alert and crash-to-hospital time.
+NH-16 model: 39.6% to 72.1% within 60 min, about 34 min sooner. A 90-day pilot on NH-16 measures crash-to-alert and crash-to-hospital time.
 
 25
 00:01:49,000 --> 00:01:55,000
 Tested in simulation, not yet on real roads.
-A phone loose in a bag false-alarms in 23% of synthetic runs; a rider rear-ended at a signal is mostly missed. Night, rain and rural roads are not tested.
+Real data so far: two iPhone drops, 30.0 g and 28.9 g, both rejected as a dropped phone. In simulation, a phone loose in a bag false-alarms in 6% of runs. Real rides, night and rain are not tested.
 
 26
 00:01:55,000 --> 00:02:00,000
-RakshaRide
-Live demo: mahak867.github.io/RakshaRide Code: github.com/mahak867/RakshaRide
+Fall Guard
+Live demo: mahak867.github.io/Fall-Guard Code: github.com/mahak867/Fall-Guard

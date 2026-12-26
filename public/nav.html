@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RakshaRide · Navigation add-on</title><link rel="stylesheet" href="app.css">
+<title>Fall Guard · Navigation add-on</title><link rel="stylesheet" href="app.css">
 <style>
 .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:6px 0 12px}
 .counts .stat{border:1px solid var(--rule);padding:10px 12px;background:#fff}
@@ -18,11 +18,11 @@ code.url{display:block;word-break:break-all;background:var(--paper-2);padding:8p
 .scroll{overflow-x:auto}
 </style></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Navigation add-on</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="authority.html">Road desk</a><a href="nav.html" class="on">Nav add-on</a><a href="results.html">Results</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Navigation add-on</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="authority.html">Road desk</a><a href="nav.html" class="on">Nav add-on</a><a href="results.html">Results</a></nav></header>
 <main>
   <div class="eyebrow">Potholes and speed breakers, in the map you already use</div>
   <h1 style="font-size:36px">Road hazards for navigation apps</h1>
-  <p class="mute">RakshaRide riders' phones feel potholes, rough road and speed breakers; people report open manholes, waterlogging and debris. A hazard goes into these files only after independent reporters confirm it (or the road authority takes it up), and leaves them once riders verify the repair or the authority rejects it. Navigation apps do not all accept outside data, so this page says plainly what works today and what does not.</p>
+  <p class="mute">Fall Guard riders' phones feel potholes, rough road and speed breakers; people report open manholes, waterlogging and debris. A hazard goes into these files only after independent reporters confirm it (or the road authority takes it up), and leaves them once riders verify the repair or the authority rejects it. Navigation apps do not all accept outside data, so this page says plainly what works today and what does not.</p>
 
   <div class="card"><h2 data-n="01">In the feeds now <span id="live" class="pill live" style="margin-left:auto">connecting…</span></h2>
     <div class="counts">
@@ -46,7 +46,7 @@ code.url{display:block;word-break:break-all;background:var(--paper-2);padding:8p
   </div>
 
   <div class="card"><h2 data-n="03">What works where</h2>
-    <div class="scroll"><table id="support"><thead><tr><th>App</th><th>How RakshaRide hazards get there</th><th>Status</th></tr></thead><tbody>
+    <div class="scroll"><table id="support"><thead><tr><th>App</th><th>How Fall Guard hazards get there</th><th>Status</th></tr></thead><tbody>
       <tr><td><b>OsmAnd</b></td><td>Open the GPX in OsmAnd. OsmAnd's voice prompts can announce user points (waypoints, favourites) near your route during navigation, about a minute ahead. Not yet tried on a phone.</td><td><span class="st ok">Works today</span></td></tr>
       <tr><td><b>Organic Maps</b></td><td>Open the GPX or KML with Organic Maps: the hazards appear as bookmarks on the map. Its help pages describe no alert for bookmarks, so you see them but are not warned.</td><td><span class="st ok">Works today</span> (display)</td></tr>
       <tr><td><b>Google My Maps, Google Earth</b></td><td>Import the KML as a layer (My Maps: up to 2,000 rows, 5 MB). A map to look at and share, not a warning while driving.</td><td><span class="st ok">Works today</span> (display)</td></tr>
@@ -69,14 +69,14 @@ code.url{display:block;word-break:break-all;background:var(--paper-2);padding:8p
     <p><b>Waze (road authorities)</b></p>
     <ol class="steps"><li>Apply to Waze for Cities as a government agency or private road operator; Waze reviews the application.</li>
       <li>On the road desk, fill in road names: the CIFS format requires a street name for each incident.</li>
-      <li>In the Partner Hub, submit the feed URL of your RakshaRide server: <code class="url" id="cifsUrl">api/feeds/waze-cifs.json</code> Demo hazards are never in it unless <code>includeSynthetic=1</code> is added; never add it for Waze.</li>
+      <li>In the Partner Hub, submit the feed URL of your Fall Guard server: <code class="url" id="cifsUrl">api/feeds/waze-cifs.json</code> Demo hazards are never in it unless <code>includeSynthetic=1</code> is added; never add it for Waze.</li>
       <li>Waze validates the feed and emails about any problem; once approved it fetches the feed every few minutes. Each hazard's end time rolls a week ahead while it stays open, so alerts lapse if the feed stops.</li></ol>
-    <p class="mute" id="pagesNote" hidden>This live demo runs entirely in your browser: the downloads work, but there is no server URL that Waze or an app could fetch. A deployed RakshaRide server serves the same files at the address above.</p>
+    <p class="mute" id="pagesNote" hidden>This live demo runs entirely in your browser: the downloads work, but there is no server URL that Waze or an app could fetch. A deployed Fall Guard server serves the same files at the address above.</p>
   </div>
 
   <div class="card"><h2 data-n="05">Ride along with your navigation app</h2>
     <p>The rider app (<a href="./">Ride</a>) speaks its own warnings: when “voice warning before confirmed road hazards” is on and you ride faster than 15 km/h, it says “Pothole ahead. Slow down.” (or speed breaker, rough road; other kinds are not spoken) for a confirmed hazard about 8 seconds ahead (60–250 m) and within 35° of your direction of travel, once per hazard. Unconfirmed single reports are never announced.</p>
-    <p><b>The limit:</b> this works only while the RakshaRide page is on screen. When a navigation app is in front, the browser stops motion readings for the hidden page and stops or slows its location updates, so the warnings and the bump detection pause (Ride mode tells you for how long). On Android, split-screen keeps both on screen, though we have not tested that yet. The dependable way to hear RakshaRide hazards while another app navigates is to put them into that app: the OsmAnd GPX above, or the Waze feed through a road authority. A native app could warn from the background; see docs/native-ride-mode.md in the repository.</p>
+    <p><b>The limit:</b> this works only while the Fall Guard page is on screen. When a navigation app is in front, the browser stops motion readings for the hidden page and stops or slows its location updates, so the warnings and the bump detection pause (Ride mode tells you for how long). On Android, split-screen keeps both on screen, though we have not tested that yet. The dependable way to hear Fall Guard hazards while another app navigates is to put them into that app: the OsmAnd GPX above, or the Waze feed through a road authority. A native app could warn from the background; see docs/native-ride-mode.md in the repository.</p>
   </div>
   <p class="mute">Sources, dates checked and what each platform allows: docs/navigation-addon.md. <a href="authority.html">← Road authority desk</a></p>
 </main>

@@ -11,7 +11,7 @@
 //    delegate's applicationDidFinishLaunching), because the system may launch the app in the background for an event
 //  - the system gives the app a short time to handle an event and call the completion handler
 // Apple Watch itself still does what the person set up in its own Fall Detection settings (including calling
-// emergency services); RakshaRide adds the hospital pre-alert, it does not replace that.
+// emergency services); Fall Guard adds the hospital pre-alert, it does not replace that.
 
 import CoreMotion
 import Foundation

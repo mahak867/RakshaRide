@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" font-family="Inter, Arial, sans-serif" font-size="14">
-  <title>RakshaRide crash unit wiring: ESP32 DevKit, MPU6050, buzzer, optional SIM800L</title>
+  <title>Fall Guard crash unit wiring: ESP32 DevKit, MPU6050, buzzer, optional SIM800L</title>
   <rect width="900" height="580" fill="#f3efe6"/>
-  <text x="24" y="36" font-size="20" font-weight="700" fill="#121212">RakshaRide crash unit: wiring</text>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#121212">Fall Guard crash unit: wiring</text>
   <text x="24" y="58" fill="#4a4740">ESP32 DevKit v1 + MPU6050 (GY-521) + 3.3 V active buzzer. SIM800L is optional (SMS fallback).</text>
 
   <!-- ESP32 -->

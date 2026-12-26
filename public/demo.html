@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RakshaRide · Judge demo</title><link rel="stylesheet" href="app.css">
+<title>Fall Guard · Judge demo</title><link rel="stylesheet" href="app.css">
 <style>
   /* Judge demo: the rider app and the hospital desk side by side, with a numbered guide. The two pages run in
      iframes exactly as they do on their own; on the live demo they share one in-browser backend (BroadcastChannel). */
@@ -39,7 +39,7 @@
 </style>
 <script src="lib/wearable.js"></script></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Judge demo · 3 minutes</span><nav><a href="./">Ride</a><a href="hospital.html">Hospital desk</a><a href="track.html" id="navTrack" hidden>Family tracking</a><a href="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid</a><a href="demo.html" class="on">Judge demo</a><a href="results.html" target="_blank">How well it works</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Judge demo · 3 minutes</span><nav><a href="./">Ride</a><a href="hospital.html">Hospital desk</a><a href="track.html" id="navTrack" hidden>Family tracking</a><a href="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid</a><a href="demo.html" class="on">Judge demo</a><a href="results.html" target="_blank">How well it works</a></nav></header>
 <main class="wide">
   <p class="sim-note" role="note">SIMULATED demo — no real SMS or hospital is contacted. The crash is a replayed sensor trace and the hospital desk below is a demo desk running in this browser.</p>
   <div class="stage">
@@ -78,11 +78,11 @@
     </aside>
     <section class="card pane" aria-label="Rider app">
       <div class="h"><span>Rider app</span><a id="leftOpen" href="index.html" target="_blank">open in a new tab ↗</a></div>
-      <iframe id="riderFrame" name="riderFrame" src="index.html" title="RakshaRide rider app" allow="geolocation; bluetooth; screen-wake-lock"></iframe>
+      <iframe id="riderFrame" name="riderFrame" src="index.html" title="Fall Guard rider app" allow="geolocation; bluetooth; screen-wake-lock"></iframe>
     </section>
     <section class="card pane" aria-label="Hospital desk">
       <div class="h"><span>Hospital desk</span><a href="hospital.html" target="_blank">open in a new tab ↗</a></div>
-      <iframe id="hospFrame" name="hospFrame" src="hospital.html" title="RakshaRide hospital desk" allow="autoplay"></iframe>
+      <iframe id="hospFrame" name="hospFrame" src="hospital.html" title="Fall Guard hospital desk" allow="autoplay"></iframe>
     </section>
   </div>
   <section class="card record" id="crashRecord" hidden aria-labelledby="recH">
@@ -237,8 +237,8 @@
   };
   $("resetDemo").onclick = () => {
     if (!confirm("Clear all demo data in this browser?")) return;
-    localStorage.removeItem("raksharide-demo-db-v1"); localStorage.removeItem("rrActiveSos"); localStorage.removeItem("rrSimHelpers");
-    try { new BroadcastChannel("raksharide-demo").postMessage({ type: "reset" }); } catch {}
+    localStorage.removeItem("fallguard-demo-db-v1"); localStorage.removeItem("rrActiveSos"); localStorage.removeItem("rrSimHelpers");
+    try { new BroadcastChannel("fallguard-demo").postMessage({ type: "reset" }); } catch {}
     location.reload();
   };
 })();

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RakshaRide · Hospital desk</title><link rel="stylesheet" href="app.css">
+<title>Fall Guard · Hospital desk</title><link rel="stylesheet" href="app.css">
 <style>
   #soundBanner{cursor:pointer}
   .desk-controls{margin-top:12px;align-items:flex-end;gap:14px}
@@ -72,7 +72,7 @@
 <script src="lib/triage.js"></script><script src="lib/i18n.js"></script><script src="lib/wearable.js"></script><script src="lib/handover.js"></script>
 </head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Trauma pre-alert</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html" class="on">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav><select id="hosp" ><option value="">All hospitals</option></select></header>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Trauma pre-alert</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html" class="on">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav><select id="hosp" ><option value="">All hospitals</option></select></header>
 <main>
   <p id="srAlert" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <div id="soundBanner" class="banner warn on" role="button" tabindex="0">Click here to enable alert sounds. The browser keeps sound off until someone clicks on this page.</div>
@@ -303,7 +303,7 @@ const I18 = window.RRI18n || null, deskLang = I18 ? I18.pickLang({ saved: I18.lo
 const D = (k, v) => (I18 ? I18.t(deskLang, k, v) : k);
 const capWords = ks => (ks || []).map(k => D("desk.cap." + k)).join(", ");
 // Why this hospital: the routing reason (with any data caveat), nearer hospitals passed over and why, desk re-routes,
-// and the PM-JAY / GJAY lead. RakshaRide's pick is advice; 108 dispatch decides (docs/hospitals.md).
+// and the PM-JAY / GJAY lead. Fall Guard's pick is advice; 108 dispatch decides (docs/hospitals.md).
 function routeBlock(i) {
   const h = hospById[i.hospitalId] || {}, cav = TR && TR.caveatsOf ? TR.caveatsOf(h) : [];
   const sk = Array.isArray(i.skipped) ? i.skipped : [], moves = Array.isArray(i.reroutes) ? i.reroutes : [];

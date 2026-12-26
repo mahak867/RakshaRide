@@ -1,6 +1,6 @@
 # SideSight: two-wheelers in a truck's blind spot
 
-An optional add-on to RakshaRide. RakshaRide's main job is what happens after a crash (Theme 03); SideSight is the one piece of prevention, built on the same crash unit the rider already carries.
+An optional add-on to Fall Guard. Fall Guard's main job is what happens after a crash (Theme 03); SideSight is the one piece of prevention, built on the same crash unit the rider already carries.
 
 ## Why
 
@@ -12,7 +12,7 @@ An optional add-on to RakshaRide. RakshaRide's main job is what happens after a 
 
 ## How it works
 
-1. **Rider beacon.** The RakshaRide crash unit (`hardware/crash-unit`) adds 8 bytes of manufacturer data to its Bluetooth advert: a random ID that changes every 10 minutes (no tracking), the rider's speed from the phone, and an SOS flag. An Android phone could send the same advert; a web page cannot (Web Bluetooth has no advertising), and a backgrounded iPhone is unreliable.
+1. **Rider beacon.** The Fall Guard crash unit (`hardware/crash-unit`) adds 8 bytes of manufacturer data to its Bluetooth advert: a random ID that changes every 10 minutes (no tracking), the rider's speed from the phone, and an SOS flag. An Android phone could send the same advert; a web page cannot (Web Bluetooth has no advertising), and a backgrounded iPhone is unreliable.
 2. **Truck receivers.** ESP32 boards at the left mirror, left flank, left rear corner, right mirror, right rear corner, front bumper and rear (`hardware/truck-unit`). The steel body blocks 2.4 GHz, so the receiver on the rider's side hears a much stronger signal. SideSight **compares receivers to pick a zone**; it never tries to turn signal strength into metres (the Bluetooth spec allows ±6 dB of error, advertising channels differ by up to 15 dB and a body blocks about 19 dB: arXiv 2006.09099).
 3. **Ultrasonic sensors** (JSN-SR04T, 25–450 cm, waterproof) on the left flank, front and rear see riders who carry nothing. They also see poles and kerbs, so on their own they only give a caution, only at 30 km/h or less, and only after the echo has lasted 0.6 s while moving.
 4. **Staged warnings** like UN R151 / AIS-186: level 1 caution (a light) when someone is in a zone; level 2 warning (light and buzzer) when the driver indicates towards that side, moves off with someone in front, or reverses with someone behind.
@@ -30,7 +30,7 @@ The zone logic is one C++ header (`hardware/truck-unit/blindspot_logic.h`) with 
 | JSN-SR04T ultrasonic | ₹450 | 3 → ₹1,350 |
 | Buzzer, 2 LEDs, 3 opto-couplers, buck converter, boxes | – | ₹600 |
 | **Truck total** | | **about ₹4,400** |
-| Rider side | | ₹0 extra: the RakshaRide crash unit already has the radio |
+| Rider side | | ₹0 extra: the Fall Guard crash unit already has the radio |
 
 For comparison: a radar blind-spot kit for trucks is listed at about ₹8,500 on IndiaMART, and it cannot tell the rider anything. A bench prototype needs only 2–3 ESP32s.
 
@@ -51,6 +51,6 @@ See `results/BLINDSPOT.md` (seeds the thresholds were not tuned on). Nothing has
 
 - Signal strength cannot reliably tell the next lane (about 5 m out) from two lanes over (about 9 m): some far-lane riders still raise a caution.
 - A rider with no unit is seen only where an ultrasonic beam points.
-- It needs both the truck and (for the radio part) the rider to be fitted, so it helps most where fleets fit trucks and RakshaRide riders already carry the unit. The ultrasonic part works with the truck alone.
+- It needs both the truck and (for the radio part) the rider to be fitted, so it helps most where fleets fit trucks and Fall Guard riders already carry the unit. The ultrasonic part works with the truck alone.
 - Company ID 0xFFFF is the Bluetooth SIG's test value; a product would need its own.
 - Wireless links from the receivers to the main unit (ESP-NOW) are fine for a bench; a fitted truck would use a cable.

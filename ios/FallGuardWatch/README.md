@@ -1,6 +1,6 @@
-# RakshaRide Watch (watchOS + iPhone companion)
+# Fall Guard Watch (watchOS + iPhone companion)
 
-Live heart rate from an Apple Watch during a ride, and Apple Watch's own fall alerts, passed to RakshaRide so that an
+Live heart rate from an Apple Watch during a ride, and Apple Watch's own fall alerts, passed to Fall Guard so that an
 SOS carries the rider's heart rate and the hospital desk keeps getting it with the live location.
 
 > **Status: never compiled, built or run.** This code was written without Xcode, an Apple Watch or an iPhone. It
@@ -46,20 +46,20 @@ and the mechanism "detected by Apple Watch fall detection".
 | `Sources/Shared/VitalsBuffer.swift` | both | Rolling buffer, `VitalsSnapshot` (same JSON as `lib/wearable.js`), message keys |
 | `Sources/Watch/RideWorkout.swift` | watch | Workout session, live heart rate, `Phone.send` |
 | `Sources/Watch/FallDetector.swift` | watch | `CMFallDetectionManager` delegate |
-| `Sources/Watch/RakshaRideWatchApp.swift` | watch | `@main`, app delegate, ride screen |
+| `Sources/Watch/FallGuardWatchApp.swift` | watch | `@main`, app delegate, ride screen |
 | `Sources/Phone/WatchBridge.swift` | iPhone | `WCSessionDelegate`, fall handling, SOS, live updates |
 | `Sources/Phone/VitalsAPI.swift` | iPhone | The two HTTP calls |
-| `Sources/Phone/RakshaRidePhoneApp.swift` | iPhone | `@main` and one screen (server address, heart rate, fall prompt) |
+| `Sources/Phone/FallGuardPhoneApp.swift` | iPhone | `@main` and one screen (server address, heart rate, fall prompt) |
 
 ## Build (Xcode, untested)
 
 1. New project → iOS App with a watchOS companion ("Watch App for iOS App"), SwiftUI. Deployment targets: iOS 17,
    watchOS 10 (for `HKQuantityType(.heartRate)` and the async HealthKit calls).
 2. Add `Shared` to both targets, `Watch` to the watch target, `Phone` to the iOS target. (If you already have the
-   `RakshaRideDepth` app, add `WatchBridge.swift` and `VitalsAPI.swift` to it and drop the second `@main`.)
+   `FallGuardDepth` app, add `WatchBridge.swift` and `VitalsAPI.swift` to it and drop the second `@main`.)
 3. Watch target: HealthKit capability; Info.plist `NSHealthShareUsageDescription` ("Reads your heart rate during a ride
    so it can go with an SOS."), `NSHealthUpdateUsageDescription` (needed to run a workout session),
-   `NSFallDetectionUsageDescription` ("Passes Apple Watch fall alerts to RakshaRide."), and `WKBackgroundModes` =
+   `NSFallDetectionUsageDescription` ("Passes Apple Watch fall alerts to Fall Guard."), and `WKBackgroundModes` =
    `workout-processing`.
 4. iPhone target: `NSLocationWhenInUseUsageDescription`; for location while the app is in the background, also the
    Location updates background mode and `allowsBackgroundLocationUpdates` (not done here).

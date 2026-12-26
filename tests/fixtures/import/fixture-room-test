@@ -1,4 +1,4 @@
-# RakshaRide ride log v1 | started=2026-12-12T10:00:00.000Z | mount=pocket | device=FIXTURE phone | fixture=1
+# Fall Guard ride log v1 | started=2026-12-12T10:00:00.000Z | mount=pocket | device=FIXTURE phone | fixture=1
 t_ms,ax,ay,az,speed_ms,lat,lon,event
 0,0.100,9.884,0.258,0.00,1.000000,1.000000,
 40,0.142,9.846,0.307,0.00,,,

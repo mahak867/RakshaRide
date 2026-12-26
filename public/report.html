@@ -10,7 +10,7 @@
 #bleCard .rec{border-left:4px solid var(--signal);padding:6px 10px;margin:10px 0;font-size:15px}#bleCard .rec p{margin:4px 0}#bleBtn{width:100%;font-size:16px;padding:16px}
 </style></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Anyone at the scene</span><nav><a href="./">Ride</a><a href="report.html" class="on">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option></select></header>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Anyone at the scene</span><nav><a href="./">Ride</a><a href="report.html" class="on">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav><select id="lang" ><option value="en">English</option><option value="hi">हिन्दी</option></select></header>
 <main class="narrow"><div class="eyebrow">No app · no login · no name</div><h1 style="font-size:40px">Someone is hurt<br>on the road.</h1><div class="hazard" style="margin:14px 0 18px"></div>
   <div id="form">
     <div class="banner warn on" style="font-weight:600"><span data-t="safe"></span></div>
@@ -53,7 +53,7 @@ const T = {
     photo: "Photo of the scene (optional, helps the hospital)", send: "Send alert to hospital", sending: "Sending…", yourcode: "Read this code to 112",
     call: "Call 112", track: "Live status", firstaid: "First aid steps",
     lawh: "You are protected by law", law: "Helping cannot get you into any case (MV Act s.134A). Police and hospitals cannot force you to give your name, and the hospital cannot ask you to pay. If you take the victim to hospital in the golden hour, you can receive ₹25,000 under the Rahveer scheme.",
-    script: (c, lat, lon) => `"Road crash. RakshaRide code ${c}. Location ${lat}, ${lon}."`, hosp: (h, m) => `${h} has been alerted (about ${m} min away).` },
+    script: (c, lat, lon) => `"Road crash. Fall Guard code ${c}. Location ${lat}, ${lon}."`, hosp: (h, m) => `${h} has been alerted (about ${m} min away).` },
   hi: { safe: "पहले ख़ुद सुरक्षित रहें: ट्रैफ़िक से दूर खड़े हों। आपसे नाम नहीं पूछा जाएगा।", where: "आपकी लोकेशन", locating: "लोकेशन ढूँढ रहे हैं…", nogps: "लोकेशन बंद है। लोकेशन चालू करें या 112 को पास की जगह बताएँ।",
     howmany: "कितने लोग घायल हैं?", conscious: "क्या घायल होश में है और बात कर रहा है?", bleeding: "क्या बहुत ख़ून बह रहा है?", yes: "हाँ", no: "नहीं", dk: "पता नहीं",
     photo: "घटना की फ़ोटो (ज़रूरी नहीं, अस्पताल की मदद करती है)", send: "अस्पताल को अलर्ट भेजें", sending: "भेज रहे हैं…", yourcode: "यह कोड 112 को बताएँ",

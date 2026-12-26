@@ -1,4 +1,4 @@
-// RakshaRide SideSight: blind-spot zones for a truck or bus, from Bluetooth LE signal strength and ultrasonic echoes.
+// Fall Guard SideSight: blind-spot zones for a truck or bus, from Bluetooth LE signal strength and ultrasonic echoes.
 // lib/blindspot.js (BlindSpotCore) is a line-by-line port of this file and tests/blindspot.test.js checks that both print
 // exactly the same on the same input (hardware/test/blindspot_replay.cpp). Keep the two in step.
 // All thresholds were set on SIMULATED passes; re-tune them on the bench (docs/blindspot.md) before trusting them.

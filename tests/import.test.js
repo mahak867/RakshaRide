@@ -30,7 +30,7 @@ test("recognises each kind of file by its content, with or without an extension"
   assert.strictEqual(I.sniff(read(path.join(FX, "fixture-unit-serial"))), "serial");
   assert.strictEqual(I.sniff(read(path.join(FX, "fixture-drill.csv"))), "drill");
   assert.strictEqual(I.sniff("MPU6050 ok\nH,5\nX,not_moving\n"), "serial");
-  assert.strictEqual(I.sniff("MPU6050 ok\n# RakshaRide ride log v1 | mount=frame | device=crash-unit RR-1 | rate=50\nt_ms,ax,ay,az,speed_ms,lat,lon,event\n0,0,0,9.8,0,,,\n"), "serial", "a D,1 capture");
+  assert.strictEqual(I.sniff("MPU6050 ok\n# RakshaRide ride log v1 | mount=frame | device=crash-unit RR-1 | rate=50\nt_ms,ax,ay,az,speed_ms,lat,lon,event\n0,0,0,9.8,0,,,\n"), "serial", "a D,1 capture, saved before the rename");
   assert.strictEqual(I.sniff("hello\nworld\n"), "unknown");
   assert.strictEqual(I.sniff(fixtureRide({ km: 0.5 })), "ride");
 });
@@ -88,7 +88,7 @@ test("imports fixtures into a scratch folder: rides, room test, bench mode, unit
   assert.match(bench, /fixture-phone-bench-2026-12-12\.csv \| 0\.2 \| 301 \| 1 \| 1 \|/);
   // drill: medians and ranges per method, labelled as a tabletop drill, coordinates in notes removed
   assert.deepStrictEqual(rep.drill.voice, { n: 3, medianS: 74, rangeS: [61, 120], medianErrorM: 350, rangeErrorM: [150, 900] });
-  assert.deepStrictEqual(rep.drill.raksharide, { n: 3, medianS: 11, rangeS: [9, 27], medianErrorM: 0, rangeErrorM: [0, 0] });
+  assert.deepStrictEqual(rep.drill.fallguard, { n: 3, medianS: 11, rangeS: [9, 27], medianErrorM: 0, rangeErrorM: [0, 0] });
   assert.match(drill, /Tabletop drill, not a field trial/);
   assert.match(drill, /pin at \(location removed\)/);
 

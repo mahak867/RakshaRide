@@ -1,4 +1,4 @@
-# Prior art and competition research for RakshaRide
+# Prior art and competition research for Fall Guard
 
 Research date: 11–12 December 2026. Written for the team before the final week.
 
@@ -7,7 +7,7 @@ Research date: 11–12 December 2026. Written for the team before the final week
 - *(vendor claim)* means the number comes from the company that sells the product.
 - *(unconfirmed)* means there is only one weak source, such as a social-media post.
 - *(not found)* means we searched and found nothing. It may still exist.
-- "RakshaRide today" means the working tree on 11 Dec 2026. That includes the teammate's new motion bump detector (`lib/bump.js`) and the hazard repair loop in `lib/core.js`.
+- "Fall Guard today" means the working tree on 11 Dec 2026. That includes the teammate's new motion bump detector (`lib/bump.js`) and the hazard repair loop in `lib/core.js`.
 
 ---
 
@@ -21,7 +21,7 @@ Research date: 11–12 December 2026. Written for the team before the final week
      - they need a working phone with network;
      - they stop at the control room, which still has to find the crash and choose a hospital.
    - In India, crash alerts from scooters, motorcycles and smart helmets go only to family contacts.
-   - Position RakshaRide against these gaps.
+   - Position Fall Guard against these gaps.
 2. **Crash detection on its own will not look new to these judges.**
    - Two-wheeler crash or fall detection already won:
      - a Smart India Hackathon 2019 hardware problem statement;
@@ -117,14 +117,14 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - False alarms cost emergency services real time. In the 2022–23 ski season, 911 centres in Summit County, Colorado reported dozens to hundreds of false Apple crash calls from ski slopes. Reports give different counts ([MacRumors, 2023-02-03](https://www.macrumors.com/2023/02/03/apple-responds-to-false-crash-detection-report/); [Entrepreneur](https://entrepreneur.com/business-news/apple-crash-detection-is-overwhelming-ski-town-911-centers/444750)).
 - They need a working phone with voice coverage, and they stop at the control room.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - The same pattern:
   1. an impact gate (4 g or more while moving above 15 km/h);
   2. a confirmation (a tilt of 50° or more, then stillness, within 6 s);
   3. a countdown the rider can cancel (20 s, the same as Apple).
 - Sentiance's lesson: motorcycle crashes need their own model and their own assumptions about where the phone is.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - It is built for two-wheelers first and runs in a browser on any Android phone, with no install.
 - A frame-mounted unit acts as a second sensor when the phone is in a pocket, in a bag, or broken.
 - Still to do: report false alarms the way Sentiance does, per 100 km and per rider-year (improvement 4).
@@ -193,12 +193,12 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - Every Indian crash alert we found goes to family contacts, not to an ambulance or a hospital.
 - All of them need the phone or a mobile network to send the alert.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - From Bosch and BMW: telling a crash from a tip-over (two stages: tilt, then stillness).
 - From BMW: alert at once for a severe crash, and wait with a cancel option for a minor one.
 - From Tocsen: contacts get an SMS even if they do not have the app.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - A retrofit frame unit for any bike: ₹625, or ₹1,100 with SMS. It keeps the phone's last position and sends a structured SMS if the phone does not answer within 15 s.
 - Two sensors in two places.
   - If the rider is thrown, the phone (with the rider) and the unit (with the bike) feel different motions.
@@ -251,11 +251,11 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - Automatic location (ELS) is live in one state, and we found no AML use in India.
 - 112 India and SHOUT need an installed app and registered helpers.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - From RapidSOS: send structured crash data (speed before impact, peak g, severity), not just a voice call.
 - 112 first, then 108 as the backup, with a spoken message for the operator. This is already in the app.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - A compact SMS that a machine can read, which works with no mobile data, the gap that ELS and AML leave in most of India. It has the form `GHC1|lat,lon|time|severity|blood|id` plus a map link.
   - **Caveat:** today it goes to our own gateway number, not to 112 or 1033.
 - Cheap next step: map our fields to the European eCall standards. EN 15722 defines the minimum set of data an eCall sends (time, position, direction, vehicle details and more), and EN 17249-5 adapts eCall to two-wheelers. Then a future 112 or 1033 link has a standard to read.
@@ -316,12 +316,12 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - Through 112, PM-RAHAT gives the nearest *designated* hospital. As far as the sources say, that is not necessarily the nearest hospital able to treat a severe head or chest injury.
 - Pre-alert tools such as Pulsara are made for ambulance crews, not for an automatic alert from a crash.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - Destination by severity: a critical case goes to trauma level 1 or 2.
 - A "stabilise, then transfer" plan when the trauma centre is more than 30 minutes further.
 - A Pulsara-style desk: Accept, then Arrived, then Close.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - Still to do:
   - Replace the unverified "cashless" flag with "PM-RAHAT designated", taken from the official empanelment list.
   - Show the 24-hour rule and free treatment to both the bystander and the hospital (improvement 6).
@@ -355,11 +355,11 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - All of them need an installed app and a registered helper, and even in the UK few alerts are accepted.
 - In India the main barrier is fear of the police and legal trouble, not a missing app.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - The report page shows the law (MV Act section 134A) and the Rah-Veer award.
 - It gives the bystander a short code to read out to 112.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - A 3-tap report from a QR code on the helmet or a signboard, with no app and no name. We found no other system where a passer-by without an app reports straight into a hospital pre-alert.
 - Cheap next steps:
   - Tell the bystander that treatment is free under PM-RAHAT. That answers the fear of being asked to pay.
@@ -388,10 +388,10 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - Blackspot alerts are no longer new. Google and Mappls already ship them in several cities, using police data.
 - Official lists are slow: a spot is listed only after several deaths over years.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - Official blackspot lists (weight 20) and advisory speeds of 40 or 50 km/h.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - Near-miss data (hard braking) and crashes detected by the app. Like iRASTE's grey spots, these can flag a place before deaths pile up.
 - Send them to CoERS's Sanjaya and the state dashboard instead of building a rival map.
 - In the pitch, present this as a data feed for CoERS, not as a rider feature that competes with Google Maps.
@@ -447,7 +447,7 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - Almost every published method was tested in cars. We found no public accuracy study for two-wheelers *(not found)*.
 - National highways now have NHAI's own dashcams. The gap is state, district and city roads.
 
-**What RakshaRide adopts** (`lib/bump.js` on the phone, `hardware/crash-unit/bump_logic.h` on the frame unit; the same logic, checked line for line)
+**What Fall Guard adopts** (`lib/bump.js` on the phone, `hardware/crash-unit/bump_logic.h` on the frame unit; the same logic, checked line for line)
 - From Nericell: virtual reorientation from gravity, so the phone can sit at any angle; and speed-dependent detection (a peak above a threshold that grows with speed, plus a sustained-hump detector for gentle, slow features).
 - From Pothole Patrol: the speed gate, high-pass filtering, a z-peak scaled by speed, a ratio of horizontal to vertical acceleration to reject braking and handling, GPS position by interpolation, and confirmation by clustering several riders' reports on the server (`lib/core.js`).
 - From the G-ZERO idea in Mednis et al.: a pothole drops first (the wheel briefly loses support) and then hits.
@@ -467,7 +467,7 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - Small potholes crossed fast are often missed, and a gentle hump crossed below about 15 km/h is often not felt.
 - A knock on the phone is rejected partly because a simulated knock is a clean one-sided pulse; a real phone in a holder may ring. Untested.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - Tuning for two-wheelers. If we label our own rides, that may be the first public labelled two-wheeler set; we found none.
   - The thresholds are tuned on simulated rides today, so real labelled rides come first (improvement 4). `tools/replay-rides.js` already runs the detector over recorded rides and matches it against the rider's pothole and speed-breaker labels.
 - Still to do: a coverage layer showing km ridden per cell, built from the pass data the app already collects. Then the map can say "not ridden" rather than "ridden, no bumps", which answers the Street Bump bias problem.
@@ -507,13 +507,13 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 - "Closed" does not mean "fixed". Complaint apps close tickets without repairs, and the only check is the reporter (FixMyStreet), or there is none at all.
 - Each portal covers one road owner (NHAI, the state PWD or the city), and citizens do not know who owns which road.
 
-**What RakshaRide adopts** (the teammate's work in `lib/core.js`)
+**What Fall Guard adopts** (the teammate's work in `lib/core.js`)
 - A public status and timeline, as in FixMyStreet and SeeClickFix.
 - Deadlines in days by severity, like PCRS.
 - A work-order export (CSV and GeoJSON) for engineers.
 - Reporters stored only as short salted hashes.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - A repair counts as "verified fixed" only after 5 clean passes by 3 different riders. New bumps after a fix claim reopen the hazard. We found no portal or app that checks a repair with sensor data from later road users.
 - Cheap next steps:
   1. Send each work order to the road owner, by road class:
@@ -536,10 +536,10 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 **Their limits**
 - The commercial systems rate damage. None of them claims centimetre depth from one photo.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - Depth Anything V2 running in the browser, with a 25 cm ground grid for scale.
 
-**What RakshaRide adds or should change**
+**What Fall Guard adds or should change**
 - Call the depth approximate. Our 0.4–0.5 cm error figure was measured on generated depth maps only.
 - Use the scan as photo evidence that confirms a motion hit (the pothole was both seen and felt). The hazard loop already rewards this. Do not present it as a measurement.
 - Where the phone has real depth (LiDAR, time-of-flight or AR depth), measure in metres instead: section 2.11.
@@ -557,25 +557,25 @@ The README's two-wheeler share (46.2% of 2024 deaths) and rural share (70.8%) ma
 **Their limits**
 - Police-recorded data arrives after the fact and has no near-misses.
 
-**What RakshaRide adopts**
+**What Fall Guard adopts**
 - A CSV export in the iRAD style, with the Odisha dashboard as the target.
 
-**What RakshaRide adds**
+**What Fall Guard adds**
 - A feed of crashes detected by the app, near-misses and confirmed hazards.
 - Cheap next step: match column names to the e-DAR data dictionary, if we can get it. Mark each row's source (app, unit or bystander) so the state never mistakes it for a police record.
 
 ### 2.11 Depth-sensor (LiDAR / time-of-flight) pothole measurement
 
-*Checked 12 Dec 2026. Code: `lib/pointcloud.js`, the Depth sensor panel in `public/scan.html`, `ios/RakshaRideDepth/`.*
+*Checked 12 Dec 2026. Code: `lib/pointcloud.js`, the Depth sensor panel in `public/scan.html`, `ios/FallGuardDepth/`.*
 
 **What each route can reach**
 
 | Route | Where | What the code gets | What we built |
 |---|---|---|---|
 | Web page on iPhone / iPad (Safari) | LiDAR iPhone Pro / iPad Pro | Nothing: Safari on iOS has no WebXR depth sensing ([web-features](https://web-platform-dx.github.io/web-features-explorer/features/webxr-depth-sensing)), so a page cannot read the LiDAR | The page says so and offers the two routes below |
-| Native ARKit | LiDAR iPhone Pro / iPad Pro | `ARFrame.sceneDepth` (`ARDepthData`): per-pixel distance in metres from the camera plane (`DepthFloat32`) plus a confidence map (low / medium / high), when `.sceneDepth` is in the world-tracking `frameSemantics` ([Apple: ARDepthData](https://developer.apple.com/documentation/arkit/ardepthdata), [confidenceMap](https://developer.apple.com/documentation/arkit/ardepthdata/confidencemap)) | `ios/RakshaRideDepth`: SwiftUI + ARKit, tap the pothole, merge 8 frames, measure with a Swift port of `lib/pointcloud.js`, report or export JSON. **Not compiled or run** |
+| Native ARKit | LiDAR iPhone Pro / iPad Pro | `ARFrame.sceneDepth` (`ARDepthData`): per-pixel distance in metres from the camera plane (`DepthFloat32`) plus a confidence map (low / medium / high), when `.sceneDepth` is in the world-tracking `frameSemantics` ([Apple: ARDepthData](https://developer.apple.com/documentation/arkit/ardepthdata), [confidenceMap](https://developer.apple.com/documentation/arkit/ardepthdata/confidencemap)) | `ios/FallGuardDepth`: SwiftUI + ARKit, tap the pothole, merge 8 frames, measure with a Swift port of `lib/pointcloud.js`, report or export JSON. **Not compiled or run** |
 | WebXR Depth Sensing in Chrome | ARCore Android phones that support depth | `XRFrame.getDepthInformation(view)`: CPU depth in `luminance-alpha`, `unsigned-short` or `float32`, times `rawValueToMeters`, measured from the camera plane, mapped to the view by `normDepthBufferFromNormView` ([W3C WebXR Depth Sensing Module](https://www.w3.org/TR/webxr-depth-sensing-1/)). Chrome Android has it since version 90; Chrome 139 added raw/smooth choice, pause/resume and depth that need not match the view ([Intent to Ship](https://groups.google.com/a/chromium.org/g/blink-dev/c/6z48GgKC95I)). The depth comes from ARCore's Depth API, which "does not need a ToF sensor" but may combine one if present, and not every ARCore device supports it ([ARCore Depth guide](https://developers.google.com/ar/develop/java/depth/developer-guide)) | Live "Start AR depth measure" in the scan page: 6 depth frames merged in the AR reference space, then measured. **Not run on a phone**. Because most Android depth is estimated from motion rather than a hardware sensor, the report mode is `depth-sensor`, not `lidar` |
-| Scanner-app export | Any LiDAR device | PLY or OBJ point clouds in metres (Laan Labs' 3D Scanner App was used this way in the studies below) | Import on the scan page: ASCII and binary PLY, OBJ, and our compact JSON (`raksharide-depth` v1), up to 40 MB / 2 million points |
+| Scanner-app export | Any LiDAR device | PLY or OBJ point clouds in metres (Laan Labs' 3D Scanner App was used this way in the studies below) | Import on the scan page: ASCII and binary PLY, OBJ, and our compact JSON (`fallguard-depth` v1), up to 40 MB / 2 million points |
 
 **Accuracy to expect, from the literature**
 - **iPhone 12 Pro LiDAR, general:** about ±1 cm absolute accuracy on small objects; objects with sides above 10 cm are measured reliably, the limit of detection is about 5 cm; range up to 5 m (Luetzenburg, Kroon & Bjørk, *Sci Rep* 11, 22221, 2021, [doi:10.1038/s41598-021-01763-9](https://doi.org/10.1038/s41598-021-01763-9)). So a 1 cm depth error is 20–33 % of a 3–5 cm pothole but about 10 % of a 10 cm one.
@@ -614,7 +614,7 @@ Flat roads (noise 3–7 mm, 1–7 % spikes): 0/30 false potholes.
 
 | System | Made for two-wheelers | Extra hardware | Who gets the alert | Works without mobile data | Picks a hospital by capability | Warns the hospital | Cost to the rider | In India |
 |---|---|---|---|---|---|---|---|---|
-| **RakshaRide** (prototype) | Yes | Optional frame unit: ₹625, or ₹1,100 with SMS | The chosen hospital desk; bystanders by link or QR; a spoken message for 112 | Yes, by SMS code (the unit's SMS is not yet tested on a board) | Yes: trauma level and arrival time (levels sourced for 2 of 17 hospitals) | Yes: Accept, Arrived, Close | Free web app | Prototype |
+| **Fall Guard** (prototype) | Yes | Optional frame unit: ₹625, or ₹1,100 with SMS | The chosen hospital desk; bystanders by link or QR; a spoken message for 112 | Yes, by SMS code (the unit's SMS is not yet tested on a board) | Yes: trauma level and arrival time (levels sourced for 2 of 17 hospitals) | Yes: Accept, Arrived, Close | Free web app | Prototype |
 | **Apple Crash Detection** | No (Apple names car types) | iPhone 14 or later, or a recent Watch | Emergency services (call with spoken location), then contacts | No, needs a phone network | No | No | Premium phone | Not checked for India; iPhones were about 10% of 2025 shipments |
 | **Pixel Car Crash Detection** | Not confirmed | Pixel 4a or later | Emergency services (112) with location, then contacts | No, needs a SIM and a network | No | No | Premium phone | Yes, since Oct 2023 |
 | **Life360** | Not stated | None | Family; paid dispatch | Needs data | No | No | Subscription | Dispatch not offered |
@@ -630,7 +630,7 @@ Flat roads (noise 3–7 mm, 1–7 % spikes): 0/30 false potholes.
 
 | System | How it finds hazards | Vehicles | Confirmation | Sent to the road owner | Repair checked | Status |
 |---|---|---|---|---|---|---|
-| **RakshaRide** (with the Dec 2026 hazard loop) | Motion on the phone and frame unit (Pothole Patrol and Nericell methods; pothole, speed breaker and rough road told apart; wheelbase and GPS-lag aware), camera scan, depth-sensor scan (LiDAR / AR depth: size, depth, volume), manual reports | Two-wheelers | 3 independent reporters, or a camera scan plus motion from 2 | Authority desk with deadlines; work-order CSV and GeoJSON | Yes: 5 clean passes by 3 riders; reopens when bumps return | Thresholds tuned on simulated rides only |
+| **Fall Guard** (with the Dec 2026 hazard loop) | Motion on the phone and frame unit (Pothole Patrol and Nericell methods; pothole, speed breaker and rough road told apart; wheelbase and GPS-lag aware), camera scan, depth-sensor scan (LiDAR / AR depth: size, depth, volume), manual reports | Two-wheelers | 3 independent reporters, or a camera scan plus motion from 2 | Authority desk with deadlines; work-order CSV and GeoJSON | Yes: 5 clean passes by 3 riders; reopens when bumps return | Thresholds tuned on simulated rides only |
 | **Rival ESP32 pothole entry** (as described to us) | ESP device reading accelerometer and gyroscope changes | Unknown | Unknown | Users submit locations to government portals | Unknown | Reached the top 20 in an earlier edition |
 | **Pothole Patrol** (MIT 2008) | Accelerometer at 380–400 Hz, a chain of 5 filters | Taxis | Clustering across drives | No (research) | No | Research |
 | **Nericell** (MSR India 2008) | Reoriented phone accelerometer | Phones in vehicles | Not stated | No | No | Research |
@@ -799,7 +799,7 @@ Priority means score gained per hour of work. The weights: road safety impact 25
 **What:** a tabletop drill.
 1. One person plays a caller at 10 real spots on the pilot road and describes each place by voice only.
 2. Another plays a 112 dispatcher with a map and must drop a pin within 100 m. Time it.
-3. Repeat with RakshaRide: time from the crash trigger (or the bystander's tap) to a pin and "Accepted" on the hospital desk.
+3. Repeat with Fall Guard: time from the crash trigger (or the bystander's tap) to a pin and "Accepted" on the hospital desk.
 4. Report the median and range for both methods.
 
 **Why**

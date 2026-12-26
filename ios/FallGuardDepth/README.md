@@ -1,7 +1,7 @@
-# RakshaRide Depth (iOS, LiDAR)
+# Fall Guard Depth (iOS, LiDAR)
 
 A small SwiftUI + ARKit module that measures a pothole with the LiDAR depth sensor of an iPhone Pro / Pro Max
-(12 Pro and later) or an iPad Pro with LiDAR, and reports it to RakshaRide.
+(12 Pro and later) or an iPad Pro with LiDAR, and reports it to Fall Guard.
 
 > **Status: not compiled or run.** This code was written without access to Xcode or a LiDAR device. It follows
 > Apple's documented ARKit API (below), and its measurement code is a line-by-line port of `lib/pointcloud.js`,
@@ -31,9 +31,9 @@ plane (`kCVPixelFormatType_DepthFloat32`) plus a confidence map (`ARConfidenceLe
    quantity, not a price). Severity uses the same bands as the web scan (`lib/scan.js band()`).
 5. **Report** posts to `POST {server}/api/hazards` with `mode: "depth-sensor"`, the sizes, `volumeL`, the phone's
    location and an anonymous device id: the same fields the web scan page sends.
-6. **Export scan** writes a `raksharide-depth` v1 JSON file (`kind: "points"`, float32 little-endian base64, y-up
+6. **Export scan** writes a `fallguard-depth` v1 JSON file (`kind: "points"`, float32 little-endian base64, y-up
    world frame, sensor origin, tap point, location, and the phone's own measurement). Share it and import it on the
-   RakshaRide scan page (`scan.html` → Depth sensor → Import a LiDAR scan): the page re-measures the same points
+   Fall Guard scan page (`scan.html` → Depth sensor → Import a LiDAR scan): the page re-measures the same points
    and shows the phone's numbers next to its own, which is a direct check that the Swift port agrees with the
    JavaScript.
 
@@ -44,8 +44,8 @@ plane (`kCVPixelFormatType_DepthFloat32`) plus a confidence map (`ARConfidenceLe
 | `Sources/PotholeMeasure.swift` | The measurement (no ARKit; Foundation + simd). |
 | `Sources/DepthCapture.swift` | ARSession, depth-frame capture and back-projection. |
 | `Sources/MeasureView.swift` | SwiftUI screen, `ARSCNView` wrapper, tap-to-mark. |
-| `Sources/RakshaRideAPI.swift` | Report POST, JSON export, location. |
-| `Sources/RakshaRideDepthApp.swift` | `@main` app entry. |
+| `Sources/FallGuardAPI.swift` | Report POST, JSON export, location. |
+| `Sources/FallGuardDepthApp.swift` | `@main` app entry. |
 
 ## Build (Xcode)
 
@@ -55,7 +55,7 @@ plane (`kCVPixelFormatType_DepthFloat32`) plus a confidence map (`ARConfidenceLe
 3. Info.plist keys:
    - `NSCameraUsageDescription`: "Measures potholes with the camera and LiDAR."
    - `NSLocationWhenInUseUsageDescription`: "Puts the pothole report on the map."
-   - To post to a RakshaRide server on your laptop over plain `http://` on the local network, add
+   - To post to a Fall Guard server on your laptop over plain `http://` on the local network, add
      `NSAppTransportSecurity` → `NSAllowsLocalNetworking` = YES (and accept the local-network prompt). An `https`
      server needs nothing extra.
 4. Run on a LiDAR device (the Simulator has no LiDAR). Start the server with `npm start` and enter its address,
@@ -66,7 +66,7 @@ plane (`kCVPixelFormatType_DepthFloat32`) plus a confidence map (`ARConfidenceLe
 
 LiDAR scanner apps can export a point cloud or mesh as **PLY** or **OBJ** in metres; the road-defect studies cited
 in `research/prior-art.md` (2.11) used Laan Labs' 3D Scanner App this way. Scan the pothole with about a metre of
-flat road around it, export, and import the file on the RakshaRide scan page. The page works out whether the file
+flat road around it, export, and import the file on the Fall Guard scan page. The page works out whether the file
 is y-up (ARKit world space) or z-up (survey convention) from the fitted road plane.
 The page reads ASCII PLY, binary PLY (vertex element first) and OBJ vertices, up to 40 MB / 2 million points.
 Keep the scan small (a "lidar" or "point cloud" mode, one pothole) so the road plane dominates.

@@ -18,10 +18,10 @@ function browser() {
   function tab(name) {
     const intervals = [];
     class Element { get innerHTML() { return this._h || ""; } set innerHTML(v) { this._h = v; } }
-    const document = { baseURI: "http://demo.test/raksharide/index.html", readyState: "complete", addEventListener() {}, getElementById: () => null,
+    const document = { baseURI: "http://demo.test/fallguard/index.html", readyState: "complete", addEventListener() {}, getElementById: () => null,
       createElement: () => new Element(), body: { appendChild() {} }, documentElement: new Element() };
     const g = { console, URL, Response, MessageEvent, Event, TextEncoder, btoa, atob, setTimeout, clearTimeout, setImmediate, document, localStorage, BroadcastChannel, Element,
-      location: new URL("http://demo.test/raksharide/index.html?embed=1"), crypto: require("crypto").webcrypto,
+      location: new URL("http://demo.test/fallguard/index.html?embed=1"), crypto: require("crypto").webcrypto,
       MutationObserver: class { observe() {} }, fetch: async () => { throw new Error("no network in this test"); }, EventSource: function () {},
       setInterval: (fn, ms) => intervals.push({ fn, ms }), alert() {}, confirm: () => true };
     const ctx = vm.createContext(g);

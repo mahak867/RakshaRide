@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * REAL DATA false-alarm test: runs public recordings of ordinary riding/driving (no crashes in them) through
- * RakshaRide's phone detector (lib/detector.js, all routes on, thresholds as shipped) and the crash unit's logic
+ * Fall Guard's phone detector (lib/detector.js, all routes on, thresholds as shipped) and the crash unit's logic
  * (lib/unit-sim.js, fed the recording's GPS speed as if from the phone). Every crash alert is a false alarm.
  * Falls are scored separately by tools/eval-public.js (Boubezoul 2019 stunt falls).
  *

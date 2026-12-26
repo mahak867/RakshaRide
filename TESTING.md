@@ -2,7 +2,7 @@
 
 The lab numbers in [results/RESULTS.md](results/RESULTS.md) come from simulated motion traces. The scoring rules ask for
 honest results "including night, rain, rural", so this protocol measures the one number simulations cannot give:
-**how often RakshaRide raises a crash alarm on a normal ride (false alarms per 100 km)**, and how it treats real
+**how often Fall Guard raises a crash alarm on a normal ride (false alarms per 100 km)**, and how it treats real
 potholes, speed breakers and phone drops.
 
 **Never stage a crash on a moving bike.** Real crash detection is measured on the bench and in simulation only.
@@ -73,13 +73,23 @@ Its rules:
   `tools/import-results.js` files it under `data/bench/` and reports it in `results/BENCH.md`; `tools/replay-rides.js`
   never counts it as riding, so bench minutes never add km or change false alarms per 100 km.
 
+## Phone drop test with phyphox (indoor, five minutes)
+[phyphox](https://phyphox.org) is a free sensor app from RWTH Aachen University. It records the raw accelerometer at the phone's full rate, so it is a check on the detector that does not depend on our own recorder.
+1. In phyphox open **Acceleration (with g)**, not "Acceleration (without g)": without gravity, free fall can't be told from lying still, and the importer refuses the file.
+2. Press play, hold the phone 30 to 50 cm above a thick cushion or mattress, let go, and leave it for 5 s. Repeat.
+3. Pause, then **Export data** as CSV, and run `node tools/import-results.js <the zip>`.
+
+The importer finds each free fall and landing, runs the samples through the shipped detector and writes one line per drop
+to `results/BENCH.md`. The file holds no speed, so it is always filed as a stationary test, never as a ride. **Done so far:
+2 drops (iPhone, 26 Dec 2026), both rejected as a dropped phone.** The target in the table above is 10.
+
 ## Importing the files testers send back
 ```bash
 node tools/import-results.js path/to/files-or-folder [--trim-m 300]   # default: data/incoming/ and the chat uploads folder
 ```
 Each file is recognised by its content (files without an extension are fine): ride logs go to `data/rides/`
 (`--trim-m 300` cuts the first and last 300 m of the track), recordings made standing still (room tests) to
-`data/room/`, bench-mode recordings and ESP32 Serial Monitor text to `data/bench/`, and drill tables
+`data/room/` (phyphox exports too), bench-mode recordings and ESP32 Serial Monitor text to `data/bench/`, and drill tables
 (`run,arm,seconds,error_m,notes`) to `data/drill/`. Room and bench files lose their GPS columns. It then rewrites
 `results/RIDES.md`, `results/BENCH.md`, `results/DRILL.md` and the "Real data" section of `results/RESULTS.md`; no
 results page contains a GPS position. A file imported twice is skipped. `--as room|ride|bench` overrides the guess
@@ -91,7 +101,7 @@ The public fall dataset is run with `node tools/eval-public.js` (see [data/publi
 
 ## Automated checks
 ```bash
-npm test                                                  # 388 unit, API, detector, importer and firmware-parity tests
+npm test                                                  # 394 unit, API, detector, importer and firmware-parity tests
 node tools/evaluate.js                                    # regenerates results/RESULTS.md (simulation)
 node tools/latency.js                                     # regenerates results/LATENCY.md (SOS → desk → accept → rider, localhost)
 node tools/build-static.js && node tools/test-pages.js    # builds and checks the GitHub Pages live demo in Chromium

@@ -2,7 +2,7 @@ import sys, re, ast
 src = open("make_video.py").read()
 S = ast.literal_eval(src[src.index("S = [") + 4: src.index("\n]\n", src.index("S = [")) + 2])
 CLIP = [(0, 3.5, "3D visualisation, simulated: riding at 40 km/h, crash detection armed."),
-        (3.5, 7.5, "Before the crash: unit-to-unit beacons over ESP-NOW show a truck closing from behind. The rider is warned in time and keeps left. (Only vehicles with a RakshaRide unit.)"),
+        (3.5, 7.5, "Before the crash: unit-to-unit beacons over ESP-NOW show a truck closing from behind. The rider is warned in time and keeps left. (Only vehicles with a Fall Guard unit.)"),
         (7.5, 10, "Some falls still happen: the bike slides out on gravel."),
         (10, 14, "The lean route confirms the crash in about 3 seconds."),
         (14, 19.6, "20-second countdown: siren, vibration, spoken prompt. Tap or say \"I'm OK\" twice to cancel. No answer, so the SOS goes out."),

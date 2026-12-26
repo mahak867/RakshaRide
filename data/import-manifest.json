@@ -1,0 +1,12 @@
+{
+  "imported": [
+    {
+      "sourceSha256": "44690fd6a29589a95708d2facaeb246df4fdb7edd284374a86af2ea29bd9de14",
+      "kind": "phyphox",
+      "importedAs": [
+        "data/room/room-2026-12-26-hand-drop.csv"
+      ],
+      "importedOn": "2026-12-26"
+    }
+  ]
+}

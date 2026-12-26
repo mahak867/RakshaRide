@@ -15,10 +15,10 @@ BG, INK, ORANGE, MUTED, DARK = (243, 239, 230), (18, 18, 18), (226, 74, 0), (74,
 
 # (image or None, label, headline, body, seconds, kind)
 S = [
-  (None, "ROAD SAFETY HACKATHON 2027 · THEME 03", "RakshaRide", "Ride. If you fall, help finds you.\nCrash detection, hospital handover and bystander help for two-wheeler riders.", 5, "dark"),
+  (None, "ROAD SAFETY HACKATHON 2027 · THEME 03", "Fall Guard", "Ride. If you fall, help finds you.\nCrash detection, hospital handover and bystander help for two-wheeler riders.", 5, "dark"),
   (None, "THE PROBLEM", "A rider falls at night.\nNo one sees it.", "Riders don't only die on impact. They die waiting for help to find them.", 4, "dark"),
   (None, "3D", "", "", 30, "clip"),
-  ("01-rider-app.png", "01 · THE RIDER'S PHONE", "Start a ride. RakshaRide watches for crashes.", "Detection arms above 15 km/h. A phone that falls from its holder can still start the countdown; the rider cancels it.", 4, "phone"),
+  ("01-rider-app.png", "01 · THE RIDER'S PHONE", "Start a ride. Fall Guard watches for crashes.", "Detection arms above 15 km/h. A phone that falls from its holder can still start the countdown; the rider cancels it.", 4, "phone"),
   ("02-road-bump-detection.png", "02 · POTHOLE, NOT A CRASH", "A pothole hit is not a crash.", "It is logged as a road hazard for other riders to confirm. No SOS goes out.", 4, "phone"),
   ("03-crash-countdown.png", "03 · CRASH DETECTED", "A fall at speed starts a 20-second countdown.", "If the rider is fine, one tap cancels. If not, the alert goes out on its own.", 5, "phone"),
   ("29-phone-silent-alert.png", "03 · IF THE PHONE DIES", "The phone goes silent after the impact.", "It sent a record the moment it felt the hit. After 30 s of silence the server raises the alert itself.", 6, "wide"),
@@ -32,9 +32,9 @@ S = [
   ("35-bluetooth-carryout.png", "07 · NO SIGNAL AT ALL", "A passer-by reads the bike's crash unit.", "Over Bluetooth, from the report page; it uploads once their phone has signal. Shown with a simulated unit, not yet on hardware.", 5, "phone"),
   ("11-bystander-first-aid-start.png", "08 · BYSTANDER FIRST AID", "Anyone at the scene gets step-by-step help.", "No app and no name. Safety first, then first aid, with the rider's blood group on screen.", 5, "phone"),
   ("32-nearby-helper.png", "08 · NEARBY HELPERS", "Opted-in helpers near the crash are pinged.", "Anyone trained in first aid, or willing to stop, can opt in. Demo data.", 3, "phone"),
-  (None, "ROAD SAFETY IMPACT · SIMULATED MODEL, NOT AN OUTCOME", "More critical riders reach\ntrauma care within the hour.", "NH-16 model: 39.6% to 72.2% within 60 min, about 34 min sooner. A 90-day pilot on NH-16 measures crash-to-alert and crash-to-hospital time.", 6, "dark"),
-  (None, "WHERE IT FAILS", "Tested in simulation,\nnot yet on real roads.", "A phone loose in a bag false-alarms in 23% of synthetic runs; a rider rear-ended at a signal is mostly missed. Night, rain and rural roads are not tested.", 6, "dark"),
-  (None, "TRY IT", "RakshaRide", "Live demo: mahak867.github.io/RakshaRide\nCode: github.com/mahak867/RakshaRide", 5, "dark"),
+  (None, "ROAD SAFETY IMPACT · SIMULATED MODEL, NOT AN OUTCOME", "More critical riders reach\ntrauma care within the hour.", "NH-16 model: 39.6% to 72.1% within 60 min, about 34 min sooner. A 90-day pilot on NH-16 measures crash-to-alert and crash-to-hospital time.", 6, "dark"),
+  (None, "WHERE IT FAILS", "Tested in simulation,\nnot yet on real roads.", "Real data so far: two iPhone drops, 30.0 g and 28.9 g, both rejected as a dropped phone. In simulation, a phone loose in a bag false-alarms in 6% of runs. Real rides, night and rain are not tested.", 6, "dark"),
+  (None, "TRY IT", "Fall Guard", "Live demo: mahak867.github.io/Fall-Guard\nCode: github.com/mahak867/Fall-Guard", 5, "dark"),
 ]
 
 def wrap(d, text, font, width):
@@ -73,7 +73,7 @@ def base(i, seg):
         text_block(d, 140, 300 if i else 320, label, head, body, 1500, True, big=True)
     else:
         text_block(d, 110, 230, label, head, body, 700, False)
-        d.text((110, H - 90), "RakshaRide · live demo", font=MONO, fill=MUTED)
+        d.text((110, H - 90), "Fall Guard · live demo", font=MONO, fill=MUTED)
     hazard(d, H - 18, 18)
     return c
 

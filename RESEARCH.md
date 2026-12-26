@@ -74,7 +74,7 @@ The likely format, based on past CoERS events (unverified for this one): an onli
 - **Practical problems:** it needs many vehicles per road, speed breakers and manholes cause false detections, and it needs real field data to prove it works.
 - Your friend's team has already entered this hackathon with this idea, so we would be competing directly with them.
 
-## Decision: stay with emergency care (RakshaRide), and add bystander-initiated reporting
+## Decision: stay with emergency care (Fall Guard), and add bystander-initiated reporting
 The biggest gap in the evidence is the first minutes after a crash. Usually the victim has no app, the people who find them are strangers, and the control room can't work out where the crash is. Our current build only helps riders who installed the app. The fix is **a one-tap web report for anyone at the scene** (no app or login). It sends GPS location, photos and the number of injured to the same hospital alert and tracking pipeline. It also shows the bystander their legal protection and the Rahveer award, and gives them a short code to read out to 112.
 Optional: the rider app's motion sensor could flag possible potholes as a minor hazard layer on the risk map. This would be a side feature, not the pitch, and it does not use your friend's design.
 

@@ -1,5 +1,5 @@
 /*
- * RakshaRide crash unit: detection logic with no hardware dependencies.
+ * Fall Guard crash unit: detection logic with no hardware dependencies.
  *
  * The firmware (crash-unit.ino) feeds it accelerometer samples and phone messages.
  * The same file compiles on a laptop (hardware/test/), so the logic is tested

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// End-to-end check of the GitHub Pages build: serves _site/ under /raksharide/ from a plain static host (no API),
+// End-to-end check of the GitHub Pages build: serves _site/ under /fallguard/ from a plain static host (no API),
 // drives it in Chromium and fails on any page error. Usage: node tools/build-static.js && node tools/test-pages.js
 const http = require("http"), fs = require("fs"), path = require("path"), { chromium } = require("playwright");
 const SITE = path.resolve(process.env.PAGES_SITE || path.join(__dirname, "..", "_site")), PORT = Number(process.env.PAGES_PORT) || 8099, T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".pdf": "application/pdf" };
 const srv = http.createServer((q, s) => {   // a dumb static host like GitHub Pages: no /api at all
   let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
-  if (!p.startsWith("/raksharide/")) { s.writeHead(404); return s.end(); }
-  p = p.slice("/raksharide".length); if (p.endsWith("/")) p += "index.html";
+  if (!p.startsWith("/fallguard/")) { s.writeHead(404); return s.end(); }
+  p = p.slice("/fallguard".length); if (p.endsWith("/")) p += "index.html";
   const f = path.join(SITE, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("404"); }
   s.writeHead(200, { "Content-Type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(s);
 }).listen(PORT);
@@ -15,7 +15,7 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   const b = await chromium.launch(), ctx = await b.newContext({ geolocation: { latitude: 20.2961, longitude: 85.8245 }, permissions: ["geolocation"], acceptDownloads: true });
   const errs = []; ctx.on("page", p => { p.on("pageerror", e => errs.push(p.url() + " " + e.message)); p.on("console", m => m.type() === "error" && errs.push(p.url() + " console " + m.text())); });
   ctx.on("response", r => r.status() === 404 && errs.push("404 " + r.url())); ctx.on("requestfailed", r => /\/api\//.test(r.url()) && errs.push("network api " + r.url()));
-  const B = `http://localhost:${PORT}/raksharide/`;
+  const B = `http://localhost:${PORT}/fallguard/`;
   const hosp = await ctx.newPage(); await hosp.goto(B + "hospital.html"); await hosp.waitForTimeout(500);
   const rider = await ctx.newPage(); await rider.goto(B); await rider.waitForTimeout(800);
   ok(await rider.locator("#rr-demo-banner").isVisible(), "demo banner shown");
@@ -60,7 +60,7 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   ok(+(await nav.locator("#nHaz").innerText()) >= 1, "navigation add-on counts the confirmed hazard: " + (await nav.locator("#byKind").innerText()).slice(0, 60));
   const [gpxDl] = await Promise.all([nav.waitForEvent("download", { timeout: 3000 }), nav.click("#dlGpx")]);
   const gpxText = fs.readFileSync(await gpxDl.path(), "utf8");
-  ok(gpxDl.suggestedFilename() === "raksharide-hazards.gpx" && /<gpx version="1\.1"/.test(gpxText) && gpxText.includes(hz.id), "GPX for navigation apps downloads (" + gpxDl.suggestedFilename() + ")");
+  ok(gpxDl.suggestedFilename() === "fallguard-hazards.gpx" && /<gpx version="1\.1"/.test(gpxText) && gpxText.includes(hz.id), "GPX for navigation apps downloads (" + gpxDl.suggestedFilename() + ")");
   const [cifsDl] = await Promise.all([nav.waitForEvent("download", { timeout: 3000 }), nav.click("#dlCifs")]);
   const cifs = JSON.parse(fs.readFileSync(await cifsDl.path(), "utf8"));
   ok(cifs.incidents.some(i => i.id === "RR-" + hz.id && i.subtype === "HAZARD_ON_ROAD_POT_HOLE"), "Waze CIFS feed downloads with the pothole (" + cifsDl.suggestedFilename() + ")");
@@ -139,6 +139,12 @@ const ok = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; }
   await ck.click("#okBtn"); await ck.waitForTimeout(300);
   ok(!(await ck.locator("#overlay").getAttribute("class") || "").includes("on"), "rider app: I'm OK closes the check-in");
   await ck.close();
+  // The one real recording (two phone drops): replayed through the detector on the page, both rejected, no countdown
+  const rd = await ctx.newPage(); await rd.goto(B); await rd.waitForTimeout(500); await rd.click("#realDrop");
+  await rd.waitForFunction(() => /Alerts raised/.test(document.getElementById("realDropOut").textContent), null, { timeout: 20000 }).catch(() => {});
+  const rdS = await rd.evaluate(() => ({ text: document.getElementById("realDropOut").textContent, overlay: document.getElementById("overlay").classList.contains("on"), free: !document.getElementById("realDrop").disabled }));
+  ok(/30 g/.test(rdS.text) && /28\.9 g/.test(rdS.text) && /Alerts raised: 0/.test(rdS.text) && !rdS.overlay && rdS.free, "rider app: the real phone-drop recording replays with two rejected drops and no alert: " + rdS.text);
+  await rd.close();
   const hp = await ctx.newPage(); await hp.goto(B); await hp.waitForTimeout(800);
   await hp.selectOption("#demoLoc", "20.0890,85.8236");   // away from the judge demo's silent alert above, which an SOS nearby would join
   await hp.click("#helmetNo");

@@ -1,4 +1,4 @@
-"""Low-poly 3D visualisation of the RakshaRide crash chain, rendered in software (numpy + PIL, no GPU, no Blender).
+"""Low-poly 3D visualisation of the Fall Guard crash chain, rendered in software (numpy + PIL, no GPU, no Blender).
 
 render(t) -> PIL.Image (1920x1080) for 0 <= t < DUR. Used by make_video.py; run alone to write stills:
     python3 scene3d.py stills <dir>      # a few frames for checking
@@ -336,7 +336,7 @@ def countdown_screen(n, voice_line):
 
 def sent_screen(s, d, pw, ph):
     s.paste((246, 243, 236), (0, 0, pw, ph))
-    d.rectangle((0, 0, pw, 80), fill=INK); d.text((24, 52), "RAKSHA RIDE", font=fx("Inter-ExtraBold.otf", 22), fill="white", anchor="lm")
+    d.rectangle((0, 0, pw, 80), fill=INK); d.text((24, 52), "FALL GUARD", font=fx("Inter-ExtraBold.otf", 22), fill="white", anchor="lm")
     d.text((24, 110), "SOS sent", font=fx("Inter-ExtraBold.otf", 40), fill=INK, anchor="lm")
     rows = [("CALL 112", (255, 82, 0), "white"), ("108 AMBULANCE", (255, 82, 0), "white"), ("LIVE TRACKING LINK", INK, "white"), ("SHARE ON WHATSAPP", (255, 255, 255), INK)]
     for i, (txt, bg, fg) in enumerate(rows):
@@ -386,7 +386,7 @@ def tilt_gauge(c, x, y, ang, still, confirmed):
 def ride_screen(sec):
     def fn(s, d, pw, ph):
         s.paste((246, 243, 236), (0, 0, pw, ph))
-        d.rectangle((0, 0, pw, 80), fill=INK); d.text((24, 52), "RAKSHA RIDE", font=fx("Inter-ExtraBold.otf", 22), fill="white", anchor="lm")
+        d.rectangle((0, 0, pw, 80), fill=INK); d.text((24, 52), "FALL GUARD", font=fx("Inter-ExtraBold.otf", 22), fill="white", anchor="lm")
         d.rectangle((18, 100, pw - 18, 290), fill=(255, 82, 0))
         lines = ["⚠ Truck or bus closing", f"fast behind you, about {sec} s.", "Hold your line, keep left."]
         for i, l in enumerate(lines): d.text((36, 140 + i * 44), l, font=fx("Inter-ExtraBold.otf", 24), fill="white", anchor="lm")
@@ -408,7 +408,7 @@ def render_scene(t):
             phone(c, int(110 + 194 * (1 - pop)), int(120 + 405 * (1 - pop)), 0.9 * pop, ride_screen(max(1, round(3.4 - t))))
             if int(t * 6) % 2 == 0: ImageDraw.Draw(c).rounded_rectangle((84, 94, 110 + 387 + 26, 120 + 810 + 26), radius=60, outline=(255, 82, 0), width=6)
         card(c, 560, 140, 720, "Unit to unit over ESP-NOW", ["Each bike or truck unit sends ~10 beacons a second", "Position, speed, heading, plus braking, indicator, parked", "Truck at 75 km/h, closest approach under 3 s: warn"], (80, 160, 220))
-        caption(c, "02 · BEFORE THE CRASH: A TRUCK CLOSES FROM BEHIND", "The rider is warned in time and keeps left", "only vehicles with a RakshaRide beacon")
+        caption(c, "02 · BEFORE THE CRASH: A TRUCK CLOSES FROM BEHIND", "The rider is warned in time and keeps left", "only vehicles with a Fall Guard beacon")
     elif t < 6.0:
         caption(c, "03 · SOME FALLS STILL HAPPEN", "Gravel on the bend: the bike slides out", "then the post-crash chain starts")
     elif t < 10.0:

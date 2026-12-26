@@ -6,7 +6,7 @@ What this is: a survey of well-known public standards, guidelines, datasets and 
 
 ## 1. Resources
 
-| # | Resource | Publisher | URL | Licence / terms as stated at the source | Idea for RakshaRide |
+| # | Resource | Publisher | URL | Licence / terms as stated at the source | Idea for Fall Guard |
 |---|---|---|---|---|---|
 | G1 | ERSS 2.0 Guidelines (Emergency Response Support System, phase II), Jan 2026 | Ministry of Home Affairs | https://www.mha.gov.in/files/inline-documents/GuidelinesERSS20_03112026.pdf | Licence not stated | ERSS 2.0 lists "IoT signal" and external helplines as channels and asks for push APIs from external systems, but defines no data fields. Offer 112 a ready payload: our alert already maps to eCall and now to NEMSIS ACN fields (idea F). |
 | G2 | Good Samaritan rules, GSR 594(E), 29 Sep 2020 (press release) | MoRTH, via PIB | https://pib.gov.in/PressReleasePage.aspx?PRID=1660551 | Licence not stated | Identity disclosure is optional; hospitals must display a charter of Good Samaritan rights in Hindi, English and the local language. Show that obligation on the hospital desk, not only on the bystander page (idea E). The full GSR text did not load (redirect), so only the press release was read. |

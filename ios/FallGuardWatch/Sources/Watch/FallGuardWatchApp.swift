@@ -15,7 +15,7 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, WCSessionDelegate
 }
 
 @main
-struct RakshaRideWatchApp: App {
+struct FallGuardWatchApp: App {
     @WKApplicationDelegateAdaptor(WatchAppDelegate.self) var appDelegate
     @StateObject private var ride = RideWorkout()
 
@@ -40,7 +40,7 @@ struct RideView: View {
                 Task { ride.running ? await ride.stop() : await ride.start() }
             }
             .tint(ride.running ? .gray : .red)
-            Text(FallDetector.shared.authorized ? "Falls are passed to RakshaRide on your iPhone" : "Fall alerts to RakshaRide: off")
+            Text(FallDetector.shared.authorized ? "Falls are passed to Fall Guard on your iPhone" : "Fall alerts to Fall Guard: off")
                 .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .onAppear { FallDetector.shared.requestAuthorizationIfNeeded() }

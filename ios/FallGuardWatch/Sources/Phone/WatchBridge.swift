@@ -1,5 +1,5 @@
 // iPhone: receives heart rate and fall events from the watch (WatchConnectivity), keeps the rolling 2-minute
-// buffer, and talks to RakshaRide:
+// buffer, and talks to Fall Guard:
 //  - fall with resolution "unresponsive" (no response and no recovery motion): SOS sent at once, with vitals
 //  - fall "confirmed" (the person said they fell): a notification and a Send SOS button; nothing is sent unasked
 //  - "dismissed" / "rejected": nothing is sent
@@ -21,11 +21,11 @@ final class WatchBridge: NSObject, ObservableObject {
     @Published private(set) var alert: VitalsAPI.Incident?
     @Published var status = ""
 
-    /// Base URL of the RakshaRide server, e.g. https://example.org/ (set in the screen below).
-    @Published var server = UserDefaults.standard.string(forKey: "raksharideServer") ?? "" {
-        didSet { UserDefaults.standard.set(server, forKey: "raksharideServer") }
+    /// Base URL of the Fall Guard server, e.g. https://example.org/ (set in the screen below).
+    @Published var server = UserDefaults.standard.string(forKey: "fallguardServer") ?? "" {
+        didSet { UserDefaults.standard.set(server, forKey: "fallguardServer") }
     }
-    @Published var riderId = UserDefaults.standard.string(forKey: "raksharideRiderId") ?? ""
+    @Published var riderId = UserDefaults.standard.string(forKey: "fallguardRiderId") ?? ""
 
     private var buffer = VitalsBuffer()
     private let location = CLLocationManager()
@@ -66,7 +66,7 @@ final class WatchBridge: NSObject, ObservableObject {
             Task { await sendSOS(resolution: resolution) }
         case "confirmed":
             pendingFall = (at, resolution)
-            notify("Apple Watch detected a fall", "Open RakshaRide to send an SOS to the nearest trauma hospital, or tell it you are OK.")
+            notify("Apple Watch detected a fall", "Open Fall Guard to send an SOS to the nearest trauma hospital, or tell it you are OK.")
         default:
             status = "Fall alert \(resolution) on the watch: nothing sent"
         }
@@ -76,7 +76,7 @@ final class WatchBridge: NSObject, ObservableObject {
 
     func sendSOS(resolution: String = "confirmed") async {
         pendingFall = nil
-        guard !server.isEmpty else { status = "Set the RakshaRide server first. Call 112 if you need help."; return }
+        guard !server.isEmpty else { status = "Set the Fall Guard server first. Call 112 if you need help."; return }
         guard let here = location.location?.coordinate else { status = "No location yet: call 112 and say where you are."; return }
         do {
             let inc = try await VitalsAPI.sendSOS(base: server, location: here, riderId: riderId.isEmpty ? nil : riderId,

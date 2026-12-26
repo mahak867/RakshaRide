@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct RakshaRideDepthApp: App {
+struct FallGuardDepthApp: App {
     var body: some Scene {
         WindowGroup { MeasureView() }
     }

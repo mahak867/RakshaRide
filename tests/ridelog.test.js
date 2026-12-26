@@ -29,7 +29,7 @@ function syntheticRide() {
 
 test("CSV round trip keeps samples, GPS fixes and labels", () => {
   const rec = syntheticRide(), csv = rec.toCSV(), parsed = L.parseCSV(csv);
-  assert.match(csv.split("\n")[0], /^# RakshaRide ride log v1 \| started=.* \| mount=pocket/);
+  assert.match(csv.split("\n")[0], /^# Fall Guard ride log v1 \| started=.* \| mount=pocket/);
   assert.strictEqual(parsed.rows.length, rec.rows.length);
   assert.strictEqual(parsed.meta.mount, "pocket");
   assert.deepStrictEqual(parsed.rows.filter(r => r.event.startsWith("label:")).map(r => r.event), ["label:pothole", "label:drop", "label:crash"]);
@@ -46,14 +46,17 @@ test("replay: pothole and drop are not crashes, the labelled crash is caught, di
   assert.ok(r.sampleHz > 45 && r.sampleHz <= 55, `rate ${r.sampleHz}`);
 });
 
-test("recorder keeps at most ~55 samples a second", () => {
+test("recorder caps a fast sensor at ~66 samples a second and keeps every sample of a 60 Hz phone", () => {
   const rec = new L.RideRecorder();
   for (let t = 0; t < 1000; t += 5) rec.motion(t, 0, 9.81, 0);   // a 200 Hz sensor
-  assert.ok(rec.rows.length <= 56 && rec.rows.length >= 45, String(rec.rows.length));
+  assert.ok(rec.rows.length <= 67 && rec.rows.length >= 45, String(rec.rows.length));
+  const iphone = new L.RideRecorder();
+  for (let k = 0; k < 60; k++) iphone.motion(k * 1000 / 60, 0, 9.81, 0);
+  assert.strictEqual(iphone.rows.length, 60);
 });
 
 test("crash-unit USB log (D,1) parses: unit messages are comments, header metadata is kept", () => {
-  const lines = ["MPU6050 ok", "# RakshaRide ride log v1 | mount=frame | device=crash-unit RR-UNIT-01 | rate=50", "t_ms,ax,ay,az,speed_ms,lat,lon,event"];
+  const lines = ["MPU6050 ok", "# Fall Guard ride log v1 | mount=frame | device=crash-unit RR-UNIT-01 | rate=50", "t_ms,ax,ay,az,speed_ms,lat,lon,event"];
   for (let t = 0; t <= 4000; t += 20) {
     const hit = t === 2000;
     lines.push(`${t},${hit ? 70.1 : 0.12},${hit ? -20.3 : 0.08},${hit ? 9.9 : 9.79},11.11,${t === 0 ? "20.299700,85.862600" : ","},${hit ? "det:candidate" : ""}`);

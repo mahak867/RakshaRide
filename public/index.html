@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RakshaRide · Rider</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
+<title>Fall Guard · Rider</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1115">
 <style>canvas.wear-chart{display:block;width:100%;height:90px;margin-top:10px;border:1px solid var(--hair);background:var(--paper)}.wear-live .stat .big{font-variant-numeric:tabular-nums}
 #helmetQ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}#helmetQ>b{font:700 15px var(--sans);margin-right:4px}
 #helmetQ button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--signal)}#helmetNote{flex-basis:100%;margin:2px 0 0}
 #fb112{border:3px solid var(--red);padding:12px 14px;margin:12px 0;background:var(--paper)}#fb112 h3{margin:0 0 10px}#fb112 .say{font:600 18px/1.35 var(--sans);margin:4px 0 8px;padding:8px 10px;background:var(--yellow);border:2px solid var(--ink)}#fb112 .big112{font-size:20px;padding:16px 22px}</style></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Rider · on the road</span><nav><a href="sos.html" class="sosnav" title="Emergency call screen: 112, 108, your contact, nearest trauma hospital">SOS</a><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Rider · on the road</span><nav><a href="sos.html" class="sosnav" title="Emergency call screen: 112, 108, your contact, nearest trauma hospital">SOS</a><a href="./" class="on">Ride</a><a href="report.html">Report crash</a><a href="scan.html">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav></header>
 <main>
   <section style="display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:4px 0 18px">
     <div><div class="eyebrow">Two-wheeler · Odisha pilot</div><h1>Ride. If you fall,<br>help finds you.</h1>
@@ -65,6 +65,11 @@
       <label class="row" style="margin:0"><input type="checkbox" id="offline" style="width:auto"> force offline (SMS)</label>
     </div>
     <div class="row" style="margin-top:10px">
+      <span class="mute">Real sensor data, recorded on an iPhone:</span>
+      <button class="ghost" id="realDrop">Replay two real phone drops</button>
+    </div>
+    <p id="realDropOut" class="mute" role="status" style="margin:8px 0 0" hidden></p>
+    <div class="row" style="margin-top:10px">
       <label class="row" style="margin:0"><input type="checkbox" id="benchMode" style="width:auto"> Bench test: pretend 40 km/h (no real ride)</label>
     </div>
     <div id="benchBanner" class="banner warn" style="margin:10px 0 0">BENCH TEST, not a ride. The crash detector is told you are moving at 40 km/h, so a real phone can trigger it indoors: tap <b>Start ride</b>, shake the phone hard (or rap it on a cushion), then lay it flat and leave it still. Any alert is sent marked TEST, a bench test never sends an SMS, and nothing recorded counts as riding.</div>
@@ -80,7 +85,7 @@
 
   <div class="card" id="unitCard">
     <h2 data-n="03">Crash unit</h2>
-    <p class="mute">Optional ₹625 ESP32 unit on the bike frame (<a href="https://github.com/mahak867/RakshaRide/tree/main/hardware">build guide</a>). It reads the bike's tilt, not the phone's, and if the phone is broken in the crash it sounds a siren and sends the SOS itself. No unit yet? The simulated unit runs the same firmware logic and speaks the same Bluetooth messages.</p>
+    <p class="mute">Optional ₹625 ESP32 unit on the bike frame (<a href="https://github.com/mahak867/Fall-Guard/tree/main/hardware">build guide</a>). It reads the bike's tilt, not the phone's, and if the phone is broken in the crash it sounds a siren and sends the SOS itself. No unit yet? The simulated unit runs the same firmware logic and speaks the same Bluetooth messages.</p>
     <div class="row">
       <button id="unitBtn" class="ghost">Connect unit (Bluetooth)</button>
       <button id="simBtn" class="ghost">Use simulated unit</button>
@@ -119,7 +124,7 @@
       <ul class="mute" style="margin:6px 0 0">
         <li><b>Works here:</b> Chrome or Edge on Android, Windows, macOS, Linux or ChromeOS (Web Bluetooth), with a device that offers the standard Bluetooth Heart Rate Service: most chest straps, and watches or bands that have a "broadcast heart rate" setting. Turn that setting on before you connect.</li>
         <li><b>Does not work here:</b> Safari and every browser on iPhone and iPad (no Web Bluetooth), and Firefox.</li>
-        <li><b>Apple Watch:</b> it does not offer the standard Bluetooth heart-rate service to other devices, so this page cannot read it. It needs the RakshaRide watch app (HealthKit), which is written but not yet built or tested.</li>
+        <li><b>Apple Watch:</b> it does not offer the standard Bluetooth heart-rate service to other devices, so this page cannot read it. It needs the Fall Guard watch app (HealthKit), which is written but not yet built or tested.</li>
         <li><b>Wear OS, Fitbit, Galaxy Watch, Mi Band without broadcast:</b> need a native app (Health Services on the watch); not built yet.</li>
         <li>Keep the screen on, as for crash detection: a web page loses Bluetooth notifications when it is closed.</li>
       </ul></details>
@@ -517,7 +522,7 @@ function showResult(r, p, smsHref) {
   if (i.token) wearTrackStart(i.token);
 }
 // Nearer hospitals passed over, and why (lib/triage.js skipped), in the rider's language; then the reminder that
-// RakshaRide's pick is advice to 108 dispatch (docs/hospitals.md).
+// Fall Guard's pick is advice to 108 dispatch (docs/hospitals.md).
 function skippedHtml(sk) {
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const rows = (Array.isArray(sk) ? sk : []).map(x => `<li>${esc(L("route.skipRow", { name: x.name, min: x.etaMin, why: [...new Set(x.codes || [])].map(c => L("route.skip." + c)).join("; ") }))}</li>`).join("");
@@ -653,6 +658,30 @@ document.querySelectorAll("[data-trace]").forEach(b => b.onclick = () => {
     if (i < tr.length) setTimeout(step, 200 / 5); };   // ~2.5x real time
   step();
 });
+
+// The one real recording so far (public/phone-drop.json, a copy of data/room/…-hand-drop.csv): an iPhone dropped by hand
+// twice. It runs through its own detector, so it never touches a ride in progress and can never raise an alert.
+$("realDrop").onclick = async () => {
+  const btn = $("realDrop"), out = $("realDropOut"), say = m => { out.hidden = false; out.textContent = m; };
+  btn.disabled = true; say("Loading the recording…");
+  try {
+    const r = await fetch("phone-drop.json"); if (!r.ok) throw new Error(r.status);
+    const { samples } = await r.json(), d = new GHDetector.CrashDetector(), hits = []; let crashes = 0;
+    say("Replaying the recording at normal speed…");
+    const start = performance.now(), t0 = samples[0][0];
+    await new Promise(done => { let i = 0; const step = () => {
+      for (; i < samples.length && samples[i][0] - t0 <= performance.now() - start; i++) {
+        const [t, ax, ay, az] = samples[i], e = d.push({ t, ax, ay, az, speed: 0 }); if (!e) continue;
+        if (e.type === "crash" || e.type === "checkin") crashes++;
+        if (e.type === "rejected") { const h = hits[hits.length - 1]; if (h && t - h.t < 1000) h.g = Math.max(h.g, e.peakG); else hits.push({ t, g: e.peakG, reason: e.reason }); }
+      }
+      const seen = hits.map((h, k) => `drop ${k + 1} landed at ${h.g} g`).join(", ");
+      if (i < samples.length) { if (seen) say(`Real recording: ${seen}. No alert.`); setTimeout(step, 50); }
+      else { say(`Real recording: ${seen}. Alerts raised: ${crashes}. Each hit was rejected: ${hits[0] ? hits[0].reason : "no impact found"}. This is a phone falling indoors, not a ride and not a crash.`); hits.forEach((h, k) => log(`real phone drop ${k + 1}: ${h.g} g, rejected: ${h.reason}`)); done(); }
+    }; step(); });
+  } catch { say("The recording could not be loaded. Check the connection and try again."); }
+  btn.disabled = false;
+};
 
 // ---------- road bumps: potholes, speed breakers, rough road (lib/bump.js) ----------
 // The phone runs the bump detector on the same motion stream as the crash detector. GPS fixes are about a second
@@ -1118,8 +1147,8 @@ async function notifyPaused() {
   if (!("Notification" in window) || Notification.permission !== "granted" || !navigator.serviceWorker) return;
   try {
     const reg = await navigator.serviceWorker.ready;
-    await reg.showNotification("RakshaRide: crash detection paused", { tag: "rr-paused", renotify: false, requireInteraction: true,
-      body: unitConnected() ? "The screen is off, so this phone has stopped watching. Your frame unit is still watching. Open RakshaRide to resume." : "The screen is off, so this phone has stopped watching for crashes. Open RakshaRide to resume.", icon: "icon.svg" });
+    await reg.showNotification("Fall Guard: crash detection paused", { tag: "rr-paused", renotify: false, requireInteraction: true,
+      body: unitConnected() ? "The screen is off, so this phone has stopped watching. Your frame unit is still watching. Open Fall Guard to resume." : "The screen is off, so this phone has stopped watching for crashes. Open Fall Guard to resume.", icon: "icon.svg" });
   } catch {}
 }
 async function clearPausedNotice() {

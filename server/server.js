@@ -1,4 +1,4 @@
-// RakshaRide backend: zero-dependency Node (>=18).
+// Fall Guard backend: zero-dependency Node (>=18).
 // Serves the PWA, takes SOS reports (app or SMS gateway), picks the hospital, streams pre-alerts
 // to hospital dashboards (Server-Sent Events), and maintains the blackspot risk map.
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
@@ -126,7 +126,7 @@ function createServer() {
 if (require.main === module) {
   const port = Number(process.env.PORT) || 8080;
   createServer().listen(port, () => {
-    console.log(`RakshaRide on http://localhost:${port}  (rider app /, hospital /hospital.html, map /map.html)`);
+    console.log(`Fall Guard on http://localhost:${port}  (rider app /, hospital /hospital.html, map /map.html)`);
     console.log(ETA_MATRIX ? `ETAs: road times from ${path.relative(ROOT, ETA_FILE)} where a crash is on the corridor, estimates elsewhere` : "ETAs: straight-line estimates (no data/eta-matrix.json; see tools/osrm-matrix.js)");
   });
 }

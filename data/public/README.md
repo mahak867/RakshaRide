@@ -1,6 +1,6 @@
 # Public datasets
 
-Public data used to test RakshaRide's crash detectors on real recordings. Raw files are kept out of git
+Public data used to test Fall Guard's crash detectors on real recordings. Raw files are kept out of git
 (`.gitignore`: `data/public/*/raw/`) until their licence is confirmed to allow redistribution; what is committed
 here is how to get them, how to read them, and the checksums of the files that were used.
 

@@ -9,7 +9,7 @@ crash unit (SIM800L)  ─┐
                        ├─ SMS ─> spare Android phone running "SMS Gateway for Android"
 rider phone (sms: link)┘            │  POST, signed (HMAC-SHA256)
                                     v
-                        RakshaRide server  POST /api/sms-gateway
+                        Fall Guard server  POST /api/sms-gateway
                         checks signature + time, reads the code, checks its checksum,
                         raises the alert through the same path as an online SOS
                         (hospital choice, pre-alert, desk), or adds a line to the alert
@@ -31,7 +31,7 @@ GHC2|20.30051,85.84401|1765000000|C|B+|a1b2c3d4e5|1363 SOS road crash. Map: http
 
 ## Setup for the team
 
-Cost: ₹0 software. You need a spare Android phone, a SIM that receives SMS (plan price not checked), and the RakshaRide server running somewhere the phone can reach over HTTPS.
+Cost: ₹0 software. You need a spare Android phone, a SIM that receives SMS (plan price not checked), and the Fall Guard server running somewhere the phone can reach over HTTPS.
 
 1. **SIM for the crash unit.** The SIM800L is a 2G module. Jio has no 2G network, so a Jio SIM will not work in it. Use **Airtel, Vi or BSNL** (one vendor reports Airtel has removed most 2G in metros while BSNL and Vi keep it in rural areas; that claim is unverified). Sources below (btw.media on Jio having no 2G; zbotic.in vendor blog). The 4G drop-in for later is the A7670C Cat-1 module (same AT-command SMS); not tested.
 2. **Gateway phone.** Any spare Android phone with a SIM (any operator: this phone only receives). Install **SMS Gateway for Android** (open source: https://github.com/capcom6/android-sms-gateway, docs https://docs.sms-gate.app/). Give it permission to read SMS. Keep it on charge, with automatic date and time on (signatures older than 5 minutes are refused) and battery optimisation off for the app.

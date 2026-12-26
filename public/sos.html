@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>RakshaRide · SOS</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
+<title>Fall Guard · SOS</title><link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <style>
 /* Glance screen: one look, one tap. Black background, huge targets, the most likely action at the top. */
@@ -109,7 +109,7 @@ else $("loc").textContent = "This browser gives no location.";
 // ---- share location: the system share sheet, or SMS to the saved contact ----
 $("share").onclick = async () => {
   if (!here) { $("shareSub").textContent = "Still finding your location… try again in a few seconds"; return; }
-  const text = `${profile.name ? profile.name + " needs" : "I need"} help. Location: ${mapsLink(here)} (${new Date(here.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, RakshaRide)`;
+  const text = `${profile.name ? profile.name + " needs" : "I need"} help. Location: ${mapsLink(here)} (${new Date(here.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, Fall Guard)`;
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
   location.href = `sms:${contact}?body=${encodeURIComponent(text)}`;
 };

@@ -2,7 +2,7 @@
 # Each filled point records geocodeMethod + the exact query, so it can be checked.
 import json, time, urllib.request, urllib.parse, sys
 P = "data/odisha-real.json"; d = json.load(open(P))
-UA = {"User-Agent": "RakshaRide-hackathon-prototype/0.1"}
+UA = {"User-Agent": "FallGuard-hackathon-prototype/0.1"}
 def q(text):
     url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": text, "format": "json", "limit": 1, "countrycodes": "in"})
     time.sleep(1.1)
