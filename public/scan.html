@@ -102,7 +102,8 @@ const AW = 160;                    // analysis width (px); the depth map is resa
 let stream = null, sensorPitch = null, lastImg = null, lastDisp = null, analysis = null, manualBox = null, pos = null, dragging = null;
 
 // ---------- settings ----------
-const cam = (W, H) => GHScan.camera({ W, H, heightM: +$("h").value, pitchDeg: +$("pitch").value, vfovDeg: +$("fov").value });
+const cam = (W, H, rollDeg = 0) => GHScan.camera({ W, H, heightM: +$("h").value, pitchDeg: +$("pitch").value, vfovDeg: +$("fov").value, rollDeg });
+const photoRoll = () => analysis?.rollDeg || 0;   // sideways tilt of the phone, read from the road in the photo
 function syncLabels() { $("hV").textContent = (+$("h").value).toFixed(2); $("pV").textContent = $("pitch").value; $("fV").textContent = $("fov").value; }
 ["h", "pitch", "fov"].forEach(id => $(id).oninput = () => { syncLabels(); if (id === "pitch") $("pSrc").textContent = "(manual)"; if (lastImg) rerun(); });
 syncLabels();
@@ -182,7 +183,10 @@ function rerun(tap = null) {
   if (lastDisp) {
     analysis = GHScan.analyze(lastDisp, cam(AW, ah), { tap: tap ? { x: tap.x / k, y: tap.y / k } : null });
     if (analysis.error) status(analysis.error);
-    else status(analysis.best ? "Pothole found. Tap a different dark patch to measure that one instead." : "No pothole found on the grid. Drag a box around it to measure it by hand.");
+    else status(analysis.best?.truncated ? "Pothole found, but part of it may be outside the photo, so the size is a minimum."
+      : analysis.best ? "Pothole found. Tap a different dark patch to measure that one instead."
+      : analysis.cutOff ? "Something dips at the edge of the photo. Take it again with the whole pothole in the middle, or drag a box around it."
+      : "No pothole found on the grid. Drag a box around it to measure it by hand.");
   } else status("Depth model unavailable (offline?). Drag a box around the pothole to measure its size; depth will not be estimated.");
   draw();
 }
@@ -199,11 +203,11 @@ function draw() {
   const r = $("result"), W = lastImg.width, H = lastImg.height, x = r.getContext("2d");
   r.width = W; r.height = H; r.hidden = false; $("gridOverlay").getContext("2d").clearRect(0, 0, 9999, 9999);
   x.drawImage(lastImg, 0, 0);
-  const c = cam(W, H); drawGrid(x, c);
+  const c = cam(W, H, photoRoll()); drawGrid(x, c);
   let m = null;
   if (analysis?.best) {
     // Light up every 25 cm grid cell the pothole touches, brighter where deeper.
-    const ah = Math.round(AW * H / W), ac = cam(AW, ah), b = analysis.best, cells = new Map();
+    const ah = Math.round(AW * H / W), ac = cam(AW, ah, photoRoll()), b = analysis.best, cells = new Map();
     for (let i = 0; i < analysis.labels.length; i++) if (analysis.labels[i] === b.id) {
       const g = GHScan.pixelToGround(ac, (i % AW) + 0.5, Math.floor(i / AW) + 0.5); if (!g) continue;
       const key = `${Math.floor(g.X / 0.25)}:${Math.floor(g.Z / 0.25)}`; cells.set(key, Math.max(cells.get(key) || 0, analysis.depth[i]));
@@ -242,7 +246,7 @@ function show(m) {
   $("note").textContent = m.mode === "sample"
     ? "Sample scene: depth comes from the scene's built-in depth data. With a real photo, the on-device AI model (Depth Anything V2) supplies it, calibrated with the phone's height and tilt (±50 %)."
     : m.mode === "depth-model"
-    ? "Depth is estimated by an on-device AI model, calibrated to the road using the phone's height and tilt. Treat it as ±50 %. Size is more reliable (±15 %)."
+    ? "Depth is estimated by an on-device AI model, calibrated to the road using the phone's height and tilt. Treat it as ±50 %. Size is more reliable (±15 %)." + (Math.abs(photoRoll()) >= 2 ? ` The phone was tilted about ${Math.abs(Math.round(photoRoll()))}° sideways; that is corrected.` : "")
     : "Measured from the ground grid. Size is ±15 % if the height and tilt are right.";
   $("sent").textContent = "";
 }
@@ -417,12 +421,12 @@ function showDepth(r, ctx) {
   if (r.error) { dsStatus(r.error); $("dsOut").hidden = true; return; }
   drawMap(r, ctx);
   const set = (id, t) => { $(id).textContent = t; };
-  set("dsW", b ? b.widthCm + " cm" : "–"); set("dsL", b ? b.lengthCm + " cm" : "–"); set("dsD", b ? b.maxDepthCm + " cm" : "–"); set("dsMD", b ? b.meanDepthCm + " cm" : "–");
+  set("dsW", b ? b.widthCm + " cm" : "–"); set("dsL", b ? b.lengthCm + " cm" : "–"); set("dsD", b ? b.maxDepthCm + " cm" : "–"); if (b?.depthErrCm) $("dsD").append(Object.assign(document.createElement("small"), { textContent: ` ±${b.depthErrCm}`, style: "font-size:.55em;white-space:nowrap" })); set("dsMD", b ? b.meanDepthCm + " cm" : "–");
   set("dsA", b ? (b.areaCm2 / 1e4).toFixed(2) + " m²" : "–"); set("dsV", b ? b.volumeL + " L" : "–"); set("dsM", b ? b.coldMixKg + " kg" : "–");
   $("dsSev").hidden = !b; if (b) { $("dsSev").className = "pill " + r.severity; $("dsSev").textContent = r.severity; }
   for (const w of r.warnings) $("dsWarn").append(Object.assign(document.createElement("p"), { className: "warn mute", textContent: w }));
   $("dsNote").textContent = (ctx.synthetic ? "SIMULATED scan: computer-generated depth with sensor-like noise, for trying the measurement. " : `Source: ${ctx.label}. `) +
-    `Road plane fit: ${r.plane.inliers} points, ${r.plane.rmsMm} mm RMS; grid ${r.quality.cellCm} cm; noise ≈ ${r.quality.noiseMm} mm. ` +
+    `Road plane fit: ${r.plane.inliers} points, ${r.plane.rmsMm} mm RMS; grid ${r.quality.cellCm} cm; noise ≈ ${r.quality.noiseMm} mm. ` + (b?.depthErrCm ? "Depth is measured from the road around the pothole; ± covers how uneven that road is and about 1 cm of sensor error. " : "") +
     "Width is the short side of the rectangle along the pothole's axes, length the long side. Cold mix = volume × 1.1 compaction allowance × 2.4 t/m³ (a quantity, not a price). Not yet checked against tape-and-ruler measurements on real potholes.";
   $("dsSend").hidden = !b;
   dsStatus(b ? "Pothole measured." : "No depression deeper than " + r.quality.thresholdsCm[1] + " cm found. Keep a ring of flat road around the pothole in the scan.");

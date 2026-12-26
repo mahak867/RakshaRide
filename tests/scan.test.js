@@ -41,3 +41,21 @@ test("manual box measurement uses the same ground grid", () => {
   assert.ok(Math.abs(m.lengthCm - 40) <= 3, JSON.stringify(m));
   assert.ok(m.widthCm >= 40 && m.widthCm <= 55, JSON.stringify(m));   // box edges at the far row are wider in ground units
 });
+
+test("a phone tilted sideways: the road is read from the picture, so no false pothole and the right depth", () => {
+  const tilted = S.camera({ W: 160, H: 120, heightM: 1.3, pitchDeg: 50, vfovDeg: 60, rollDeg: 6 }), held = S.camera({ W: 160, H: 120, heightM: 1.3, pitchDeg: 50, vfovDeg: 60 });
+  const r = S.analyze(S.syntheticDisparity(tilted, { cx: 0, cz: 1.5, depthCm: 6 }), held);
+  assert.ok(Math.abs(Math.abs(r.rollDeg) - 6) < 0.7, `roll ${r.rollDeg}`);
+  assert.ok(Math.abs(r.best.maxDepthCm - 6) < 1, `depth ${r.best.maxDepthCm}`);
+  assert.equal(S.analyze(S.syntheticDisparity(tilted, { depthCm: 0 }), held).best, null);
+});
+
+test("smooth distortion of the depth model is not reported as a pothole", () => {
+  const c = S.camera({ W: 160, H: 120, heightM: 1.3, pitchDeg: 50, vfovDeg: 60 });
+  for (let k = 0; k < 8; k++) {
+    const bend = d => d.map((v, i) => v * (1 + 0.02 * Math.sin((i % 160) / 24 + k) * Math.cos(Math.floor(i / 160) / 24 + 2 * k)));
+    assert.equal(S.analyze(bend(S.syntheticDisparity(c, { depthCm: 0 })), c).best, null, "phase " + k);
+    const b = S.analyze(bend(S.syntheticDisparity(c, { cx: 0, cz: 1.5, depthCm: 6 })), c).best;
+    assert.ok(b && Math.abs(b.maxDepthCm - 6) < 1.5, `phase ${k}: ${b?.maxDepthCm}`);
+  }
+});

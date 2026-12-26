@@ -28,3 +28,24 @@ console.log("| View | Noise σ | Profile | Width MAE cm | Length MAE cm | Depth 
 console.log("|---|---|---|---|---|---|---|---|");
 for (const r of rows) console.log("| " + r.join(" | ") + " |");
 console.log(`\nFlat roads (noise 3–7 mm, 1–7 % spikes): ${falsePos}/30 false potholes.`);
+
+// Roads that are not flat: the same scans measured from one flat plane (the method until 26 Dec 2026) and from the
+// road's own shape (now). Seeds differ from the ones used while the method was being written.
+const uneven = [["Crowned road", { crownX: 0.03 }], ["Sagging road", { sagZ: -0.03, crownX: -0.02 }], ["Rutted, 1.5 cm waves", { waveM: 0.015, waveLenM: 1.8 }], ["Slow sensor error, 5 mm", { warpM: 0.005 }],
+  ["All together", { crownX: 0.02, waveM: 0.008, warpM: 0.003, noiseM: 0.006, outlierFrac: 0.03 }]];
+console.log("\nUneven roads, 24 potholes and 16 empty roads per row (before → now)\n");
+console.log("| Road | Depth MAE cm | Volume MAPE % | Missed | False potholes | True depth inside the ± range |");
+console.log("|---|---|---|---|---|---|");
+const rnd = PC.rng(77), avg = a => (a.reduce((s, x) => s + x, 0) / a.length).toFixed(1);
+for (const [name, road] of uneven) {
+  const t = [{ flatRoad: true }, {}].map(opts => ({ opts, d: [], v: [], miss: 0, fp: 0, inside: 0 }));
+  for (let i = 0; i < 24; i++) {
+    const dm = PC.syntheticDepthMap({ slopeX: 0.02, slopeZ: 0.02, rollDeg: 3, ...road, seed: 7000 + i, holes: [{ x: (rnd() - 0.5) * 0.2, z: 1 / Math.tan(65 * Math.PI / 180), rx: 0.12 + 0.18 * rnd(), rz: 0.15 + 0.2 * rnd(), depthCm: 3 + 9 * rnd(), profile: ["bowl", "flat", "cone"][i % 3], rotDeg: 90 * rnd() }] }), T = dm.truth[0];
+    for (const q of t) {
+      const b = PC.measureDepthMap(dm, q.opts).best; if (!b) { q.miss++; continue; }
+      const e = Math.abs(b.maxDepthCm - T.maxDepthCm); q.d.push(e); q.v.push(Math.abs(b.volumeL / T.volumeL - 1) * 100); if (e <= b.depthErrCm) q.inside++;
+    }
+  }
+  for (let i = 0; i < 16; i++) { const dm = PC.syntheticDepthMap({ slopeX: 0.02, slopeZ: 0.02, ...road, seed: 8000 + i, holes: [] }); for (const q of t) if (PC.measureDepthMap(dm, q.opts).best) q.fp++; }
+  const [a, b] = t; console.log(`| ${name} | ${avg(a.d)} → ${avg(b.d)} | ${avg(a.v)} → ${avg(b.v)} | ${a.miss} → ${b.miss} | ${a.fp}/16 → ${b.fp}/16 | ${b.inside}/${b.d.length} |`);
+}

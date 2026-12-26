@@ -4,8 +4,8 @@ A small SwiftUI + ARKit module that measures a pothole with the LiDAR depth sens
 (12 Pro and later) or an iPad Pro with LiDAR, and reports it to Fall Guard.
 
 > **Status: not compiled or run.** This code was written without access to Xcode or a LiDAR device. It follows
-> Apple's documented ARKit API (below), and its measurement code is a line-by-line port of `lib/pointcloud.js`,
-> which is tested in Node (`tests/pointcloud.test.js`, simulated scans only). Expect small compile fixes the first
+> Apple's documented ARKit API (below), and its measurement code is a port of `lib/pointcloud.js` as it was before
+> 26 Dec 2026 (one flat road plane, no road-shape refit or ± range yet), which is tested in Node (`tests/pointcloud.test.js`, simulated scans only). Expect small compile fixes the first
 > time, and check it against tape-and-ruler measurements before trusting a number.
 
 ## Why a native module
@@ -34,8 +34,8 @@ plane (`kCVPixelFormatType_DepthFloat32`) plus a confidence map (`ARConfidenceLe
 6. **Export scan** writes a `fallguard-depth` v1 JSON file (`kind: "points"`, float32 little-endian base64, y-up
    world frame, sensor origin, tap point, location, and the phone's own measurement). Share it and import it on the
    Fall Guard scan page (`scan.html` → Depth sensor → Import a LiDAR scan): the page re-measures the same points
-   and shows the phone's numbers next to its own, which is a direct check that the Swift port agrees with the
-   JavaScript.
+   and shows the phone's numbers next to its own, which is a direct check of the Swift port. On uneven roads
+   the page can differ a little, because it also follows the road's own shape.
 
 ## Files
 
