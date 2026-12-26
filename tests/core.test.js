@@ -288,14 +288,14 @@ test("hazards: GeoJSON and CSV work-order exports are valid and carry the eviden
   const id = scan.cluster.id;
   setStatus(core, id, "sent", { note: '=HYPERLINK("http://evil"), "quoted"' });
   core.handle("POST", "/api/hazards", {}, { lat: 20.0, lon: 85.0, kind: "waterlogging", deviceId: "dev-exp003" });
-  const csvR = core.handle("GET", "/api/export/hazards.csv", { base: "https://example.org/raksharide" });
-  assert.equal(csvR.type, "text/csv"); assert.match(csvR.headers["Content-Disposition"], /filename=raksharide-hazards\.csv/);
+  const csvR = core.handle("GET", "/api/export/hazards.csv", { base: "https://example.org/fallguard" });
+  assert.equal(csvR.type, "text/csv"); assert.match(csvR.headers["Content-Disposition"], /filename=fallguard-hazards\.csv/);
   const rows = parseCsv(csvR.text), head = rows[0];
   for (const f of ["id", "latitude", "longitude", "road", "area_hint", "kind", "severity", "confidence", "distinct_reporters", "first_seen_ist", "days_open", "status", "sla_breached", "photo_links", "map_link"]) assert.ok(head.includes(f), f);
   assert.equal(rows.length, 3); assert.ok(rows.every(r => r.length === head.length), "same column count on every row");
   const row = Object.fromEntries(head.map((k, i) => [k, rows.find(r => r[0] === id)[i]]));
   assert.equal(row.status, "sent"); assert.equal(row.distinct_reporters, "2"); assert.equal(row.max_depth_cm, "8");
-  assert.equal(row.photo_links, `https://example.org/raksharide/api/hazards/${scan.id}/photo`);
+  assert.equal(row.photo_links, `https://example.org/fallguard/api/hazards/${scan.id}/photo`);
   assert.match(row.area_hint, /Rasulgarh/); assert.match(row.first_seen_ist, /\+05:30$/);
   assert.ok(row.last_note.startsWith("'="), "a note cannot run as a spreadsheet formula");
   const gj = core.handle("GET", "/api/export/hazards.geojson", { status: "open" });

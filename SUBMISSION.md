@@ -1,8 +1,8 @@
-# RakshaRide: idea submission
+# Fall Guard: idea submission
 
 Ready to paste into the registration form (Unstop). Each heading matches a field the organisers ask for. The submission checklist and what changed since the last version are at the end, after the form fields.
 
-*Name check:* not related to github.com/NKD9344493209/RakshaRide (Smart India Hackathon 2026) or github.com/Prathameshdahe/Raksharider (RoadWatch.AI).
+*Name:* the entry was called RakshaRide until 26 Dec 2026, when we renamed it because other teams use that name. Not related to github.com/NKD9344493209/RakshaRide (Smart India Hackathon 2026) or github.com/Prathameshdahe/Raksharider (RoadWatch.AI).
 
 **Theme**
 Theme 03: Emergency Care that Saves Crash Victims. It also protects two-wheeler riders, the focus of Theme 02.
@@ -16,7 +16,7 @@ When a two-wheeler rider crashes on a highway or rural road, the minutes that de
 - **When:** at night and on empty stretches, where there is no witness and often no mobile data.
 
 **Proposed solution**
-RakshaRide turns a rider's phone into a crash detector that alerts the right hospital, even without mobile data:
+Fall Guard turns a rider's phone into a crash detector that alerts the right hospital, even without mobile data:
 - **Crash detection:** a two-stage motion check confirms a crash (impact, then the bike lying still). It ignores potholes, dropped phones and hard braking.
 - **Alerting:** after a 20-second "I'm OK" countdown, it sends the location, blood group and a live-tracking link to the nearest hospital that can treat the patient, which means trauma level 1 or 2 for a critical case. With no data, it sends a 160-character SMS code instead. After an alert, "I'm OK" tells the desk the rider says they are OK; it does not cancel the alert.
 - **Ride mode:** a dark pocket screen keeps the phone awake for the ride, ignores stray touches, warns if the phone is loose or falls out, and runs a loud, cancellable countdown. A web page cannot read the sensors with the screen off, so the app says when detection was paused.
@@ -40,7 +40,7 @@ RakshaRide turns a rider's phone into a crash detector that alerts the right hos
 
 **Novelty**
 We do not claim crash detection as new: crash detectors, including two-wheeler fall detection, already won Smart India Hackathon 2019, the CoERS ADAS hackathon 2023 and IIT Madras Hackcidents 2023. What is new is what happens after detection.
-- **The right hospital, warned ahead:** Apple and Pixel phones call emergency services after a car crash, on premium phones (Pixel in India since October 2023). Indian two-wheeler and helmet alerts text family. None of the products we surveyed picks a hospital that can treat the injury and warns it ahead. RakshaRide routes a critical patient to trauma level 1 or 2 by arrival time, asks that hospital to accept within 90 seconds with two backups, and gives it a handover and the crash black box before arrival.
+- **The right hospital, warned ahead:** Apple and Pixel phones call emergency services after a car crash, on premium phones (Pixel in India since October 2023). Indian two-wheeler and helmet alerts text family. None of the products we surveyed picks a hospital that can treat the injury and warns it ahead. Fall Guard routes a critical patient to trauma level 1 or 2 by arrival time, asks that hospital to accept within 90 seconds with two backups, and gives it a handover and the crash black box before arrival.
 - **A retrofit unit when the phone is smashed:** a ₹625 open-hardware unit (about ₹1,100 with the SMS module) for any bike, against a new premium bike or a ₹7,910 smart helmet. Its firmware logic matches the app's simulator exactly in tests; it has not yet run on a board.
 - **Victims without the app:** a passer-by with no app raises the same hospital alert in three taps.
 - **No-data alerts:** a compact SMS code the server decodes (not yet tested on a live gateway).
@@ -64,13 +64,14 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
   - the Supreme Court's order of 26 May 2026 to merge 108 and other helplines into 112, with ambulance GPS linked to 112;
   - PM-RAHAT (launched February 2026): cashless treatment up to ₹1.5 lakh per victim for 7 days at designated hospitals, and 112 gives callers the nearest designated hospital (PIB, 14 Feb 2026);
   - the ₹25,000 Rahveer Good Samaritan award;
-  - Odisha's 10 Dec 2026 move letting 108 take crash victims to the nearest AB PM-JAY / GJAY-empanelled private hospital, with the 108 operator tagging those hospitals in its dispatch system (OdishaBytes, 10 Dec 2026, news report): RakshaRide's trauma-capable, designated-first hospital advice fits that choice.
-- **Our tests (simulated data only):**
+  - Odisha's 10 Dec 2026 move letting 108 take crash victims to the nearest AB PM-JAY / GJAY-empanelled private hospital, with the 108 operator tagging those hospitals in its dispatch system (OdishaBytes, 10 Dec 2026, news report): Fall Guard's trauma-capable, designated-first hospital advice fits that choice.
+- **Our tests on simulated data:**
   - 200 of 200 simulated crashes detected;
   - 0 of 600 false alarms on simulated potholes, dropped phones and hard braking;
   - 3.2 s from impact to confirmation, in simulation.
   - on harder synthetic cases (results/STRESS.md) the original two stages missed a lot (low-side slides 18%, a rider rear-ended while stopped 0%). After the routes added on 17 and 19 Dec, on 3,300 held-out traces never used while designing: 60% of crash runs raise a crash alert and 37% more an "Are you OK?" check-in (a rider thrown from a bike that stays upright, or rear-ended at a signal); false alarms fell from 15% to 1%, with 16% of no-crash runs getting a check-in instead (mostly a phone falling out of its holder); a phone loose in a bag still false-alarms 6% (14% before the loose-phone guards of 19 Dec) (results/STRESS-HELDOUT.md). All synthetic, from one simulator. For those crashes only the manual SOS and the bystander report remain.
-- **Real-world testing (not started):** the protocol and tools for real ride logs and crash-unit bench logs are ready (TESTING.md). No real rides or bench logs have been returned yet, and the crash unit is not built.
+- **First real sensor data (26 Dec 2026):** we dropped an iPhone by hand twice while recording its motion sensor (phyphox app, about 100 samples a second). It landed at 30.0 g and 28.9 g, about seven times our 4 g trigger, and the detector rejected both as a dropped phone, because the phone was not travelling before the hit. A detector that looks only at g-force would have raised two false alarms (results/BENCH.md). The rider app can replay the recording: tap **Replay two real phone drops** in the live demo. This is not a ride and not a crash, and two drops are too few for a rate.
+- **Not tested yet:** real rides and crash-unit bench logs. The recorder, protocol and import tools are ready (TESTING.md), and the crash unit is not built.
 - Sources are in RESEARCH.md; results are in results/RESULTS.md.
 
 **Feasibility**
@@ -84,15 +85,17 @@ We do not claim crash detection as new: crash detectors, including two-wheeler f
   - the optional bike unit is ₹625 (Bluetooth and Wi-Fi), about ₹1,100 with the SMS module.
 - **Pilot:** 90 days on NH-16 Cuttack–Khordha, with 500 riders recruited through delivery fleets and two-wheeler dealers.
 - **After the pilot (our proposal; no agency has committed to it):** the ERSS-112 / 108 control room runs the desk for every hospital and plugs in the 108 operator's own dispatch feed in place of our simulated fleet; each trauma hospital runs its own desk once onboarded with a verified contact; the state transport or health department hosts the server and SMS gateway (about ₹500 a month plus about ₹0.15 per SMS SOS) and keeps the hospital and blackspot lists current; CoERS receives the iRAD-style export.
-- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 388 automated tests. Judges can try it live at https://mahak867.github.io/RakshaRide/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md); no real rides have been returned yet. Not yet done: real crashes (never staged), a live SMS gateway, the crash unit on a real board, Ride mode on a real phone, the wearable heart-rate reader with a real strap, the Apple Watch companion and the iPhone depth-sensor module (both written, never built), importing the navigation feeds on a phone or into Waze, the ESP-NOW vehicle-to-vehicle link between two real units (pre-crash warnings are simulated only), impact records from a real phone in a real crash, signed alerts from the rider app, switching on desk links, nearby-helper notices with real helpers (the page must stay open; no push messages yet), native-speaker review of the translations, an OSRM road-time matrix (the script that builds it is written; every ETA is still the straight-line estimate until the team runs it), and SideSight on a real truck. The hospital request protocol runs between the app's own pages; no hospital is onboarded; the 108 fleet on the desk is simulated.
+- **Current stage:** a working proof of concept: web app, server, firmware that compiles, and 394 automated tests. Judges can try it live at https://mahak867.github.io/Fall-Guard/ (it runs in the browser). A ride recorder and replay tool measure false alarms on real rides (TESTING.md); so far we have two real phone drops, both rejected correctly, and no real rides. Not yet done: real crashes (never staged), a live SMS gateway, the crash unit on a real board, Ride mode on a real phone, the wearable heart-rate reader with a real strap, the Apple Watch companion and the iPhone depth-sensor module (both written, never built), importing the navigation feeds on a phone or into Waze, the ESP-NOW vehicle-to-vehicle link between two real units (pre-crash warnings are simulated only), impact records from a real phone in a real crash, signed alerts from the rider app, switching on desk links, nearby-helper notices with real helpers (the page must stay open; no push messages yet), native-speaker review of the translations, road travel times outside NH-16 Cuttack–Khordha (other ETAs are straight-line estimates, labelled so), and SideSight on a real truck. The hospital request protocol runs between the app's own pages; no hospital is onboarded; the 108 fleet on the desk is simulated.
 - **Responsible design:** rate limits per device against fake alerts, no phone number on the public QR page, anonymous bystander reports, tracking links that expire in 6 hours, and photos deleted after 30 days (RESPONSIBLE.md). Desk links per hospital and device-signed alerts (HMAC-SHA256) are built and tested, but not yet switched on.
 
 **Team**
-Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan (developer / team member).
+Team name: Fall Guard. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan (developer / team member).
 
 ---
 
 ## What is new since the last version
+- **New name:** Fall Guard, formerly RakshaRide (26 Dec 2026). Same team, same entry.
+- **First real sensor data:** two phone drops recorded on an iPhone, both rejected as dropped phones (results/BENCH.md), and an importer for phyphox recordings (`tools/phyphox.js`).
 - **Theme 03 is still the headline.** SideSight (truck blind-spot zones from the rider unit's Bluetooth beacon plus ultrasonic sensors; truck cab page `/truck.html`; a banner in the rider app) is an optional add-on, and every number for it is simulated (results/BLINDSPOT.md).
 - **Provisional impact record, end to end:** sent by the rider app at impact, withdrawn on "I'm OK", replaced by the SOS, and turned into an alert by the server if the phone goes silent for 30 s. The judge demo shows it ("Phone dies after impact", demo timing 5 s, labelled) and a "Show crash record" panel with exactly what the desk receives.
 - **Server side:** desk links per hospital and device-signed alerts. Tested; the rider app does not sign its alerts yet and the live demo keeps desks open.
@@ -101,19 +104,19 @@ Team name: RakshaRide. Mahak Fahad Koradan (team leader) and Roshini Ramkrishnan
 - **OSRM road times** for NH-16 Cuttack–Khordha (`data/eta-matrix.json`, car profile, no traffic); elsewhere ETAs are labelled straight-line estimates.
 - **eDAR (formerly iRAD) export fields** mapped to the iRAD User Manual and the CMV (Fifth Amendment) Rules 2022 forms, and the alert aligned with the eCall minimum set of data (docs/edar.md). A push payload for ERSS 112 is written up as a proposal only (docs/erss-push.md); no integration exists.
 - **Impact model** with sensitivity tables (results/IMPACT.md): a model, not outcome data.
-- **Helmet use recorded, not improved:** Theme 03 includes how well vehicles protect the people inside them; RakshaRide does not make the bike or the helmet safer. It records helmet use (the rider's one tap before the ride, or a bystander's Yes / No / Can't tell, with who said it) in the hospital handover and the eDAR (formerly iRAD) export (columns helmet_use and helmet_reported_by, plus the form's "Seatbelt/ Helmet" Yes / No / Not Known, as our research notes quote the CMV Fifth Amendment Rules 2022).
+- **Helmet use recorded, not improved:** Theme 03 includes how well vehicles protect the people inside them; Fall Guard does not make the bike or the helmet safer. It records helmet use (the rider's one tap before the ride, or a bystander's Yes / No / Can't tell, with who said it) in the hospital handover and the eDAR (formerly iRAD) export (columns helmet_use and helmet_reported_by, plus the form's "Seatbelt/ Helmet" Yes / No / Not Known, as our research notes quote the CMV Fifth Amendment Rules 2022).
 - **No-signal sensitivity (SIMULATED)** in results/IMPACT.md: coverage shared by the crash site; for each path (phone app, crash unit, bystander report, voice call) the time until an alert leaves the site and the share reaching trauma care within 60 min, as dead zones, no-data sites and passing traffic vary. All coverage inputs are assumptions with no source. It also shows two gaps in what we built: the phone's no-data SMS needs a tap, and the crash unit stays silent once a live phone has taken over. Built since, not in the model: Bluetooth carry-out (one hop, a passer-by's phone uploads the unit's record once online; untested on hardware). Not built: a multi-hop relay through passing phones (prior art).
-- **Counts:** 388 automated tests (`npm test`, all passing); demo video 2 min; deck 10 slides.
+- **Counts:** 394 automated tests (`npm test`, all passing); demo video 2 min; deck 10 slides.
 - **Statistics checked:** three figures that our own source check (RESEARCH.md, Round 6) marks unverified were removed: a 70.8% rural share of deaths, the age band "18 to 45" attached to the 46.2% two-wheeler share, and "about 21% reach hospital within the golden hour" (with the unlinked BMJ Global Health 2019 line). The Odisha figure of 6,483 deaths in 2025, which has no source link in the repository, was also removed. The golden-hour line is replaced by the Dharap et al. 2017 transfer-delay figures already cited in results/IMPACT.md.
 - **Credits and licences** for every third-party source, standard, model and font are in the README.
 
 ## Submission checklist
-Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . **Due 20 Dec 2026; shortlist 28 Dec 2026.**
+Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . The page gave 20 Dec 2026 for submissions and 28 Dec 2026 for the shortlist; Unstop shows the closing time that counts.
 
 | Item | Required | Status |
 |---|---|---|
 | Idea (this text, pasted into Unstop) | Yes | Ready |
-| Repository with the proof of concept | Yes | github.com/mahak867/RakshaRide; live demo https://mahak867.github.io/RakshaRide/ |
-| Demo video, at most 2 minutes | Optional | pitch/RakshaRide-demo.mp4 (2 min, opens with a labelled 3D visualisation) is in the repo and on Google Drive (https://drive.google.com/file/d/1m2Bb5reVZF_ZZfEBnAvehW8r1S7k7V3J/view) |
-| Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/RakshaRide-deck.pdf (10 slides) |
+| Repository with the proof of concept | Yes | github.com/mahak867/Fall-Guard; live demo https://mahak867.github.io/Fall-Guard/ |
+| Demo video, at most 2 minutes | Optional | pitch/Fall-Guard-demo.mp4 (2 min, opens with a labelled 3D visualisation) is in the repo and on Google Drive (https://drive.google.com/file/d/1m2Bb5reVZF_ZZfEBnAvehW8r1S7k7V3J/view) |
+| Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/Fall-Guard-deck.pdf (10 slides) |
 | Team roles in the README | Yes | Mahak Fahad Koradan, team leader; Roshini Ramkrishnan, developer / team member |

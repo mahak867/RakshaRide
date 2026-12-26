@@ -1,4 +1,4 @@
-// iPhone: talking to RakshaRide. The same two routes the web app uses:
+// iPhone: talking to Fall Guard. The same two routes the web app uses:
 //   POST {base}/api/incidents        an SOS, with `vitals` (VitalsSnapshot, source "healthkit")
 //   POST {base}/api/track/<token>    { lat, lon, hr, t, source, device } while the alert is open
 // The server validates both with lib/wearable.js (20-250 bpm, sizes capped) and keeps the per-second series for
@@ -49,7 +49,7 @@ enum VitalsAPI {
         let (data, status) = try await post(base, "api/incidents", body)
         let reply = try JSONDecoder().decode(SOSReply.self, from: data)
         guard (200..<300).contains(status), let inc = reply.incident else {
-            throw NSError(domain: "RakshaRide", code: status, userInfo: [NSLocalizedDescriptionKey: reply.error ?? "HTTP \(status)"])
+            throw NSError(domain: "Fall Guard", code: status, userInfo: [NSLocalizedDescriptionKey: reply.error ?? "HTTP \(status)"])
         }
         return inc
     }

@@ -57,7 +57,7 @@ test("results page: every section carries the SIMULATED banner and links its sou
   assert.equal(sections.length, 7);
   for (const s of sections) {
     assert.ok(s.includes(I.t("en", "res.sim")), "banner");
-    const m = /href="(https:\/\/github\.com\/mahak867\/RakshaRide\/blob\/main\/results\/([A-Z-]+\.md))"/.exec(s);
+    const m = /href="(https:\/\/github\.com\/mahak867\/Fall-Guard\/blob\/main\/results\/([A-Z-]+\.md))"/.exec(s);
     assert.ok(m && fs.existsSync(path.join(ROOT, "results", m[2])), "source link");
   }
 });

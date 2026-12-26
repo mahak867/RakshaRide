@@ -7,7 +7,7 @@ import SwiftUI
 struct MeasureView: View {
     @StateObject private var capture = DepthCapture()
     @StateObject private var location = LocationProvider()
-    @AppStorage("raksharideBaseURL") private var baseURL = "http://192.168.1.10:8080/"
+    @AppStorage("fallguardBaseURL") private var baseURL = "http://192.168.1.10:8080/"
     @State private var reportMessage = ""
     @State private var exportURL: URL?
     @State private var sending = false
@@ -39,7 +39,7 @@ struct MeasureView: View {
                     }
                 }
                 if !reportMessage.isEmpty { Text(reportMessage).font(.caption) }
-                TextField("RakshaRide server (e.g. http://192.168.1.10:8080/)", text: $baseURL)
+                TextField("Fall Guard server (e.g. http://192.168.1.10:8080/)", text: $baseURL)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL).font(.caption)
             }
             .padding()
@@ -55,7 +55,7 @@ struct MeasureView: View {
         sending = true
         defer { sending = false }
         do {
-            let r = try await RakshaRideAPI.report(base: baseURL, measurement: b, severity: out.severity, location: loc)
+            let r = try await FallGuardAPI.report(base: baseURL, measurement: b, severity: out.severity, location: loc)
             reportMessage = "Submitted (ref \(r.id ?? "?")). Hazard \(r.cluster?.id ?? "?"): it goes to the road authority once independent reports confirm it."
         } catch {
             reportMessage = "Could not submit: \(error.localizedDescription)"
@@ -64,7 +64,7 @@ struct MeasureView: View {
 
     private func export(_ out: MeasureOutput) {
         do {
-            exportURL = try RakshaRideAPI.exportJSON(points: capture.lastCloud, origin: capture.lastOrigin, tap: capture.lastTap,
+            exportURL = try FallGuardAPI.exportJSON(points: capture.lastCloud, origin: capture.lastOrigin, tap: capture.lastTap,
                                                      frames: capture.framesToMerge, output: out, location: location.coordinate)
         } catch {
             reportMessage = "Could not write the scan: \(error.localizedDescription)"

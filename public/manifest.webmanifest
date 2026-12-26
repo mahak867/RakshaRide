@@ -1,4 +1,4 @@
-{ "name": "RakshaRide", "short_name": "RakshaRide", "start_url": "./", "display": "standalone", "background_color": "#0f1115", "theme_color": "#0f1115",
+{ "name": "Fall Guard", "short_name": "Fall Guard", "start_url": "./", "display": "standalone", "background_color": "#0f1115", "theme_color": "#0f1115",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }],
   "shortcuts": [
     { "name": "SOS screen", "short_name": "SOS", "description": "Call 112, 108 or your contact, share your location, nearest trauma hospital", "url": "sos.html", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] },

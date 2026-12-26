@@ -1,5 +1,5 @@
 /*
- * RakshaRide live demo backend (GitHub Pages build only; the Node server does not load this file).
+ * Fall Guard live demo backend (GitHub Pages build only; the Node server does not load this file).
  * It runs the same API code as the server (lib/core.js) inside the browser:
  *  - fetch("api/...") is answered from lib/core.js, with data kept in this browser's localStorage
  *  - EventSource("api/stream") gets the same live events; other open tabs get them through BroadcastChannel,
@@ -10,8 +10,8 @@
  * lib/feeds.js, lib/eta.js, lib/ambulance.js, lib/nemsis.js, lib/sign.js, lib/helpers.js and lib/core.js. demo-data.js carries data/eta-matrix.json only if the team generated it.
  */
 (function () {
-  const KEY = "raksharide-demo-db-v1";
-  const BASE = new URL("./", document.baseURI).pathname;               // "/raksharide/" on GitHub Pages
+  const KEY = "fallguard-demo-db-v1";
+  const BASE = new URL("./", document.baseURI).pathname;               // "/fallguard/" on GitHub Pages
   const apiPath = url => { const u = new URL(url, location.href); return u.origin === location.origin && u.pathname.startsWith(BASE + "api/") ? u : null; };
   const empty = () => ({ incidents: [], events: [], profiles: {}, hazards: [], photos: {} });
   const read = () => { try { return Object.assign(empty(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { return empty(); } };
@@ -27,7 +27,7 @@
   }
   const streams = new Set();
   const deliver = (type, data) => { for (const s of streams) s._emit(type, data); };
-  const chan = "BroadcastChannel" in window ? new BroadcastChannel("raksharide-demo") : null;
+  const chan = "BroadcastChannel" in window ? new BroadcastChannel("fallguard-demo") : null;
   // The store snapshot travels with the message: in Chromium another tab can receive the message before it
   // can see the localStorage write, so reading localStorage there would sometimes give stale data.
   function broadcast(type, data) { deliver(type, data); chan && chan.postMessage({ type, data, db: JSON.stringify(db) }); }
@@ -40,7 +40,7 @@
   core.purge();
   // Hospital request deadlines (lib/requests.js). One tab at a time runs them (a lease in localStorage), so two
   // open tabs do not both escalate and ring the desk twice; another tab takes over if that one closes.
-  const TAB = Math.random().toString(36).slice(2), LEASE = "raksharide-demo-tick";
+  const TAB = Math.random().toString(36).slice(2), LEASE = "fallguard-demo-tick";
   setInterval(() => {
     let l = null; try { l = JSON.parse(localStorage.getItem(LEASE)); } catch {}
     if (l && l.id !== TAB && Date.now() - l.at < 6000) return;

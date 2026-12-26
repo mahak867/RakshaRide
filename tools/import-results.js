@@ -6,10 +6,12 @@
  *
  * With no paths it reads /mnt/project-files/uploads/hearth and data/incoming/. Files may have no extension:
  * each one is recognised by its content.
- *   - Ride logs from the rider app's recorder (first line "# RakshaRide ride log v1 ...")
+ *   - Ride logs from the rider app's recorder (first line "# Fall Guard ride log v1 ...", or the old name)
  *       real ride               -> data/rides/ride-<date>-<mount>.csv   (optionally minus the first/last N metres)
  *       recorded standing still -> data/room/room-<date>-<mount>.csv     (room test; GPS columns removed)
  *       bench mode (bench=1)    -> data/bench/phone-bench-<date>.csv     (pretend speed; GPS columns removed)
+ *   - phyphox "Acceleration (with g)" exports, the .zip or its Raw Data.csv (tools/phyphox.js)
+ *       no speed in the file    -> data/room/room-<date>-hand-drop.csv    (drops labelled; never a ride or a crash test)
  *   - ESP32 Serial Monitor text (K, C, X, F, H, P lines; a D,1 raw log inside it is kept too)
  *                               -> data/bench/unit-serial-<date>.txt (+ unit-log-<date>.csv)
  *   - Drill tables "run,arm,seconds,error_m,notes" -> data/drill/drill-<date>.csv
@@ -20,7 +22,7 @@
  * so they cannot reach the real results. Tests import them with --allow-fixtures into a scratch --root only.
  */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const D = require("../lib/detector.js"), L = require("../lib/ride-log.js"), R = require("./replay-rides.js");
+const D = require("../lib/detector.js"), L = require("../lib/ride-log.js"), R = require("./replay-rides.js"), P = require("./phyphox.js");
 
 const REPO = path.resolve(__dirname, "..");
 const DEFAULT_INPUTS = ["/mnt/project-files/uploads/hearth", "data/incoming"];
@@ -41,11 +43,12 @@ function sniff(text) {
   const lines = text.split(/\r?\n/).map(stripStamp).filter(Boolean);
   if (!lines.length) return "unknown";
   if (lines.some(l => /^run\s*,\s*arm\s*,\s*seconds\s*,\s*error_m\s*,\s*notes\s*$/i.test(l))) return "drill";
-  const header = lines.find(l => l.startsWith("# RakshaRide ride log v1"));
+  const header = lines.find(l => L.isHeader(l));
   const msgs = lines.filter(l => MSG.test(l)).length;
   if (header && /device=crash-unit|mount=frame/.test(header)) return "serial";   // a D,1 capture from the Serial Monitor
-  if (header && lines[0].startsWith("# RakshaRide ride log v1")) return "ride";
+  if (header && L.isHeader(lines[0])) return "ride";
   if (header) return msgs ? "serial" : "ride";
+  if (P.isPhyphoxCsv(text)) return "phyphox";
   if (msgs || lines.some(l => /^MPU6050 (ok|NOT FOUND)/.test(l))) return "serial";
   return "unknown";
 }
@@ -55,7 +58,7 @@ const meta = text => L.parseCSV(text.split(/\r?\n/).filter(l => l.startsWith("#"
 const truthy = v => /^(1|true|yes)$/i.test(String(v || ""));
 
 function addHeader(text, extra) {
-  const lines = text.split(/\r?\n/), i = lines.findIndex(l => l.startsWith("# RakshaRide ride log v1"));
+  const lines = text.split(/\r?\n/), i = lines.findIndex(l => L.isHeader(l));
   lines[i] += Object.entries(extra).map(([k, v]) => ` | ${k}=${v}`).join("");
   return lines.join("\n");
 }
@@ -120,6 +123,16 @@ function replayBench(text) {
   return out;
 }
 
+// Each free fall and landing in a stationary recording, with what the detector said about that landing.
+function dropVerdicts(log) {
+  const rows = log.rows.filter(r => r.ax != null), det = new D.CrashDetector(), events = [];
+  for (const r of rows) { const e = det.push({ t: r.t, ax: r.ax, ay: r.ay, az: r.az, speed: r.speed }); if (e) events.push({ at: r.t, ...e }); }
+  return P.findDrops(rows).map(d => {
+    const es = events.filter(e => e.at >= d.fellAt && e.at <= d.landedAt + 1500);
+    return { fallMs: d.fallMs, heightCm: d.heightCm, peakG: d.peakG, verdict: es.some(e => e.type === "crash") ? "CRASH ALARM" : es.length && es.every(e => e.type === "rejected") ? `rejected: ${es[0].reason}` : es.map(e => e.type).join(", ") || "no event" };
+  });
+}
+
 // Room test: the phone stood or was carried around indoors. Every impact must be rejected.
 function roomStats(text) {
   const log = L.parseCSV(text), a = L.analyze(log), det = new D.CrashDetector(), reasons = {};
@@ -134,7 +147,7 @@ function roomStats(text) {
   }
   const labels = {};
   for (const r of log.rows) for (const e of (r.event || "").split(";")) if (e.startsWith("label:")) labels[e.slice(6)] = (labels[e.slice(6)] || 0) + 1;
-  return { mount: log.meta.mount || "?", minutes: a.durationMin, sampleHz: a.sampleHz, impacts, crashes: a.crashes, maxG: +maxG.toFixed(1), reasons, labels, maxKmh: a.maxKmh };
+  return { mount: log.meta.mount || "?", minutes: a.durationMin, sampleHz: a.sampleHz, impacts, crashes: a.crashes, maxG: +maxG.toFixed(1), reasons, labels, maxKmh: a.maxKmh, seconds: +((log.rows[log.rows.length - 1].t - log.rows[0].t) / 1000).toFixed(1), source: log.meta.source || null, drops: dropVerdicts(log) };
 }
 
 // ---------- ESP32 Serial Monitor text ----------
@@ -153,7 +166,7 @@ function parseSerial(text) {
   const lines = text.split(/\r?\n/).map(stripStamp);
   lines.forEach((l, i) => {
     if (!l) return;
-    if (l.startsWith("# RakshaRide ride log v1") && logStart < 0) logStart = i;
+    if (L.isHeader(l) && logStart < 0) logStart = i;
     const marker = /^(?:#\s*)?test\s*:\s*([a-z_ ]+)$/i.exec(l);
     if (marker) { testType = marker[1].trim().toLowerCase().split(/\s+/)[0]; return; }
     const m = MSG.exec(l); if (!m) return;
@@ -253,17 +266,26 @@ function importFiles(inputs, opts = {}) {
   };
   for (const file of inputs.flatMap(listInputs)) {
     const name = path.basename(file);
-    let text;
-    try { text = fs.readFileSync(file, "utf8"); } catch (e) { log.push({ file: name, status: "unreadable", why: e.message }); continue; }
+    let text, phy = null, hash;
+    try {
+      const buf = fs.readFileSync(file); text = buf.toString("utf8"); hash = sha(buf);
+      if (P.isZip(buf)) {   // the only zip we read is a phyphox export: anything else is skipped below as binary
+        try { phy = P.parse(buf); text = P.toRideLog(phy, L.HEADER); } catch (e) { log.push({ file: name, status: "skipped", why: `zip file: ${e.message}` }); continue; }
+      } else if (P.isPhyphoxCsv(text)) { phy = P.parse(buf); text = P.toRideLog(phy, L.HEADER); }
+    } catch (e) { log.push({ file: name, status: "unreadable", why: e.message }); continue; }
     if (text.includes("\u0000")) { log.push({ file: name, status: "skipped", why: "binary file" }); continue; }
     const fixture = isFixture(text, name);
     if (fixture && !opts.allowFixtures) { log.push({ file: name, status: "refused", why: "test fixture: never imported into real results" }); continue; }
-    const kind = sniff(text), hash = sha(text);
+    const kind = phy ? "phyphox" : sniff(text);
     if (kind === "unknown") { log.push({ file: name, status: "skipped", why: "not a ride log, Serial Monitor text or drill table" }); continue; }
     if (seen.has(hash)) { log.push({ file: name, status: "duplicate", why: "already imported" }); continue; }
     const fx = fixture ? "fixture-" : "", made = [];
     try {
-      if (kind === "ride") {
+      if (kind === "phyphox") {   // no speed and no GPS in the file, so it is always filed as a stationary test
+        const date = dateOf(phy.started, file), drops = P.findDrops(phy.rows);
+        made.push(write("room", uniqueName(path.join(root, "data", "room"), `${fx}room-${date}-hand-drop`, ".csv"), addHeader(text, { source_sha256: hash.slice(0, 16) })));
+        log.push({ file: name, status: "imported", kind: "phyphox recording (stationary)", to: made, why: `${(phy.rows[phy.rows.length - 1].t / 1000).toFixed(1)} s, ${drops.length} drop(s) found` });
+      } else if (kind === "ride") {
         let { kind: k, a, meta: m } = classifyRide(text);
         if (opts.as && ["ride", "room", "bench"].includes(opts.as)) k = opts.as;
         const date = dateOf(m.started, file), extra = { source_sha256: hash.slice(0, 16) };
@@ -337,6 +359,7 @@ function writeReports(opts = {}) {
     const g = trials.map(t => t.peakG).filter(x => x != null), tilt = crashes.map(t => t.tiltDeg).filter(x => x != null);
     const pb = phoneBench.map(f => ({ file: path.basename(f), ...replayBench(fs.readFileSync(f, "utf8")) }));
     const rm = room.map(f => ({ file: path.basename(f), ...roomStats(fs.readFileSync(f, "utf8")) }));
+    const dropTable = rm.flatMap(r => r.drops.map((d, i) => ({ file: r.file, n: i + 1, ...d })));
     const roomCrashes = rm.reduce((a, r) => a + r.crashes, 0), roomImpacts = rm.reduce((a, r) => a + r.impacts, 0);
     const roomLabels = {}; for (const r of rm) for (const [k, v] of Object.entries(r.labels)) roomLabels[k] = (roomLabels[k] || 0) + v;
     const md = `# Bench and room tests
@@ -370,16 +393,25 @@ ${pb.length ? `Recorded with "Bench test" ticked in the rider app: the detector 
 ${pb.map(r => `| ${r.file} | ${r.minutes} | ${r.samples} | ${r.candidates} | ${r.crashes} | ${Object.entries(r.rejected).map(([k, v]) => `${v}× ${k}`).join("; ") || "–"} | ${r.latencyMs.length ? `median ${(median(r.latencyMs) / 1000).toFixed(1)} s` : "–"} |`).join("\n")}
 ` : "No bench-mode recordings imported yet.\n"}
 ## 3. Phone room tests (stationary false-alarm check)
-${rm.length ? `Recorded with the phone shaken, dropped and carried indoors while "riding" (guide part A). The phone was not moving, so the speed gate (15 km/h) should reject every impact: this checks the gate, **not** crash detection accuracy.
+${rm.length ? `Recorded indoors with the phone standing still, dropped, shaken or carried (TESTING.md part A, or a phyphox sensor recording). Nobody was riding, so the speed gate (15 km/h) should reject every impact: this checks the gate, **not** crash detection accuracy.
 
 | File | Mount | Min | Sample rate | Peak g | Impacts ≥ 4 g | Crash alarms (should be 0) | Labels |
 |---|---|---|---|---|---|---|---|
-${rm.map(r => `| ${r.file} | ${r.mount} | ${r.minutes} | ${r.sampleHz} Hz | ${r.maxG} | ${r.impacts} | ${r.crashes} | ${Object.entries(r.labels).map(([k, v]) => `${k} ${v}`).join(", ") || "–"} |`).join("\n")}
+${rm.map(r => `| ${r.file} | ${r.mount} | ${r.minutes >= 1 ? r.minutes : (r.seconds / 60).toFixed(2)} | ${r.sampleHz} Hz | ${r.maxG} | ${r.impacts} | ${r.crashes} | ${Object.entries(r.labels).map(([k, v]) => `${k} ${v}`).join(", ") || "–"} |`).join("\n")}
 
 Total: ${roomCrashes} crash alarm(s) over ${roomImpacts} impact(s) of 4 g or more${Object.keys(roomLabels).length ? ` (labelled: ${Object.entries(roomLabels).map(([k, v]) => `${k} ${v}`).join(", ")})` : ""}.${roomCrashes === 0 && roomImpacts >= 10 ? ` 0 alarms in ${roomImpacts} impacts: by the rule of three the 95% upper bound is about ${(300 / roomImpacts).toFixed(0)}% of stationary impacts.` : ""}
-` : "No room-test recordings imported yet.\n"}`;
+${dropTable.length ? `
+### Phone drops, one by one
+Free fall and landing found in the raw samples (free fall: under 0.35 g for 0.1 s or more). The height is worked out from the fall time (h = g·t²/2), not measured. The landing passes the detector's 4 g trigger, so a detector that looked only at g-force would have raised an alarm; the speed check is what rejects it.
+
+| File | Drop | Free fall | Height (worked out) | Peak at landing | Verdict |
+|---|---|---|---|---|---|
+${dropTable.map(d => `| ${d.file} | ${d.n} | ${(d.fallMs / 1000).toFixed(2)} s | about ${d.heightCm} cm | ${d.peakG} g | ${d.verdict} |`).join("\n")}
+
+**What this shows and does not show.** It shows a dropped phone being rejected on real phone sensor data. It is not a ride and not a crash: it says nothing about how many real crashes are caught, and ${dropTable.length === 1 ? "one drop is" : dropTable.length + " drops are"} far too few for a rate.
+` : ""}` : "No room-test recordings imported yet.\n"}`;
     fs.writeFileSync(path.join(resDir, "BENCH.md"), md);
-    out.bench = { serialFiles: serial.length, trials: trials.length, outcomes: Object.fromEntries(Object.keys(OUTCOME_TEXT).map(k => [k, by(k).length])), phoneBench: pb.length, room: rm.length, roomCrashes, roomImpacts };
+    out.bench = { serialFiles: serial.length, trials: trials.length, outcomes: Object.fromEntries(Object.keys(OUTCOME_TEXT).map(k => [k, by(k).length])), phoneBench: pb.length, room: rm.length, roomCrashes, roomImpacts, drops: dropTable.map(({ file, n, ...d }) => d) };
   }
 
   // DRILL.md
@@ -389,13 +421,13 @@ Total: ${roomCrashes} crash alarm(s) over ${roomImpacts} impact(s) of 4 g or mor
     const redact = s => s.replace(/-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}/g, "(location removed)").replace(/\|/g, "/");
     const md = `# "Missing minutes" drill
 
-Generated by \`node tools/import-results.js\` on ${date} from ${drills.length} table(s) in \`data/drill/\`. **Tabletop drill, not a field trial:** two people, one playing a caller and one a dispatcher with a map, at spots chosen by the caller. No real emergency number was called. It compares how long it takes to put a correct pin on a map by voice against RakshaRide sending the position.
+Generated by \`node tools/import-results.js\` on ${date} from ${drills.length} table(s) in \`data/drill/\`. **Tabletop drill, not a field trial:** two people, one playing a caller and one a dispatcher with a map, at spots chosen by the caller. No real emergency number was called. It compares how long it takes to put a correct pin on a map by voice against Fall Guard sending the position.
 
 ${banner}| Method | Runs | Median time | Range | Median pin error | Range |
 |---|---|---|---|---|---|
 ${Object.entries(st).map(([arm, s]) => `| ${arm} | ${s.n} | ${fmt(s.medianS)} s | ${rangeTxt(s.rangeS)} s | ${s.medianErrorM == null ? "–" : fmt(s.medianErrorM) + " m"} | ${s.rangeErrorM ? rangeTxt(s.rangeErrorM) + " m" : "–"} |`).join("\n")}
 
-)} runs): read the medians and ranges, not percentages. RakshaRide's time includes the 20 s "I'm OK" window only if the tester waited it out; the notes say which.
+)} runs): read the medians and ranges, not percentages. Fall Guard's time includes the 20 s "I'm OK" window only if the tester waited it out; the notes say which.
 
 | Run | Method | Seconds | Pin error (m) | Notes |
 |---|---|---|---|---|

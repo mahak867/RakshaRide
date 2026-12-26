@@ -9,12 +9,12 @@ const PORT = Number(process.env.PAGES_PORT) || 8098;
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".pdf": "application/pdf" };
 const srv = http.createServer((q, s) => {
   let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
-  if (!p.startsWith("/raksharide/")) { s.writeHead(404); return s.end(); }
-  p = p.slice("/raksharide".length); if (p.endsWith("/")) p += "index.html";
+  if (!p.startsWith("/fallguard/")) { s.writeHead(404); return s.end(); }
+  p = p.slice("/fallguard".length); if (p.endsWith("/")) p += "index.html";
   const f = path.join(SITE, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("404"); }
   s.writeHead(200, { "Content-Type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(s);
 }).listen(PORT);
-const B = `http://localhost:${PORT}/raksharide/`, PHONE = { width: 390, height: 844 }, DESK = { width: 1366, height: 900 };
+const B = `http://localhost:${PORT}/fallguard/`, PHONE = { width: 390, height: 844 }, DESK = { width: 1366, height: 900 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let n = 0, failed = 0;
 async function step(name, fn) {
@@ -51,6 +51,10 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
   await step("road bumps: simulated ride through lib/bump.js", async () => {
     await rider.locator('button[data-ride="pothole"]').click(); await wait(4000);
     await shot(card(rider, 'button[data-ride="pothole"]'), "02-road-bump-detection.png");
+  });
+  await step("the one real recording: two phone drops, both rejected", async () => {
+    await rider.locator("#realDrop").click(); await rider.waitForFunction(() => /Alerts raised/.test(document.getElementById("realDropOut").textContent), null, { timeout: 20000 });
+    await shot(card(rider, "#realDrop"), "40-real-phone-drop.png");
   });
   // Helmet question: one tap before the ride; the SOS below carries "helmet worn (per rider)" into the handover.
   await step("helmet question on the rider app", async () => {
@@ -240,7 +244,7 @@ if (process.argv[2] === "--from-log") {   // rebuild the PNGs from a saved job l
     const p = await ctx.newPage(), epoch = Math.round(Date.now() / 1000) - 6 * 60;
     await p.addInitScript(code => {
       const value = new DataView(new TextEncoder().encode(code).buffer);
-      const dev = { name: "RakshaRide-Unit (SIMULATED stub)", gatt: { connect: async () => ({ getPrimaryService: async () => ({ getCharacteristic: async () => ({ readValue: async () => value }) }) }), disconnect() {} } };
+      const dev = { name: "FallGuard-Unit (SIMULATED stub)", gatt: { connect: async () => ({ getPrimaryService: async () => ({ getCharacteristic: async () => ({ readValue: async () => value }) }) }), disconnect() {} } };
       Object.defineProperty(Navigator.prototype, "bluetooth", { configurable: true, get: () => ({ requestDevice: async () => dev }) });
     }, `GHC1|20.29610,85.82450|${epoch}|S|-|unit-001 https://maps.google.com/?q=20.29610,85.82450`);
     await p.goto(B + "report.html"); await wait(1000);

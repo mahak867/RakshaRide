@@ -20,7 +20,7 @@ input[type=range]{padding:0}
 .warn{border-left:3px solid var(--signal);padding:2px 0 2px 12px;margin:6px 0}
 </style></head>
 <body>
-<header><a class="brand" href="./"><span class="mark"></span>Raksha<em>Ride</em></a><span class="ctx">Road hazard scan</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html" class="on">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav></header>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Road hazard scan</span><nav><a href="./">Ride</a><a href="report.html">Report crash</a><a href="scan.html" class="on">Scan road</a><a href="hospital.html">Hospital desk</a><a href="map.html">Risk map</a><a href="demo.html" target="_top">Judge demo</a></nav></header>
 <main>
   <div class="card">
     <p class="mute" style="margin-top:0">Stand at the edge of the road, out of traffic. Hold the phone at chest height and tilt it down until the pothole sits on the green grid. Each grid square is <b>25 cm × 25 cm</b> on the road.</p>
@@ -406,7 +406,7 @@ const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfor
   let ar = false;
   try { ar = !!(navigator.xr && await navigator.xr.isSessionSupported("immersive-ar")); } catch {}
   if (ar) { $("dsAr").hidden = false; $("dsSupport").textContent = "This browser offers AR. If the phone's AR service provides depth (ARCore Depth; a time-of-flight sensor helps), Start AR depth measure gives a live measurement."; }
-  else if (isIOS) $("dsSupport").textContent = "Safari on iPhone and iPad does not give web pages the LiDAR depth (no WebXR). On a LiDAR iPhone Pro or iPad Pro, measure with the RakshaRide Depth iOS module, or export a PLY or OBJ from a LiDAR scanner app, then import it here.";
+  else if (isIOS) $("dsSupport").textContent = "Safari on iPhone and iPad does not give web pages the LiDAR depth (no WebXR). On a LiDAR iPhone Pro or iPad Pro, measure with the Fall Guard Depth iOS module, or export a PLY or OBJ from a LiDAR scanner app, then import it here.";
   else $("dsSupport").textContent = "This browser has no WebXR AR, so it cannot read a depth sensor. Live measuring needs Chrome on an ARCore Android phone. You can still import a scan (PLY, OBJ, or the iOS module's JSON) or try a simulated scan.";
 })();
 

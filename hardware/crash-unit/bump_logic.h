@@ -1,5 +1,5 @@
 /*
- * RakshaRide crash unit: pothole, speed-breaker and rough-road detection, with no hardware dependencies.
+ * Fall Guard crash unit: pothole, speed-breaker and rough-road detection, with no hardware dependencies.
  *
  * Runs alongside crash_logic.h on the same accelerometer samples. The same file compiles on a laptop
  * (hardware/test/bump_replay.cpp), and BumpCore in lib/bump.js is a line-by-line JavaScript port of it:

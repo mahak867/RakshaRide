@@ -1,13 +1,13 @@
-# PROPOSAL: pushing a RakshaRide alert to ERSS 112
+# PROPOSAL: pushing a Fall Guard alert to ERSS 112
 
-> **This is a proposal, not an integration.** RakshaRide is not connected to ERSS 112, to Odisha's 108 dispatch or to NHAI's 1033, and no control room receives anything from it today. The payload below is a format we suggest for discussion with C-DAC (which builds the 112 software) and the state's ERSS team. `lib/erss.js` builds it so the mapping is tested, but nothing in the server or the app calls it.
+> **This is a proposal, not an integration.** Fall Guard is not connected to ERSS 112, to Odisha's 108 dispatch or to NHAI's 1033, and no control room receives anything from it today. The payload below is a format we suggest for discussion with C-DAC (which builds the 112 software) and the state's ERSS team. `lib/erss.js` builds it so the mapping is tested, but nothing in the server or the app calls it.
 
 ## Why a proposal, and what the government documents say
 
 - **MHA ERSS 2.0 guidelines** (Ministry of Home Affairs, file 2/1/2023-WS-IV, January 2026; they supersede the NERS guidelines): https://www.mha.gov.in/files/inline-documents/GuidelinesERSS20_03112026.pdf
   - s.1.3 lists the channels ERSS 2.0 takes: voice, SOS, SMS, email, web request, WhatsApp, chat, social media and **IoT signals**.
   - s.3: "Standard and secure Application Programming Interfaces (API) shall be used", with a **Push API (recommended)**: "External systems send data to ERSS 2.0 in real-time when an incident occurs". Pull is not recommended.
-  - **The guidelines define no field list or data format.** No JSON schema, and none of CAP, NG112 or EIDO is named. So every field name below is RakshaRide's own.
+  - **The guidelines define no field list or data format.** No JSON schema, and none of CAP, NG112 or EIDO is named. So every field name below is Fall Guard's own.
 - 112.gov.in lists voice, SOS, SMS, email, web request and panic buttons, with "Automatic location identification"; the software is by C-DAC: https://112.gov.in/features
 - PM-RAHAT guidelines (S.O. 2489(E), cl. 5.3): anyone may dial ERSS / 112 to report a road accident; the responder gives the nearest designated hospital and transfers ambulance requests to 108 or the state helpline. Cl. 5.1 asks for an IT application to locate the nearest designated hospital. Guideline text: https://cdnbbsr.s3waas.gov.in/s3250413d2982f1f83aa62a3a323cd2a87/uploads/2026/06/20260618497759032.pdf
 - NHA shared a list of 18,887 AB PM-JAY hospitals with C-DAC on 17 Jun 2025 "for integration with the 112 API" (West Khasi Hills district scheme page): https://westkhasihills.gov.in/scheme/prime-minister-road-accident-victims-hospitalisation-assured-treatment-pm-rahat/ . That API is government-to-government; we found no public one.
@@ -20,9 +20,9 @@ One JSON object per alert, pushed when the alert is raised and again when its st
 
 ```json
 {
-  "format": "raksharide-erss-push/proposal-0",
+  "format": "fallguard-erss-push/proposal-0",
   "proposal": true,
-  "note": "PROPOSAL: field names are RakshaRide's own. MHA ERSS 2.0 defines no push fields. Not sent to any 112 system.",
+  "note": "PROPOSAL: field names are Fall Guard's own. MHA ERSS 2.0 defines no push fields. Not sent to any 112 system.",
   "test": true,
   "sent_at_ist": "2026-12-17T11:30:05+05:30",
   "event": {
@@ -86,9 +86,9 @@ One JSON object per alert, pushed when the alert is raised and again when its st
 }
 ```
 
-### Field mapping (RakshaRide alert -> proposed field)
+### Field mapping (Fall Guard alert -> proposed field)
 
-| Proposed field | From the RakshaRide alert | Notes |
+| Proposed field | From the Fall Guard alert | Notes |
 |---|---|---|
 | `format`, `proposal`, `note` | fixed | Says on every message that this is a proposal and the fields are ours |
 | `test` | `demo` (bench test / judge demo) | A control room must never dispatch on a test |
@@ -119,7 +119,7 @@ NH-16 (Khordha–Cuttack, our pilot corridor) is a national highway. NHAI's Inci
 | On site | **10 min, within 10 km** of the unit | `on_site_by_ist`, `on_site_rule` |
 | Victim at the nearest hospital | **1 h** | `at_hospital_by_ist` |
 
-We measure all four from when RakshaRide received the alert. Whether NHAI measures them from the alert or from the call is **not stated in our source (not checked)**. The clocks do not apply off national highways; for 108 the National Ambulance Service guidelines (2026) use up to 20 min response as the standard: https://nhm.gov.in/New-Update-2025-26/NAS-Guidline/NAS-guidline-June-2026.pdf
+We measure all four from when Fall Guard received the alert. Whether NHAI measures them from the alert or from the call is **not stated in our source (not checked)**. The clocks do not apply off national highways; for 108 the National Ambulance Service guidelines (2026) use up to 20 min response as the standard: https://nhm.gov.in/New-Update-2025-26/NAS-Guidline/NAS-guidline-June-2026.pdf
 
 ## 1033: the national-highway helpline
 

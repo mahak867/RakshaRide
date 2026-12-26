@@ -1,4 +1,4 @@
-// RakshaRide V2V over ESP-NOW, with no hardware dependencies: the beacon, the sender's own flags (Motion), the
+// Fall Guard V2V over ESP-NOW, with no hardware dependencies: the beacon, the sender's own flags (Motion), the
 // de-duplication and one-hop relay (Relay), the unit's own position from the phone (Own), and the pre-crash approach
 // logic (Tracker, a port of lib/approach.js create()).
 // lib/v2v.js and lib/approach.js are the JavaScript side; tests/v2v.test.js checks that both print exactly the same on

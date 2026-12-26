@@ -34,7 +34,7 @@ test("eDAR export: new address with the old one kept as an alias; form columns f
   clock.t += 20 * 60e3; core.handle("POST", `/api/incidents/${a.id}/arrived`, {}, {});
   const edar = core.handle("GET", "/api/export/edar.csv"), irad = core.handle("GET", "/api/export/irad.csv");
   assert.equal(edar.status, 200); assert.equal(edar.type, "text/csv");
-  assert.match(edar.headers["Content-Disposition"], /raksharide-edar-export\.csv/);
+  assert.match(edar.headers["Content-Disposition"], /fallguard-edar-export\.csv/);
   assert.equal(irad.text, edar.text, "old irad.csv address still works and gives the same file");
   const rows = parseCsv(edar.text), head = rows[0], col = (row, k) => row[head.indexOf(k)];
   for (const k of [...ED.HEADERS, "helmet_use", "helmet_reported_by", "mode_of_transport"]) assert.ok(head.includes(k), k);
@@ -111,7 +111,7 @@ test("112 fallback: tel:112 always, location SMS to 112 and the contact only wit
 
 test("112 fallback script: location, hospital and blood group in every language; no fix asks for a landmark", () => {
   const s = C.script("en", { pos: { lat: 20.29612, lon: 85.82449 }, hospitalName: "SCB Cuttack", blood: "O-" }).join(" ");
-  assert.equal(s, "Road crash. A two-wheeler rider is hurt. Location 20.29612, 85.82449. The RakshaRide app alerted SCB Cuttack. Blood group O-.");
+  assert.equal(s, "Road crash. A two-wheeler rider is hurt. Location 20.29612, 85.82449. The Fall Guard app alerted SCB Cuttack. Blood group O-.");
   assert.match(C.script("en", {}).join(" "), /Nearest landmark, road name or km stone/);
   for (const l of Object.keys(I.LANGS)) {
     const x = C.script(l, { pos: { lat: 1.5, lon: 2.25 }, hospitalName: "H1", blood: "A+" }).join(" ");

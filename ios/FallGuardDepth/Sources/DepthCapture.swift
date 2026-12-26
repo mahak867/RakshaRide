@@ -31,7 +31,7 @@ final class DepthCapture: NSObject, ObservableObject, ARSessionDelegate {
     var maxRangeM: Float = 3.0
 
     // Touched only on `queue`.
-    private let queue = DispatchQueue(label: "raksharide.depth", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "fallguard.depth", qos: .userInitiated)
     private var collecting = false
     private var merged: [SIMD3<Double>] = []
     private var frameCount = 0
@@ -51,7 +51,7 @@ final class DepthCapture: NSObject, ObservableObject, ARSessionDelegate {
 
     func start() {
         guard Self.isSupported else {
-            status = "This device has no LiDAR scene depth. It needs a LiDAR iPhone Pro / Pro Max (12 Pro or later) or an iPad Pro with LiDAR. You can still export a PLY from a scanner app on such a device and import it on the RakshaRide scan page."
+            status = "This device has no LiDAR scene depth. It needs a LiDAR iPhone Pro / Pro Max (12 Pro or later) or an iPad Pro with LiDAR. You can still export a PLY from a scanner app on such a device and import it on the Fall Guard scan page."
             return
         }
         let config = ARWorldTrackingConfiguration()

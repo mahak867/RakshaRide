@@ -1,4 +1,4 @@
-// Builds pitch/RakshaRide-demo.mp4 (2 minutes or less, as the hackathon asks):
+// Builds pitch/Fall-Guard-demo.mp4 (2 minutes or less, as the hackathon asks):
 //   0:00–0:20  the problem, at a real blackspot (pitch/scene.html, OpenStreetMap)
 //   0:20–1:30  the product working: rider crash, hospital desk, crash unit with a broken phone, bystander report
 //   1:30–2:00  impact and what happens next
@@ -12,19 +12,19 @@ const { execFileSync } = require("child_process");
 const fs = require("fs"), path = require("path");
 
 const ROOT = path.resolve(__dirname, ".."), BASE = `http://127.0.0.1:${process.env.PORT || 8099}`;
-const WORK = process.env.WORK || path.join(require("os").tmpdir(), "raksharide-video");
+const WORK = process.env.WORK || path.join(require("os").tmpdir(), "fallguard-video");
 const VOICE = process.env.PIPER_VOICE, LIMIT = 120;
 const W = 1920, H = 1080;
 fs.mkdirSync(WORK, { recursive: true });
 
 const SEGMENTS = [
   { app: "scene", minDur: 17, say: "Eleven forty at night, on NH sixteen at Rasulgarh, a listed blackspot. A rider falls, and no one sees it. In one highway drill, one one two took thirty seven minutes just to find the caller. Riders don't only die on impact. They die waiting." },
-  { app: "rider", minDur: 16, say: "RakshaRide runs on the rider's phone. A pothole hit is ignored. A real fall at speed starts a twenty second countdown. If the rider doesn't cancel, the alert goes out, as an SMS code when there's no data." },
+  { app: "rider", minDur: 16, say: "Fall Guard runs on the rider's phone. A pothole hit is ignored. A real fall at speed starts a twenty second countdown. If the rider doesn't cancel, the alert goes out, as an SMS code when there's no data." },
   { app: "hospital", say: "The nearest hospital that can actually treat the patient is alerted, with blood group, arrival time, and a golden hour clock. The family gets a live tracking link." },
   { app: "unit", minDur: 31, say: "If the phone is smashed in the fall, a five hundred rupee unit on the bike takes over. It runs the same logic as our ESP32 firmware. It confirms the fall, gives the rider fifteen seconds to cancel, then sounds a siren and sends the SOS itself, straight to the hospital desk." },
   { app: "bystander", say: "And if the victim has no app at all, anyone at the scene can report in three taps. No app, no name. They get a code to read out to one one two." },
   { app: "map", say: "Every alert and near miss also feeds the blackspot map, and exports to Odisha's road safety dashboard. On simulated data, it caught two hundred out of two hundred crashes, with no false alarms." },
-  { slide: 10, say: "Next, a ninety day pilot on NH sixteen, with one trauma centre and the one oh eight desk, measuring the time from crash to hospital. RakshaRide. Because the golden hour shouldn't be spent searching." },
+  { slide: 10, say: "Next, a ninety day pilot on NH sixteen, with one trauma centre and the one oh eight desk, measuring the time from crash to hospital. Fall Guard. Because the golden hour shouldn't be spent searching." },
 ];
 
 function tts(text, out) {
@@ -136,12 +136,12 @@ function captions(text, start, dur) {
   }
   await browser.close();
   const list = path.join(WORK, "list.txt"); fs.writeFileSync(list, parts.map(p => `file '${p}'`).join("\n"));
-  const srt = path.join(ROOT, "pitch", "RakshaRide-demo.srt");
+  const srt = path.join(ROOT, "pitch", "Fall-Guard-demo.srt");
   fs.writeFileSync(srt, subs.map(([a, b, t], k) => `${k + 1}\n${srtTime(a)} --> ${srtTime(b)}\n${t}\n`).join("\n"));
   const joined = path.join(WORK, "joined.mp4");
   execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", joined]);
   execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", joined,
     "-vf", `subtitles=${srt}:force_style='FontName=Inter,FontSize=15,PrimaryColour=&H00FFFFFF,BackColour=&HC0121212,BorderStyle=4,Outline=0,Shadow=0,MarginV=14,Alignment=2'`,
-    "-c:v", "libx264", "-crf", "23", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", path.join(ROOT, "pitch", "RakshaRide-demo.mp4")]);
-  console.log(`done: pitch/RakshaRide-demo.mp4 (${clock.toFixed(0)} s)`);
+    "-c:v", "libx264", "-crf", "23", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", path.join(ROOT, "pitch", "Fall-Guard-demo.mp4")]);
+  console.log(`done: pitch/Fall-Guard-demo.mp4 (${clock.toFixed(0)} s)`);
 })().catch(e => { console.error(e); process.exit(1); });

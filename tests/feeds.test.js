@@ -127,7 +127,7 @@ test("feeds: GPX and KML are well-formed XML and escape text", () => {
   const c = confirm(core, [20.30, 85.84]);
   status(core, c.id, "sent", { road: `Old <Road> & "Cuttack" 'Link'` });
   const gpx = get(core, "/api/feeds/hazards.gpx", { base: "https://example.org/rr" });
-  assert.match(gpx.type, /^application\/gpx\+xml/); assert.match(gpx.headers["Content-Disposition"], /filename=raksharide-hazards\.gpx/);
+  assert.match(gpx.type, /^application\/gpx\+xml/); assert.match(gpx.headers["Content-Disposition"], /filename=fallguard-hazards\.gpx/);
   assert.ok(!gpx.text.includes("<Road>"), "raw markup never reaches the file");
   const g = parseXml(gpx.text);
   assert.equal(g.name, "gpx"); assert.equal(g.attrs.version, "1.1"); assert.equal(g.attrs.xmlns, "http://www.topografix.com/GPX/1/1");
@@ -138,7 +138,7 @@ test("feeds: GPX and KML are well-formed XML and escape text", () => {
   // GPX 1.1 puts wpt children in a fixed order
   const order = ["ele", "time", "name", "cmt", "desc", "src", "link", "sym", "type", "extensions"], seen = w.children.map(x => order.indexOf(x.name));
   assert.ok(seen.every((v, i) => v >= 0 && (i === 0 || v > seen[i - 1])), "wpt children in schema order: " + w.children.map(x => x.name));
-  assert.equal(text(child(child(g, "metadata"), "link") && child(child(child(g, "metadata"), "link"), "text")), "RakshaRide navigation add-on");
+  assert.equal(text(child(child(g, "metadata"), "link") && child(child(child(g, "metadata"), "link"), "text")), "Fall Guard navigation add-on");
   const kml = get(core, "/api/feeds/hazards.kml");
   assert.match(kml.type, /^application\/vnd\.google-earth\.kml\+xml/);
   const k = parseXml(kml.text);
@@ -246,7 +246,7 @@ test("feeds over HTTP: content types, download names, 304 Not Modified", async (
   try {
     for (let i = 0; i < 3; i++) await fetch(base + "/api/hazards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: 20.2702, lon: 85.8105, kind: "pothole", severity: "high", peakG: 2.6, speedKmh: 38, mode: "motion", source: "phone", deviceId: "dev-http" + i + "xx" }) });
     const r = await fetch(base + "/api/feeds/hazards.kml");
-    assert.equal(r.status, 200); assert.match(r.headers.get("content-type"), /kml/); assert.match(r.headers.get("content-disposition"), /raksharide-hazards\.kml/);
+    assert.equal(r.status, 200); assert.match(r.headers.get("content-type"), /kml/); assert.match(r.headers.get("content-disposition"), /fallguard-hazards\.kml/);
     const etag = r.headers.get("etag"), lm = r.headers.get("last-modified");
     assert.ok(etag && lm); parseXml(await r.text());
     const again = await fetch(base + "/api/feeds/hazards.kml", { headers: { "If-None-Match": etag } });

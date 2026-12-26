@@ -1,9 +1,9 @@
-# Navigation add-on: RakshaRide hazards in navigation apps
+# Navigation add-on: Fall Guard hazards in navigation apps
 
-RakshaRide is not a navigation app, and riders in India mostly navigate with Google Maps. So the useful question is
-how a pothole that RakshaRide riders confirmed can reach the app a rider already uses. The answer differs by app:
+Fall Guard is not a navigation app, and riders in India mostly navigate with Google Maps. So the useful question is
+how a pothole that Fall Guard riders confirmed can reach the app a rider already uses. The answer differs by app:
 some take a file today, Waze takes a feed only from approved partners, and Google Maps takes nothing from third
-parties. This page records what each platform accepts, with the sources we read, and what RakshaRide builds for it.
+parties. This page records what each platform accepts, with the sources we read, and what Fall Guard builds for it.
 
 Code: `lib/feeds.js` (pure functions), routes in `lib/core.js`, page `public/nav.html`, tests `tests/feeds.test.js`.
 Sources checked on 2026-12-12 unless a date is given.
@@ -59,13 +59,13 @@ application before the Partner Hub opens ([Apply for Waze for Cities](https://su
 [the program](https://support.google.com/waze/partners/answer/10618477)). The feed URL is given in the Partner Hub,
 Waze validates the feed and emails about problems, and once approved it fetches the feed "every few minutes"
 ([overview](https://developers.google.com/waze/data-feed/overview);
-[feed setup](https://developers.google.com/waze/data-feed/feed-setup)). **RakshaRide cannot send hazards to Waze
+[feed setup](https://developers.google.com/waze/data-feed/feed-setup)). **Fall Guard cannot send hazards to Waze
 itself**; a city, a state PWD or NHAI unit, or a road operator would. Waymo shares pothole data with cities through
 Waze for Cities in the same way (research/prior-art.md, section 2.7).
 
 **What we build.** `waze-cifs.json`, one `HAZARD` incident per hazard:
 
-| RakshaRide kind | CIFS subtype |
+| Fall Guard kind | CIFS subtype |
 |---|---|
 | pothole | `HAZARD_ON_ROAD_POT_HOLE` |
 | rough patch | `HAZARD_ON_ROAD` (description "Rough road") |
@@ -90,7 +90,7 @@ Waze for Cities in the same way (research/prior-art.md, section 2.7).
 **How a city would submit it.**
 
 1. Apply to Waze for Cities and draw the area you manage; wait for approval.
-2. Run a RakshaRide server you control (this repository, `npm start`) over HTTPS, reachable from abroad (Waze asks
+2. Run a Fall Guard server you control (this repository, `npm start`) over HTTPS, reachable from abroad (Waze asks
    that feeds are not blocked by country or IP).
 3. On the road desk, enter road names for open hazards.
 4. In the Partner Hub, submit `https://<your server>/api/feeds/waze-cifs.json`. Never add `includeSynthetic=1`.
@@ -105,7 +105,7 @@ Not built: the XML form of CIFS (Waze validates XML against `cifsv2.xsd`; JSON i
   Google's announcement ([Google blog, 2019-10-17](https://blog.google/products/maps/new-ways-report-driving-incidents-google-maps/)).
 - We found no Google Maps Platform API that accepts hazards or incidents from outside; its routing and roads products
   read data, they do not take reports. This is a negative finding from what we searched, not a statement from Google.
-- So: **not possible for a third party today.** Getting RakshaRide hazards into Google Maps itself would need a
+- So: **not possible for a third party today.** Getting Fall Guard hazards into Google Maps itself would need a
   partnership with Google. Waze, which Google owns, is the route that exists (above).
 - What works: Google **My Maps** imports KML, KMZ, GPX, CSV and XLSX (KML up to 5 MB, at most 2,000 rows) as a layer
   ([My Maps help](https://support.google.com/mymaps/answer/3024836?hl=en)), and Google Earth imports KML
@@ -164,7 +164,7 @@ A speed breaker mapped in OSM reaches every app built on OSM data, which is why 
 
 The rider app speaks its own warnings (`public/index.html`, `warnAhead`): with "voice warning before confirmed road
 hazards" on and the rider above 15 km/h, it announces a confirmed pothole, speed breaker or rough stretch about 8 s
-ahead (60-250 m) within 35 degrees of the direction of travel, once per hazard. It works only while the RakshaRide page
+ahead (60-250 m) within 35 degrees of the direction of travel, once per hazard. It works only while the Fall Guard page
 is on screen: a hidden page gets no motion readings, and location updates stop or slow down
 ([native ride mode](native-ride-mode.md)). Android split-screen keeps both apps on screen but is untested. While another
 app navigates, the dependable path is to put the hazards into that app (OsmAnd GPX) or into Waze through a road

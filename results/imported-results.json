@@ -1,0 +1,33 @@
+{
+  "generated": "2026-12-26",
+  "bench": {
+    "serialFiles": 0,
+    "trials": 0,
+    "outcomes": {
+      "crash": 0,
+      "upright": 0,
+      "kept_moving": 0,
+      "not_moving": 0,
+      "open": 0
+    },
+    "phoneBench": 0,
+    "room": 1,
+    "roomCrashes": 0,
+    "roomImpacts": 2,
+    "drops": [
+      {
+        "fallMs": 262,
+        "heightCm": 34,
+        "peakG": 30,
+        "verdict": "rejected: not moving before impact (likely a dropped phone)"
+      },
+      {
+        "fallMs": 271,
+        "heightCm": 36,
+        "peakG": 28.9,
+        "verdict": "rejected: not moving before impact (likely a dropped phone)"
+      }
+    ]
+  },
+  "flaggedFixtures": []
+}

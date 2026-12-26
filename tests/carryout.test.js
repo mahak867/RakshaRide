@@ -27,8 +27,8 @@ test("carry-out: the firmware advertises the same service and record UUIDs as th
   assert.equal(def("CARRY_REC_UUID"), C.RECORD_UUID);
   assert.notEqual(C.SERVICE_UUID, def("SVC_UUID"), "a service of its own, not the rider app's");
   for (const u of [C.SERVICE_UUID, C.RECORD_UUID]) assert.match(u, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, "a full 128-bit UUID in lower case (Web Bluetooth needs that)");
-  assert.match(INO, /BLEDevice::init\("RakshaRide-Unit"\)/); assert.match(INO, /BLE\.begin\("RakshaRide-Unit"\)/);
-  assert.ok("RakshaRide-Unit".startsWith(C.NAME_PREFIX));
+  assert.match(INO, /BLEDevice::init\("FallGuard-Unit"\)/); assert.match(INO, /BLE\.begin\("FallGuard-Unit"\)/);
+  assert.ok("FallGuard-Unit".startsWith(C.NAME_PREFIX));
   assert.match(INO, /#define USE_CARRYOUT 1/, "on by default; hardware/compile-all.sh also builds it off");
   assert.match(INO, /CARRY_MAX_MIN = \d+/, "advertising has a time limit");
   assert.deepEqual(C.requestOptions(), { filters: [{ services: [C.SERVICE_UUID] }], optionalServices: [C.SERVICE_UUID] }, "the chooser offers only units offering a record");
@@ -116,7 +116,7 @@ test("carry-out: upload waits for the network, keeps failures for the next try",
   calls = 0; await C.flush(list, { post: async () => { calls++; } }); assert.equal(calls, 0, "never uploaded twice");
   const dup = [rec()]; await C.flush(dup, { post: async () => ({ status: 200, json: { duplicate: true, code: "XY" } }) });
   assert.equal(dup[0].status, "duplicate"); assert.equal(dup[0].alert.code, "XY");
-  const bad = [rec()]; await C.flush(bad, { post: async () => ({ status: 422, json: { error: "not a RakshaRide crash record" } }) });
+  const bad = [rec()]; await C.flush(bad, { post: async () => ({ status: 422, json: { error: "not a Fall Guard crash record" } }) });
   assert.equal(bad[0].status, "rejected"); assert.equal(C.pending(bad).length, 0, "the server will never take it: not retried");
 });
 
@@ -166,7 +166,7 @@ test("carry-out: page logic end to end against the API (read, keep, offline, upl
   const fakeBt = {
     async requestDevice(opts) {
       assert.deepEqual(opts.filters, [{ services: [C.SERVICE_UUID] }]);
-      const dev = { name: "RakshaRide-Unit", disconnected: 0, gatt: { connect: async () => ({
+      const dev = { name: "FallGuard-Unit", disconnected: 0, gatt: { connect: async () => ({
         getPrimaryService: async u => { assert.equal(u, C.SERVICE_UUID); return { getCharacteristic: async c => { assert.equal(c, C.RECORD_UUID); return { readValue: async () => bytes(unitCode({ epoch })) }; } }; },
       }), disconnect: () => { dev.disconnected++; } } };
       fakeBt.dev = dev; return dev;
@@ -175,7 +175,7 @@ test("carry-out: page logic end to end against the API (read, keep, offline, upl
   assert.equal(C.supported({ bluetooth: fakeBt }), true);
   assert.equal(C.supported({}), false); assert.equal(C.supported(undefined), false); assert.equal(C.supported({ bluetooth: {} }), false);
   const got = await C.readUnit(fakeBt);
-  assert.equal(got.name, "RakshaRide-Unit"); assert.equal(fakeBt.dev.disconnected, 1, "the unit is freed for the next reader");
+  assert.equal(got.name, "FallGuard-Unit"); assert.equal(fakeBt.dev.disconnected, 1, "the unit is freed for the next reader");
   let list = C.add(C.load(st), C.fromRead(got.value, { readAt: clock.t })).list; C.save(st, list);
   const post = async (p, b) => m.post("/" + p, b);
   await C.flush(list, { online: false, post }); C.save(st, list);

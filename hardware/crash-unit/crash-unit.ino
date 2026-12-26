@@ -1,5 +1,5 @@
 /*
- * RakshaRide: bike crash unit (ESP32 + MPU6050, about Rs 625)
+ * Fall Guard: bike crash unit (ESP32 + MPU6050, about Rs 625)
  *
  * Mounted on the bike frame, it detects a crash more reliably than a phone in a pocket,
  * and still raises the alarm if the phone is thrown or broken in the crash.
@@ -12,14 +12,14 @@
  *   write    6e1a0003-...  phone -> device   (S, A, X)
  * The same messages also work over USB serial at 115200 baud, so you can bench-test with
  * the Arduino Serial Monitor and no phone: type  S,40,20.2997,85.8626,0  then knock and tip the board.
- * Data logging (USB only): type  D,1  to stream raw samples as a RakshaRide ride log (50 per second,
+ * Data logging (USB only): type  D,1  to stream raw samples as a Fall Guard ride log (50 per second,
  * same CSV as the phone recorder, so  node tools/replay-rides.js  can replay it), D,0 to stop.
  * While logging, unit messages are printed as "# ..." comment lines so the CSV stays clean.
  *
  * If no phone takes over within 15 s of a confirmed crash, the unit:
  *   - sounds a continuous siren to draw bystanders (always)
  *   - sends the GHC2 SMS with a SIM800L                       (USE_SIM800 1)
- *   - posts the incident to the RakshaRide server over Wi-Fi  (USE_WIFI 1)
+ *   - posts the incident to the Fall Guard server over Wi-Fi  (USE_WIFI 1)
  *   - offers the crash record over Bluetooth for a passer-by's phone to carry out (USE_CARRYOUT 1, below)
  *
  * Assisted carry-out over Bluetooth (USE_CARRYOUT 1): the SMS above is sent blind (the SIM800L gives no delivery
@@ -187,7 +187,7 @@ BLECharacteristic carryChr;
 #endif
 void bleSend(const char* msg) { if (connected && txChr) { txChr.setValue((const uint8_t*)msg, strlen(msg)); txChr.notify(); } }
 void bleSetup() {
-  if (!BLE.begin("RakshaRide-Unit")) { Serial.println("BLE init failed"); return; }
+  if (!BLE.begin("FallGuard-Unit")) { Serial.println("BLE init failed"); return; }
   BLEServer srv = BLE.createServer();
   srv.onConnect([](BLEServer, const BLEConnInfo&) { connected = true; });
   srv.onDisconnect([](BLEServer, const BLEConnInfo&, uint8_t) { connected = false; BLE.startAdvertising(); });
@@ -227,7 +227,7 @@ class RxCB : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* c) override { enqueueBytes(c->getData(), c->getLength()); }
 };
 void bleSetup() {
-  BLEDevice::init("RakshaRide-Unit");
+  BLEDevice::init("FallGuard-Unit");
   BLEServer* srv = BLEDevice::createServer(); srv->setCallbacks(new ServerCB());
   BLEService* svc = srv->createService(SVC_UUID);
   txChr = svc->createCharacteristic(TX_UUID, BLECharacteristic::PROPERTY_NOTIFY); txChr->addDescriptor(new BLE2902());
@@ -279,7 +279,7 @@ void ssAdvertise(float kmh, bool sos) {
 void sideSightSetup() {
   ssId = esp_random(); ssIdAt = millis();
   BLEAdvertising* adv = BLEDevice::getAdvertising();
-  BLEAdvertisementData sr; sr.setName("RakshaRide-Unit"); adv->setScanResponseData(sr); adv->setScanResponse(true);
+  BLEAdvertisementData sr; sr.setName("FallGuard-Unit"); adv->setScanResponseData(sr); adv->setScanResponse(true);
   adv->setMinInterval(160); adv->setMaxInterval(160);   // 100 ms
   ssAdvertise(-1, false);
   BLEScan* scan = BLEDevice::getScan();
@@ -582,7 +582,7 @@ void loop() {
         line[lineLen] = 0; lineLen = 0;
         if (line[0] == 'D' && line[1] == ',') {   // D,1 start / D,0 stop raw data logging
           logging = line[2] == '1'; logT0 = millis(); logN = 0; logLat = logLon = 0; logEvent[0] = 0;
-          if (logging) { Serial.print("# RakshaRide ride log v1 | mount=frame | device=crash-unit "); Serial.print(UNIT_ID); Serial.println(" | rate=50"); Serial.println("t_ms,ax,ay,az,speed_ms,lat,lon,event"); }
+          if (logging) { Serial.print("# Fall Guard ride log v1 | mount=frame | device=crash-unit "); Serial.print(UNIT_ID); Serial.println(" | rate=50"); Serial.println("t_ms,ax,ay,az,speed_ms,lat,lon,event"); }
         }
 #if WOKWI_SIM
         else if (line[0] == 'I' && line[1] == 0) { simInject = true; simInjectAt = millis(); Serial.println("# scripted crash: 6 g knock, then on its side"); }

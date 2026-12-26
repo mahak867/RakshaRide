@@ -1,7 +1,7 @@
 # Wearables: heart rate with the SOS
 
 A rider's fitness band, chest strap or watch can add one thing the phone cannot: the rider's heart rate around the
-crash. RakshaRide sends the last 2 minutes of it with the SOS and keeps sending the latest reading, with the live
+crash. Fall Guard sends the last 2 minutes of it with the SOS and keeps sending the latest reading, with the live
 location, while the alert is open. The hospital desk sees it in the ATMIST **S** (Signs) row as a reading from the
 rider's own device, "not clinically verified". The family's tracking link never shows it.
 
@@ -9,11 +9,11 @@ This page says which devices can actually do this, by which route, and what is s
 
 ## Support matrix
 
-| Device | Route | What RakshaRide gets | Status |
+| Device | Route | What Fall Guard gets | Status |
 |---|---|---|---|
 | Chest strap or arm band with the standard Bluetooth Heart Rate Service | Web Bluetooth in the rider web app (`public/index.html`, Wearable card) | Live heart rate about once a second, sensor-contact status if the strap reports it, RR intervals (parsed, not sent) | **Built and tested in Node** with spec-built packets (`tests/wearable.test.js`); **not yet tried with a real strap** |
 | Watch or band with a "broadcast heart rate" setting (e.g. Garmin watches; some others) | Same as above, after turning broadcasting on in the watch | Same as above, while broadcasting is on (it uses more battery) | Not tried with a real device; check the device's manual for Bluetooth (not only ANT+) broadcasting |
-| Apple Watch | Native watchOS app (`ios/RakshaRideWatch`): HKWorkoutSession + HKLiveWorkoutBuilder, sent to the iPhone over WatchConnectivity; the iPhone posts to the RakshaRide API | Live heart rate during a ride; Apple Watch fall events with the person's response, **only if Apple grants the fall-detection entitlement** | **Written, never built or run** (no Xcode or watch here) |
+| Apple Watch | Native watchOS app (`ios/FallGuardWatch`): HKWorkoutSession + HKLiveWorkoutBuilder, sent to the iPhone over WatchConnectivity; the iPhone posts to the Fall Guard API | Live heart rate during a ride; Apple Watch fall events with the person's response, **only if Apple grants the fall-detection entitlement** | **Written, never built or run** (no Xcode or watch here) |
 | Apple Watch, from the web app | None | Nothing: Apple Watch does not offer the standard Bluetooth heart-rate service to other devices (Apple shares it with gym equipment through GymKit). Third-party watch apps on the App Store say they rebroadcast it as a Bluetooth sensor; untested here | Not possible from a web page |
 | Any device, from an iPhone browser | None | Nothing: no browser on iPhone or iPad has Web Bluetooth | Use the native app |
 | Wear OS watch (Pixel Watch, Galaxy Watch 4+) | A native Wear OS app using Health Services `ExerciseClient` (live `HEART_RATE_BPM` in `ExerciseUpdate`s, with a foreground service) | Live heart rate during a ride | **Not built.** Design notes below |
@@ -80,7 +80,7 @@ can add **check** notes, shown separately and marked as not changing the suggest
 - **Same limit as the rest of the prototype**: the hospital desk API has no login yet (RESPONSIBLE.md). A deployment
   must put the desk behind authentication before real health data goes through it.
 
-## Apple Watch (ios/RakshaRideWatch)
+## Apple Watch (ios/FallGuardWatch)
 
 See its README. In short:
 - **Live heart rate**: an `HKWorkoutSession` with its `HKLiveWorkoutBuilder` and an `HKLiveWorkoutDataSource`; the

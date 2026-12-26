@@ -1,6 +1,6 @@
 # Responsible design: safety, privacy and misuse
 
-RakshaRide sends alerts to hospitals and shares a rider's location, so a mistake or misuse has real costs.
+Fall Guard sends alerts to hospitals and shares a rider's location, so a mistake or misuse has real costs.
 These are the rules built into the code, and where each one lives.
 
 ## A false alarm must be cheap; a missed crash must be rare

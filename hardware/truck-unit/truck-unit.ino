@@ -1,5 +1,5 @@
 /*
- * RakshaRide SideSight truck unit: tells a truck or bus driver that a two-wheeler is in a blind spot, and tells the rider.
+ * Fall Guard SideSight truck unit: tells a truck or bus driver that a two-wheeler is in a blind spot, and tells the rider.
  * Logic: blindspot_logic.h (the same code as lib/blindspot.js, checked line for line by tests/blindspot.test.js).
  *
  * One ESP32 DevKit v1 per receiver position. Set ROLE and NODE below for each board:
@@ -7,7 +7,7 @@
  *     other receivers hear over ESP-NOW, runs the zone logic every 100 ms, drives the cab lights and buzzer, sends
  *     "Z,<zone>,<level>,<src>,<n>" to the cab phone (public/truck.html) over Bluetooth, and broadcasts a warning
  *     advert ('W','R', rider id, zone, level) so the rider's own unit can buzz.
- *   ROLE_NODE (the other positions): scans, keeps only RakshaRide beacons, reads its ultrasonic sensor if it has one,
+ *   ROLE_NODE (the other positions): scans, keeps only Fall Guard beacons, reads its ultrasonic sensor if it has one,
  *     and sends both to the main unit over ESP-NOW (no cable along the trailer; a production fit would use a wired bus).
  *
  * Wiring (main unit): GPIO 25 buzzer (through a transistor), GPIO 26 left LED, GPIO 27 right LED, GPIO 32 / 33 left / right
@@ -135,7 +135,7 @@ void setup() {
     if (ROLE == ROLE_MAIN) esp_now_register_recv_cb(onRecv);
   } else Serial.println("ESP-NOW init failed");
 
-  BLEDevice::init(ROLE == ROLE_MAIN ? "RakshaRide-Truck" : "RakshaRide-Node");
+  BLEDevice::init(ROLE == ROLE_MAIN ? "FallGuard-Truck" : "FallGuard-Node");
   if (ROLE == ROLE_MAIN) {
     pinMode(PIN_BUZZER, OUTPUT); pinMode(PIN_LED_L, OUTPUT); pinMode(PIN_LED_R, OUTPUT);
     pinMode(PIN_IND_L, INPUT_PULLUP); pinMode(PIN_IND_R, INPUT_PULLUP); pinMode(PIN_REV, INPUT_PULLUP);
@@ -146,7 +146,7 @@ void setup() {
     svc->createCharacteristic(RX_UUID, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR)->setCallbacks(new RxCB());
     svc->start();
     BLEAdvertising* adv = BLEDevice::getAdvertising();
-    BLEAdvertisementData sr; sr.setCompleteServices(BLEUUID(SVC_UUID)); sr.setName("RakshaRide-Truck"); adv->setScanResponseData(sr);
+    BLEAdvertisementData sr; sr.setCompleteServices(BLEUUID(SVC_UUID)); sr.setName("FallGuard-Truck"); adv->setScanResponseData(sr);
     adv->setScanResponse(true); setAdvert(nullptr, 0);
   }
   BLEScan* scan = BLEDevice::getScan();

@@ -56,7 +56,7 @@ test("coverage model: per crash, more dead zones never make any arm faster; arms
   }
 });
 
-test("coverage model: in a dead zone no RakshaRide path sends from the site and the witness call is delayed", () => {
+test("coverage model: in a dead zone no Fall Guard path sends from the site and the witness call is delayed", () => {
   const crashes = S.drawCrashes(N, SEED), cover = S.drawCoverage(N, SEED);
   let dead = 0;
   for (let i = 0; i < N; i++) {

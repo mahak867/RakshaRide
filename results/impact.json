@@ -181,7 +181,7 @@
     1
    ],
    "src": null,
-   "note": "share of riders carrying RakshaRide (and, in C, the unit). 1.0 = the effect per equipped rider"
+   "note": "share of riders carrying Fall Guard (and, in C, the unit). 1.0 = the effect per equipped rider"
   },
   "phoneSurvives": {
    "v": 0.8,

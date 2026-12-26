@@ -55,7 +55,7 @@ const SNAP_MAX_HOSPITAL_M = 1000;                // a hospital location may be a
 const MAX_MINUTES = 600;                         // anything longer within this corridor means something is wrong
 const ATTRIBUTION = "© OpenStreetMap contributors, ODbL";
 const NOTE = "No traffic; OSRM car profile, not an ambulance. Free-flow driving times on OpenStreetMap roads, so closer to a lower bound than a forecast.";
-const USER_AGENT = "RakshaRide-osrm-matrix/1 (road-safety hackathon prototype; one-off run, a few requests)";
+const USER_AGENT = "FallGuard-osrm-matrix/1 (road-safety hackathon prototype; one-off run, a few requests)";
 
 const isNum = v => typeof v === "number" && Number.isFinite(v);
 const fail = msg => { throw new Error(msg); };

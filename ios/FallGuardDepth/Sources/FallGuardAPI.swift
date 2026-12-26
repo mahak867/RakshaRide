@@ -1,4 +1,4 @@
-// Talking to RakshaRide: post a measured pothole to POST {base}/api/hazards (the same fields the web scan page
+// Talking to Fall Guard: post a measured pothole to POST {base}/api/hazards (the same fields the web scan page
 // sends, with mode "depth-sensor"), and write the compact JSON depth format that the scan page can import.
 
 import CoreLocation
@@ -6,7 +6,7 @@ import Foundation
 import UIKit
 import simd
 
-enum RakshaRideAPI {
+enum FallGuardAPI {
     struct HazardReport: Encodable {
         let kind = "pothole"
         let lat: Double
@@ -30,7 +30,7 @@ enum RakshaRideAPI {
     /// An anonymous random id kept on this phone, so its reports count as one reporter (the server keeps only a
     /// salted hash per hazard). Matches the server's rule: 6-64 of A-Z a-z 0-9 _ -.
     static var deviceId: String {
-        let key = "raksharideDeviceId"
+        let key = "fallguardDeviceId"
         if let s = UserDefaults.standard.string(forKey: key) { return s }
         let s = "ios" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         UserDefaults.standard.set(s, forKey: key)
@@ -49,12 +49,12 @@ enum RakshaRideAPI {
         let (data, resp) = try await URLSession.shared.data(for: req)
         let reply = try JSONDecoder().decode(ReportReply.self, from: data)
         if let http = resp as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw NSError(domain: "RakshaRide", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: reply.error ?? "HTTP \(http.statusCode)"])
+            throw NSError(domain: "Fall Guard", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: reply.error ?? "HTTP \(http.statusCode)"])
         }
         return reply
     }
 
-    /// Write the merged cloud as a raksharide-depth v1 "points" file (see lib/pointcloud.js parseDepthJSON).
+    /// Write the merged cloud as a fallguard-depth v1 "points" file (see lib/pointcloud.js parseDepthJSON).
     static func exportJSON(points: [SIMD3<Float>], origin: SIMD3<Double>, tap: SIMD3<Double>?, frames: Int,
                            output: MeasureOutput, location: CLLocationCoordinate2D?) throws -> URL {
         var raw = Data(capacity: points.count * 12)
@@ -62,7 +62,7 @@ enum RakshaRideAPI {
             for v in [p.x, p.y, p.z] { withUnsafeBytes(of: v.bitPattern.littleEndian) { raw.append(contentsOf: $0) } }
         }
         var obj: [String: Any] = [
-            "format": "raksharide-depth", "version": 1, "kind": "points", "units": "m",
+            "format": "fallguard-depth", "version": 1, "kind": "points", "units": "m",
             "points": ["encoding": "float32le-base64", "data": raw.base64EncodedString()],
             "up": [0, 1, 0], "origin": [origin.x, origin.y, origin.z],
             "source": "arkit-scenedepth", "device": UIDevice.current.model, "frames": frames,
@@ -74,7 +74,7 @@ enum RakshaRideAPI {
             obj["measurement"] = mObj
         }
         let data = try JSONSerialization.data(withJSONObject: obj)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("raksharide-scan-\(Int(Date().timeIntervalSince1970)).json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("fallguard-scan-\(Int(Date().timeIntervalSince1970)).json")
         try data.write(to: url, options: .atomic)
         return url
     }
