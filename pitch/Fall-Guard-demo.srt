@@ -119,4 +119,4 @@ Real data so far: two iPhone drops, 30.0 g and 28.9 g, both rejected as a droppe
 26
 00:01:55,000 --> 00:02:00,000
 Fall Guard
-Live demo: mahak867.github.io/Fall-Guard Code: github.com/mahak867/Fall-Guard
+Live demo: mahak867.github.io/FallGuard Code: github.com/mahak867/FallGuard
