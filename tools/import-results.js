@@ -71,30 +71,6 @@ function dropGps(text) {
   }).join("\n");
 }
 
-// Cut the first and last `metres` of the GPS track (and every sample recorded there).
-function trimRide(text, metres) {
-  const lines = text.split(/\r?\n/), head = [], body = [];
-  for (const l of lines) (l.startsWith("#") || l.startsWith("t_ms") ? head : body).push(l);
-  const rows = body.filter(Boolean).map(l => ({ l, c: l.split(",") }));
-  const fixes = []; let cum = 0, last = null;
-  for (const r of rows) {
-    if (r.c[5] === "" || r.c[6] === "" || r.c[5] == null) continue;
-    const f = { t: +r.c[0], lat: +r.c[5], lon: +r.c[6] };
-    if (last) { const d = haversineM(last, f), dt = (f.t - last.t) / 1000; if (dt > 0 && d / dt < 60) cum += d; }
-    f.cum = cum; fixes.push(f); last = f;
-  }
-  if (cum < 2 * metres + 100) throw new Error(`track is ${Math.round(cum)} m: too short to trim ${metres} m at each end`);
-  const t0 = fixes.find(f => f.cum >= metres).t, t1 = [...fixes].reverse().find(f => f.cum <= cum - metres).t;
-  const kept = rows.filter(r => +r.c[0] >= t0 && +r.c[0] <= t1).map(r => r.l);
-  return { text: [...head, ...kept].join("\n") + "\n", keptM: Math.round(cum - 2 * metres), totalM: Math.round(cum) };
-}
-
-function haversineM(a, b) {
-  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(h));
-}
-
 // What kind of phone recording this is: "ride", "room" (standing still) or "bench" (bench mode).
 function classifyRide(text) {
   const log = L.parseCSV(text), a = L.analyze(log);
@@ -292,7 +268,7 @@ function importFiles(inputs, opts = {}) {
         const date = dateOf(m.started, file), extra = { source_sha256: hash.slice(0, 16) };
         if (k === "ride") {
           let out = text, note = "";
-          if (trimM > 0) { const t = trimRide(text, trimM); out = t.text; extra.trimmed_m = trimM; note = `, first and last ${trimM} m cut (${t.keptM} of ${t.totalM} m kept)`; }
+          if (trimM > 0) { const t = L.trimRide(text, trimM); out = t.text; extra.trimmed_m = trimM; note = `, first and last ${trimM} m cut (${t.keptM} of ${t.totalM} m kept)`; }
           const dir = path.join(root, "data", "rides");
           made.push(write("rides", uniqueName(dir, `${fx}ride-${date}-${slug(m.mount)}`, ".csv"), addHeader(out, extra)));
           log.push({ file: name, status: "imported", kind: "ride", to: made, why: `${a.km} km, max ${a.maxKmh} km/h${note}` });
@@ -476,4 +452,4 @@ if (require.main === module) {
   } catch (e) { console.error("error: " + e.message); process.exit(1); }
 }
 
-module.exports = { sniff, isFixture, trimRide, dropGps, classifyRide, replayBench, roomStats, parseSerial, parseDrill, drillStats, importFiles, writeReports, median };
+module.exports = { sniff, isFixture, trimRide: L.trimRide, dropGps, classifyRide, replayBench, roomStats, parseSerial, parseDrill, drillStats, importFiles, writeReports, median };

@@ -11,7 +11,7 @@ Full steps and safety rules are in [TESTING.md](../TESTING.md) ("Ride logs (phon
 
 1. In the rider app, open card **06 Field test**, tick **record this ride** and pick where the phone is.
 2. Press **Start ride** and ride normally; a pillion taps **Pothole**, **Speed breaker** or **Other bump** after each one.
-3. Press **Stop**, then **Download ride log (CSV)**.
+3. Press **Stop**, then **Share** or **Download** the ride under "Rides on this phone" (it is saved every few seconds, so a page that closes keeps the ride).
 4. Put the CSV in `data/rides/` and run:
    ```bash
    node tools/replay-rides.js            # replays data/rides/*.csv and rewrites this page
