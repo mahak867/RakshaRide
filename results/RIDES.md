@@ -45,10 +45,10 @@ Each ride is also run through the road-bump detector. Riders label a pothole or 
 | pothole | 0 | 0 | 0 |
 | speed_breaker | 0 | 0 | 0 |
 
-Reports: 38 pothole, 7 speed breaker, 12 rough stretch (574 m); 57 with no label nearby (10.20 per km).
+Reports: 39 pothole, 7 speed breaker, 12 rough stretch (574 m); 58 with no label nearby (10.38 per km).
 
 ## Per ride
 | File | Mount | km | Min | Max km/h | Sample rate | Impacts (stage 1) | Crash alarms | False alarms at (s) | Hard brakes | Road reports (P / S / R) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ride-2026-12-26-android.csv | not confirmed | 0.66 | 1.8 | 38 | 58.7 Hz | 0 | 0 | – | 0 | 6 / 2 / 0 |
+| ride-2026-12-26-android.csv | not confirmed | 0.66 | 1.8 | 38 | 58.7 Hz | 0 | 0 | – | 0 | 7 / 2 / 0 |
 | ride-2026-12-26-iphone.csv | not confirmed | 4.93 | 12.7 | 54 | 59.8 Hz | 11 | 0 | – | 0 | 32 / 5 / 12 |

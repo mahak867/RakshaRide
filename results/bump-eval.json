@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12",
+ "generated": "2026-12-26",
  "simulated": true,
  "note": "SIMULATED rides (lib/bump.js syntheticRide, a two-quarter-car model). Thresholds were tuned on the same simulator, so these numbers are optimistic. Real-ride validation is pending.",
  "setup": {
@@ -26,20 +26,20 @@
  },
  "ours": {
   "pothole": {
-   "tp": 349,
-   "fp": 63,
-   "fn": 131,
-   "precision": 0.8470873786407767,
-   "recall": 0.7270833333333333,
-   "f1": 0.7825112107623318
+   "tp": 346,
+   "fp": 61,
+   "fn": 134,
+   "precision": 0.8501228501228502,
+   "recall": 0.7208333333333333,
+   "f1": 0.7801578354002255
   },
   "speed_breaker": {
    "tp": 380,
-   "fp": 64,
+   "fp": 57,
    "fn": 100,
-   "precision": 0.8558558558558559,
+   "precision": 0.8695652173913043,
    "recall": 0.7916666666666666,
-   "f1": 0.8225108225108225
+   "f1": 0.8287895310796074
   },
   "rough_patch": {
    "tp": 240,
@@ -51,22 +51,22 @@
   }
  },
  "oursAnyDefect": {
-  "tp": 969,
-  "fp": 127,
-  "fn": 231,
-  "precision": 0.8841240875912408,
-  "recall": 0.8075,
-  "f1": 0.8440766550522647
+  "tp": 966,
+  "fp": 118,
+  "fn": 234,
+  "precision": 0.8911439114391144,
+  "recall": 0.805,
+  "f1": 0.8458844133099824
  },
  "falseReportsPerKm": {
-  "ours": 0.53,
+  "ours": 0.49,
   "zThreshMagnitude": 2.33,
   "zThreshVertical": 1.98
  },
  "falseReportsBySource": {
-  "joint series": 15,
-  "a defect, wrong class": 96,
-  "knock": 8,
+  "joint series": 12,
+  "a defect, wrong class": 89,
+  "knock": 9,
   "second report of a defect": 1,
   "brake": 4,
   "nothing nearby": 1,
@@ -118,21 +118,21 @@
  "localisationM": {
   "pothole": {
    "lagCompensated": {
-    "n": 349,
+    "n": 346,
     "median": 4.2,
-    "p90": 7.8
+    "p90": 7.7
    },
    "latestFix": {
-    "n": 349,
-    "median": 11.3,
-    "p90": 22.3
+    "n": 346,
+    "median": 10.9,
+    "p90": 22
    }
   },
   "speed_breaker": {
    "lagCompensated": {
     "n": 380,
     "median": 3.6,
-    "p90": 7.4
+    "p90": 7.1
    },
    "latestFix": {
     "n": 380,
@@ -142,8 +142,8 @@
   },
   "rough_patch_ends": {
    "n": 480,
-   "median": 4.4,
-   "p90": 9.1
+   "median": 4.5,
+   "p90": 8.8
   },
   "baselineZThreshPothole": {
    "n": 440,
@@ -154,48 +154,48 @@
  "severityConfusion": {
   "pothole": {
    "low": {
-    "high": 24,
-    "low": 20,
-    "medium": 21
+    "high": 20,
+    "low": 22,
+    "medium": 22
    },
    "high": {
-    "high": 37,
-    "medium": 44,
-    "low": 61
+    "high": 34,
+    "medium": 41,
+    "low": 68
    },
    "medium": {
     "high": 61,
-    "low": 60,
-    "medium": 21
+    "low": 55,
+    "medium": 23
    }
   },
   "speed_breaker": {
    "low": {
     "low": 69,
-    "medium": 78,
+    "medium": 77,
     "high": 14
    },
    "medium": {
-    "high": 134,
-    "medium": 35
+    "high": 128,
+    "medium": 41
    },
    "high": {
-    "high": 50
+    "high": 51
    }
   },
   "rough_patch": {
    "low": {
-    "medium": 35,
-    "low": 63
+    "medium": 26,
+    "low": 72
    },
    "medium": {
-    "high": 38,
-    "medium": 27,
+    "high": 33,
+    "medium": 32,
     "low": 14
    },
    "high": {
-    "high": 52,
-    "medium": 11
+    "high": 51,
+    "medium": 12
    }
   }
  },
@@ -210,27 +210,27 @@
   "pocket|speed_breaker": 0.82,
   "pocket|rough_patch": 1,
   "unit|speed_breaker": 0.73,
-  "unit|pothole": 0.81,
+  "unit|pothole": 0.78,
   "unit|rough_patch": 1
  },
  "recallBySpeed": {
   "15|speed_breaker": 0.72,
-  "15|pothole": 0.6,
+  "15|pothole": 0.66,
   "15|rough_patch": 1,
   "25|rough_patch": 1,
-  "25|speed_breaker": 0.89,
+  "25|speed_breaker": 0.88,
   "25|pothole": 0.79,
-  "35|pothole": 0.84,
+  "35|pothole": 0.81,
   "35|speed_breaker": 0.76,
   "35|rough_patch": 1,
-  "45|speed_breaker": 0.82,
+  "45|speed_breaker": 0.81,
   "45|pothole": 0.79,
   "45|rough_patch": 1,
-  "55|pothole": 0.71,
-  "55|speed_breaker": 0.74,
+  "55|pothole": 0.69,
+  "55|speed_breaker": 0.75,
   "55|rough_patch": 1,
-  "70|pothole": 0.64,
-  "70|speed_breaker": 0.81,
+  "70|pothole": 0.59,
+  "70|speed_breaker": 0.82,
   "70|rough_patch": 1
  }
 }
