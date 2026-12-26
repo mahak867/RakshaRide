@@ -6,6 +6,7 @@ const U = require("../lib/unit-sim.js");
 
 const msgs = lines => lines.filter(l => !/ (H,|BUZZ )/.test(l)).map(l => l.split(" ").slice(1).join(" "));
 
+const down = require("./fixtures/bike-down.js");
 const SCENARIOS = {
   crash_phone_takes_over: ["crash", { reply: { C: "A" } }],
   pothole: ["pothole", {}],
@@ -65,6 +66,9 @@ test("C++ firmware logic and the JS port print the same thing", { skip: !gxx && 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rr-unit-")), bin = path.join(dir, "replay");
   execFileSync("g++", ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror", "-I", path.join(__dirname, "../hardware/crash-unit"),
     path.join(__dirname, "../hardware/test/replay.cpp"), "-o", bin]);
+  const same = (sc, name) => assert.deepStrictEqual(U.runScenario(sc), execFileSync(bin, { input: sc }).toString().trim().split(/\r?\n/).filter(Boolean), name);
+  for (const kind of ["slide", "parkedTip", "pickedUp", "corner", "loose"]) for (const mount of ["upright", "side", "inverted"]) for (const phone of [true, false])
+    same(down[kind]({ mount, phone }), `bike-down ${kind} ${mount} phone=${phone}`);
   for (let run = 0; run < 3; run++)
     for (const [name, [kind, o]] of Object.entries(SCENARIOS)) {
       const sc = U.scenario(kind, o);
@@ -72,4 +76,21 @@ test("C++ firmware logic and the JS port print the same thing", { skip: !gxx && 
       assert.deepStrictEqual(U.runScenario(sc), cc, `${name} (run ${run})`);
     }
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// ---- Bike-down route: low-side slides without a 4 g hit ----
+test("bike-down route: a slide without a 4 g hit alerts, whichever way the unit is mounted, with or without the phone", () => {
+  for (const mount of ["upright", "side", "inverted"]) for (const phone of [true, false]) {
+    const m = msgs(U.runScenario(down.slide({ mount, phone })));
+    assert.strictEqual(m.filter(x => x.startsWith("C,")).length, 1, `${mount} phone=${phone}: ${m}`);
+    assert.ok(+m.find(x => x.startsWith("C,")).split(",")[1] < 40, "no 4 g hit in this trace");
+  }
+});
+test("bike-down route stays quiet: parked bike tips over, bike is picked up, unit works loose, deep lean in a corner", () => {
+  for (const phone of [true, false]) {
+    assert.deepStrictEqual(msgs(U.runScenario(down.parkedTip({ phone }))).filter(x => x[0] === "C"), [], `parked tip, phone=${phone}`);
+    assert.deepStrictEqual(msgs(U.runScenario(down.pickedUp({ phone }))).filter(x => x[0] === "C"), [], `picked up, phone=${phone}`);
+    assert.deepStrictEqual(msgs(U.runScenario(down.corner({ phone }))).filter(x => x[0] === "C"), [], `corner, phone=${phone}`);
+    assert.deepStrictEqual(msgs(U.runScenario(down.loose({ phone }))).filter(x => x[0] === "C"), [], `unit loose, phone=${phone}`);
+  }
 });

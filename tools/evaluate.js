@@ -101,7 +101,7 @@ After confirmation the rider has a 20 s "I'm OK" countdown, so crash → hospita
 Hard cases (low-side slides, long tumbles, rear-end hits, a phone dropped on the road or loose in a bag), where the original two stages miss crashes and raise false alarms, and what the extra routes change there, more false alarms from a loose phone included: [STRESS.md](STRESS.md) (\`node tools/stress-test.js\`). The routes were designed while looking at those same synthetic traces, so their numbers there show that the logic works, not real-world accuracy; a held-out test on public data (Boubezoul et al. 2019, Bike&Safe; both CC BY 4.0 as stated on their pages) is still to do.
 
 ## 2. ESP32 crash unit logic (\`crash_logic.h\`, run through its JS port; synthetic scenarios)
-The crash unit runs the original two stages only: the lean and check-in routes of the phone detector have not been ported to \`crash_logic.h\` yet.
+The crash unit has the original two stages plus, since 26 Dec 2026, a bike-down route for slides without a 4 g hit (hard cases: [UNIT-STRESS.md](UNIT-STRESS.md); real motorcycle falls: [PUBLIC-DATA.md](PUBLIC-DATA.md)). The check-in route of the phone detector has not been ported to \`crash_logic.h\`.
 | Case | Runs | Flagged as crash | Should be | Impact → confirmed |
 |---|---|---|---|---|
 ${Object.entries(res.unit).map(([k, r]) => row(k, r, /pothole|parked|brake/.test(k) ? "none" : "all")).join("\n")}

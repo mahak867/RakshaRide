@@ -49,7 +49,9 @@ test("a ±1.8 g sensor can never reach the 4 g gate: the miss is explained, not 
   const fall = res.trials[0];
   assert.ok(fall.clippedShare > 0);
   assert.ok(fall.peakG100 < 4);
-  for (const k of ["unitNoPhone", "unitWithPhone"]) assert.strictEqual(fall[k].detected, false, k);
+  // The unit's original rule needs the 4 g hit; its bike-down route does not, so the page shows both.
+  for (const k of ["unitNoPhoneBefore", "unitWithPhoneBefore"]) assert.strictEqual(fall[k].detected, false, k);
+  for (const k of ["unitNoPhone", "unitWithPhone"]) assert.ok(!fall[k].detected || fall[k].route === "down", k);
   // The phone's lean route needs no 4 g hit, so a clipped fall that ends on its side can still be caught, by that route only.
   assert.strictEqual(fall.phone.detected, true); assert.strictEqual(fall.phone.route, "lean");
   assert.match(E.markdown(res), /never reached the 4 g gate/);

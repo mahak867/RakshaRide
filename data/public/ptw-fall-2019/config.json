@@ -1,0 +1,97 @@
+{
+  "_comment": "Boubezoul et al. 2019. Column layout from the files' own header; fall start times from Table 1 of the article. The dataset has no speed channel: 60 km/h is ASSUMED.",
+  "licence": "CC BY 4.0",
+  "rateHz": 1000,
+  "skipLines": 1,
+  "delimiter": "auto",
+  "timeColumn": 0,
+  "timeUnit": "s",
+  "accelColumns": [
+    1,
+    2,
+    3
+  ],
+  "accelUnit": "m/s2",
+  "accelRangeG": null,
+  "speedColumn": null,
+  "speedUnit": "km/h",
+  "trials": [
+    {
+      "file": "Fall on a slippery straight road section.csv",
+      "kind": "fall",
+      "scenario": "slippery straight road",
+      "impactMs": 40132,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Fall with leaning of the motorcycle.csv",
+      "kind": "fall",
+      "scenario": "leaning",
+      "impactMs": 34288,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Fall in the roundabout.csv",
+      "kind": "fall",
+      "scenario": "roundabout",
+      "impactMs": 35876,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Fall in a curve.csv",
+      "kind": "fall",
+      "scenario": "curve",
+      "impactMs": 43486,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Harsh breaking On Straight Line.csv",
+      "kind": "near_fall",
+      "scenario": "harsh braking",
+      "impactMs": null,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Acceleration On Straight Line.csv",
+      "kind": "near_fall",
+      "scenario": "hard acceleration, straight",
+      "impactMs": null,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Acceleration On Curve.csv",
+      "kind": "near_fall",
+      "scenario": "hard acceleration, curve",
+      "impactMs": null,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Fall Like manoeuvre 1.csv",
+      "kind": "near_fall",
+      "scenario": "fall-like manoeuvre 1",
+      "impactMs": null,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Fall Like manoeuvre 2.csv",
+      "kind": "near_fall",
+      "scenario": "fall-like manoeuvre 2",
+      "impactMs": null,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Fall Like manoeuvre 3.csv",
+      "kind": "near_fall",
+      "scenario": "fall-like manoeuvre 3",
+      "impactMs": null,
+      "assumedSpeedKmh": 60
+    },
+    {
+      "file": "Much degraded track.csv",
+      "kind": "near_fall",
+      "scenario": "very rough track",
+      "impactMs": null,
+      "assumedSpeedKmh": 60
+    }
+  ]
+}

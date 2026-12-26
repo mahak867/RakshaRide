@@ -9,6 +9,12 @@
  *   1. impact >= 4 g while the bike was moving (phone GPS speed >= 15 km/h, or road/engine vibration if the phone is silent)
  *   2. within 6 s: frame tilted >= 50 deg from its riding attitude AND still for 2.5 s  -> CRASH
  *
+ * Bike-down route (no 4 g hit needed: a bike that slides down rarely gives one), as the "lean" route of lib/detector.js:
+ *   the bike was moving in the last 3 s, then its riding "up" direction reads half of gravity or less (60 deg over, or more)
+ *   for 0.5 s, and within 15 s it lies still, still 50 deg over or more, for 2.5 s  -> CRASH (the same "C" message)
+ *   Tilt here is measured along the learned "up" direction against 1 g, and "still" against the reading's own average,
+ *   so a small calibration error, or one dead sensor axis, does not hide a bike on its side.
+ *
  * Messages it emits (device -> phone, each fits one 20-byte BLE packet):
  *   "H,<uptime_s>"          heartbeat every 5 s
  *   "K,<g*10>"              impact candidate, checking
@@ -35,6 +41,9 @@ namespace rr {
 struct Config {
   float impactG = 4.0f, minSpeedKmh = 15.0f, tiltDeg = 50.0f, stillDevG = 0.15f, vibrationStdG = 0.06f;
   uint32_t confirmMs = 6000, stillMs = 2500, phoneAckMs = 15000, phoneFreshMs = 3000, rearmMs = 60000, heartbeatMs = 5000;
+  float downCos = 0.5f, uprightCos = 0.866f, downTiltCos = 0.643f;   // cosines of 60, 30 and 50 deg
+  uint32_t downHoldMs = 500, downWindowMs = 15000, movingWithinMs = 3000, learnMs = 3000, relearnMs = 10000, vibRideMs = 1000, rideOnMs = 5000;
+  bool downRoute = true;
 };
 
 enum State { IDLE = 0, CANDIDATE = 1, ALARM = 2 };
@@ -67,13 +76,20 @@ class CrashLogic {
     mag_[magIdx_] = g; magIdx_ = (magIdx_ + 1) % VIB_N;
     if (now - lastBeat_ >= c.heartbeatMs) { lastBeat_ = now; out("H,%lu", (unsigned long)(now / 1000)); }
 
+    if (c.downRoute && state != ALARM && bikeDown(now, a, g)) {
+      state = ALARM; alarmAt_ = now; phoneAck = phoneCancel = false; fallback = false; wantSos_ = false;
+      peakG = downPeak_; candKmh = downKmh_;
+      out("C,%d,%d,%d", (int)(peakG * 10), (int)tilt, (int)candKmh);
+      return false;
+    }
+
     switch (state) {
       case IDLE:
         if (g < 1.6f) for (int i = 0; i < 3; i++) grav[i] += 0.02f * (a[i] - grav[i]);   // learn riding attitude, ignore jolts
         if (g >= c.impactG && now >= quietUntil_) {
           if (!wasMoving(now)) { quietUntil_ = now + 1000; out("X,not_moving"); break; }   // one message per knock
           state = CANDIDATE; candAt_ = now; peakG = g; stillSince_ = 0;
-          candKmh = phoneFresh(now) ? recentKmh() : 0;
+          candKmh = phoneFresh(now) ? recentKmh() : 0; eventAt = now;
           memcpy(candGrav_, grav, sizeof grav);
           out("K,%d", (int)(g * 10));
         }
@@ -87,6 +103,7 @@ class CrashLogic {
           tilt = angleDeg(candGrav_, a);
           if (tilt < c.tiltDeg) { state = IDLE; out("X,upright"); break; }
           state = ALARM; alarmAt_ = now; phoneAck = phoneCancel = false; fallback = false; wantSos_ = false;
+          endDown();
           out("C,%d,%d,%d", (int)(peakG * 10), (int)tilt, (int)candKmh);
         } else if (now - candAt_ > c.confirmMs) { state = IDLE; out("X,kept_moving"); }
         break;
@@ -114,6 +131,7 @@ class CrashLogic {
   double lat = 0, lon = 0;
   bool phoneAck = false, phoneCancel = false, fallback = false, havePhone = false;
   float grav[3] = {0, 0, 1};
+  uint32_t eventAt = 0;   // when the impact, or the going down, behind the latest crash began
 
  private:
   Emit emit_; void* ctx_; Config c;
@@ -123,6 +141,69 @@ class CrashLogic {
   uint32_t phoneAt = 0, phoneEpoch = 0, phoneEpochAt = 0, quietUntil_ = 0;
   float prevKmh_ = 0;
   bool wantSos_ = false;
+  // bike-down route
+  float lp_[3] = {0, 0, 1}, up_[3] = {0, 0, 1}, downPeak_ = 0, downKmh_ = 0, lastKmh_ = 0, learnSum_[3] = {0, 0, 0};
+  int learnN_ = 0;
+  uint32_t learnSince_ = 0, rideAt_ = 0, rideMs_ = 0, movedAt_ = 0, downSince_ = 0, downAt_ = 0, downStill_ = 0;
+  bool haveUp_ = false, moved_ = false;
+
+  void endDown() { downSince_ = downAt_ = downStill_ = 0; moved_ = false; }   // the bike has to ride again before this route can fire again
+  // One sample of the bike-down route. True when the bike went down while riding and now lies still.
+  bool bikeDown(uint32_t now, const float* a, float g) {
+    float dev = 0;
+    for (int i = 0; i < 3; i++) { lp_[i] += 0.04f * (a[i] - lp_[i]); float d = a[i] - lp_[i]; dev += d * d; }
+    dev = sqrtf(dev);
+    bool moving = !downAt_ && wasMoving(now);
+    if (!haveUp_) {                              // the unit can be mounted any way round: learn "up" as the average of 3 s that comes to about 1 g
+      if (!learnSince_) { learnSince_ = now ? now : 1; learnN_ = 0; for (int i = 0; i < 3; i++) learnSum_[i] = 0; }
+      for (int i = 0; i < 3; i++) learnSum_[i] += a[i];
+      learnN_++;
+      if (now - learnSince_ < c.learnMs) return false;
+      float mean[3], mm = 0;
+      for (int i = 0; i < 3; i++) { mean[i] = learnSum_[i] / learnN_; mm += mean[i] * mean[i]; }
+      learnSince_ = 0;
+      if (fabsf(sqrtf(mm) - 1.0f) > 0.15f) return false;   // tumbling or a hard corner: try the next 3 s
+      memcpy(up_, mean, sizeof up_); haveUp_ = true;
+    }
+    float n = sqrtf(up_[0] * up_[0] + up_[1] * up_[1] + up_[2] * up_[2]);
+    if (n < 0.5f) { haveUp_ = false; learnSince_ = 0; return false; }
+    float cu = (lp_[0] * up_[0] + lp_[1] * up_[1] + lp_[2] * up_[2]) / n;   // gravity left along "up", in g: 1 upright, 0 on its side
+    if (moving && cu >= c.uprightCos) {
+      if (now - rideAt_ > c.relearnMs) rideMs_ = 0;
+      rideMs_ += now - rideAt_ > 20 ? 0 : now - rideAt_; rideAt_ = now;
+      if (phoneFresh(now) || rideMs_ >= c.vibRideMs) { moved_ = true; movedAt_ = now; }   // alone, a knock that tips a parked bike over also shakes it: ask for 1 s of road vibration in all, with no 10 s gap
+      lastKmh_ = phoneFresh(now) ? recentKmh() : 0;
+      if (fabsf(g - 1.0f) < 0.3f) for (int i = 0; i < 3; i++) up_[i] += 0.005f * (lp_[i] - up_[i]);
+    }
+    if (moving && !downSince_ && cu < c.uprightCos) {   // riding for 10 s in another attitude: it was learned lying down, or the unit was moved
+      if (!learnSince_) learnSince_ = now ? now : 1;
+      if (now - learnSince_ >= c.relearnMs) { haveUp_ = false; learnSince_ = 0; moved_ = false; return false; }
+    } else learnSince_ = 0;
+    if (!downAt_) {
+      if (cu > c.downCos) { downSince_ = 0; return false; }
+      if (!downSince_) {
+        if (!moved_ || now - movedAt_ > c.movingWithinMs) return false;
+        downSince_ = now ? now : 1; downPeak_ = g; downKmh_ = lastKmh_;
+      }
+      if (g > downPeak_) downPeak_ = g;
+      if (now - downSince_ < c.downHoldMs) return false;
+      downAt_ = downSince_; downStill_ = 0;
+    }
+    if (g > downPeak_) downPeak_ = g;
+    float over = downKmh_ * 0.75f; if (over < c.minSpeedKmh) over = c.minSpeedKmh;
+    if ((phoneFresh(now) && now - downAt_ >= c.rideOnMs && phoneKmh >= over) || now - downAt_ > c.downWindowMs) {   // rode on (the unit came loose), or never lay still
+      endDown(); return false;
+    }
+    if (dev >= c.stillDevG || (phoneFresh(now) && phoneKmh >= 5)) { downStill_ = 0; return false; }
+    if (!downStill_) downStill_ = now ? now : 1;
+    if (now - downStill_ < c.stillMs) return false;
+    uint32_t began = downAt_;
+    endDown();
+    if (cu > c.downTiltCos) return false;          // picked up again
+    float d = cu > 1 ? 1 : cu < -1 ? -1 : cu;
+    tilt = acosf(d) * 57.2958f; eventAt = began;
+    return true;
+  }
 
   float recentKmh() const { return phoneKmh > prevKmh_ ? phoneKmh : prevKmh_; }   // GPS lags: the higher of the last two reports
   bool phoneFresh(uint32_t now) const { return havePhone && now - phoneAt < c.phoneFreshMs; }
