@@ -124,6 +124,6 @@ Organiser page: https://coers.iitm.ac.in/road-safety-hackathon-2027/ . The page 
 |---|---|---|
 | Idea (this text, pasted into Unstop) | Yes | Ready |
 | Repository with the proof of concept | Yes | github.com/mahak867/FallGuard; live demo https://mahak867.github.io/FallGuard/ |
-| Demo video, at most 2 minutes | Optional | pitch/Fall-Guard-demo.mp4 (2 min, opens with a labelled 3D visualisation) is in the repo; the Google Drive copy linked in the entry must be this file |
+| Demo video, at most 2 minutes | Optional | pitch/Fall-Guard-demo-realistic.mp4 (2 min, opens with a labelled 3D visualisation) is in the repo; the Google Drive copy linked in the entry must be this file |
 | Pitch deck, at most 10 slides | Yes | pitch/deck.html and pitch/Fall-Guard-deck.pdf (10 slides) |
 | Team roles in the README | Yes | Mahak Fahad Koradan, team leader; Roshini Ramkrishnan, developer / team member |
