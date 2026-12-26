@@ -19,6 +19,7 @@ function section(resultsDir) {
   const r = imp.rides;
   rows.push(["Own rides, phone recorder (riding only; bench and room tests excluded)", r ? `${r.files} ride(s)` : "**None received yet**",
     r ? `${r.km.toFixed(1)} km, ${r.falseAlarms} false alarm(s)${r.falseAlarms === 0 && r.ruleOfThree ? `; 95% upper bound ${r.ruleOfThree.per100Km.toFixed(1)} per 100 km (rule of three)` : r.km > 0 ? `, ${(100 * r.falseAlarms / r.km).toFixed(2)} per 100 km` : ""}` : "–"]);
+  if (fs.existsSync(path.join(resultsDir, "SCOOTY-RIDES.md"))) rows.push(["Own scooty rides, phyphox app: acceleration only, no speed or distance", "2 short rides", "see [SCOOTY-RIDES.md](SCOOTY-RIDES.md)"]);
   const b = imp.bench;
   rows.push(["Phone room tests: stationary false-alarm check, not crash accuracy", b && b.room ? `${b.room} recording(s)` : "**None received yet**", b && b.room ? `${b.roomCrashes} crash alarm(s) over ${b.roomImpacts} impact(s) of 4 g or more${b.drops && b.drops.length ? `; ${b.drops.length} phone drop(s), landing at ${b.drops.map(d => d.peakG + " g").join(" and ")}, ${b.drops.filter(d => /^rejected/.test(d.verdict)).length} rejected` : ""}` : "–"]);
   rows.push(["Crash unit on the bench (ESP32 Serial Monitor): hand-made knocks and tip-overs, not crashes", b && b.serialFiles ? `${b.serialFiles} capture(s), ${b.trials} trial(s)` : "**None received yet**",
@@ -27,7 +28,7 @@ function section(resultsDir) {
   const d = imp.drill;
   rows.push(["\"Missing minutes\" drill: tabletop drill, not a field trial", d ? `${Object.values(d).reduce((a, x) => a + x.n, 0)} run(s)` : "**None received yet**",
     d ? Object.entries(d).map(([arm, x]) => `${arm} median ${x.medianS} s (${x.rangeS[0]}–${x.rangeS[1]} s)`).join("; ") : "–"]);
-  const links = ["PUBLIC-DATA.md", "RIDES.md", "BENCH.md", "DRILL.md"].filter(f => fs.existsSync(path.join(resultsDir, f))).map(f => `[${f}](${f})`);
+  const links = ["PUBLIC-DATA.md", "RIDES.md", "SCOOTY-RIDES.md", "BENCH.md", "DRILL.md"].filter(f => fs.existsSync(path.join(resultsDir, f))).map(f => `[${f}](${f})`);
   return `${START}
 ## Real data (kept apart from the synthetic sections below)
 Written by \`node tools/real-data-summary.js\` from what \`tools/eval-public.js\` and \`tools/import-results.js\` produced. Every number in this table comes from a real file; where there is no file, it says so.${links.length ? " Details: " + links.join(", ") + "." : ""}
