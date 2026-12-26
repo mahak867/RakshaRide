@@ -60,7 +60,7 @@ const DATASET = {
 
 const ALTERNATIVE = {
   citation: "Sanchez-Iborra R, Bernal-Escobedo L, Santa J. Dataset on personal mobility vehicle's regular riding and fall events. Data in Brief 61 (2025) 111681. doi:10.1016/j.dib.2025.111681; data on Zenodo, doi:10.5281/zenodo.14887437.",
-  why: "Not used. It is a stand-up electric scooter, not a motorcycle or scooter with a seat; its sensors log at 10 Hz, too slow to see an impact peak that lasts tens of milliseconds; its 50 falls were staged by pushing the scooter into a foam wall or letting it fall over; and zenodo.org was not reachable from the build machine either.",
+  why: "Scored separately in [SCOOTER-DATA.md](SCOOTER-DATA.md): it is a stand-up electric scooter with no rider and no speed in the files, so its numbers are not mixed with the motorcycle falls here.",
 };
 
 // ---------- reading the raw files ----------
@@ -331,4 +331,4 @@ function run(dir) {
 }
 
 if (require.main === module) { try { main(); } catch (e) { console.error("error: " + e.message); process.exit(1); } }
-module.exports = { run, markdown, resample, loadTrial, evaluateTrial, runUnit, DATASET };
+module.exports = { run, markdown, resample, loadTrial, evaluateTrial, runUnit, runPhone, DATASET };

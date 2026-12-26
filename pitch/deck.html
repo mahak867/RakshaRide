@@ -126,11 +126,12 @@ p.lead{font:500 34px/1.4 var(--sans);color:var(--ink-2);max-width:1300px;margin:
       <li><b>Provisional record at impact:</b> sent by the app the moment an impact is felt, withdrawn on I'm OK; a heartbeat every 5 s, and if the phone goes silent for 30 s the server raises the alert itself</li>
       <li><b>Locked desks:</b> hospital desks open only with a private desk link (only its hash is stored); alerts can be HMAC-signed by a registered device</li></ul></div>
     <div><div class="k" style="color:var(--signal-ink)">Not yet proven</div><ul class="mini" style="padding-left:30px;margin-top:12px">
-      <li>Real rides; real falls on the phone (it caught 0 of those 4, from a bike-mounted sensor); a live SMS gateway; the unit on a real board</li>
+      <li>Real rides; the unit on a real board; a live SMS gateway; the phone on real motorcycle falls (0 of those 4)</li>
+      <li><b>E-scooter falls, nothing tuned on them, 25 km/h assumed:</b> tip-overs caught, unit 12/13, phone 9/13; front collisions that stay upright, 0/12 alarms</li>
       <li>7 of 16 hospital trauma levels are assumed; PM-RAHAT designation confirmed for 6</li>
       <li>Impact records not yet tried on a real phone in a real crash; desk links not yet switched on in the live demo</li></ul></div>
   </div>
-  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/BENCH.md (phone drops); npm test: 397 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
+  <div class="src">Sources: results/RESULTS.md (synthetic traces); results/PUBLIC-DATA.md (falls: Boubezoul et al., Data in Brief 2019, CC BY 4.0); results/SCOOTER-DATA.md (Sanchez-Iborra et al., Data in Brief 2025, CC BY 4.0); results/BENCH.md (phone drops); npm test: 400 automated tests, all passing; lib/core.js, lib/impact-record.js, tests/provisional.test.js; docs/hospitals.md. The pilot measures what is not yet proven.</div>
 </section>
 
 <!-- 6 impact model -->

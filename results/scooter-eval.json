@@ -1,0 +1,1411 @@
+{
+ "assumedKmh": 25,
+ "totals": {
+  "overturn": {
+   "staged": 30,
+   "usable": 13,
+   "unit": 12,
+   "unitAlone": 12,
+   "phone": 9,
+   "asked": 3,
+   "atTrueSpeed": 0
+  },
+  "collision": {
+   "staged": 15,
+   "usable": 12,
+   "unit": 0,
+   "unitAlone": 0,
+   "phone": 0,
+   "asked": 8,
+   "atTrueSpeed": 0
+  },
+  "ride": {
+   "files": 5,
+   "minutes": 8.5,
+   "falseAlarms": 0,
+   "asked": 0
+  }
+ },
+ "sensitivity": [
+  {
+   "ms": 0,
+   "unit": 12,
+   "phone": 0,
+   "asked": 12
+  },
+  {
+   "ms": 500,
+   "unit": 12,
+   "phone": 9,
+   "asked": 3
+  },
+  {
+   "ms": 1000,
+   "unit": 12,
+   "phone": 9,
+   "asked": 3
+  },
+  {
+   "ms": 1500,
+   "unit": 10,
+   "phone": 8,
+   "asked": 3
+  }
+ ],
+ "recordings": [
+  {
+   "folder": "4-Left  overturn",
+   "kind": "overturn",
+   "sha256": "8be64bf9ab39a5cec934f95473b41815be96496abe1fdbe18df5b7a37a698aca",
+   "rateHz": 100,
+   "recordedS": 63,
+   "lostS": 104,
+   "repeatsDropped": 10322,
+   "peakG": 16.4,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 14.3,
+     "peakG": 16.4,
+     "lyingS": 14.5,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.8,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.8,
+      "asked": false,
+      "why": {}
+     }
+    },
+    {
+     "atS": 143.7,
+     "peakG": 16.4,
+     "lyingS": 12.2,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 6,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 6,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 6,
+      "asked": false,
+      "why": {}
+     }
+    }
+   ]
+  },
+  {
+   "folder": "5-Right overturn",
+   "kind": "overturn",
+   "sha256": "05280856f557623beb4db5a72e8d54110cf83d2d157916661ca37b6b3cee08a5",
+   "rateHz": 100,
+   "recordedS": 48,
+   "lostS": 98,
+   "repeatsDropped": 9741,
+   "peakG": 17.7,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 14.5,
+     "peakG": 15.4,
+     "lyingS": 14.2,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 3
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 2
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 6
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.1,
+      "asked": false,
+      "why": {}
+     }
+    }
+   ]
+  },
+  {
+   "folder": "9-Right overturn",
+   "kind": "overturn",
+   "sha256": "21174b31842973e9171ba12c6ea5f9589ec15d7bb614c00e93fd87169b9293bd",
+   "rateHz": 100,
+   "recordedS": 62,
+   "lostS": 88,
+   "repeatsDropped": 8829,
+   "peakG": 18.7,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 6.7,
+     "peakG": 17.3,
+     "lyingS": 7.7,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.8,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.2,
+      "asked": false,
+      "why": {}
+     }
+    },
+    {
+     "atS": 34.5,
+     "peakG": 18.7,
+     "lyingS": 6.3,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 3
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.3,
+      "asked": false,
+      "why": {}
+     }
+    },
+    {
+     "atS": 54.8,
+     "peakG": 12.5,
+     "lyingS": 89.9,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {}
+     }
+    }
+   ]
+  },
+  {
+   "folder": "10-Right overturn",
+   "kind": "overturn",
+   "sha256": "022707090a737560df3fbc224e26e8aa071d08a890d61d9ab0d02a567acdf4b2",
+   "rateHz": 100,
+   "recordedS": 43,
+   "lostS": 39,
+   "repeatsDropped": 3922,
+   "peakG": 17.6,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 5,
+     "peakG": 12.7,
+     "lyingS": 9,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.4,
+      "asked": false,
+      "why": {}
+     }
+    },
+    {
+     "atS": 20.9,
+     "peakG": 17.6,
+     "lyingS": 6.3,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 2
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 4
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.3,
+      "asked": false,
+      "why": {}
+     }
+    }
+   ]
+  },
+  {
+   "folder": "11-Left overturn",
+   "kind": "overturn",
+   "sha256": "df7d4d43dcfc1506c7f531db5977d426c834104ca051db7bbfb2530252914741",
+   "rateHz": 100,
+   "recordedS": 51,
+   "lostS": 40,
+   "repeatsDropped": 4028,
+   "peakG": 12.3,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 15.9,
+     "peakG": 12.3,
+     "lyingS": 6.3,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.5,
+      "asked": false,
+      "why": {}
+     }
+    },
+    {
+     "atS": 33.9,
+     "peakG": 11.8,
+     "lyingS": 49.4,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.4,
+      "asked": false,
+      "why": {}
+     }
+    }
+   ]
+  },
+  {
+   "folder": "12-Left overturn",
+   "kind": "overturn",
+   "sha256": "5a8eeba5ace27a80a0d1fe2d4c435dbc29c4cb5c2bc8a387903e77fb7bd26f11",
+   "rateHz": 100,
+   "recordedS": 43,
+   "lostS": 25,
+   "repeatsDropped": 2504,
+   "peakG": 13.7,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 9.1,
+     "peakG": 9.5,
+     "lyingS": 5.2,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 3
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.4,
+      "asked": false,
+      "why": {}
+     }
+    },
+    {
+     "atS": 20.9,
+     "peakG": 13.7,
+     "lyingS": 4.5,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.5,
+      "asked": false,
+      "why": {}
+     }
+    },
+    {
+     "atS": 31.6,
+     "peakG": 12.1,
+     "lyingS": 5.5,
+     "assumed": {
+      "unit": {
+       "hit": true,
+       "s": 3.5,
+       "asked": false,
+       "why": {}
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 3
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": true,
+      "s": 3.5,
+      "asked": false,
+      "why": {}
+     }
+    }
+   ]
+  },
+  {
+   "folder": "6-Front collisiion",
+   "kind": "collision",
+   "sha256": "ff27314ddd5dbe8f7f31d2c011297f1e7a65477bfa5b572400ca154fe73d6122",
+   "rateHz": 100,
+   "recordedS": 68,
+   "lostS": 30,
+   "repeatsDropped": 3043,
+   "peakG": 17.1,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 6,
+     "peakG": 15.9,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 28.9,
+     "peakG": 17.1,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 2
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 53.3,
+     "peakG": 7.7,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 1
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 74.3,
+     "peakG": 4.6,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "folder": "13-Front collision",
+   "kind": "collision",
+   "sha256": "e6bf87d8f913b1d5454738ce4500932c8052a25bad578dcc259f16558c763747",
+   "rateHz": 100,
+   "recordedS": 70,
+   "lostS": 9,
+   "repeatsDropped": 970,
+   "peakG": 7.8,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 6.1,
+     "peakG": 7.8,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 3
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 21.7,
+     "peakG": 7.4,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 2
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 3
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 39.1,
+     "peakG": 6.2,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1,
+        "not_moving": 2
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 3
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 4
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "not_moving": 1,
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 67.5,
+     "peakG": 7.2,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 1
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "folder": "14-Front collision",
+   "kind": "collision",
+   "sha256": "41b6f675ea988224aa9994cc64bbdb8a9ef75dcbacff00b544f34543799ac71f",
+   "rateHz": 100,
+   "recordedS": 67,
+   "lostS": 10,
+   "repeatsDropped": 1048,
+   "peakG": 13.8,
+   "staged": 5,
+   "events": [
+    {
+     "atS": 5.1,
+     "peakG": 7.1,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 2
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 1
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 21.1,
+     "peakG": 13.8,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1,
+        "not_moving": 2
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": true,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1,
+        "not moving before impact (likely a dropped phone)": 3
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 4
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 7
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 2
+      }
+     }
+    },
+    {
+     "atS": 51.4,
+     "peakG": 5.9,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {}
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "upright": 1
+      }
+     }
+    },
+    {
+     "atS": 66.6,
+     "peakG": 4.9,
+     "lyingS": null,
+     "assumed": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "upright": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "stopped upright after the impact (pothole or hard stop)": 1
+       }
+      }
+     },
+     "true": {
+      "unit": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not_moving": 1
+       }
+      },
+      "phone": {
+       "hit": false,
+       "s": null,
+       "asked": false,
+       "why": {
+        "not moving before impact (likely a dropped phone)": 1
+       }
+      }
+     },
+     "unitAlone": {
+      "hit": false,
+      "s": null,
+      "asked": false,
+      "why": {
+       "not_moving": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "folder": "2-Riding sidewalk and bike lane",
+   "kind": "ride",
+   "sha256": "7cf7b5cc9f7dd2c334839e130ec994a193fcc604df660c0faa98bb98428d5ac4",
+   "rateHz": 10,
+   "recordedS": 222,
+   "lostS": 588,
+   "repeatsDropped": 5813,
+   "peakG": 5.7,
+   "unit": 0,
+   "unitAlone": 0,
+   "phone": 0,
+   "candidates": 1,
+   "checkins": 0
+  },
+  {
+   "folder": "3-Riding road",
+   "kind": "ride",
+   "sha256": "eac946345e7f3ce0c7679f40f192ccf04545a7adf6cd4c46fcd99ca3757b41f3",
+   "rateHz": 100,
+   "recordedS": 80,
+   "lostS": 317,
+   "repeatsDropped": 31755,
+   "peakG": 5.4,
+   "unit": 0,
+   "unitAlone": 0,
+   "phone": 0,
+   "candidates": 1,
+   "checkins": 0
+  },
+  {
+   "folder": "7-Riding road",
+   "kind": "ride",
+   "sha256": "8e88846c227df6c9502c8dafcfe43a83729b67bf705f04219c718dfd7de454fc",
+   "rateHz": 100,
+   "recordedS": 115,
+   "lostS": 62,
+   "repeatsDropped": 6141,
+   "peakG": 12.3,
+   "unit": 0,
+   "unitAlone": 0,
+   "phone": 0,
+   "candidates": 1,
+   "checkins": 0
+  },
+  {
+   "folder": "8-Riding cobblestones and road",
+   "kind": "ride",
+   "sha256": "ea8f3aa1a9fc4ce197594b593ff7bb429f1a759490d585e4915815826019baa6",
+   "rateHz": 100,
+   "recordedS": 52,
+   "lostS": 126,
+   "repeatsDropped": 12578,
+   "peakG": 6,
+   "unit": 0,
+   "unitAlone": 0,
+   "phone": 0,
+   "candidates": 3,
+   "checkins": 0
+  },
+  {
+   "folder": "15-Riding road and cobblestones",
+   "kind": "ride",
+   "sha256": "9eff5bd207ba343e166be0f22d6691abbf17a2de858382a857588813bfed6121",
+   "rateHz": 100,
+   "recordedS": 43,
+   "lostS": 171,
+   "repeatsDropped": 17061,
+   "peakG": 7.9,
+   "unit": 0,
+   "unitAlone": 0,
+   "phone": 0,
+   "candidates": 2,
+   "checkins": 0
+  },
+  {
+   "folder": "1-Static device on hand",
+   "kind": "handling",
+   "sha256": "9163e3c67f661b51a771ebd40dd4e30140b64ad785ad7a8817bc41d022a84b1e",
+   "rateHz": 10,
+   "recordedS": 24,
+   "lostS": 0,
+   "repeatsDropped": 0,
+   "peakG": 18,
+   "unit": 0,
+   "unitAlone": 0,
+   "phone": 0,
+   "candidates": 3,
+   "checkins": 0
+  }
+ ]
+}

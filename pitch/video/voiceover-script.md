@@ -18,7 +18,7 @@ For the 2-minute demo video (pitch/Fall-Guard-demo.mp4, 120 s). Timings follow t
 | 1:23–1:35 | Family link, call 112, Bluetooth | If our server is down, one tap calls 112. With no signal, a passer-by can read the bike unit over Bluetooth. |
 | 1:35–1:43 | Bystander first aid, helpers | Anyone at the scene gets step-by-step first aid, with no app and no name, and nearby helpers are alerted. |
 | 1:43–1:49 | Impact model | In our simulated model of NH-16, more critical riders reach trauma care within the hour. |
-| 1:49–1:55 | Where it fails | Real phone drops are rejected. Real rides are next, and we show where it fails. |
+| 1:49–1:55 | Where it fails | We ran it on real recorded falls. It still misses upright collisions, and real rides are next. |
 | 1:55–2:00 | Closing card | Try the live demo. It runs in your phone's browser. |
 
 ## Recording tips (phone)
